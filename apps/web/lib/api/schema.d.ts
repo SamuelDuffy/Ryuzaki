@@ -1323,6 +1323,231 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/intake/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's intake batches, oldest first */
+        get: operations["list_intake_batches_v1_cases__case_id__intake_batches_get"];
+        put?: never;
+        /** Open an intake batch: one entry per file, then send each file's bytes */
+        post: operations["open_intake_batch_v1_cases__case_id__intake_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One intake batch: every item's state (shows which files still need sending) */
+        get: operations["get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send one item's bytes (streamed; SHA-256 checked against the declared digest) */
+        put: operations["upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read an item again (with a mapping, a declaration, unread, or a new label) */
+        post: operations["retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel one item before it is committed (its staged bytes are removed) */
+        post: operations["cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
+        post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's examination requests, oldest first */
+        get: operations["list_lab_requests_v1_cases__case_id__lab_requests_get"];
+        put?: never;
+        /** Register an examination request (modelled apart from the evidence it names) */
+        post: operations["create_lab_request_v1_cases__case_id__lab_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One examination request: state, runs, the case's retention policy, its trail */
+        get: operations["get_lab_request_v1_cases__case_id__lab_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a request's priority, due date or linked exhibits */
+        patch: operations["update_lab_request_v1_cases__case_id__lab_requests__request_id__patch"];
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests/{request_id}/transitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move a request to its next state (accept, assign, start, return, close) */
+        post: operations["transition_lab_request_v1_cases__case_id__lab_requests__request_id__transitions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a processing run over one intake batch (its declared items are the inputs) */
+        post: operations["create_lab_run_v1_cases__case_id__lab_requests__request_id__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs/{run_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry a run's failed items (a new attempt in its retry history) */
+        post: operations["retry_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a run (its intake batch is cancelled; committed exhibits stay) */
+        post: operations["cancel_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's declared retention policy and what it does to export and sharing now */
+        get: operations["get_retention_v1_cases__case_id__retention_get"];
+        /** Declare the case's retention policy (a new revision; earlier ones are kept) */
+        put: operations["declare_retention_v1_cases__case_id__retention_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exports": {
         parameters: {
             query?: never;
@@ -1506,109 +1731,6 @@ export interface paths {
         put?: never;
         /** Run and store a fragility report under a frozen perturbation plan (descriptive) */
         post: operations["create_fragility_run_v1_cases__case_id__fragility_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The case's intake batches, oldest first */
-        get: operations["list_intake_batches_v1_cases__case_id__intake_batches_get"];
-        put?: never;
-        /** Open an intake batch: one entry per file, then send each file's bytes */
-        post: operations["open_intake_batch_v1_cases__case_id__intake_batches_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One intake batch: every item's state (shows which files still need sending) */
-        get: operations["get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Send one item's bytes (streamed; SHA-256 checked against the declared digest) */
-        put: operations["upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Read an item again (with a mapping, a declaration, unread, or a new label) */
-        post: operations["retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel one item before it is committed (its staged bytes are removed) */
-        post: operations["cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
-        post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2257,6 +2379,23 @@ export interface paths {
         put?: never;
         /** Grammar view (technical email only): LambdaG token table for one pair, never kept */
         post: operations["grammar_view_v1_explain_grammar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every examination request on this computer, in queue order, with counts */
+        get: operations["lab_queue_v1_lab_queue_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3638,7 +3777,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3818,6 +3957,42 @@ export interface components {
             n_new?: number | null;
             /** N Not Current */
             n_not_current?: number | null;
+            /** Lab Request Id */
+            lab_request_id?: string | null;
+            /** Lab Run Id */
+            lab_run_id?: string | null;
+            /** Actor Role */
+            actor_role?: string | null;
+            /** From State */
+            from_state?: string | null;
+            /** To State */
+            to_state?: string | null;
+            /** Reason Code */
+            reason_code?: string | null;
+            /** Priority */
+            priority?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** N Exhibits */
+            n_exhibits?: number | null;
+            /** Attempt */
+            attempt?: number | null;
+            /** Policy Revision */
+            policy_revision?: number | null;
+            /** Retention Basis */
+            retention_basis?: string | null;
+            /** Retain Until */
+            retain_until?: string | null;
+            /** Export Rule */
+            export_rule?: string | null;
+            /** Share Rule */
+            share_rule?: string | null;
+            /** Retention Action */
+            retention_action?: string | null;
+            /** Retention Outcome */
+            retention_outcome?: string | null;
+            /** Retention Rule */
+            retention_rule?: string | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -6555,6 +6730,61 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /** ExaminationRequest */
+        ExaminationRequest: {
+            /**
+             * Schema Version
+             * @default lab-request-v1
+             * @constant
+             */
+            schema_version: "lab-request-v1";
+            /** Request Id */
+            request_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Requester */
+            requester: string;
+            /** Question */
+            question: string;
+            /**
+             * Exhibit Ids
+             * @default []
+             */
+            exhibit_ids: string[];
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "urgent" | "high" | "normal" | "low";
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "submitted" | "accepted" | "assigned" | "in_progress" | "returned" | "closed";
+            /** Assignee */
+            assignee?: string | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** History */
+            history: components["schemas"]["StateChange"][];
+            /**
+             * Runs
+             * @default []
+             */
+            runs: components["schemas"]["ProcessingRun"][];
+        };
         /**
          * ExcludeControl
          * @description `plane_measurement` only: re-run without one control point of one view.
@@ -8168,6 +8398,268 @@ export interface components {
             parser?: ("stream" | "dom") | "both" | null;
             /** Count */
             count: number;
+        };
+        /** LabQueueResponse */
+        LabQueueResponse: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Rows */
+            rows: components["schemas"]["LabQueueRow"][];
+            /** N By State */
+            n_by_state: {
+                [key: string]: number;
+            };
+            /** N Overdue */
+            n_overdue: number;
+            /**
+             * N Unassigned
+             * @description Submitted or accepted requests with no assignee.
+             */
+            n_unassigned: number;
+            throughput: components["schemas"]["LabThroughput"];
+        };
+        /** LabQueueRow */
+        LabQueueRow: {
+            /**
+             * Position
+             * @description 1 = first in the queue.
+             */
+            position: number;
+            /** Case Id */
+            case_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Request Id */
+            request_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "submitted" | "accepted" | "assigned" | "in_progress" | "returned" | "closed";
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "urgent" | "high" | "normal" | "low";
+            /** Due Date */
+            due_date?: string | null;
+            /** Overdue */
+            overdue: boolean;
+            /** Days Until Due */
+            days_until_due?: number | null;
+            /**
+             * Requester
+             * @description None while the case is blinded.
+             */
+            requester?: string | null;
+            /**
+             * Question
+             * @description None while the case is blinded.
+             */
+            question?: string | null;
+            /** Assignee */
+            assignee?: string | null;
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Runs */
+            n_runs: number;
+            /** Last Run Status */
+            last_run_status?: ("awaiting_input" | "running" | "succeeded" | "completed_with_errors" | "cancelled" | "abandoned") | null;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Blinded
+             * @description The case is in an ER07 review session: request text is withheld here.
+             * @default false
+             */
+            blinded: boolean;
+        };
+        /** LabRequestCreate */
+        LabRequestCreate: {
+            /** Requester */
+            requester: string;
+            /** Question */
+            question: string;
+            /** Exhibit Ids */
+            exhibit_ids?: string[];
+            /**
+             * Priority
+             * @default normal
+             * @enum {string}
+             */
+            priority: "urgent" | "high" | "normal" | "low";
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * Actor Role
+             * @description Who registers it (a declared label, audited).
+             * @default requester
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager";
+        };
+        /** LabRequestListResponse */
+        LabRequestListResponse: {
+            /** Requests */
+            requests: components["schemas"]["LabRequestOut"][];
+        };
+        /** LabRequestOut */
+        LabRequestOut: {
+            request: components["schemas"]["ExaminationRequest"];
+            /** Case Name */
+            case_name: string;
+            /** Overdue */
+            overdue: boolean;
+            /**
+             * Days Until Due
+             * @description Calendar days from today to the due date (negative = past).
+             */
+            days_until_due?: number | null;
+            /**
+             * Missing Exhibits
+             * @description Linked exhibit labels the case no longer holds.
+             */
+            missing_exhibits?: string[];
+            /** Runs */
+            runs: components["schemas"]["ProcessingRunOut"][];
+            retention: components["schemas"]["RetentionOut"];
+            /** Trail */
+            trail: components["schemas"]["LabTrailEntry"][];
+        };
+        /**
+         * LabRequestUpdate
+         * @description Change the priority, due date or linked exhibits. Omitted fields stay as they are.
+         */
+        LabRequestUpdate: {
+            /**
+             * Base Revision
+             * @description The revision edited (else 409).
+             */
+            base_revision: number;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /** Priority */
+            priority?: ("urgent" | "high" | "normal" | "low") | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Exhibit Ids */
+            exhibit_ids?: string[] | null;
+        };
+        /** LabRunAction */
+        LabRunAction: {
+            /**
+             * Actor Role
+             * @default examiner
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+        };
+        /** LabRunCreate */
+        LabRunCreate: {
+            /**
+             * Intake Batch Id
+             * @description An RP02 intake batch of this case, every item declared with its SHA-256.
+             */
+            intake_batch_id: string;
+            /**
+             * Actor Role
+             * @default examiner
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+        };
+        /**
+         * LabThroughput
+         * @description Counts over every run listed, read from their intake batches now.
+         */
+        LabThroughput: {
+            /** N Runs */
+            n_runs: number;
+            /** Runs By Status */
+            runs_by_status: {
+                [key: string]: number;
+            };
+            /** N Items Committed */
+            n_items_committed: number;
+            /** N Items Failed */
+            n_items_failed: number;
+            /** Bytes Committed */
+            bytes_committed: number;
+            /** N Retries */
+            n_retries: number;
+        };
+        /**
+         * LabTrailEntry
+         * @description A request's audit trail entry: codes, roles and ids only.
+         */
+        LabTrailEntry: {
+            /** Seq */
+            seq: number;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /** Event */
+            event: string;
+            /** Entry Sha256 */
+            entry_sha256: string;
+            /** Actor Role */
+            actor_role?: string | null;
+            /** From State */
+            from_state?: string | null;
+            /** To State */
+            to_state?: string | null;
+            /** Reason Code */
+            reason_code?: string | null;
+            /** Lab Run Id */
+            lab_run_id?: string | null;
+            /** Attempt */
+            attempt?: number | null;
+            /** Changed */
+            changed?: string[] | null;
+        };
+        /** LabTransitionRequest */
+        LabTransitionRequest: {
+            /**
+             * Base Revision
+             * @description The revision acted on (else 409).
+             */
+            base_revision: number;
+            /**
+             * To State
+             * @enum {string}
+             */
+            to_state: "submitted" | "accepted" | "assigned" | "in_progress" | "returned" | "closed";
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Reason
+             * @description Required to close.
+             */
+            reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
+            /**
+             * Assignee
+             * @description Required to assign (or reassign); not sent otherwise.
+             */
+            assignee?: string | null;
         };
         /** LatencySkip */
         LatencySkip: {
@@ -10151,6 +10643,52 @@ export interface components {
             /** Max Side */
             max_side: number;
         };
+        /** ProcessingRun */
+        ProcessingRun: {
+            /** Run Id */
+            run_id: string;
+            /**
+             * Kind
+             * @default intake
+             * @constant
+             */
+            kind: "intake";
+            /** Intake Batch Id */
+            intake_batch_id: string;
+            /** Inputs */
+            inputs: components["schemas"]["RunInput"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /** Attempts */
+            attempts: components["schemas"]["RunAttempt"][];
+        };
+        /** ProcessingRunOut */
+        ProcessingRunOut: {
+            run: components["schemas"]["ProcessingRun"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_input" | "running" | "succeeded" | "completed_with_errors" | "cancelled" | "abandoned";
+            /** Batch State */
+            batch_state: string;
+            /**
+             * Last Change At
+             * Format: date-time
+             */
+            last_change_at: string;
+            /** Items */
+            items: components["schemas"]["RunItemOut"][];
+            throughput: components["schemas"]["RunThroughput"];
+        };
         /**
          * ProfileRulesResponse
          * @description The deployed profile's per-register rules, so clients never hard-code them.
@@ -10686,6 +11224,127 @@ export interface components {
             root: string;
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
+        };
+        /** RetentionDeclare */
+        RetentionDeclare: {
+            /**
+             * Base Revision
+             * @description None for the first declaration, else the current revision.
+             */
+            base_revision?: number | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "statutory" | "court_order" | "agency_policy" | "consent" | "other";
+            /** Reference */
+            reference: string;
+            /** Retain Until */
+            retain_until?: string | null;
+            /**
+             * Export Rule
+             * @enum {string}
+             */
+            export_rule: "allow" | "warn" | "refuse";
+            /**
+             * Share Rule
+             * @enum {string}
+             */
+            share_rule: "allow" | "warn" | "refuse";
+            /**
+             * Declared By Role
+             * @enum {string}
+             */
+            declared_by_role: "lab_manager" | "custodian";
+        };
+        /** RetentionOut */
+        RetentionOut: {
+            /** Case Id */
+            case_id: string;
+            current?: components["schemas"]["RetentionPolicy"] | null;
+            /**
+             * Revisions
+             * @description Every declaration, oldest first.
+             */
+            revisions?: components["schemas"]["RetentionPolicy"][];
+            /**
+             * Export Outcome
+             * @enum {string}
+             */
+            export_outcome: "allowed" | "ack_required" | "acknowledged" | "refused";
+            /**
+             * Export Rule Code
+             * @enum {string}
+             */
+            export_rule_code: "no_policy" | "policy_allows" | "policy_warns" | "policy_refuses" | "retention_period_ended";
+            /**
+             * Share Outcome
+             * @enum {string}
+             */
+            share_outcome: "allowed" | "ack_required" | "acknowledged" | "refused";
+            /**
+             * Share Rule Code
+             * @enum {string}
+             */
+            share_rule_code: "no_policy" | "policy_allows" | "policy_warns" | "policy_refuses" | "retention_period_ended";
+            /**
+             * Case Delete After
+             * Format: date-time
+             */
+            case_delete_after: string;
+            /**
+             * Deletion Before Retention End
+             * @description The case is set to be deleted before the declared retention period ends.
+             */
+            deletion_before_retention_end: boolean;
+        };
+        /** RetentionPolicy */
+        RetentionPolicy: {
+            /**
+             * Schema Version
+             * @default retention-policy-v1
+             * @constant
+             */
+            schema_version: "retention-policy-v1";
+            /** Case Id */
+            case_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "statutory" | "court_order" | "agency_policy" | "consent" | "other";
+            /**
+             * Reference
+             * @description The authority the policy rests on (a policy section, an order number).
+             */
+            reference: string;
+            /**
+             * Retain Until
+             * @description Last day of the retention period; None = not declared.
+             */
+            retain_until?: string | null;
+            /**
+             * Export Rule
+             * @enum {string}
+             */
+            export_rule: "allow" | "warn" | "refuse";
+            /**
+             * Share Rule
+             * @enum {string}
+             */
+            share_rule: "allow" | "warn" | "refuse";
+            /**
+             * Declared By Role
+             * @enum {string}
+             */
+            declared_by_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Declared At
+             * Format: date-time
+             */
+            declared_at: string;
         };
         /**
          * ReuseConfig
@@ -11499,6 +12158,94 @@ export interface components {
             match_sources: string[];
             /** N Spans */
             n_spans: number;
+        };
+        /** RunAttempt */
+        RunAttempt: {
+            /** Attempt */
+            attempt: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "initial" | "retry";
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Item Ids
+             * @description The intake items this attempt processed.
+             */
+            item_ids: string[];
+        };
+        /**
+         * RunInput
+         * @description One declared input of a run: an intake item, its declared size and SHA-256.
+         */
+        RunInput: {
+            /** Item Id */
+            item_id: string;
+            /** Size */
+            size: number;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** RunItemOut */
+        RunItemOut: {
+            /** Item Id */
+            item_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            /** Failure Code */
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            /**
+             * File Id
+             * @description The exhibit label, once committed.
+             */
+            file_id?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /**
+             * Failures
+             * @description Every failure code this item has had, oldest first (from the audit trail).
+             */
+            failures?: string[];
+        };
+        /**
+         * RunThroughput
+         * @description Counts read from the intake batch now. `elapsed_seconds` is set only once the run has
+         *     finished (from its start to the batch's last change); None while it runs.
+         */
+        RunThroughput: {
+            /** N Inputs */
+            n_inputs: number;
+            /** N Committed */
+            n_committed: number;
+            /** N Failed */
+            n_failed: number;
+            /** N Duplicate */
+            n_duplicate: number;
+            /** N Cancelled */
+            n_cancelled: number;
+            /** N In Progress */
+            n_in_progress: number;
+            /** Bytes Declared */
+            bytes_declared: number;
+            /** Bytes Committed */
+            bytes_committed: number;
+            /** N Attempts */
+            n_attempts: number;
+            /** Elapsed Seconds */
+            elapsed_seconds?: number | null;
         };
         /** SampleMessage */
         SampleMessage: {
@@ -12418,6 +13165,37 @@ export interface components {
              * @default []
              */
             rows: components["schemas"]["StabilityRow"][];
+        };
+        /**
+         * StateChange
+         * @description One step of a request's state history (also in the audit trail).
+         */
+        StateChange: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * From State
+             * @description None for the submission itself.
+             */
+            from_state: ("submitted" | "accepted" | "assigned" | "in_progress" | "returned" | "closed") | null;
+            /**
+             * To State
+             * @enum {string}
+             */
+            to_state: "submitted" | "accepted" | "assigned" | "in_progress" | "returned" | "closed";
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Reason
+             * @description Closing only.
+             */
+            reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
         };
         /** StreamTiming */
         StreamTiming: {
@@ -19177,9 +19955,1009 @@ export interface operations {
             };
         };
     };
-    export_case_v1_cases__case_id__exports_post: {
+    list_intake_batches_v1_cases__case_id__intake_batches_get: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchListResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_intake_batch_v1_cases__case_id__intake_batches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeBatchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeRetryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_lab_requests_v1_cases__case_id__lab_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestListResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_lab_request_v1_cases__case_id__lab_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_lab_request_v1_cases__case_id__lab_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_lab_request_v1_cases__case_id__lab_requests__request_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRequestUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transition_lab_request_v1_cases__case_id__lab_requests__request_id__transitions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabTransitionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_lab_run_v1_cases__case_id__lab_requests__request_id__runs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRunCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    retry_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRunAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                request_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRunAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabRequestOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_retention_v1_cases__case_id__retention_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declare_retention_v1_cases__case_id__retention_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetentionDeclare"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_case_v1_cases__case_id__exports_post: {
+        parameters: {
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
             header?: never;
             path: {
                 case_id: string;
@@ -19212,6 +20990,15 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -20008,405 +21795,6 @@ export interface operations {
             };
         };
     };
-    list_intake_batches_v1_cases__case_id__intake_batches_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchListResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    open_intake_batch_v1_cases__case_id__intake_batches_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IntakeBatchCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description payload_too_large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                batch_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                batch_id: string;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/octet-stream": string;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description payload_too_large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                batch_id: string;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IntakeRetryRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                batch_id: string;
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                batch_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IntakeBatchOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post: {
         parameters: {
             query?: never;
@@ -20833,7 +22221,10 @@ export interface operations {
     };
     export_redaction_v1_cases__case_id__redactions__derivative_id__export_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
             header?: never;
             path: {
                 case_id: string;
@@ -21299,7 +22690,10 @@ export interface operations {
     };
     create_exhibit_package_v1_cases__case_id__exhibit_packages_post: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
             header?: never;
             path: {
                 case_id: string;
@@ -22379,6 +23773,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    lab_queue_v1_lab_queue_get: {
+        parameters: {
+            query?: {
+                /** @description Also list closed requests. */
+                include_closed?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabQueueResponse"];
                 };
             };
         };

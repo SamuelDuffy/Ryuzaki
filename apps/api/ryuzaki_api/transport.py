@@ -710,6 +710,15 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    # Lab slice: examination requests, processing runs, retention policy.
+    "lab_request_submitted",
+    "lab_request_updated",
+    "lab_request_transitioned",
+    "lab_run_started",
+    "lab_run_retried",
+    "lab_run_cancelled",
+    "retention_declared",
+    "retention_enforced",
 ]
 
 
@@ -884,6 +893,34 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    lab_request_id: str | None = None
+    lab_run_id: str | None = None
+    actor_role: str | None = None
+    """lab_* and retention_declared: the request, the processing run and the declared role
+    label that acted (a label, not an identity)."""
+    from_state: str | None = None
+    to_state: str | None = None
+    reason_code: str | None = None
+    """lab_request_submitted / lab_request_transitioned: the state step and the closing reason
+    code (the requester, question and assignee stay in the trail as SHA-256 only)."""
+    priority: str | None = None
+    due_date: str | None = None
+    n_exhibits: int | None = None
+    """lab_request_submitted / lab_request_updated: priority, due date, linked exhibit count."""
+    attempt: int | None = None
+    """lab_run_started / lab_run_retried: the run's attempt number (1 = the first)."""
+    policy_revision: int | None = None
+    retention_basis: str | None = None
+    retain_until: str | None = None
+    export_rule: str | None = None
+    share_rule: str | None = None
+    """retention_declared: the case's retention policy revision and its rules (the reference's
+    SHA-256 stays in the trail)."""
+    retention_action: str | None = None
+    retention_outcome: str | None = None
+    retention_rule: str | None = None
+    """retention_enforced: export or share, what the policy did (refused, ack_required,
+    acknowledged) and why (policy_refuses, policy_warns, retention_period_ended)."""
 
 
 class CaseHistoryResponse(_Out):

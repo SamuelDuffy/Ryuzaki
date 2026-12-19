@@ -135,7 +135,7 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 }).first(), url).toHaveText(h1, { timeout: 30_000 });
       const nav = page.getByRole("navigation", { name: "Site" });
-      for (const n of ["Compare", "Cross-compare", "Cases", "Research", "About"]) await expect(nav.getByRole("link", { name: n, exact: true })).toBeVisible();
+      for (const n of ["Compare", "Cross-compare", "Cases", "Lab", "Research", "About"]) await expect(nav.getByRole("link", { name: n, exact: true })).toBeVisible();
       expect(await noSideways(page), `${url} at ${w}`).toBe(true);
       if (w === 1440) await g(page, url === "/" ? "page-home" : `page${url.replace(/\//g, "-")}`, url, "loaded", `The ${url} page at 1440 px, loaded with the review case present.`);
     }

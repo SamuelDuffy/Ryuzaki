@@ -85,6 +85,9 @@ from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09,
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
+# isort: split
+from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 
@@ -199,6 +202,7 @@ def create_app(
     app.include_router(failures_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
+    app.include_router(lab_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(
         BodySizeLimitMiddleware,

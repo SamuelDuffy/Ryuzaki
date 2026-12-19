@@ -150,6 +150,15 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # Lab slice (lab.py): requests, processing runs, retention policy and its enforcement.
+        "lab_request_submitted",
+        "lab_request_updated",
+        "lab_request_transitioned",
+        "lab_run_started",
+        "lab_run_retried",
+        "lab_run_cancelled",
+        "retention_declared",
+        "retention_enforced",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

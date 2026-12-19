@@ -136,6 +136,14 @@ function proposalShown(p: NonNullable<CaseEvent["mapping_proposal"]>, approved: 
   return `A suggestion from ${by} was shown${same ? "" : ` and changed (it suggested ${suggested.map(([k, v]) => `${k} = ${v}`).join(", ")})`}`;
 }
 
+const words = (s: string) => s.replaceAll("_", " ");
+const role = (r: string | null | undefined) => words(r ?? "examiner");
+const RETENTION_OUTCOME: Record<string, string> = {
+  refused: "refused",
+  ack_required: "held for acknowledgement",
+  acknowledged: "went ahead after a warning was acknowledged",
+};
+
 /** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
 export function describeEvent(e: CaseEvent): string {
   switch (e.event) {
@@ -210,6 +218,23 @@ export function describeEvent(e: CaseEvent): string {
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "fragility_run_saved":
       return "Fragility run saved";
+    // Lab slice: ids, states, role labels and codes (the request's text stays with the request).
+    case "lab_request_submitted":
+      return `Examination request ${e.lab_request_id ?? ""} registered by the ${role(e.actor_role)} (${e.priority ?? "normal"} priority, ${plural(e.n_exhibits ?? 0, "exhibit")})`;
+    case "lab_request_updated":
+      return `Examination request ${e.lab_request_id ?? ""} changed by the ${role(e.actor_role)}: ${(e.changed ?? []).map(words).join(", ")}`;
+    case "lab_request_transitioned":
+      return `Examination request ${e.lab_request_id ?? ""} moved from ${words(e.from_state ?? "new")} to ${words(e.to_state ?? "")} by the ${role(e.actor_role)}${e.reason_code ? ` (${words(e.reason_code)})` : ""}`;
+    case "lab_run_started":
+      return `Processing run ${e.lab_run_id ?? ""} started for request ${e.lab_request_id ?? ""} (${plural(e.n_items ?? 0, "input")})`;
+    case "lab_run_retried":
+      return `Processing run ${e.lab_run_id ?? ""} retried (attempt ${e.attempt ?? 2}, ${plural(e.n_items ?? 0, "item")})`;
+    case "lab_run_cancelled":
+      return `Processing run ${e.lab_run_id ?? ""} cancelled`;
+    case "retention_declared":
+      return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
+    case "retention_enforced":
+      return `${e.retention_action === "share" ? "Sharing" : "Export"} ${RETENTION_OUTCOME[e.retention_outcome ?? ""] ?? "checked"} under retention policy revision ${e.policy_revision ?? 1}${e.retention_rule === "retention_period_ended" ? " (retention period ended)" : ""}`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

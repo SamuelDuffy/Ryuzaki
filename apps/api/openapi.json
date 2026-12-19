@@ -8797,6 +8797,1450 @@
         }
       }
     },
+    "/v1/cases/{case_id}/intake/batches": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Open an intake batch: one entry per file, then send each file's bytes",
+        "operationId": "open_intake_batch_v1_cases__case_id__intake_batches_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeBatchCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's intake batches, oldest first",
+        "operationId": "list_intake_batches_v1_cases__case_id__intake_batches_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One intake batch: every item's state (shows which files still need sending)",
+        "operationId": "get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Send one item's bytes (streamed; SHA-256 checked against the declared digest)",
+        "operationId": "upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Read an item again (with a mapping, a declaration, unread, or a new label)",
+        "operationId": "retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeRetryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cancel one item before it is committed (its staged bytes are removed)",
+        "operationId": "cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cancel the rest of a batch (committed exhibits stay; delete them as usual)",
+        "operationId": "cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Register an examination request (modelled apart from the evidence it names)",
+        "operationId": "create_lab_request_v1_cases__case_id__lab_requests_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's examination requests, oldest first",
+        "operationId": "list_lab_requests_v1_cases__case_id__lab_requests_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests/{request_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One examination request: state, runs, the case's retention policy, its trail",
+        "operationId": "get_lab_request_v1_cases__case_id__lab_requests__request_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Change a request's priority, due date or linked exhibits",
+        "operationId": "update_lab_request_v1_cases__case_id__lab_requests__request_id__patch",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRequestUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests/{request_id}/transitions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Move a request to its next state (accept, assign, start, return, close)",
+        "operationId": "transition_lab_request_v1_cases__case_id__lab_requests__request_id__transitions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabTransitionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Start a processing run over one intake batch (its declared items are the inputs)",
+        "operationId": "create_lab_run_v1_cases__case_id__lab_requests__request_id__runs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs/{run_id}/retry": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Retry a run's failed items (a new attempt in its retry history)",
+        "operationId": "retry_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__retry_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^P[1-9][0-9]{0,3}$",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/requests/{request_id}/runs/{run_id}/cancel": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cancel a run (its intake batch is cancelled; committed exhibits stay)",
+        "operationId": "cancel_lab_run_v1_cases__case_id__lab_requests__request_id__runs__run_id__cancel_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^R[1-9][0-9]{0,3}$",
+              "title": "Request Id"
+            }
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^P[1-9][0-9]{0,3}$",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabRunAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabRequestOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/retention": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's declared retention policy and what it does to export and sharing now",
+        "operationId": "get_retention_v1_cases__case_id__retention_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare the case's retention policy (a new revision; earlier ones are kept)",
+        "operationId": "declare_retention_v1_cases__case_id__retention_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetentionDeclare"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetentionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exports": {
       "post": {
         "tags": [
@@ -8814,6 +10258,18 @@
               "pattern": "^[0-9a-f]{32}$",
               "title": "Case Id"
             }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
           }
         ],
         "requestBody": {
@@ -8849,6 +10305,16 @@
           },
           "404": {
             "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -10410,596 +11876,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/intake/batches": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Open an intake batch: one entry per file, then send each file's bytes",
-        "operationId": "open_intake_batch_v1_cases__case_id__intake_batches_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IntakeBatchCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "payload_too_large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's intake batches, oldest first",
-        "operationId": "list_intake_batches_v1_cases__case_id__intake_batches_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchListResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "One intake batch: every item's state (shows which files still need sending)",
-        "operationId": "get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Batch Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
-      "put": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Send one item's bytes (streamed; SHA-256 checked against the declared digest)",
-        "operationId": "upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Batch Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^I[1-9][0-9]{0,2}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "payload_too_large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/octet-stream": {
-              "schema": {
-                "type": "string",
-                "format": "binary"
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Read an item again (with a mapping, a declaration, unread, or a new label)",
-        "operationId": "retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Batch Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^I[1-9][0-9]{0,2}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IntakeRetryRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Cancel one item before it is committed (its staged bytes are removed)",
-        "operationId": "cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Batch Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^I[1-9][0-9]{0,2}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Cancel the rest of a batch (committed exhibits stay; delete them as usual)",
-        "operationId": "cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "batch_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{16}$",
-              "title": "Batch Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IntakeBatchOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
       "post": {
         "tags": [
@@ -11619,6 +12495,18 @@
               "pattern": "^[0-9a-f]{32}$",
               "title": "Derivative Id"
             }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
           }
         ],
         "responses": {
@@ -12247,6 +13135,18 @@
               "pattern": "^[0-9a-f]{32}$",
               "title": "Case Id"
             }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
           }
         ],
         "requestBody": {
@@ -13646,6 +14546,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/queue": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Every examination request on this computer, in queue order, with counts",
+        "operationId": "lab_queue_v1_lab_queue_get",
+        "parameters": [
+          {
+            "name": "include_closed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also list closed requests.",
+              "default": false,
+              "title": "Include Closed"
+            },
+            "description": "Also list closed requests."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabQueueResponse"
                 }
               }
             }
@@ -17479,7 +18414,15 @@
               "acquisitions_deleted",
               "objections_reviewed",
               "objection_decided",
-              "fragility_run_saved"
+              "fragility_run_saved",
+              "lab_request_submitted",
+              "lab_request_updated",
+              "lab_request_transitioned",
+              "lab_run_started",
+              "lab_run_retried",
+              "lab_run_cancelled",
+              "retention_declared",
+              "retention_enforced"
             ],
             "title": "Event"
           },
@@ -18514,6 +19457,204 @@
               }
             ],
             "title": "N Not Current"
+          },
+          "lab_request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Request Id"
+          },
+          "lab_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Run Id"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "from_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From State"
+          },
+          "to_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To State"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "n_exhibits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Exhibits"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "policy_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Revision"
+          },
+          "retention_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Basis"
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until"
+          },
+          "export_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Rule"
+          },
+          "share_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Rule"
+          },
+          "retention_action": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Action"
+          },
+          "retention_outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Outcome"
+          },
+          "retention_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Rule"
           }
         },
         "additionalProperties": false,
@@ -25854,6 +26995,141 @@
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
       },
+      "ExaminationRequest": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "lab-request-v1",
+            "title": "Schema Version",
+            "default": "lab-request-v1"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^R[1-9][0-9]{0,3}$",
+            "title": "Request Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "requester": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Requester"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "exhibit_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Exhibit Ids",
+            "default": []
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "accepted",
+              "assigned",
+              "in_progress",
+              "returned",
+              "closed"
+            ],
+            "title": "State"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/StateChange"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "History"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessingRun"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Runs",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "case_id",
+          "requester",
+          "question",
+          "priority",
+          "state",
+          "revision",
+          "submitted_at",
+          "updated_at",
+          "history"
+        ],
+        "title": "ExaminationRequest"
+      },
       "ExcludeControl": {
         "properties": {
           "kind": {
@@ -30336,6 +31612,699 @@
           "count"
         ],
         "title": "KindCount"
+      },
+      "LabQueueResponse": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LabQueueRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_by_state": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "N By State"
+          },
+          "n_overdue": {
+            "type": "integer",
+            "title": "N Overdue"
+          },
+          "n_unassigned": {
+            "type": "integer",
+            "title": "N Unassigned",
+            "description": "Submitted or accepted requests with no assignee."
+          },
+          "throughput": {
+            "$ref": "#/components/schemas/LabThroughput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "as_of",
+          "rows",
+          "n_by_state",
+          "n_overdue",
+          "n_unassigned",
+          "throughput"
+        ],
+        "title": "LabQueueResponse"
+      },
+      "LabQueueRow": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "1 = first in the queue."
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "accepted",
+              "assigned",
+              "in_progress",
+              "returned",
+              "closed"
+            ],
+            "title": "State"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "days_until_due": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Until Due"
+          },
+          "requester": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requester",
+            "description": "None while the case is blinded."
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question",
+            "description": "None while the case is blinded."
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits"
+          },
+          "n_runs": {
+            "type": "integer",
+            "title": "N Runs"
+          },
+          "last_run_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_input",
+                  "running",
+                  "succeeded",
+                  "completed_with_errors",
+                  "cancelled",
+                  "abandoned"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Status"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "blinded": {
+            "type": "boolean",
+            "title": "Blinded",
+            "description": "The case is in an ER07 review session: request text is withheld here.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "case_id",
+          "case_name",
+          "request_id",
+          "state",
+          "priority",
+          "overdue",
+          "n_exhibits",
+          "n_runs",
+          "submitted_at",
+          "updated_at"
+        ],
+        "title": "LabQueueRow"
+      },
+      "LabRequestCreate": {
+        "properties": {
+          "requester": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Requester"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "exhibit_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Exhibit Ids"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "urgent",
+              "high",
+              "normal",
+              "low"
+            ],
+            "title": "Priority",
+            "default": "normal"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager"
+            ],
+            "title": "Actor Role",
+            "description": "Who registers it (a declared label, audited).",
+            "default": "requester"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "requester",
+          "question"
+        ],
+        "title": "LabRequestCreate"
+      },
+      "LabRequestListResponse": {
+        "properties": {
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/LabRequestOut"
+            },
+            "type": "array",
+            "title": "Requests"
+          }
+        },
+        "type": "object",
+        "required": [
+          "requests"
+        ],
+        "title": "LabRequestListResponse"
+      },
+      "LabRequestOut": {
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/ExaminationRequest"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "overdue": {
+            "type": "boolean",
+            "title": "Overdue"
+          },
+          "days_until_due": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Until Due",
+            "description": "Calendar days from today to the due date (negative = past)."
+          },
+          "missing_exhibits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Exhibits",
+            "description": "Linked exhibit labels the case no longer holds."
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessingRunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/RetentionOut"
+          },
+          "trail": {
+            "items": {
+              "$ref": "#/components/schemas/LabTrailEntry"
+            },
+            "type": "array",
+            "title": "Trail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request",
+          "case_name",
+          "overdue",
+          "runs",
+          "retention",
+          "trail"
+        ],
+        "title": "LabRequestOut"
+      },
+      "LabRequestUpdate": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision",
+            "description": "The revision edited (else 409)."
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "urgent",
+                  "high",
+                  "normal",
+                  "low"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "exhibit_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "pattern": "^E[1-9][0-9]{0,3}$"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exhibit Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "actor_role"
+        ],
+        "title": "LabRequestUpdate",
+        "description": "Change the priority, due date or linked exhibits. Omitted fields stay as they are."
+      },
+      "LabRunAction": {
+        "properties": {
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role",
+            "default": "examiner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LabRunAction"
+      },
+      "LabRunCreate": {
+        "properties": {
+          "intake_batch_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "title": "Intake Batch Id",
+            "description": "An RP02 intake batch of this case, every item declared with its SHA-256."
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role",
+            "default": "examiner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "intake_batch_id"
+        ],
+        "title": "LabRunCreate"
+      },
+      "LabThroughput": {
+        "properties": {
+          "n_runs": {
+            "type": "integer",
+            "title": "N Runs"
+          },
+          "runs_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Runs By Status"
+          },
+          "n_items_committed": {
+            "type": "integer",
+            "title": "N Items Committed"
+          },
+          "n_items_failed": {
+            "type": "integer",
+            "title": "N Items Failed"
+          },
+          "bytes_committed": {
+            "type": "integer",
+            "title": "Bytes Committed"
+          },
+          "n_retries": {
+            "type": "integer",
+            "title": "N Retries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_runs",
+          "runs_by_status",
+          "n_items_committed",
+          "n_items_failed",
+          "bytes_committed",
+          "n_retries"
+        ],
+        "title": "LabThroughput",
+        "description": "Counts over every run listed, read from their intake batches now."
+      },
+      "LabTrailEntry": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "entry_sha256": {
+            "type": "string",
+            "title": "Entry Sha256"
+          },
+          "actor_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Role"
+          },
+          "from_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From State"
+          },
+          "to_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To State"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "lab_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lab Run Id"
+          },
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "changed": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "time",
+          "event",
+          "entry_sha256"
+        ],
+        "title": "LabTrailEntry",
+        "description": "A request's audit trail entry: codes, roles and ids only."
+      },
+      "LabTransitionRequest": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision",
+            "description": "The revision acted on (else 409)."
+          },
+          "to_state": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "accepted",
+              "assigned",
+              "in_progress",
+              "returned",
+              "closed"
+            ],
+            "title": "To State"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "declined",
+                  "withdrawn",
+                  "duplicate_request"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Required to close."
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee",
+            "description": "Required to assign (or reassign); not sent otherwise."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "to_state",
+          "actor_role"
+        ],
+        "title": "LabTransitionRequest"
       },
       "LatencySkip": {
         "properties": {
@@ -35651,6 +37620,116 @@
         ],
         "title": "PreviewsResponse"
       },
+      "ProcessingRun": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^P[1-9][0-9]{0,3}$",
+            "title": "Run Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "intake",
+            "title": "Kind",
+            "default": "intake"
+          },
+          "intake_batch_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "title": "Intake Batch Id"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/RunInput"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Inputs"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "attempts": {
+            "items": {
+              "$ref": "#/components/schemas/RunAttempt"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Attempts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "intake_batch_id",
+          "inputs",
+          "created_at",
+          "actor_role",
+          "attempts"
+        ],
+        "title": "ProcessingRun"
+      },
+      "ProcessingRunOut": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/ProcessingRun"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_input",
+              "running",
+              "succeeded",
+              "completed_with_errors",
+              "cancelled",
+              "abandoned"
+            ],
+            "title": "Status"
+          },
+          "batch_state": {
+            "type": "string",
+            "title": "Batch State"
+          },
+          "last_change_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Change At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RunItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "throughput": {
+            "$ref": "#/components/schemas/RunThroughput"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run",
+          "status",
+          "batch_state",
+          "last_change_at",
+          "items",
+          "throughput"
+        ],
+        "title": "ProcessingRunOut"
+      },
       "ProfileRulesResponse": {
         "properties": {
           "model_profile": {
@@ -37259,6 +39338,273 @@
           "runs"
         ],
         "title": "ResearchRunsResponse"
+      },
+      "RetentionDeclare": {
+        "properties": {
+          "base_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Revision",
+            "description": "None for the first declaration, else the current revision."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "statutory",
+              "court_order",
+              "agency_policy",
+              "consent",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until"
+          },
+          "export_rule": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "warn",
+              "refuse"
+            ],
+            "title": "Export Rule"
+          },
+          "share_rule": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "warn",
+              "refuse"
+            ],
+            "title": "Share Rule"
+          },
+          "declared_by_role": {
+            "type": "string",
+            "enum": [
+              "lab_manager",
+              "custodian"
+            ],
+            "title": "Declared By Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basis",
+          "reference",
+          "export_rule",
+          "share_rule",
+          "declared_by_role"
+        ],
+        "title": "RetentionDeclare"
+      },
+      "RetentionOut": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetentionPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/RetentionPolicy"
+            },
+            "type": "array",
+            "title": "Revisions",
+            "description": "Every declaration, oldest first."
+          },
+          "export_outcome": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "ack_required",
+              "acknowledged",
+              "refused"
+            ],
+            "title": "Export Outcome"
+          },
+          "export_rule_code": {
+            "type": "string",
+            "enum": [
+              "no_policy",
+              "policy_allows",
+              "policy_warns",
+              "policy_refuses",
+              "retention_period_ended"
+            ],
+            "title": "Export Rule Code"
+          },
+          "share_outcome": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "ack_required",
+              "acknowledged",
+              "refused"
+            ],
+            "title": "Share Outcome"
+          },
+          "share_rule_code": {
+            "type": "string",
+            "enum": [
+              "no_policy",
+              "policy_allows",
+              "policy_warns",
+              "policy_refuses",
+              "retention_period_ended"
+            ],
+            "title": "Share Rule Code"
+          },
+          "case_delete_after": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Case Delete After"
+          },
+          "deletion_before_retention_end": {
+            "type": "boolean",
+            "title": "Deletion Before Retention End",
+            "description": "The case is set to be deleted before the declared retention period ends."
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "export_outcome",
+          "export_rule_code",
+          "share_outcome",
+          "share_rule_code",
+          "case_delete_after",
+          "deletion_before_retention_end"
+        ],
+        "title": "RetentionOut"
+      },
+      "RetentionPolicy": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "retention-policy-v1",
+            "title": "Schema Version",
+            "default": "retention-policy-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "statutory",
+              "court_order",
+              "agency_policy",
+              "consent",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reference",
+            "description": "The authority the policy rests on (a policy section, an order number)."
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until",
+            "description": "Last day of the retention period; None = not declared."
+          },
+          "export_rule": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "warn",
+              "refuse"
+            ],
+            "title": "Export Rule"
+          },
+          "share_rule": {
+            "type": "string",
+            "enum": [
+              "allow",
+              "warn",
+              "refuse"
+            ],
+            "title": "Share Rule"
+          },
+          "declared_by_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Declared By Role"
+          },
+          "declared_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Declared At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "revision",
+          "basis",
+          "reference",
+          "export_rule",
+          "share_rule",
+          "declared_by_role",
+          "declared_at"
+        ],
+        "title": "RetentionPolicy"
       },
       "ReuseConfig": {
         "properties": {
@@ -39531,6 +41877,234 @@
         ],
         "title": "RowHits",
         "description": "What matched in one row: its fields and match sources, and how many spans."
+      },
+      "RunAttempt": {
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Attempt"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "initial",
+              "retry"
+            ],
+            "title": "Trigger"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "item_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Item Ids",
+            "description": "The intake items this attempt processed."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempt",
+          "at",
+          "trigger",
+          "actor_role",
+          "item_ids"
+        ],
+        "title": "RunAttempt"
+      },
+      "RunInput": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^I[1-9][0-9]{0,2}$",
+            "title": "Item Id"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "size",
+          "sha256"
+        ],
+        "title": "RunInput",
+        "description": "One declared input of a run: an intake item, its declared size and SHA-256."
+      },
+      "RunItemOut": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending_upload",
+              "receiving",
+              "stored",
+              "probing",
+              "needs_mapping",
+              "needs_declaration",
+              "needs_label",
+              "ready",
+              "committing",
+              "committed",
+              "failed",
+              "duplicate",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_large",
+                  "digest_mismatch",
+                  "unreadable",
+                  "not_utf8",
+                  "invalid_json",
+                  "type_mismatch_refused",
+                  "label_unavailable",
+                  "case_full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The exhibit label, once committed."
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "failures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failures",
+            "description": "Every failure code this item has had, oldest first (from the audit trail)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "state"
+        ],
+        "title": "RunItemOut"
+      },
+      "RunThroughput": {
+        "properties": {
+          "n_inputs": {
+            "type": "integer",
+            "title": "N Inputs"
+          },
+          "n_committed": {
+            "type": "integer",
+            "title": "N Committed"
+          },
+          "n_failed": {
+            "type": "integer",
+            "title": "N Failed"
+          },
+          "n_duplicate": {
+            "type": "integer",
+            "title": "N Duplicate"
+          },
+          "n_cancelled": {
+            "type": "integer",
+            "title": "N Cancelled"
+          },
+          "n_in_progress": {
+            "type": "integer",
+            "title": "N In Progress"
+          },
+          "bytes_declared": {
+            "type": "integer",
+            "title": "Bytes Declared"
+          },
+          "bytes_committed": {
+            "type": "integer",
+            "title": "Bytes Committed"
+          },
+          "n_attempts": {
+            "type": "integer",
+            "title": "N Attempts"
+          },
+          "elapsed_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n_inputs",
+          "n_committed",
+          "n_failed",
+          "n_duplicate",
+          "n_cancelled",
+          "n_in_progress",
+          "bytes_declared",
+          "bytes_committed",
+          "n_attempts"
+        ],
+        "title": "RunThroughput",
+        "description": "Counts read from the intake batch now. `elapsed_seconds` is set only once the run has\nfinished (from its start to the batch's last change); None while it runs."
       },
       "SampleMessage": {
         "properties": {
@@ -41930,6 +44504,85 @@
           "second_half"
         ],
         "title": "StabilitySection"
+      },
+      "StateChange": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "from_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "submitted",
+                  "accepted",
+                  "assigned",
+                  "in_progress",
+                  "returned",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From State",
+            "description": "None for the submission itself."
+          },
+          "to_state": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "accepted",
+              "assigned",
+              "in_progress",
+              "returned",
+              "closed"
+            ],
+            "title": "To State"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "declined",
+                  "withdrawn",
+                  "duplicate_request"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Closing only."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "from_state",
+          "to_state",
+          "actor_role"
+        ],
+        "title": "StateChange",
+        "description": "One step of a request's state history (also in the audit trail)."
       },
       "StreamTiming": {
         "properties": {
