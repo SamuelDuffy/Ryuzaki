@@ -1,0 +1,307 @@
+{
+ "name": "Pilot line DM (synthetic)",
+ "type": "personal_chat",
+ "id": 4242,
+ "messages": [
+  {
+   "id": 7001,
+   "type": "message",
+   "date": "2026-03-09T08:52:00",
+   "from": "pilot-line",
+   "text": "Quick note about the berth and the anchorage paperwork for tomorrow (ref 778)."
+  },
+  {
+   "id": 7002,
+   "type": "message",
+   "date": "2026-03-09T09:03:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the dredger update to the gate crew shortly (ref 754).",
+   "reply_to_message_id": 7001
+  },
+  {
+   "id": 7003,
+   "type": "message",
+   "date": "2026-03-09T09:12:00",
+   "from": "pilot-line",
+   "text": "Quick note about the crane and the pilot paperwork for tomorrow (ref 303)."
+  },
+  {
+   "id": 7004,
+   "type": "message",
+   "date": "2026-03-09T09:19:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the tug update to the crane crew shortly (ref 904).",
+   "reply_to_message_id": 7003
+  },
+  {
+   "id": 7005,
+   "type": "message",
+   "date": "2026-03-10T08:53:00",
+   "from": "pilot-line",
+   "text": "Quick note about the tug and the buoy paperwork for tomorrow (ref 868)."
+  },
+  {
+   "id": 7006,
+   "type": "message",
+   "date": "2026-03-10T09:02:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the gate update to the berth crew shortly (ref 222).",
+   "reply_to_message_id": 7005
+  },
+  {
+   "id": 7007,
+   "type": "message",
+   "date": "2026-03-10T09:05:00",
+   "from": "pilot-line",
+   "text": "Heads up on the buoy, the berth team asked for another look (ref 634)."
+  },
+  {
+   "id": 7008,
+   "type": "message",
+   "date": "2026-03-10T09:14:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the tug as it is until the buoy is cleared (ref 250).",
+   "reply_to_message_id": 7007
+  },
+  {
+   "id": 7009,
+   "type": "message",
+   "date": "2026-03-11T08:14:00",
+   "from": "pilot-line",
+   "text": "Heads up on the tug, the gate team asked for another look (ref 899)."
+  },
+  {
+   "id": 7010,
+   "type": "message",
+   "date": "2026-03-11T08:17:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the crane numbers match what we have for the anchorage (ref 359).",
+   "reply_to_message_id": 7009
+  },
+  {
+   "id": 7011,
+   "type": "message",
+   "date": "2026-03-11T08:19:00",
+   "from": "pilot-line",
+   "text": "Pilot boat Marlow reports the channel buoy at mark four has slipped its mooring and is drifting toward the breakwater."
+  },
+  {
+   "id": 7012,
+   "type": "message",
+   "date": "2026-03-11T08:22:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the dredger numbers match what we have for the gate (ref 776).",
+   "reply_to_message_id": 7011
+  },
+  {
+   "id": 7013,
+   "type": "message",
+   "date": "2026-03-12T08:03:00",
+   "from": "pilot-line",
+   "text": "Checked the ferry again this morning and the tug looks fine (ref 464)."
+  },
+  {
+   "id": 7014,
+   "type": "message",
+   "date": "2026-03-12T08:04:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the ferry numbers match what we have for the tug (ref 370).",
+   "reply_to_message_id": 7013
+  },
+  {
+   "id": 7015,
+   "type": "message",
+   "date": "2026-03-12T08:07:00",
+   "from": "pilot-line",
+   "text": "Quick note about the berth and the ferry paperwork for tomorrow (ref 295)."
+  },
+  {
+   "id": 7016,
+   "type": "message",
+   "date": "2026-03-12T08:09:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the buoy update to the ferry crew shortly (ref 462).",
+   "reply_to_message_id": 7015
+  },
+  {
+   "id": 7017,
+   "type": "message",
+   "date": "2026-03-13T10:53:00",
+   "from": "pilot-line",
+   "text": "Quick note about the buoy and the berth paperwork for tomorrow (ref 931)."
+  },
+  {
+   "id": 7018,
+   "type": "message",
+   "date": "2026-03-13T10:56:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the dredger as it is until the berth is cleared (ref 424).",
+   "reply_to_message_id": 7017
+  },
+  {
+   "id": 7019,
+   "type": "message",
+   "date": "2026-03-13T11:04:00",
+   "from": "pilot-line",
+   "text": "Checked the buoy again this morning and the pilot looks fine (ref 944)."
+  },
+  {
+   "id": 7020,
+   "type": "message",
+   "date": "2026-03-13T11:06:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the buoy as it is until the tug is cleared (ref 275).",
+   "reply_to_message_id": 7019
+  },
+  {
+   "id": 7021,
+   "type": "message",
+   "date": "2026-03-16T10:58:00",
+   "from": "pilot-line",
+   "text": "Can someone confirm the pilot schedule before the berth crew arrives (ref 820)."
+  },
+  {
+   "id": 7022,
+   "type": "message",
+   "date": "2026-03-16T11:04:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the berth as it is until the crane is cleared (ref 622).",
+   "reply_to_message_id": 7021
+  },
+  {
+   "id": 7023,
+   "type": "message",
+   "date": "2026-03-16T11:10:00",
+   "from": "pilot-line",
+   "text": "Quick note about the dredger and the pilot paperwork for tomorrow (ref 388)."
+  },
+  {
+   "id": 7024,
+   "type": "message",
+   "date": "2026-03-16T11:15:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the buoy as it is until the dredger is cleared (ref 134).",
+   "reply_to_message_id": 7023
+  },
+  {
+   "id": 7025,
+   "type": "message",
+   "date": "2026-03-17T08:33:00",
+   "from": "pilot-line",
+   "text": "Checked the ferry again this morning and the berth looks fine (ref 429)."
+  },
+  {
+   "id": 7026,
+   "type": "message",
+   "date": "2026-03-17T08:39:00",
+   "from": "harbour-desk",
+   "text": "Noted, will recheck the anchorage after the berth handover (ref 510).",
+   "reply_to_message_id": 7025
+  },
+  {
+   "id": 7027,
+   "type": "message",
+   "date": "2026-03-17T08:47:00",
+   "from": "pilot-line",
+   "text": "Heads up on the pilot, the tug team asked for another look (ref 292)."
+  },
+  {
+   "id": 7028,
+   "type": "message",
+   "date": "2026-03-17T08:48:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the dredger numbers match what we have for the tide (ref 405).",
+   "reply_to_message_id": 7027
+  },
+  {
+   "id": 7029,
+   "type": "message",
+   "date": "2026-03-18T08:16:00",
+   "from": "pilot-line",
+   "text": "Logging the buoy readings now, the pilot figures are slightly off (ref 891)."
+  },
+  {
+   "id": 7030,
+   "type": "message",
+   "date": "2026-03-18T08:25:00",
+   "from": "harbour-desk",
+   "text": "Agreed, leave the tide as it is until the dredger is cleared (ref 553).",
+   "reply_to_message_id": 7029
+  },
+  {
+   "id": 7031,
+   "type": "message",
+   "date": "2026-03-18T08:27:00",
+   "from": "pilot-line",
+   "text": "Logging the tug readings now, the crane figures are slightly off (ref 481)."
+  },
+  {
+   "id": 7032,
+   "type": "message",
+   "date": "2026-03-18T08:31:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the buoy numbers match what we have for the pilot (ref 280).",
+   "reply_to_message_id": 7031
+  },
+  {
+   "id": 7033,
+   "type": "message",
+   "date": "2026-03-19T08:30:00",
+   "from": "pilot-line",
+   "text": "Logging the ferry readings now, the tide figures are slightly off (ref 153)."
+  },
+  {
+   "id": 7034,
+   "type": "message",
+   "date": "2026-03-19T08:31:00",
+   "from": "harbour-desk",
+   "text": "Thanks, the anchorage numbers match what we have for the dredger (ref 308).",
+   "reply_to_message_id": 7033
+  },
+  {
+   "id": 7035,
+   "type": "message",
+   "date": "2026-03-19T08:36:00",
+   "from": "pilot-line",
+   "text": "Checked the tug again this morning and the ferry looks fine (ref 730)."
+  },
+  {
+   "id": 7036,
+   "type": "message",
+   "date": "2026-03-19T08:38:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the ferry update to the tug crew shortly (ref 984).",
+   "reply_to_message_id": 7035
+  },
+  {
+   "id": 7037,
+   "type": "message",
+   "date": "2026-03-20T08:34:00",
+   "from": "pilot-line",
+   "text": "Still waiting on the gate report, the anchorage side has not replied (ref 288)."
+  },
+  {
+   "id": 7038,
+   "type": "message",
+   "date": "2026-03-20T08:36:00",
+   "from": "harbour-desk",
+   "text": "Understood, I will pass the buoy update to the ferry crew shortly (ref 768).",
+   "reply_to_message_id": 7037
+  },
+  {
+   "id": 7039,
+   "type": "message",
+   "date": "2026-03-20T08:45:00",
+   "from": "pilot-line",
+   "text": "Logging the pilot readings now, the berth figures are slightly off (ref 150)."
+  },
+  {
+   "id": 7040,
+   "type": "message",
+   "date": "2026-03-20T08:54:00",
+   "from": "harbour-desk",
+   "text": "Noted, will recheck the dredger after the berth handover (ref 144).",
+   "reply_to_message_id": 7039
+  }
+ ]
+}
