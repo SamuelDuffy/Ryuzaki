@@ -1,8 +1,8 @@
 """R1 ELUB / exact Cllr_min checks on synthetic numbers only."""
 
 import numpy as np
-from textstyle_core.calibration import cllr
-from textstyle_eval.r1_elub import cllr_min_exact, elub, eps_floor_bounds
+from ryuzaki_core.calibration import cllr
+from ryuzaki_eval.r1_elub import cllr_min_exact, elub, eps_floor_bounds
 
 
 def test_elub_bounded_by_sample_size() -> None:

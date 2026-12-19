@@ -8,7 +8,7 @@ a new set is needed.
 
     uv run python scripts/a8e_build_set.py                                          # regenerate
     uv run python scripts/a8_eval.py --set agent/eval/a8e_heldout.jsonl --dry-run   # validate
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 \
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765 \
       uv run python scripts/a8_eval.py --set agent/eval/a8e_heldout.jsonl         # score
     uv run pytest tests/a8/test_a8e_set.py                                          # set checks
 
@@ -170,7 +170,7 @@ What I read:
 - Directory listings of `agent/eval/`, `scripts/` and `tests/a8/`. These showed only file names.
 
 What I did not open, grep or read:
-- `apps/api/textstyle_api/agent_tools.py`, `agent/server.py`, and any agent prompt.
+- `apps/api/ryuzaki_api/agent_tools.py`, `agent/server.py`, and any agent prompt.
 - `agent/eval/*.jsonl` and `agent/*.jsonl`.
 - `scripts/a8_build_set.py`, `a8b_build_set.py`, `a8c_build_set.py` and `a8d_build_set.py`.
 - `docs/notes/A8.md`, `docs/notes/A8d.md`, `agent/eval/A8D_SET.md` and `docs/notes/agent-*.md`.

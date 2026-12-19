@@ -8,7 +8,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from textstyle_api.settings import Settings
+from ryuzaki_api.settings import Settings
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
 

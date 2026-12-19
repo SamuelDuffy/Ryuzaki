@@ -16,13 +16,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.manifest import manifest_sha256
-from textstyle_api.replay import ReplayEnv, verify_manifest, verify_paths
-from textstyle_api.scoring import MockScorer, ModelProfile, default_profiles
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_api.settings import Settings, default_code_version
-from textstyle_core.quality import QualityConfig
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.manifest import manifest_sha256
+from ryuzaki_api.replay import ReplayEnv, verify_manifest, verify_paths
+from ryuzaki_api.scoring import MockScorer, ModelProfile, default_profiles
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_api.settings import Settings, default_code_version
+from ryuzaki_core.quality import QualityConfig
 
 from .conftest import FakeClock, make_chat
 from .test_scoring_wiring import _bundle, _forum, _StubScorer
@@ -49,9 +49,9 @@ BUILD_COMMIT = "0" * 39 + "1"  # a synthetic commit id: the build every test run
 
 @pytest.fixture(autouse=True)
 def _pinned_build(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Runs record a pinned build, as a deployment with TEXTSTYLE_BUILD_COMMIT does (without it
+    """Runs record a pinned build, as a deployment with RYUZAKI_BUILD_COMMIT does (without it
     a replay is `build_unpinned`: test_unpinned_build_is_incomplete)."""
-    monkeypatch.setenv("TEXTSTYLE_BUILD_COMMIT", BUILD_COMMIT)
+    monkeypatch.setenv("RYUZAKI_BUILD_COMMIT", BUILD_COMMIT)
 
 
 def _profile(
@@ -225,7 +225,7 @@ def test_mismatch_on_another_platform_is_incomplete(
 ) -> None:
     """Owner decision 2026-12-13: floating point may differ across OS/CPU, so a mismatching
     replay on another platform is incomplete (repeat it there), not evidence of tampering."""
-    from textstyle_api import replay
+    from ryuzaki_api import replay
 
     monkeypatch.setattr(replay, "_this_platform", lambda: "OtherOS othercpu")
     res = ref.verify(env=ref.env(profiles=ref.profiles | {"real": _profile(value=0.2)}))
@@ -561,7 +561,7 @@ def test_verify_route_runs_off_the_event_loop(ref: Ref, monkeypatch: pytest.Monk
     """Verification and the replay's scoring run in a worker thread, not on the event loop."""
     import asyncio
 
-    import textstyle_api.replay as replay_mod
+    import ryuzaki_api.replay as replay_mod
 
     seen: list[bool] = []
     real = replay_mod.verify_manifest
@@ -587,10 +587,10 @@ def test_unpinned_build_is_incomplete(
     clock: FakeClock,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Without TEXTSTYLE_BUILD_COMMIT the build id is the API version, which any checkout
+    """Without RYUZAKI_BUILD_COMMIT the build id is the API version, which any checkout
     reports: the replay is not attempted and the result is never `verified`, even for the
     code-defined mock whose identity rests on the build."""
-    monkeypatch.delenv("TEXTSTYLE_BUILD_COMMIT")
+    monkeypatch.delenv("RYUZAKI_BUILD_COMMIT")
     audit_path = tmp_path / "audit.jsonl"
     c = make_client(settings=Settings(cases_dir=tmp_path / "s"), audit=AuditLog(clock, audit_path))
     chat = make_chat({"Alpha Synth": 30, "Beta Synth": 30})

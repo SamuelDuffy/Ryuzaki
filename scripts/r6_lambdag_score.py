@@ -43,19 +43,19 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.fusion_run import _author_half
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.fusion_run import _author_half
+from ryuzaki_eval.runner.run import _build_dataset
 
 POPULATIONS: dict[str, dict[str, Any]] = {
     "asf": {
-        "dataset_config": "packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml",
+        "dataset_config": "packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml",
         "val_run": "artifacts/runs/w6_asf_val-6e34fec6-6a18eaf7",
         "known_sizes": (10, 25),
     },
     "ubuntu": {
-        "dataset_config": "packages/eval/textstyle_eval/datasets/configs/ubuntu_irc_big.yaml",
+        "dataset_config": "packages/eval/ryuzaki_eval/datasets/configs/ubuntu_irc_big.yaml",
         "val_run": "artifacts/runs/w5_ubuntu_big_val-ce3e9099-f54d1e29",
         "known_sizes": (10, 25),
     },

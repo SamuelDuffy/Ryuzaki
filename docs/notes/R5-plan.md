@@ -52,7 +52,7 @@ as "explained part + unexplained residual".
   - ROC-AUC;
   - TPR at FPR <= 1% (exploratory).
 - Uncertainty: author-grouped (vertex) bootstrap, 1000 resamples, seed 0. We use
-  textstyle_eval.metrics.paired_bootstrap for (s - LUAR) and (s - s_I).
+  ryuzaki_eval.metrics.paired_bootstrap for (s - LUAR) and (s - s_I).
 - Explained share, on val primary pairs:
   - IntConf (the paper's formula);
   - var(s_I)/var(s) and corr(s_I, s)^2;

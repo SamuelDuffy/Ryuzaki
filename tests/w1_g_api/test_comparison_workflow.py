@@ -33,14 +33,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.audit import AuditLog
-from textstyle_api.manifest import manifest_sha256
-from textstyle_api.replay import ReplayEnv, verify_manifest
-from textstyle_api.report_format import material_facts
-from textstyle_api.scoring import MockScorer, ModelProfile, default_profiles
-from textstyle_api.settings import Settings, default_code_version, utc_now
-from textstyle_api.transport import ReportResponse
+from ryuzaki_api.app import create_app
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.manifest import manifest_sha256
+from ryuzaki_api.replay import ReplayEnv, verify_manifest
+from ryuzaki_api.report_format import material_facts
+from ryuzaki_api.scoring import MockScorer, ModelProfile, default_profiles
+from ryuzaki_api.settings import Settings, default_code_version, utc_now
+from ryuzaki_api.transport import ReportResponse
 
 from .conftest import FakeClock
 from .test_audit_report import _FactParser
@@ -56,11 +56,11 @@ BUILD_COMMIT = "0" * 39 + "2"  # a synthetic commit id: the build these runs are
 
 @pytest.fixture(scope="module", autouse=True)
 def _pinned_build() -> Iterator[None]:
-    """Runs record a pinned build, as a deployment with TEXTSTYLE_BUILD_COMMIT does; without it
+    """Runs record a pinned build, as a deployment with RYUZAKI_BUILD_COMMIT does; without it
     every replay ends `build_unpinned` (tests/w1_g_api/test_manifest.py). Module scope, so the
     module-scoped smoke flow is built under it too."""
     with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("TEXTSTYLE_BUILD_COMMIT", BUILD_COMMIT)
+        mp.setenv("RYUZAKI_BUILD_COMMIT", BUILD_COMMIT)
         yield
 
 

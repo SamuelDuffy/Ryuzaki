@@ -29,9 +29,9 @@ SERVE = """
 import sys
 from pathlib import Path
 import uvicorn
-from textstyle_api.app import create_app
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings, utc_now
+from ryuzaki_api.app import create_app
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings, utc_now
 d = Path(sys.argv[2])
 s = Settings(cases_dir=d / "cases")
 app = create_app(settings=s, audit=AuditLog(utc_now, d / "audit.jsonl"))
@@ -55,7 +55,7 @@ class Api:
     def start(self) -> httpx.Client:
         self.proc = subprocess.Popen(
             [sys.executable, "-c", SERVE, str(self.port), str(self.dir)],
-            env={**os.environ, "TEXTSTYLE_AUDIT_LOG": ""},
+            env={**os.environ, "RYUZAKI_AUDIT_LOG": ""},
         )
         c = httpx.Client(base_url=f"http://127.0.0.1:{self.port}", timeout=30)
         for _ in range(200):

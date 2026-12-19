@@ -27,7 +27,7 @@ not read.
 | sms | w3a_reddit_train-833970de-728df6a3 | w3a_nus_val-cb82e57b-e8c5ee64 | w3a_nus_luar_q5_slicemax_auth-c4c80bad | 5 |
 | email_technical | w6_asf_train-0e65b5ee-6a18eaf7 | w6_asf_val-6e34fec6-6a18eaf7 | w6_asf_luar_q5_slicemax_auth-423c2dd4 | 10 |
 
-Each route is refit with `textstyle_eval.fusion_run.fit_policy` (the profile's own code path,
+Each route is refit with `ryuzaki_eval.fusion_run.fit_policy` (the profile's own code path,
 same kwargs as `scripts/build_profile.py`) and its thresholds are checked against the reference
 run. `fit_policy` already splits the val authors into two author-disjoint halves: the
 calibration half (fits the Platt calibrator and thresholds) and the evaluation half (never

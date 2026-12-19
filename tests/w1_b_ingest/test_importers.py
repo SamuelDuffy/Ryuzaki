@@ -6,8 +6,8 @@ import json
 from pathlib import Path
 
 import pytest
-from textstyle_core.ingest import ParseError
-from textstyle_core.ingest.importers import (
+from ryuzaki_core.ingest import ParseError
+from ryuzaki_core.ingest.importers import (
     clean_sender_bodies,
     detect_format,
     detect_format_from,

@@ -7,17 +7,17 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from textstyle_core.schemas import DatasetAdapter, DatasetManifest
-from textstyle_eval.datasets import AuditConfig
-from textstyle_eval.datasets.build import build, make_adapter
-from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
-from textstyle_eval.datasets.style_embedding_data import StyleEmbeddingDataAdapter
-from textstyle_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
+from ryuzaki_core.schemas import DatasetAdapter, DatasetManifest
+from ryuzaki_eval.datasets import AuditConfig
+from ryuzaki_eval.datasets.build import build, make_adapter
+from ryuzaki_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
+from ryuzaki_eval.datasets.style_embedding_data import StyleEmbeddingDataAdapter
+from ryuzaki_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
 
 REPO = Path(__file__).parents[2]
 FIXTURE = REPO / "tests" / "fixtures" / "synthetic_only" / "messages.jsonl"
 SAMPLES = Path(__file__).parent / "samples"
-SYNTH_CONFIG = REPO / "packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml"
+SYNTH_CONFIG = REPO / "packages/eval/ryuzaki_eval/datasets/configs/synthetic_fixture.yaml"
 BUILD_CFG = {"pairs": {"messages_per_side": [3]}}
 
 
@@ -163,7 +163,7 @@ def test_synthetic_manifest_build_is_reproducible(tmp_path: Path) -> None:
 def test_convokit_date_range_filters_while_streaming(convokit_root: Callable[..., Path]) -> None:
     from datetime import UTC, datetime
 
-    from textstyle_eval.datasets.build import _utc, make_adapter
+    from ryuzaki_eval.datasets.build import _utc, make_adapter
 
     root = convokit_root()
     # synthA timestamps start 2017-07-14T02:40Z; synthB/C start a day or more later.

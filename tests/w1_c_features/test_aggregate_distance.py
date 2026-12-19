@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from textstyle_core.features import (
+from ryuzaki_core.features import (
     MAX_STANDARDIZED_DIFF,
     RobustFeatureScaler,
     ScalerNotFittedError,
@@ -17,7 +17,7 @@ from textstyle_core.features import (
     missing_names,
     stat_names,
 )
-from textstyle_core.schemas import AuthorSlot, Corpus, Message, Scorer, Split
+from ryuzaki_core.schemas import AuthorSlot, Corpus, Message, Scorer, Split
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
 

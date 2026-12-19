@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.agent_describe import BANNED, FileFacts, check_sentence, clean_sentence
-from textstyle_api.agent_mapping import check_reason, propose, read_proposal, reason_problem
-from textstyle_api.agent_tools import parse
-from textstyle_api.app import create_app
-from textstyle_api.field_mapping import FileStructureResponse, file_structure
+from ryuzaki_api.agent_describe import BANNED, FileFacts, check_sentence, clean_sentence
+from ryuzaki_api.agent_mapping import check_reason, propose, read_proposal, reason_problem
+from ryuzaki_api.agent_tools import parse
+from ryuzaki_api.app import create_app
+from ryuzaki_api.field_mapping import FileStructureResponse, file_structure
 
 ROOT = Path(__file__).resolve().parents[2]
 

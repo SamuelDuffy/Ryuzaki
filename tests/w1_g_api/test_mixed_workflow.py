@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.settings import Settings
+from ryuzaki_api.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
 MIXED = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_mixed"

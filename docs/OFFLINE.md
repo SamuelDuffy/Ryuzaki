@@ -18,7 +18,7 @@ only, so other machines on the network can't reach them.
 ## Run
 ```bash
 PROFILE=./data/models/profile-luar-bac18e3a.pkl \
-TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+RYUZAKI_BUILD_COMMIT=$(git rev-parse HEAD) \
   docker compose up --build
 ```
 - Web UI: http://localhost:3000/ (the case workspace). The classic one-pair flow is at `/compare`

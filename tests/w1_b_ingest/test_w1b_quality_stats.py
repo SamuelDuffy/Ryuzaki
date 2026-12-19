@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from textstyle_core.ingest import PARSER_VERSION
-from textstyle_core.quality import assess_quality
-from textstyle_core.schemas import Message
-from textstyle_core.windows import TOKENIZER_NAME
+from ryuzaki_core.ingest import PARSER_VERSION
+from ryuzaki_core.quality import assess_quality
+from ryuzaki_core.schemas import Message
+from ryuzaki_core.windows import TOKENIZER_NAME
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 

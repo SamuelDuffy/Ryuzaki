@@ -1,4 +1,4 @@
-"""Fit and validate the register/genre gate (textstyle_core.quality.register).
+"""Fit and validate the register/genre gate (ryuzaki_core.quality.register).
 
     uv run python scripts/register_gate.py [--out artifacts/analyses]
 
@@ -35,12 +35,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.quality.register import REGISTER_GATE_VERSION, RegisterGate
-from textstyle_core.schemas import Message
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.quality.register import REGISTER_GATE_VERSION, RegisterGate
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.runner.run import _build_dataset
 
-CFG = "packages/eval/textstyle_eval/datasets/configs/"
+CFG = "packages/eval/ryuzaki_eval/datasets/configs/"
 SOURCES: list[tuple[str, str, Callable[[Message], str | None], bool]] = [
     # (name, config, register-of-message, has_train_split)
     ("reddit", CFG + "convokit_subreddit.yaml", lambda m: "forum", True),

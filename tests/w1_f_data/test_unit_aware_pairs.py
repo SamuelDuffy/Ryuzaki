@@ -4,11 +4,11 @@ addresses), and datasets without units sample exactly as before. Synthetic IDs o
 from __future__ import annotations
 
 import pytest
-from textstyle_core.schemas import Message
-from textstyle_eval.pairs import PairSamplerConfig, sample_pairs
-from textstyle_eval.pairs.sampler import check_pairs_within_splits
-from textstyle_eval.splits import LeakageError, SplitManifest, apply_split, assign_authors
-from textstyle_eval.splits.splitter import _manifest_hash
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.pairs import PairSamplerConfig, sample_pairs
+from ryuzaki_eval.pairs.sampler import check_pairs_within_splits
+from ryuzaki_eval.splits import LeakageError, SplitManifest, apply_split, assign_authors
+from ryuzaki_eval.splits.splitter import _manifest_hash
 
 CFG = PairSamplerConfig(messages_per_side=(3,), negatives_per_author=3)
 

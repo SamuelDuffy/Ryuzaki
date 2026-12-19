@@ -3,7 +3,7 @@
     uv run python scripts/bt04_oracle.py [--trials 200]
     # -> artifacts/runs/bt04_oracle-<config digest>/metrics.json
 
-Every scenario is a known pinhole camera (textstyle_core.photogrammetry_sim) viewing a
+Every scenario is a known pinhole camera (ryuzaki_core.photogrammetry_sim) viewing a
 1000 x 800 mm plane. Each trial simulates the examiner: clicks with 1 px placement noise on the
 integer grid, control coordinates with 0.5 mm noise, seeded per trial. Check lengths are held
 out of every fit. The gate is predeclared here (GATE) before any run:
@@ -31,10 +31,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.photogrammetry import PHOTOGRAMMETRY_REVISION, measure_plane, method
-from textstyle_core.photogrammetry_sim import Camera, clicks, on_plane
-from textstyle_core.schemas.artifacts import ArtifactRef, ImageLocator
-from textstyle_core.schemas.photogrammetry import (
+from ryuzaki_core.photogrammetry import PHOTOGRAMMETRY_REVISION, measure_plane, method
+from ryuzaki_core.photogrammetry_sim import Camera, clicks, on_plane
+from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator
+from ryuzaki_core.schemas.photogrammetry import (
     LensDistortionDeclaration,
     PlaneMeasureDeclaration,
     PlaneMeasurePayload,

@@ -35,13 +35,13 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.io import write_checksums, write_json
-from textstyle_eval.pairs import PairSamplerConfig, sample_pairs
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, _score_pairs
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.pairs import PairSamplerConfig, sample_pairs
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, _score_pairs
 
-DATASET_CONFIG = "packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml"
+DATASET_CONFIG = "packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml"
 W6_SPLIT_HASH = "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
 HALF_SALT = "i4-email-fusion-v1"
 SAMPLER_SEED = 4004

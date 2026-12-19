@@ -9,18 +9,18 @@ import json
 from pathlib import Path
 from typing import Any
 
-from textstyle_core.ingest import PARSER_VERSION, ParseResult, group_by_speaker
-from textstyle_core.ingest.importers import import_discord, import_telegram, import_whatsapp
-from textstyle_core.ingest.parsers import identity_basis
-from textstyle_core.ingest.projection import (
+from ryuzaki_core.ingest import PARSER_VERSION, ParseResult, group_by_speaker
+from ryuzaki_core.ingest.importers import import_discord, import_telegram, import_whatsapp
+from ryuzaki_core.ingest.parsers import identity_basis
+from ryuzaki_core.ingest.projection import (
     PROJECTION_REVISION,
     account_ref,
     event_identity_basis,
     parse_revision,
     project_events,
 )
-from textstyle_core.schemas.evidence import digest_id
-from textstyle_core.windows import TOKENIZER_NAME
+from ryuzaki_core.schemas.evidence import digest_id
+from ryuzaki_core.windows import TOKENIZER_NAME
 
 CASE = "c" * 32
 REV = "d" * 32
@@ -197,7 +197,7 @@ def test_committed_fixtures_keep_identical_speaker_groupings(monkeypatch: Any) -
     """Every committed Telegram/Discord fixture without a same-name collision keeps exactly the
     speakers and groupings of the display-name-only parse before the fix; the one fixture
     built with a collision (RP06) is split."""
-    from textstyle_core.ingest import importers
+    from ryuzaki_core.ingest import importers
 
     seen = 0
     for path in sorted(FIXTURES.rglob("*.json")):

@@ -1,12 +1,12 @@
 # Offline Ryuzaki: API + web UI on this machine only (docs/OFFLINE.md).
-#   PROFILE=./data/models/profile-luar-bac18e3a.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+#   PROFILE=./data/models/profile-luar-bac18e3a.pkl RYUZAKI_BUILD_COMMIT=$(git rev-parse HEAD) \
 #     docker compose up --build
 services:
   api:
     build: {context: ., dockerfile: docker/api.Dockerfile}
     ports: ["127.0.0.1:8000:8000"]          # not reachable from other machines
     environment:
-      TEXTSTYLE_BUILD_COMMIT: ${TEXTSTYLE_BUILD_COMMIT:-unknown}
+      RYUZAKI_BUILD_COMMIT: ${RYUZAKI_BUILD_COMMIT:-unknown}
     volumes:
       - type: bind                           # host path, relative to this file or absolute
         source: ${PROFILE:?set PROFILE to a built profile .pkl}

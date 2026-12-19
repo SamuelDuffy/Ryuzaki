@@ -14,7 +14,7 @@ email); a bi-Gaussian equal-variance model is close to Platt.
 
 ## Methods (each fit on calibration authors only)
 Input score s = the deployed fused score (fusion fitted on TRAIN pairs via the frozen recipe,
-`textstyle_eval.fusion_run.fit_policy` with `build_profile.POLICY_KW`, comparator E2 + size terms).
+`ryuzaki_eval.fusion_run.fit_policy` with `build_profile.POLICY_KW`, comparator E2 + size terms).
 - (a) Platt: `ScoreCalibrator("platt")` on s (the deployed calibrator).
 - (b) Isotonic/PAV: `ScoreCalibrator("isotonic")` on s (current eps clip).
 - (c) Normalisation approximation. The paper's Square-Root / Hapax corrections rescale a

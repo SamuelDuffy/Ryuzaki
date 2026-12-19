@@ -33,7 +33,7 @@ with base rate, Brier, ECE, coverage/abstention, p50/p95 latency.
 ## Engineering conventions
 - Python 3.11, uv, ruff, mypy (strict on packages/core), pytest.
 - Frontend: Next.js + TypeScript. Backend: FastAPI + Pydantic v2.
-- Shared contracts live ONLY in packages/core/textstyle_core/schemas/.
+- Shared contracts live ONLY in packages/core/ryuzaki_core/schemas/.
   Do not redefine them elsewhere; if a contract must change, stop and report
   it instead of editing it inside a parallel task.
 - Pin every model by Hugging Face revision hash. Read any trust_remote_code

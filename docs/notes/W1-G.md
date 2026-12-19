@@ -1,7 +1,7 @@
 # W1-G — API service against mocks
 
 ## Built
-FastAPI app in `apps/api/textstyle_api` (`create_app()` factory; `uv run uvicorn textstyle_api.main:app`).
+FastAPI app in `apps/api/ryuzaki_api` (`create_app()` factory; `uv run uvicorn ryuzaki_api.main:app`).
 
 | Method | Path | Success | Errors | Notes |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@ Not built: `POST /v1/uploads/presign` (AWS, later) and `POST /v1/comparisons/{id
   return the same 404 body.
 - **Request IDs**: a well-formed `X-Request-ID` (`[A-Za-z0-9._-]{1,64}`) is echoed; otherwise
   one is minted. It appears on every response and in every error body and access-log line.
-- **Sessions**: an opaque server-issued `textstyle_session` cookie (HttpOnly, SameSite=Lax).
+- **Sessions**: an opaque server-issued `ryuzaki_session` cookie (HttpOnly, SameSite=Lax).
   `SessionStore` is in memory, with a sliding session TTL and a fixed job TTL (both 1h).
   It takes an injected clock. Jobs die with their session.
 - **Sizes**: 2 MiB per file (413). The request body cap is 2 files + 64 KiB. It is checked
@@ -37,19 +37,19 @@ Not built: `POST /v1/uploads/presign` (AWS, later) and `POST /v1/comparisons/{id
   `insufficient_input` (provisional gate: under 10 messages or 50 tokens on either side)
   or `no_validated_decision_policy` (no profile has a validation-derived threshold yet).
 - **Log redaction**: a filter installed through the log record factory, so it applies to every
-  record before any handler sees it. For `textstyle_api.*` loggers, str args become
+  record before any handler sees it. For `ryuzaki_api.*` loggers, str args become
   `[redacted]` unless wrapped in `SafeStr` (ids, route templates). For all loggers, exception
   messages are dropped and only the type and frames are kept. The test posts synthetic text
   with a unique marker (in message text, speaker names, filename, form fields and a scorer
   exception) and captures all loggers at DEBUG. It asserts the marker appears nowhere in
   the captured logs.
 - **OpenAPI**: `apps/api/openapi.json` is committed. Regenerate it with
-  `uv run python -m textstyle_api.openapi_export`. A test fails if it is stale. FastAPI's
+  `uv run python -m ryuzaki_api.openapi_export`. A test fails if it is stale. FastAPI's
   default `HTTPValidationError` 422 is stripped from the spec because validation errors
   are sent as 400 `ErrorResponse`.
 
 ## TEMPORARY: parser
-`textstyle_api/parsing.py` (`TemporaryChatParser`, version `api-temp-parser-0`) is a stand-in
+`ryuzaki_api/parsing.py` (`TemporaryChatParser`, version `api-temp-parser-0`) is a stand-in
 until W1-B lands. It reads only single-line `[YYYY-MM-DD HH:MM:SS] Speaker: text` TXT and the
 `[{speaker, content, timestamp?}]` JSON. It doesn't handle system/bot/media/quote exclusion,
 multiline TXT messages, other timestamp formats or language detection. Swap it via the
@@ -57,7 +57,7 @@ one-method `ChatParser` protocol (`create_app(parser=...)`).
 
 ## Decisions
 - Response models reuse core `ComparisonReport`/`QualityReport`/`ComponentScore`. API-only
-  envelopes (status, preview, models, demo, error) live in `textstyle_api/transport.py`.
+  envelopes (status, preview, models, demo, error) live in `ryuzaki_api/transport.py`.
 - Comparison inputs are multipart files (paste can be sent as a Blob), since presigned
   uploads don't exist yet. Raw uploads are not kept; only the report is stored.
 - Speaker-not-found errors don't echo the requested name.
@@ -79,7 +79,7 @@ one-method `ChatParser` protocol (`create_app(parser=...)`).
 Supersedes the "TEMPORARY: parser" section and the placeholder quality-gate limit above.
 
 - **Parser**: `TemporaryChatParser`, the `ChatParser` protocol and `create_app(parser=...)` are
-  gone. `textstyle_api/parsing.py` is now a thin adapter over core: `.txt` -> `txt_chat`,
+  gone. `ryuzaki_api/parsing.py` is now a thin adapter over core: `.txt` -> `txt_chat`,
   `.json` -> `json_chat` (`ingest.parse`, `ParseConfig.max_bytes` = the API file limit).
   `txt_single` is not exposed because the current request shapes have no field to name its
   speaker. Reported parser version: `textstyle-core-ingest-1+regex-v1` (`PARSER_VERSION`;

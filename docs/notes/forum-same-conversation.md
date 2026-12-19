@@ -12,7 +12,7 @@ The pooled different-author rates passed.
 No model, threshold, calibration or profile value changed.
 
 ## What was built
-- **`apps/api/textstyle_api/conversations.py`** works from parse metadata only, never from text.
+- **`apps/api/ryuzaki_api/conversations.py`** works from parse metadata only, never from text.
   - `side_conversations` / `account_conversations` read every usable message of a side
     (core `classify`), across its own account and any pooled accounts. A message's key is
     *(exhibit SHA-256, native conversation id)*.

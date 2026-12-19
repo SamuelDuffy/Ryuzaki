@@ -6,8 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.nus_sms import XML_NAME, NusSmsAdapter, parse_time
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.datasets.nus_sms import XML_NAME, NusSmsAdapter, parse_time
 
 
 def _msg(mid: str, src: str, dst: str, text: str, time: str) -> str:
@@ -67,8 +67,8 @@ def test_nus_is_gated(tmp_path: Path) -> None:
 
 
 def test_short_exact_duplicates_kept_when_configured() -> None:
-    from textstyle_core.schemas import Message
-    from textstyle_eval.datasets.audit import AuditConfig, audit_messages, find_near_duplicate_pairs
+    from ryuzaki_core.schemas import Message
+    from ryuzaki_eval.datasets.audit import AuditConfig, audit_messages, find_near_duplicate_pairs
 
     def m(i: int, author: str, text: str) -> Message:
         return Message(message_id=f"m{i:02d}", author_id=author, platform="sms", text=text)
@@ -94,8 +94,8 @@ def test_short_exact_duplicates_kept_when_configured() -> None:
 
 
 def test_short_texts_exempt_from_near_dup_as_well() -> None:
-    from textstyle_core.schemas import Message
-    from textstyle_eval.datasets.audit import AuditConfig, audit_messages
+    from ryuzaki_core.schemas import Message
+    from ryuzaki_eval.datasets.audit import AuditConfig, audit_messages
 
     msgs = [
         Message(message_id=f"m{i}", author_id=a, platform="sms", text="see you at home")

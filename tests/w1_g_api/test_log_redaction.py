@@ -10,9 +10,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.log_redaction import REDACTED, RedactionFilter, SafeStr
-from textstyle_api.scoring import ModelProfile
-from textstyle_core.schemas import ComponentScore, Corpus
+from ryuzaki_api.log_redaction import REDACTED, RedactionFilter, SafeStr
+from ryuzaki_api.scoring import ModelProfile
+from ryuzaki_core.schemas import ComponentScore, Corpus
 
 MARKER = f"zqxmarker{uuid.uuid4().hex}"
 
@@ -93,7 +93,7 @@ def test_no_message_text_in_logs(
     assert r.status_code == 500 and MARKER not in r.text
 
     # The app did log (so the check below is meaningful) ...
-    assert any(rec.name.startswith("textstyle_api") for rec in caplog.records)
+    assert any(rec.name.startswith("ryuzaki_api") for rec in caplog.records)
     # ... and nothing it or any library logged contains the marker.
     assert MARKER not in _all_log_output(caplog)
 
@@ -101,7 +101,7 @@ def test_no_message_text_in_logs(
 def test_filter_redacts_app_string_args_and_exception_messages() -> None:
     f = RedactionFilter()
     rec = logging.LogRecord(
-        "textstyle_api.x",
+        "ryuzaki_api.x",
         logging.INFO,
         __file__,
         1,

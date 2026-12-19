@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
-from textstyle_core.encoders import (
+from ryuzaki_core.encoders import (
     MockEncoder,
     Pooling,
     cosine,
@@ -15,8 +15,8 @@ from textstyle_core.encoders import (
     median_pool,
     pool,
 )
-from textstyle_core.schemas import Corpus, Encoder, Message, Scorer, Window
-from textstyle_core.scoring import EmbeddingCosineScorer
+from ryuzaki_core.schemas import Corpus, Encoder, Message, Scorer, Window
+from ryuzaki_core.scoring import EmbeddingCosineScorer
 
 from .w1d_helpers import fixed_windows, make_corpus
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from textstyle_core.fixtures import generate_messages, make_personas, write_fixtures
+from ryuzaki_core.fixtures import generate_messages, make_personas, write_fixtures
 
 COMMITTED = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
 
@@ -29,7 +29,7 @@ def test_committed_fixtures_match_generator(tmp_path: Path) -> None:
     # generator's own files must match it byte for byte.
     committed = {k: v for k, v in _tree(COMMITTED).items() if k in generated}
     assert generated.keys() <= _tree(COMMITTED).keys()
-    assert generated == committed, "regenerate with: uv run python -m textstyle_core.fixtures"
+    assert generated == committed, "regenerate with: uv run python -m ryuzaki_core.fixtures"
 
 
 def test_different_seed_differs() -> None:

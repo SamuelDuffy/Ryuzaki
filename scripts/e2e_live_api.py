@@ -3,12 +3,12 @@
     uv run --frozen --offline python scripts/e2e_live_api.py --port 3511 \
         --origin http://127.0.0.1:3501 --dir /tmp/ryuzaki-e2e-api-3511
 
-Serves the product API (textstyle_api.create_app, the real routes) with the T06 fixture smoke
+Serves the product API (ryuzaki_api.create_app, the real routes) with the T06 fixture smoke
 profile (scripts/demo_offline.py: fitted at start-up, about 15 s, from generated synthetic
 personas only), and nothing else. Cases and the audit trail live in `--dir`, emptied at start
 (the test reads the audit trail there to verify a manifest offline). It runs inside the demo's
-offline guard: TEXTSTYLE_* variables are cleared (no profile bundle, no local agent) except
-TEXTSTYLE_BUILD_COMMIT, set to this checkout's commit so the manifest replay checks a pinned
+offline guard: RYUZAKI_* variables are cleared (no profile bundle, no local agent) except
+RYUZAKI_BUILD_COMMIT, set to this checkout's commit so the manifest replay checks a pinned
 build, the model hub is offline, and outgoing connections raise. No private data, model
 download or network is used. Not for real casework.
 """
@@ -23,10 +23,10 @@ from pathlib import Path
 from types import ModuleType
 
 import uvicorn
-from textstyle_api.app import create_app
-from textstyle_api.audit import AuditLog
-from textstyle_api.scoring import ModelProfile, default_profiles
-from textstyle_api.settings import Settings, utc_now
+from ryuzaki_api.app import create_app
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.scoring import ModelProfile, default_profiles
+from ryuzaki_api.settings import Settings, utc_now
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".t10-live-api"

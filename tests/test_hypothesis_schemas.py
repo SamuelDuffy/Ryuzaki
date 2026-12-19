@@ -1,4 +1,4 @@
-"""ER04 contract: the discipline-neutral hypothesis matrix (textstyle_core.schemas.hypotheses).
+"""ER04 contract: the discipline-neutral hypothesis matrix (ryuzaki_core.schemas.hypotheses).
 
 Synthetic only. The refs here are made up and never resolved: the contract checks shape and
 internal consistency; resolving refs against a case is the API's job.
@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.schemas.hypotheses import HypothesisMatrix
+from ryuzaki_core.schemas.hypotheses import HypothesisMatrix
 
 CASE = "a" * 32
 

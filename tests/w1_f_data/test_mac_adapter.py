@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 import pytest
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter, clean_text
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.datasets.million_authors import MillionAuthorsAdapter, clean_text
 
 
 def _shard(root: Path, name: str = "s1.jsonl.bz2") -> Path:

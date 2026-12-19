@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
-from textstyle_core.ingest import artifact_readers as ar
-from textstyle_core.schemas import MessageRef, SnapshotSource
-from textstyle_core.schemas.artifacts import (
+from ryuzaki_core.ingest import artifact_readers as ar
+from ryuzaki_core.schemas import MessageRef, SnapshotSource
+from ryuzaki_core.schemas.artifacts import (
     ArtifactRef,
     AudioRangeLocator,
     CaseManifest,
@@ -26,7 +26,7 @@ from textstyle_core.schemas.artifacts import (
     VideoFrameLocator,
     WholeLocator,
 )
-from textstyle_core.schemas.clocks import DeviceLogDeclaration, DeviceRecordRef
+from ryuzaki_core.schemas.clocks import DeviceLogDeclaration, DeviceRecordRef
 
 MIXED = (
     Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "synthetic_only" / "harbour_mixed"
@@ -159,7 +159,7 @@ def test_manifest_requires_counts_only_when_readable_and_sources_in_order() -> N
     )
     with pytest.raises(ValidationError):
         ManifestExhibit(**{**x.model_dump(), "n_artifacts": 1})
-    from textstyle_core.schemas import CaseSnapshot
+    from ryuzaki_core.schemas import CaseSnapshot
 
     snap = CaseSnapshot.build(CASE, [src])
     assert CaseManifest(case_id=CASE, snapshot=snap, exhibits=(x,)).exhibits == (x,)

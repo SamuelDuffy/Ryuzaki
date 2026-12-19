@@ -11,7 +11,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from textstyle_api.conversations import (
+from ryuzaki_api.conversations import (
     FORUM_RECHECK_ANALYSES,
     WHOLE_EXHIBIT,
     ConversationFacts,
@@ -19,8 +19,8 @@ from textstyle_api.conversations import (
     facts_for,
     forum_evidence,
 )
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_core.ingest import ParseResult, RawMessage
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_core.ingest import ParseResult, RawMessage
 
 from .test_i1_conditions import T0, _msgs, _pipe
 from .test_scoring_wiring import _forum, _irc
@@ -206,7 +206,7 @@ def test_non_forum_route_is_unaffected() -> None:
 
 
 def test_direct_comparison_reads_conversations_from_the_exhibits(make_client: Any) -> None:
-    from textstyle_api.scoring import MockScorer, ModelProfile
+    from ryuzaki_api.scoring import MockScorer, ModelProfile
 
     real = ModelProfile(
         "real", "test-profile", False, "synthetic", MockScorer(), pipeline=_pipe(value=0.95)

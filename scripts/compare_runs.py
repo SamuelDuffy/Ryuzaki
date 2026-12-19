@@ -10,7 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
-from textstyle_eval.artifacts.compare import verify_comparison, write_comparison
+from ryuzaki_eval.artifacts.compare import verify_comparison, write_comparison
 
 
 def main() -> int:

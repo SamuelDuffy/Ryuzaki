@@ -25,14 +25,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas import MetricRecord
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap
-from textstyle_eval.metrics._pairs import make_record
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.schemas import MetricRecord
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap
+from ryuzaki_eval.metrics._pairs import make_record
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.runner.run import _build_dataset
 
-C = "packages/eval/textstyle_eval/datasets/configs/"
+C = "packages/eval/ryuzaki_eval/datasets/configs/"
 CFG = {
     "forum": C + "convokit_subreddit_q.yaml",
     "irc": C + "ubuntu_irc.yaml",

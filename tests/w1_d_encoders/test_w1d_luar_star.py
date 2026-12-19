@@ -12,9 +12,9 @@ import sys
 
 import numpy as np
 import pytest
-from textstyle_core.encoders import LuarEncoder, StarEncoder
-from textstyle_core.encoders.luar import plan_episode_batches
-from textstyle_core.schemas import Encoder, Message, Window
+from ryuzaki_core.encoders import LuarEncoder, StarEncoder
+from ryuzaki_core.encoders.luar import plan_episode_batches
+from ryuzaki_core.schemas import Encoder, Message, Window
 
 from .w1d_helpers import fixed_windows, make_corpus
 
@@ -30,7 +30,7 @@ def _w(i: int, n: int) -> Window:
 
 def test_importing_adapters_does_not_import_torch() -> None:
     code = (
-        "import sys, textstyle_core.encoders, textstyle_core.scoring;"
+        "import sys, ryuzaki_core.encoders, ryuzaki_core.scoring;"
         "sys.exit(1 if 'torch' in sys.modules or 'transformers' in sys.modules else 0)"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
@@ -90,7 +90,7 @@ def test_star_real_model_shape_dtype_determinism(by_author: dict[str, list[Messa
 
 
 def test_split_episode_balanced_and_capped() -> None:
-    from textstyle_core.encoders.luar import MAX_DOCS_PER_EPISODE, split_episode
+    from ryuzaki_core.encoders.luar import MAX_DOCS_PER_EPISODE, split_episode
 
     assert split_episode(0) == []
     assert split_episode(1) == [(0, 1)]
@@ -109,7 +109,7 @@ def test_split_episode_balanced_and_capped() -> None:
 @pytest.mark.slow
 def test_luar_long_window_equals_mean_of_sub_episodes(by_author: dict[str, list[Message]]) -> None:
     """A 40-message window is encoded as the mean of its 3 normalised sub-episode embeddings."""
-    from textstyle_core.encoders.luar import split_episode
+    from ryuzaki_core.encoders.luar import split_episode
 
     msgs = by_author["p07"][:40]
     msgmap = {m.message_id: m for m in msgs}

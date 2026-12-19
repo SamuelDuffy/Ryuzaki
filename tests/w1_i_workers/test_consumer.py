@@ -8,8 +8,8 @@ import threading
 import time
 from typing import Any, cast
 
-from textstyle_workers.consumer import SqsConsumer, decode_message, encode_message
-from textstyle_workers.processor import Action, DeliveryContext, Disposition
+from ryuzaki_workers.consumer import SqsConsumer, decode_message, encode_message
+from ryuzaki_workers.processor import Action, DeliveryContext, Disposition
 
 
 class FakeSqs:

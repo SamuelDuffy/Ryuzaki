@@ -40,8 +40,8 @@ Keyboard only, focus order, names and roles, live regions, contrast, 390 px, red
 
 ## Changed files
 
-- `apps/api/textstyle_api/cases.py`: `_fresh`; a 409 on a label taken meanwhile; the `notes_conflict` check; the tag control set.
-- `apps/api/textstyle_api/transport.py`: `CaseUpdateRequest.notes_base_revision`. This is API-local; no packages/core contract changed. `openapi.json` and `schema.d.ts` are regenerated.
+- `apps/api/ryuzaki_api/cases.py`: `_fresh`; a 409 on a label taken meanwhile; the `notes_conflict` check; the tag control set.
+- `apps/api/ryuzaki_api/transport.py`: `CaseUpdateRequest.notes_base_revision`. This is API-local; no packages/core contract changed. `openapi.json` and `schema.d.ts` are regenerated.
 - `apps/web/components/workspace/CaseBar.tsx`: `notesBase`, `loadNotes`, `discardNotes`, the base revision sent on save.
 - `apps/web/components/workspace/CaseNotes.tsx`: focus return.
 - `FileTags.tsx` / `.module.css`, `lib/tags.ts`: "Your tags", `aria-invalid`, the field border, unsafe characters.

@@ -6,7 +6,7 @@ deliberately out: no item here depends on a PAN benchmark. Rules in CLAUDE.md ap
 In particular, no metric is written anywhere until a run under `artifacts/runs/` produces it.
 
 Where things stand: LUAR scores, a validation-calibrated log10 likelihood ratio with a named
-population (`textstyle_core/calibration`), Cllr and per-condition error rates (`case_validation.py`),
+population (`ryuzaki_core/calibration`), Cllr and per-condition error rates (`case_validation.py`),
 a verbal-strength scale on the report, abstention, an audit trail. The scoring model has no failing
 gate. The A8 gate that fails (197/257) is the case-preparation agent's, not the verifier's.
 

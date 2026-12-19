@@ -20,11 +20,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.ingest import artifact_readers as ar
-from textstyle_core.ingest.image_metadata import read_image_metadata
-from textstyle_core.ingest.location_records import LocationReading, read_location_csv
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest import artifact_readers as ar
+from ryuzaki_core.ingest.image_metadata import read_image_metadata
+from ryuzaki_core.ingest.location_records import LocationReading, read_location_csv
 
 from .conftest import FakeClock
 
@@ -338,7 +338,7 @@ def test_viewing_is_recorded_and_no_value_is_logged(
 def test_audit_failure_returns_no_points(
     cc: TestClient, case_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from textstyle_api.cases import CaseStore
+    from ryuzaki_api.cases import CaseStore
 
     def boom(*a: Any, **k: Any) -> None:
         raise OSError("disk full")

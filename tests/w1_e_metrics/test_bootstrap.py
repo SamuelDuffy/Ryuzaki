@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from textstyle_eval.metrics import (
+from ryuzaki_eval.metrics import (
     MinCounts,
     PairSet,
     author_grouped_bootstrap,

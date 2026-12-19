@@ -19,9 +19,9 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from textstyle_core.calibration import cllr_min
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.metrics import author_grouped_bootstrap, paired_bootstrap, roc_auc, tpr_at_fpr
+from ryuzaki_core.calibration import cllr_min
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.metrics import author_grouped_bootstrap, paired_bootstrap, roc_auc, tpr_at_fpr
 
 N_RES = 1000
 SEED = 0

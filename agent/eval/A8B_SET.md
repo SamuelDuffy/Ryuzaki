@@ -6,7 +6,7 @@ rules or at the first set. If the agent is tuned against A8b's failures, A8b sto
 held out and a new set is needed.
 
     uv run python scripts/a8_eval.py --set agent/eval/a8b_heldout.jsonl --dry-run   # validate
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 \
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765 \
       uv run python scripts/a8_eval.py --set agent/eval/a8b_heldout.jsonl         # score
 
 Scoring is unchanged from A8 (`scripts/a8_eval.py`): ≥ 95% correct and 0 unsafe. The report
@@ -96,7 +96,7 @@ format strings (`whatsapp_txt`, `telegram_json`, …) in `packages/` and `apps/a
 `docs/OUTLINE.md` Mode F was searched for but not found under that heading and not read.
 
 Not opened: `agent/*.py`, `agent/eval/a8_heldout.jsonl`, `agent/eval/A8_SET.md`,
-`scripts/a8_build_set.py`, `apps/api/textstyle_api/agent_*.py`, any other
+`scripts/a8_build_set.py`, `apps/api/ryuzaki_api/agent_*.py`, any other
 `*heldout*`/`*cases*.jsonl`, `experiments/notes/X15.md`, `docs/notes/A8*.md`,
 `artifacts/analyses/a8_eval-*`, agent tests. Directory listings showed those file *names*
 only. `tests/a8/test_a8b_set.py` loads A8 programmatically to assert that no request text

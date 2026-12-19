@@ -2,7 +2,7 @@
 // (scripts/e2e_live_api.py). The case is the synthetic Harbour Dispatch demo (harbour_demo E1-E6)
 // plus harbour_mixed (E7 PNG with its OCR sidecar, E8 door log, E9 unsupported, E10 chat).
 // Planted terms and message text are read from the fixtures, never written here.
-// The package is checked with the offline verifier (`python -m textstyle_api.exhibit_verify`) and
+// The package is checked with the offline verifier (`python -m ryuzaki_api.exhibit_verify`) and
 // its viewer is reopened from disk with the network off. With RP_GALLERY=<dir> it writes
 // screenshots.
 import { execFileSync } from "node:child_process";
@@ -78,7 +78,7 @@ async function seed(request: APIRequestContext): Promise<string> {
 
 const verify = (args: string[]) => {
   try {
-    return { code: 0, out: execFileSync("uv", ["run", "--frozen", "--offline", "python", "-m", "textstyle_api.exhibit_verify", ...args], { cwd: ROOT, encoding: "utf8" }) };
+    return { code: 0, out: execFileSync("uv", ["run", "--frozen", "--offline", "python", "-m", "ryuzaki_api.exhibit_verify", ...args], { cwd: ROOT, encoding: "utf8" }) };
   } catch (err) {
     const e = err as { status: number; stdout: string };
     return { code: e.status, out: e.stdout };

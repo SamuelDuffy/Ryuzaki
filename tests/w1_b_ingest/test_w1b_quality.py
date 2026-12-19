@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from textstyle_core.ingest import (
+from ryuzaki_core.ingest import (
     PreparedCorpus,
     SpeakerSelectionError,
     View,
@@ -21,15 +21,15 @@ from textstyle_core.ingest import (
     prepare_corpus,
     select_speaker,
 )
-from textstyle_core.quality import (
+from ryuzaki_core.quality import (
     WARNING_TEXT,
     QualityConfig,
     assess_quality,
     corpus_stats,
     detect_language,
 )
-from textstyle_core.schemas import Message
-from textstyle_core.windows import WindowConfig
+from ryuzaki_core.schemas import Message
+from ryuzaki_core.windows import WindowConfig
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
 

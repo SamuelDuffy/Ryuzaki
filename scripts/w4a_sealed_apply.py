@@ -5,7 +5,7 @@
 
 Uses exactly the deployed code path: the profile's fitted LR mapping
 (FittedPolicy.log10_lr), its thresholds and minimum sizes, and the case-validation table
-builder (textstyle_eval.case_validation). Nothing is fitted here. On a SEALED_TEST run this is
+builder (ryuzaki_eval.case_validation). Nothing is fitted here. On a SEALED_TEST run this is
 the final, one-time estimate; any change to the profile afterwards makes it stale.
 
 Reported (gated pairs, >= the profile's minimum questioned messages):
@@ -29,11 +29,11 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from textstyle_api.scoring_wiring import choose_route
-from textstyle_core.calibration import cllr
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.case_validation import condition_tables
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
+from ryuzaki_api.scoring_wiring import choose_route
+from ryuzaki_core.calibration import cllr
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.case_validation import condition_tables
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
 
 HARDEST = {
     "forum": "negative_same_topic",

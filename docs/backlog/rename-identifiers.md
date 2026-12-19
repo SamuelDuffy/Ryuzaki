@@ -1,6 +1,8 @@
 # Rename internal identifiers textstyle → ryuzaki (deferred)
 
-Status: TO DO when safe. Owner asked 2026-11-29. The display name is already Ryuzaki.
+Status: DONE 2026-12 by scripts/rename_to_ryuzaki.py (docs/notes/rename-to-ryuzaki.md). That note
+records where it departs from this plan: `PARSER_VERSION` is kept, and alias packages keep the
+old pickles loading. The text below describes the state before the rename.
 
 ## Still named textstyle
 - Python packages and distributions: `textstyle_core`, `textstyle_eval`, `textstyle_api`,

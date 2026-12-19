@@ -2357,7 +2357,7 @@ Rules:
 ======================================================================
 
 19.1. Proposed public repository
-  textstyle/
+  ryuzaki/
     README.md
     LICENSE
     SECURITY.md
@@ -2370,28 +2370,28 @@ Rules:
     Makefile
     apps/
       api/
-        src/textstyle_api/main.py
-        src/textstyle_api/routes/
-        src/textstyle_api/schemas/
-        src/textstyle_api/auth/
+        src/ryuzaki_api/main.py
+        src/ryuzaki_api/routes/
+        src/ryuzaki_api/schemas/
+        src/ryuzaki_api/auth/
       web/
         app/
         components/
         lib/
     packages/
       core/
-        textstyle_core/ingest/
-        textstyle_core/normalize/
-        textstyle_core/features/
-        textstyle_core/encoders/
-        textstyle_core/scoring/
-        textstyle_core/calibration/
-        textstyle_core/reporting/
-        textstyle_core/security/
+        ryuzaki_core/ingest/
+        ryuzaki_core/normalize/
+        ryuzaki_core/features/
+        ryuzaki_core/encoders/
+        ryuzaki_core/scoring/
+        ryuzaki_core/calibration/
+        ryuzaki_core/reporting/
+        ryuzaki_core/security/
       workers/
-        textstyle_workers/consumer.py
-        textstyle_workers/jobs.py
-        textstyle_workers/retries.py
+        ryuzaki_workers/consumer.py
+        ryuzaki_workers/jobs.py
+        ryuzaki_workers/retries.py
     experiments/
       configs/
       scripts/

@@ -1,4 +1,4 @@
-"""I4: build the grammar view's reference model (apps/api/textstyle_api/lambdag_view.py).
+"""I4: build the grammar view's reference model (apps/api/ryuzaki_api/lambdag_view.py).
 
 TRAIN-split ASF authors only, at most 50 messages each (seed 13): the same pool as the R6/I4
 LambdaG scorer. Masked with the API's own POSNoise and sentence-split with its own
@@ -20,14 +20,14 @@ import pickle
 from pathlib import Path
 
 import numpy as np
-from textstyle_api.lambdag_view import PosNoise, sentences, write_reference
-from textstyle_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_api.lambdag_view import PosNoise, sentences, write_reference
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
 
 PATTERN_FILE = "posnoise/pattern_list/POSNoise_PatternList_En_v2.1.txt"
 PATTERN_SHA256 = "fcdc7babf5ad8c3ac4f8942cd6b63829f1a57afb17a84b75874021ef11293934"
 REF_PER_AUTHOR = 50
 REF_SEED = 13
-DATASET_CONFIG = "packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml"
+DATASET_CONFIG = "packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml"
 POPULATION = "ASF technical mailing lists, train-split authors (<= 50 messages each)"
 
 

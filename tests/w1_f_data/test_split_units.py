@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from textstyle_core.schemas import Split
-from textstyle_eval.splits.splitter import LeakageError, SplitManifest, assign_authors
+from ryuzaki_core.schemas import Split
+from ryuzaki_eval.splits.splitter import LeakageError, SplitManifest, assign_authors
 
 FR: dict[Split, float] = {"train": 0.34, "val": 0.33, "test": 0.33}
 

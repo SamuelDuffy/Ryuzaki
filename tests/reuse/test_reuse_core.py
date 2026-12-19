@@ -15,10 +15,10 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
-from textstyle_core.reuse import ReuseParams, find_reuse, text_view, utf16_offset
-from textstyle_core.reuse.align import full_window, levenshtein, local_align
-from textstyle_core.reuse.text import normalize_token
-from textstyle_eval import reuse_bench as rb
+from ryuzaki_core.reuse import ReuseParams, find_reuse, text_view, utf16_offset
+from ryuzaki_core.reuse.align import full_window, levenshtein, local_align
+from ryuzaki_core.reuse.text import normalize_token
+from ryuzaki_eval import reuse_bench as rb
 
 ROOT = Path(__file__).resolve().parents[2]
 DISPATCH = (

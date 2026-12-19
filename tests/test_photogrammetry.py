@@ -1,7 +1,7 @@
 """BT04 single-plane measurement (experimental): fit, uncertainty and abstention.
 
 Synthetic only: every image point comes from a known pinhole camera
-(textstyle_core.photogrammetry_sim); the truth stays in the test. The oracle gate itself runs
+(ryuzaki_core.photogrammetry_sim); the truth stays in the test. The oracle gate itself runs
 in scripts/bt04_oracle.py (fast slice here, full run marked slow).
 """
 
@@ -18,16 +18,16 @@ from typing import Any
 import numpy as np
 import pytest
 from pydantic import ValidationError
-from textstyle_core.photogrammetry import (
+from ryuzaki_core.photogrammetry import (
     MeasureError,
     convex_hull,
     fit_homography,
     in_hull,
     measure_plane,
 )
-from textstyle_core.photogrammetry_sim import Camera, on_plane, png_1bit, render_checkerboard
-from textstyle_core.schemas.artifacts import ArtifactRef, ImageLocator
-from textstyle_core.schemas.photogrammetry import PlaneMeasureDeclaration
+from ryuzaki_core.photogrammetry_sim import Camera, on_plane, png_1bit, render_checkerboard
+from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator
+from ryuzaki_core.schemas.photogrammetry import PlaneMeasureDeclaration
 
 ROOT = Path(__file__).resolve().parents[1]
 REF = ArtifactRef(

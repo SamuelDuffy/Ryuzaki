@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.agent_review import PlanReviewRequest, apply_phrasing, review
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
+from ryuzaki_api.agent_review import PlanReviewRequest, apply_phrasing, review
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 

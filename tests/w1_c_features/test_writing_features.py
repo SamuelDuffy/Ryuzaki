@@ -10,14 +10,14 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.features.registry import FEATURES
-from textstyle_core.schemas.evidence import MessageRef, Timestamp
-from textstyle_core.schemas.writing_features import (
+from ryuzaki_core.features.registry import FEATURES
+from ryuzaki_core.schemas.evidence import MessageRef, Timestamp
+from ryuzaki_core.schemas.writing_features import (
     FeatureRow,
     WritingFeaturesPayload,
     WritingPolicy,
 )
-from textstyle_core.writing_features import (
+from ryuzaki_core.writing_features import (
     ENABLED,
     ENABLED_NAMES,
     Observation,

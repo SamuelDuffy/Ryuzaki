@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_core.reference_corpus import CorpusError, check_rights, load_corpus
-from textstyle_core.schemas.reference_corpus import Independence
+from ryuzaki_api.app import create_app
+from ryuzaki_core.reference_corpus import CorpusError, check_rights, load_corpus
+from ryuzaki_core.schemas.reference_corpus import Independence
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "failure_corpus"
 SHORT = ["message_length:short", "topic_control:same_topic"]

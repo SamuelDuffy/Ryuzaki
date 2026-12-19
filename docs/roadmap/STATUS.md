@@ -69,7 +69,7 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | Work | PR |
 | --- | --- |
 | Full-site Playwright review: 16 fixes, owner-delegated visual decisions, Export-selected, one location-time rule | #68 |
-| Rename internal "textstyle" identifiers to "ryuzaki" (re-runnable script, compat shims, artifacts untouched) | rename lane |
+| Rename internal "ryuzaki" identifiers to "ryuzaki" (re-runnable script, compat shims, artifacts untouched) | rename lane |
 
 ## Remaining roadmap
 - Research-gated (Codex first): 06 multiple authors, 07 multimodal, 10 cross-platform, BT03 audio, BT06 footwear, ER08 accommodation.

@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import evidence_quality as eq
-from textstyle_api.audit import AuditLog, sha256_hex
-from textstyle_api.parsing import parse_upload
-from textstyle_api.settings import Settings
-from textstyle_api.transport import EvidenceQuality, FieldMapping
+from ryuzaki_api import evidence_quality as eq
+from ryuzaki_api.audit import AuditLog, sha256_hex
+from ryuzaki_api.parsing import parse_upload
+from ryuzaki_api.settings import Settings
+from ryuzaki_api.transport import EvidenceQuality, FieldMapping
 
 from .conftest import FakeClock
 
@@ -407,7 +407,7 @@ def test_spec_pins_the_checks_and_confirmation_records_the_review(
 def test_spec_made_before_t07_keeps_its_hash_and_still_runs(ec: TestClient) -> None:
     """A kept spec without evidence checks still matches its own hash (the empty field is left
     out of it), and its run records the live checks as not reviewed."""
-    from textstyle_api import specs
+    from ryuzaki_api import specs
 
     cid = _spec_case(ec, _txt("Lou Synth", OTHER, day=3))
     spec = _pin(ec, cid)["spec"]

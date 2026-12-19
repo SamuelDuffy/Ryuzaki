@@ -6,7 +6,7 @@
 A minimal MP4 box writer builds files whose presentation is known by construction: no codec
 data (each "frame" is a short labelled byte string under an `avc1` sample entry without
 `avcC`), so nothing can be decoded and nothing needs to be. The writer here shares no code with
-the reader (`textstyle_core.ingest.mp4_timing`).
+the reader (`ryuzaki_core.ingest.mp4_timing`).
 
 `expected.json` is the oracle. Every expected presentation time, display order, gap, status,
 reason and frame correspondence in it is written by hand below (derived on paper from the

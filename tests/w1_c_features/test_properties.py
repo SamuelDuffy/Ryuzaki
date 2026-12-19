@@ -6,14 +6,14 @@ import math
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from textstyle_core.features import (
+from ryuzaki_core.features import (
     StylometricDistance,
     aggregate_texts,
     extract_message,
     missing_names,
     stat_names,
 )
-from textstyle_core.schemas import AuthorSlot, Corpus, Message, Split
+from ryuzaki_core.schemas import AuthorSlot, Corpus, Message, Split
 
 # Characters that stress the tokenizer, emoji clusters, emoticons and punctuation.
 _TRICKY = [

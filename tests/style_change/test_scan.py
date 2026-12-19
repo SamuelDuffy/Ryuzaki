@@ -13,13 +13,13 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from textstyle_core.schemas.style_change import (
+from ryuzaki_core.schemas.style_change import (
     StyleChangeConfig,
     StyleChangeNull,
     StyleChangeNullStratum,
     StyleChangePayload,
 )
-from textstyle_core.style_change import config_sha256, scan
+from ryuzaki_core.style_change import config_sha256, scan
 
 from .streams import REV, SHA, STEP, T0, event, profiles, selection, shift_texts, stream
 

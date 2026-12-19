@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from textstyle_core.export_parsers import compare, dom_parser, stream_parser
-from textstyle_core.export_parsers.model import Parsed, Read
-from textstyle_core.schemas.parser_compare import PARSER_AGREEMENT_NOTICE, FieldView
+from ryuzaki_core.export_parsers import compare, dom_parser, stream_parser
+from ryuzaki_core.export_parsers.model import Parsed, Read
+from ryuzaki_core.schemas.parser_compare import PARSER_AGREEMENT_NOTICE, FieldView
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "sms_backup"
 EXP: dict[str, Any] = json.loads((FIX / "expected.json").read_text(encoding="utf-8"))

@@ -41,15 +41,15 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.quality.report import assess_quality
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import sha256_file, write_json
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, hash_author
+from ryuzaki_core.quality.report import assess_quality
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 
-CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml")
+CONFIG = Path("packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit_q.yaml")
 VAL_RUN = Path("artifacts/runs/w3a_reddit_val-6999bac0-728df6a3")
 PROFILE = Path("data/models/profile-luar-2c424d74.pkl")
 CACHE = Path("data/cache/embeddings")
@@ -456,8 +456,8 @@ def select(rnd: int) -> None:
 
 
 def score() -> None:
-    from textstyle_api.scoring_wiring import LuarPipeline
-    from textstyle_api.settings import Settings
+    from ryuzaki_api.scoring_wiring import LuarPipeline
+    from ryuzaki_api.settings import Settings
 
     global QUALITY
     QUALITY = Settings().quality  # the API's own quality gate (deployed path)

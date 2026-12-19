@@ -1,11 +1,11 @@
 # W1-A — Synthetic fixtures
 
 ## Built
-- `textstyle_core.fixtures`: deterministic generator of 40 fictional personas
+- `ryuzaki_core.fixtures`: deterministic generator of 40 fictional personas
   with controllable style traits (casing, terminal punctuation, emoji rate,
   abbreviation rate, mean message length, filler-word rate). They write on 8
   shared topics (cooking, gaming, hiking, movies, music, pets, weather, work).
-- Regenerate: `uv run python -m textstyle_core.fixtures --out tests/fixtures/synthetic_only --seed 0`
+- Regenerate: `uv run python -m ryuzaki_core.fixtures --out tests/fixtures/synthetic_only --seed 0`
 - `tests/fixtures/synthetic_only/`:
   - `personas.json`: persona traits (the ground truth for style).
   - `messages.jsonl`: 1920 canonical `Message` records (6 per persona per topic).

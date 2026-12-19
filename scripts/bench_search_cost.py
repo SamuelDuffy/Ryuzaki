@@ -24,8 +24,8 @@ import time
 from pathlib import Path
 
 import numpy as np
-from textstyle_core.encoders.luar import REVISION, LuarEncoder
-from textstyle_core.schemas import Message, Window
+from ryuzaki_core.encoders.luar import REVISION, LuarEncoder
+from ryuzaki_core.schemas import Message, Window
 
 WORDS = [
     "ok",

@@ -39,31 +39,31 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import sha256_file, write_json
-from textstyle_eval.metrics import (
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.metrics import (
     PairSet,
     author_grouped_bootstrap,
     confusion_at_threshold,
     roc_auc,
     select_threshold_at_fpr,
 )
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, hash_author
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 
 DATASETS: dict[str, dict[str, Any]] = {
     "enron": {
-        "config": "packages/eval/textstyle_eval/datasets/configs/enron_email.yaml",
+        "config": "packages/eval/ryuzaki_eval/datasets/configs/enron_email.yaml",
         # Enron val authors; E0/E1 fit on Reddit train, as in the W3-A Enron runs.
-        "fit_config": "packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml",
+        "fit_config": "packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit.yaml",
         "k": 10,
         "kind": "email",
     },
     "sms": {
-        "config": "packages/eval/textstyle_eval/datasets/configs/nus_sms.yaml",
+        "config": "packages/eval/ryuzaki_eval/datasets/configs/nus_sms.yaml",
         # NUS SMS has no train split; E0/E1 fit on Reddit train, as in the W3-A SMS runs.
-        "fit_config": "packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml",
+        "fit_config": "packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit_q.yaml",
         "k": 25,
         "kind": "text message",
     },

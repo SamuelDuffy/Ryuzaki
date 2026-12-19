@@ -47,7 +47,7 @@ be declared through the API's `coverage=E1/<start>/<end>` parameter
     skipped, and lists `coverage gap` among the skip reasons.
 
 ## API fix (no semantic change)
-`_declared_json` in `apps/api/textstyle_api/activity.py` sorted the declared intervals as plain
+`_declared_json` in `apps/api/ryuzaki_api/activity.py` sorted the declared intervals as plain
 dicts, so any request whose merged declarations held two or more intervals raised a TypeError
 (HTTP 500). The UI sends several at once, so this was hit at once. It now sorts by exhibit, then
 start, then end; the API already returned them in that order. A regression case in

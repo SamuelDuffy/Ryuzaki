@@ -38,7 +38,7 @@ different LUAR values into the frozen X23 head would alter its inputs and
 does not implement the baseline-only control.
 
   docs/references/luar.md
-  packages/core/textstyle_core/encoders/luar.py
+  packages/core/ryuzaki_core/encoders/luar.py
   https://huggingface.co/rrivera1849/LUAR-MUD
 
 Retrospective LUAR128 control
@@ -95,7 +95,7 @@ or historical artifacts were changed.
 
   https://huggingface.co/AIDA-UPM/star
   https://github.com/jahuerta92/star/blob/main/model.py
-  packages/core/textstyle_core/encoders/star.py
+  packages/core/ryuzaki_core/encoders/star.py
 
 ASF metadata feasibility
 

@@ -1,7 +1,7 @@
 # W1-E — Metrics and statistics library
 
 ## What was built
-`packages/eval/textstyle_eval/metrics/` (all scalar outputs are `MetricRecord`):
+`packages/eval/ryuzaki_eval/metrics/` (all scalar outputs are `MetricRecord`):
 
 - `_pairs.py`: `PairSet` (scores, labels, author_a/author_b, optional abstain mask and
   pair_ids, required `score_semantics`, `slice`), `MinCounts` (explicit minimum-count

@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.scoring import ModelProfile
-from textstyle_api.settings import Settings
-from textstyle_core.schemas import ComparisonReport, ComponentScore, Corpus
+from ryuzaki_api.scoring import ModelProfile
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.schemas import ComparisonReport, ComponentScore, Corpus
 
 CreateJob = Callable[[TestClient], str]
 MakeChat = Callable[..., str]
@@ -29,7 +29,7 @@ def test_create_comparison(
     assert r.status_code == 201, r.text
     body = r.json()
     assert r.headers["Location"] == f"/v1/comparisons/{body['job_id']}"
-    assert "textstyle_session" in r.cookies
+    assert "ryuzaki_session" in r.cookies
     assert body["status"] == "INCONCLUSIVE"
     assert body["stages_completed"] == ["VALIDATED", "PREPROCESSED", "SCORED", "REPORTED"]
     assert "mock" in body["model_version"]

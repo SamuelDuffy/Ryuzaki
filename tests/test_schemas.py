@@ -1,4 +1,4 @@
-"""Contract tests for packages/core/textstyle_core/schemas. Synthetic values only."""
+"""Contract tests for packages/core/ryuzaki_core/schemas. Synthetic values only."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.schemas import (
+from ryuzaki_core.schemas import (
     ComparisonReport,
     ComponentScore,
     Corpus,

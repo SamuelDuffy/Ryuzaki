@@ -8,8 +8,8 @@ import zlib
 from pathlib import Path
 
 import pytest
-from textstyle_core.ingest.image_preview import PNG_SIGNATURE, PreviewError
-from textstyle_core.ingest.image_redact import (
+from ryuzaki_core.ingest.image_preview import PNG_SIGNATURE, PreviewError
+from ryuzaki_core.ingest.image_redact import (
     _decode,
     check_regions,
     chunk_types,
@@ -20,7 +20,7 @@ from textstyle_core.ingest.image_redact import (
     redact_png,
     union,
 )
-from textstyle_core.redaction import (
+from ryuzaki_core.redaction import (
     PLACEHOLDER,
     SpanError,
     checked_values,

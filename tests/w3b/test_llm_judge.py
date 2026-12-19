@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from textstyle_eval.llm_comparator import (
+from ryuzaki_eval.llm_comparator import (
     MODEL,
     SCHEMA,
     batch_params,

@@ -21,22 +21,22 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.evidence_events import conversation_kinds
-from textstyle_api.settings import Settings
-from textstyle_core.ingest import ParseResult, RawMessage
-from textstyle_core.ingest.importers import import_discord, import_telegram
-from textstyle_core.ingest.parsers import TimeBasis
-from textstyle_core.ingest.projection import parse_revision, project_events
-from textstyle_core.relationships import (
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.evidence_events import conversation_kinds
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest import ParseResult, RawMessage
+from ryuzaki_core.ingest.importers import import_discord, import_telegram
+from ryuzaki_core.ingest.parsers import TimeBasis
+from ryuzaki_core.ingest.projection import parse_revision, project_events
+from ryuzaki_core.relationships import (
     IMPORTER_CAPABILITIES,
     EgoView,
     SourceEvents,
     ego_view,
     sort_edges,
 )
-from textstyle_core.schemas import AnalysisResult, EvidenceScope
-from textstyle_core.schemas.relationships import (
+from ryuzaki_core.schemas import AnalysisResult, EvidenceScope
+from ryuzaki_core.schemas.relationships import (
     EDGE_TYPES,
     CommunicationsResult,
     ConversationKind,

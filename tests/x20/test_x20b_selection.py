@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from textstyle_core.schemas import Message
+from ryuzaki_core.schemas import Message
 
 _REPO = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("x20", _REPO / "scripts" / "x20_forgery.py")

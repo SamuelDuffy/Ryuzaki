@@ -15,14 +15,14 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.acquisitions import (
+from ryuzaki_core.acquisitions import (
     entropy_bits,
     expected_information_gain,
     rank_plan,
     ranks,
     shifted,
 )
-from textstyle_core.schemas.acquisitions import (
+from ryuzaki_core.schemas.acquisitions import (
     ASSUMPTIONS,
     BASIS_NOTE,
     FORMULA,

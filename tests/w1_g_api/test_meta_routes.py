@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from fastapi.testclient import TestClient
-from textstyle_api.openapi_export import SPEC_PATH, render_spec
+from ryuzaki_api.openapi_export import SPEC_PATH, render_spec
 
 
 def test_health_live(client: TestClient) -> None:
@@ -54,7 +54,7 @@ def test_error_body_carries_request_id(client: TestClient) -> None:
 
 def test_committed_openapi_matches_app() -> None:
     assert SPEC_PATH.read_text(encoding="utf-8") == render_spec(), (
-        "apps/api/openapi.json is stale: run `uv run python -m textstyle_api.openapi_export`"
+        "apps/api/openapi.json is stale: run `uv run python -m ryuzaki_api.openapi_export`"
     )
 
 
@@ -71,8 +71,8 @@ def test_openapi_documents_error_schema_not_default_422() -> None:
 def test_rules_route_serves_profile_rules_and_404s_for_mock(
     make_client: Callable[..., TestClient],
 ) -> None:
-    from textstyle_api.scoring import MockScorer, ModelProfile
-    from textstyle_core.schemas import ComparisonReport
+    from ryuzaki_api.scoring import MockScorer, ModelProfile
+    from ryuzaki_core.schemas import ComparisonReport
 
     class _Pipe:
         def __call__(self, *a: object, **k: object) -> ComparisonReport:

@@ -9,7 +9,7 @@ rehearsed locally.
 ## What was built
 - `docker/worker.Dockerfile` builds the worker image: core and workers only, no torch,
   linux/arm64, non-root, about 730 MB.
-- Stack changes in `infrastructure/cdk/textstyle_cdk/stack.py`:
+- Stack changes in `infrastructure/cdk/ryuzaki_cdk/stack.py`:
   - Both task definitions run on ARM64 (Graviton), which is cheaper and matches the
     Apple-silicon build host.
   - New context `mock_scorer_delay_s` (default 0, meaning unset). It sets

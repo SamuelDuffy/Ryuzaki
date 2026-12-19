@@ -28,11 +28,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from ryuzaki_core.behaviour import TEMPORAL_FEATURES, TEMPORAL_VERSION, temporal_features
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.datasets.ubuntu_irc import _BOT, _LINE, ARCHIVE, norm_nick
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
 from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
-from textstyle_core.behaviour import TEMPORAL_FEATURES, TEMPORAL_VERSION, temporal_features
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.datasets.ubuntu_irc import _BOT, _LINE, ARCHIVE, norm_nick
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
 
 SEED = 13
 

@@ -88,12 +88,12 @@ make demo                                        # offline demo smoke: 3 cases, 
   rights decision, and the validated runs):
   ```bash
   uv run python scripts/build_profile.py          # -> data/models/profile-luar-<hash>.pkl
-  TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-<hash>.pkl \
-  TEXTSTYLE_AUDIT_LOG=/secure/path/audit.jsonl \
-  TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
-    uv run uvicorn textstyle_api.main:app
+  RYUZAKI_PROFILE_BUNDLE=data/models/profile-luar-<hash>.pkl \
+  RYUZAKI_AUDIT_LOG=/secure/path/audit.jsonl \
+  RYUZAKI_BUILD_COMMIT=$(git rev-parse HEAD) \
+    uv run uvicorn ryuzaki_api.main:app
   ```
-  Optional: `TEXTSTYLE_AGENT_URL` enables `POST /v1/plan` (a local 7B model turns plain
+  Optional: `RYUZAKI_AGENT_URL` enables `POST /v1/plan` (a local 7B model turns plain
   English into a *proposed* action; see [`experiments/notes/X15.md`](experiments/notes/X15.md)).
 - Each experiment config in `experiments/configs/` runs with
   `scripts/run_benchmark.py <config>`.

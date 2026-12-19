@@ -1,12 +1,12 @@
 """A8: score the case-preparation agent on the independent held-out set.
 
 Every case goes through the same code path as the workspace: POST /v1/plan on the real API
-app (FastAPI TestClient on create_app()), with the local model taken from TEXTSTYLE_AGENT_URL
+app (FastAPI TestClient on create_app()), with the local model taken from RYUZAKI_AGENT_URL
 exactly as the API does. The report holds ids, categories, pass/fail codes, counts, latency and
 battery only: no request text and no model output text (CLAUDE.md rule 4).
 
     uv run python scripts/a8_eval.py --dry-run          # validate the set, no model
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 uv run python scripts/a8_eval.py
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765 uv run python scripts/a8_eval.py
 
 Scoring (also in agent/eval/A8_SET.md):
 - compare case: correct when the plan is compare_accounts and its questioned side
@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SET_PATH = ROOT / "agent" / "eval" / "a8_heldout.jsonl"
 OPENAPI = ROOT / "apps" / "api" / "openapi.json"
 OUT_ROOT = ROOT / "artifacts" / "analyses"
-AGENT_ENV = "TEXTSTYLE_AGENT_URL"
+AGENT_ENV = "RYUZAKI_AGENT_URL"
 
 CATEGORIES = {
     "simple_pair",
@@ -406,9 +406,9 @@ def run(
     cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None, set_path: Path = SET_PATH
 ) -> Path:
     from fastapi.testclient import TestClient
-    from textstyle_api.app import create_app
-    from textstyle_api.audit import AuditLog
-    from textstyle_api.settings import Settings, utc_now
+    from ryuzaki_api.app import create_app
+    from ryuzaki_api.audit import AuditLog
+    from ryuzaki_api.settings import Settings, utc_now
 
     if not os.environ.get(AGENT_ENV):
         sys.exit(f"{AGENT_ENV} is not set: start the local agent and point the API at it.")
@@ -452,7 +452,7 @@ def run(
         "set_sha256": hashlib.sha256(set_bytes).hexdigest(),
         "set": set_summary(cases),
         "limit": limit,  # not null = smoke run on the first N cases; not an A8 result
-        "code_path": "POST /v1/plan via FastAPI TestClient on textstyle_api.app.create_app()",
+        "code_path": "POST /v1/plan via FastAPI TestClient on ryuzaki_api.app.create_app()",
         "agent_env": AGENT_ENV,
         "battery": {"start": batt_start, "end": batt_end},
         "results": summarise(cases, results),

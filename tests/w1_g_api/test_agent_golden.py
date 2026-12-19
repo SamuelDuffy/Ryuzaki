@@ -21,9 +21,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import textstyle_api.agent_alternatives as agent_alternatives
-import textstyle_api.agent_review as agent_review
-import textstyle_api.agent_tools as agent_tools
+import ryuzaki_api.agent_alternatives as agent_alternatives
+import ryuzaki_api.agent_review as agent_review
+import ryuzaki_api.agent_tools as agent_tools
 
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "tests" / "fixtures" / "synthetic_only" / "agent_golden.json"

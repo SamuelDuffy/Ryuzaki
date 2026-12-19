@@ -5,7 +5,7 @@ gating does to the X10b failure (both sides AI-rewritten -> different people "ma
 
 Data: data/derived/x10b/<ds>/{to_rewrite.jsonl, rewrites.jsonl} (originals + polish/regenerate
 rewrites of the SAME messages; rewrites tidied exactly as in X10b scoring). Authors of the fit
-dataset are split by hash: half A fits the classifier (textstyle_core.quality.register
+dataset are split by hash: half A fits the classifier (ryuzaki_core.quality.register
 .RegisterGate with labels human/ai), half B is the in-domain evaluation. --eval adds a
 cross-genre evaluation on another dataset's rewrites (never fit on).
 
@@ -31,10 +31,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from ryuzaki_core.quality.register import RegisterGate
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.runner.run import hash_author
 from sklearn.metrics import roc_auc_score  # type: ignore[import-untyped]
-from textstyle_core.quality.register import RegisterGate
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.runner.run import hash_author
 
 _spec = importlib.util.spec_from_file_location(
     "x10b", Path(__file__).with_name("x10b_aiwriting.py")

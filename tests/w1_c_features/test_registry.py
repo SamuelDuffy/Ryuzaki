@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from textstyle_core.features import FEATURES, REGISTRY, REGISTRY_VERSION, extract_message
+from ryuzaki_core.features import FEATURES, REGISTRY, REGISTRY_VERSION, extract_message
 
 NA = (0.0, 0.0)  # not applicable to this message (counts toward missingness)
 

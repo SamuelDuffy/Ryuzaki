@@ -14,7 +14,7 @@ subreddits and call the release beta. [1]
 Proposed use (outline 05A.4): 6–10 small subreddits on clearly different topics
 as an independent, author-disjoint benchmark that we split ourselves. The
 candidate list is `Cooking, gardening, personalfinance, buildapc, running, books,
-photography, boardgames` (in `packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml`).
+photography, boardgames` (in `packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit.yaml`).
 Nobody has checked the size or activity of these subreddits yet. Check each
 compressed file's size before any download; the docs warn that some are large. [1]
 

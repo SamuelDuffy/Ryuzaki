@@ -9,13 +9,13 @@ from typing import Any
 import pytest
 from botocore.exceptions import ClientError, ReadTimeoutError
 from pydantic import ValidationError
-from textstyle_core.schemas import Corpus
-from textstyle_workers.config import WorkerConfig
-from textstyle_workers.errors import FailureClass, PermanentError, TransientError, classify
-from textstyle_workers.jobs import idempotency_record_id, request_fingerprint
-from textstyle_workers.mock_scorer import SleepingMockScorer
-from textstyle_workers.processor import backoff_seconds, build_report, quality_of
-from textstyle_workers.states import (
+from ryuzaki_core.schemas import Corpus
+from ryuzaki_workers.config import WorkerConfig
+from ryuzaki_workers.errors import FailureClass, PermanentError, TransientError, classify
+from ryuzaki_workers.jobs import idempotency_record_id, request_fingerprint
+from ryuzaki_workers.mock_scorer import SleepingMockScorer
+from ryuzaki_workers.processor import backoff_seconds, build_report, quality_of
+from ryuzaki_workers.states import (
     ALLOWED,
     IN_PROGRESS,
     LEASABLE,
@@ -23,7 +23,7 @@ from textstyle_workers.states import (
     JobStatus,
     can_transition,
 )
-from textstyle_workers.storage import report_key
+from ryuzaki_workers.storage import report_key
 
 HAPPY_PATH = [
     JobStatus.CREATED,

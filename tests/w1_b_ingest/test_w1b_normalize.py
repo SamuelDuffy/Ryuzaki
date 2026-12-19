@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from textstyle_core.normalize import (
+from ryuzaki_core.normalize import (
     PLACEHOLDER_EMAIL,
     PLACEHOLDER_HANDLE,
     PLACEHOLDER_ID,

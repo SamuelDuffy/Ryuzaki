@@ -13,9 +13,9 @@ from typing import Any
 
 import numpy as np
 import pytest
-from textstyle_core.encoders._common import window_texts
-from textstyle_core.encoders.luar import LuarEncoder, plan_batches_by_length, split_episode
-from textstyle_core.schemas import Message, Window
+from ryuzaki_core.encoders._common import window_texts
+from ryuzaki_core.encoders.luar import LuarEncoder, plan_batches_by_length, split_episode
+from ryuzaki_core.schemas import Message, Window
 
 torch = pytest.importorskip("torch")
 transformers = pytest.importorskip("transformers")

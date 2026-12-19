@@ -10,16 +10,16 @@ import numpy as np
 import pandas as pd
 import pytest
 from pydantic import TypeAdapter, ValidationError
-from textstyle_api.scoring_wiring import (
+from ryuzaki_api.scoring_wiring import (
     LIMITATIONS,
     LuarPipeline,
     bound_for,
     mostly_non_english,
     time_gap_days,
 )
-from textstyle_core.calibration import cllr, cllr_min_exact, elub
-from textstyle_core.schemas import ComparisonReport, Corpus, Message, MismatchCell, QualityReport
-from textstyle_eval.case_validation import (
+from ryuzaki_core.calibration import cllr, cllr_min_exact, elub
+from ryuzaki_core.schemas import ComparisonReport, Corpus, Message, MismatchCell, QualityReport
+from ryuzaki_eval.case_validation import (
     language_cell,
     long_gap_evidence,
     lr_bounds,
@@ -493,7 +493,7 @@ def test_short_gap_without_validation_renders_an_accurate_reason() -> None:
     """A fully dated 20-day gap in a bin with no validation pairs abstains with
     time_gap_not_validated; the rendered reason must not claim an 18-month gap or a measured
     long-gap failure, and the condition detail states the actual gap and the missing data."""
-    from textstyle_api.report_format import REASON_TEXT, material_facts
+    from ryuzaki_api.report_format import REASON_TEXT, material_facts
 
     pipe = _pipe(value=0.05)
     pipe.bundle["policies"]["forum"]["mismatch"]["time_gap"][1]["cell"] = {
@@ -601,7 +601,7 @@ def test_reliable_genre_disagreement_needs_confirmation() -> None:
 def test_unreliable_genre_disagreement_does_not_challenge() -> None:
     from types import SimpleNamespace
 
-    from textstyle_api.scoring_wiring import genre_check
+    from ryuzaki_api.scoring_wiring import genre_check
 
     split = SimpleNamespace(known_register="forum", questioned_register="irc")
     assert not genre_check("forum", split, None, (20, 12), False)["challenged"]
@@ -648,7 +648,7 @@ def test_direct_comparison_genre_confirmation_round_trip(
     """API: a reliably challenged declaration gives genre_not_confirmed with no LR; the same
     comparison sent with the confirmation is scored and records it; a confirmation that names
     another genre is refused."""
-    from textstyle_api.scoring import MockScorer, ModelProfile
+    from ryuzaki_api.scoring import MockScorer, ModelProfile
 
     from .test_scoring_wiring import _irc
 
@@ -708,7 +708,7 @@ def _issue(code: str, effect: str, side: str = "across") -> dict[str, Any]:
 def _apply(
     rep: ComparisonReport, issues: list[dict[str, Any]], reviewed: set[str] | None = None
 ) -> ComparisonReport:
-    from textstyle_api.eligibility import apply_evidence
+    from ryuzaki_api.eligibility import apply_evidence
 
     return ComparisonReport.model_validate(apply_evidence(rep.model_dump(), issues, reviewed))
 
@@ -760,7 +760,7 @@ def test_unreviewed_similarity_and_sample_issues_add_caveats_only() -> None:
 
 
 def test_api_identical_evidence_is_not_comparable(make_client: Any) -> None:
-    from textstyle_api.scoring import MockScorer, ModelProfile
+    from ryuzaki_api.scoring import MockScorer, ModelProfile
 
     pipe = _pipe(value=0.95)
     real = ModelProfile("real", "test-profile", False, "synthetic", MockScorer(), pipeline=pipe)

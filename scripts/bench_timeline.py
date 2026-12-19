@@ -24,8 +24,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.settings import Settings
+from ryuzaki_api.app import create_app
+from ryuzaki_api.settings import Settings
 
 ROWS_PER_EXHIBIT = 10_000
 MAPPING = {"speaker": "who", "text": "body", "timestamp": "at", "conversation_id": "thread"}

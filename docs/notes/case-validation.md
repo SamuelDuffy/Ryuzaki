@@ -4,10 +4,10 @@ Owner approval: schema 1.1 → 1.2 contract change approved 2026-11-25. The seal
 runs after the report work, on a frozen profile.
 
 ## What was built
-- **Schema 1.2** (`packages/core/textstyle_core/schemas/reports.py`): optional
+- **Schema 1.2** (`packages/core/ryuzaki_core/schemas/reports.py`): optional
   `ComparisonReport.case_validation` (`CaseValidation`, `OutcomeRates`, `ValidatedRate`). Old
   clients are unaffected.
-- **Tables** (`packages/eval/textstyle_eval/case_validation.py`). For each register and each
+- **Tables** (`packages/eval/ryuzaki_eval/case_validation.py`). For each register and each
   validated known × questioned message count (only conditions with ≥ 5 questioned messages):
   - Inputs: the reference run's evaluation-half log10 LRs, with the deployed thresholds applied.
   - For same-author and different-author pairs separately: SUPPORTS / INCONCLUSIVE /
@@ -17,7 +17,7 @@ runs after the report work, on a frozen profile.
     A bootstrap of 0/n collapses to [0, 0], which would be false certainty.
   - Built into the profile by `scripts/build_profile.py`
     (`artifacts/models/profile-luar-0797a72c.json` holds every table).
-- **Lookup** (`textstyle_api.scoring_wiring.lookup`): the reported condition is the largest
+- **Lookup** (`ryuzaki_api.scoring_wiring.lookup`): the reported condition is the largest
   validated known count ≤ the case's, then the largest questioned count ≤ the case's. It is
   never a condition with more text than the case, so it is never optimistic.
 - **Web**: a "Validation for this case's conditions" card. The demo fixture is schema 1.2 with

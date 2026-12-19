@@ -31,21 +31,21 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.encoders import LuarEncoder
-from textstyle_core.schemas import Corpus, Message
-from textstyle_core.scoring import EmbeddingCosineScorer
-from textstyle_core.windows import WindowConfig, build_windows
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.metrics import (
+from ryuzaki_core.encoders import LuarEncoder
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_core.scoring import EmbeddingCosineScorer
+from ryuzaki_core.windows import WindowConfig, build_windows
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.metrics import (
     PairSet,
     author_grouped_bootstrap,
     paired_bootstrap,
     roc_auc,
     tpr_at_fpr,
 )
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.runner.run import _build_dataset
 
-C = "packages/eval/textstyle_eval/datasets/configs/"
+C = "packages/eval/ryuzaki_eval/datasets/configs/"
 ORIGINAL = {
     "irc": C + "ubuntu_irc.yaml",
     "email": C + "enron_email_adapt_q_v2.yaml",

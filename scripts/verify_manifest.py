@@ -7,12 +7,12 @@
         [--json]
 
 The manifest comes from GET /v1/comparisons/{job_id}/manifest, the report from
-GET /v1/comparisons/{job_id}/report and the audit trail from TEXTSTYLE_AUDIT_LOG. Inputs are
+GET /v1/comparisons/{job_id}/report and the audit trail from RYUZAKI_AUDIT_LOG. Inputs are
 named by the manifest's roles (see its `inputs`); no account name is needed or accepted: each
 account is found by its SHA-256 in the supplied file.
 
 By default the comparison is re-run with this checkout's code and the profiles the service
-would load (the mock, and `luar` from --profile-bundle or TEXTSTYLE_PROFILE_BUNDLE), and the new
+would load (the mock, and `luar` from --profile-bundle or RYUZAKI_PROFILE_BUNDLE), and the new
 report hash is compared with the recorded one. The Hugging Face hub is forced offline: missing
 model weights give `dependency_missing`, never a download. --hashes-only checks hashes and runs
 nothing (with --profile-file it also hashes the profile artifact).
@@ -30,7 +30,7 @@ import os
 import sys
 from pathlib import Path
 
-from textstyle_api.replay import local_env, verify_paths
+from ryuzaki_api.replay import local_env, verify_paths
 
 EXIT = {"verified": 0, "failed": 1, "incomplete": 2}
 

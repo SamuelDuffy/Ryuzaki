@@ -21,8 +21,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.field_mapping import (
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.field_mapping import (
     alternatives,
     check_mapping,
     file_structure,
@@ -30,7 +30,7 @@ from textstyle_api.field_mapping import (
     not_author_or_text,
     shape_of,
 )
-from textstyle_api.settings import Settings
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 

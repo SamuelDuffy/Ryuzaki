@@ -14,9 +14,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
-import textstyle_eval.t08_screening as t8
-from textstyle_core.decision import DecisionPolicy
-from textstyle_eval.artifacts.io import canonical_json, check_checksums, write_checksums
+import ryuzaki_eval.t08_screening as t8
+from ryuzaki_core.decision import DecisionPolicy
+from ryuzaki_eval.artifacts.io import canonical_json, check_checksums, write_checksums
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "experiments/configs/t08_screening_forum.yaml"

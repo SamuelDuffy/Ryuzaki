@@ -1,8 +1,8 @@
 [project]
-name = "textstyle"
+name = "ryuzaki"
 version = "0.0.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["textstyle-core", "textstyle-eval", "textstyle-api", "textstyle-workers"]
+dependencies = ["ryuzaki-core", "ryuzaki-eval", "ryuzaki-api", "ryuzaki-workers"]
 
 [tool.uv]
 package = false
@@ -11,10 +11,10 @@ package = false
 members = ["packages/core", "packages/eval", "packages/workers", "apps/api"]
 
 [tool.uv.sources]
-textstyle-core = { workspace = true }
-textstyle-eval = { workspace = true }
-textstyle-api = { workspace = true }
-textstyle-workers = { workspace = true }
+ryuzaki-core = { workspace = true }
+ryuzaki-eval = { workspace = true }
+ryuzaki-api = { workspace = true }
+ryuzaki-workers = { workspace = true }
 
 [dependency-groups]
 dev = [
@@ -61,7 +61,7 @@ module = ["lambdag.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["textstyle_core.*", "textstyle_api.*", "textstyle_eval.*", "textstyle_workers.*"]
+module = ["ryuzaki_core.*", "ryuzaki_api.*", "ryuzaki_eval.*", "ryuzaki_workers.*"]
 strict = true
 
 [tool.pytest.ini_options]
@@ -75,7 +75,7 @@ markers = ["slow: loads real models or data; excluded from make check"]
 "tests/**" = ["C90", "PLR0912", "PLR0915", "ARG", "ERA", "RET"]
 "experiments/**" = ["C90", "PLR0912", "PLR0915", "ARG", "ERA", "RET"]
 # Markdown table embedded as a string.
-"packages/core/textstyle_core/fixtures/generator.py" = ["E501"]
+"packages/core/ryuzaki_core/fixtures/generator.py" = ["E501"]
 # A8 held-out set: one request string per line, kept verbatim for review.
 "scripts/a8_build_set.py" = ["E501", "RUF001"]  # native punctuation is deliberate
 "scripts/a8c_build_set.py" = ["E501", "RUF001", "E741"]  # A8c: same layout as A8

@@ -15,10 +15,10 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.fragility import PlaneAdapter, TimelineAdapter, run_plan
-from textstyle_core.schemas import EvidenceEvent
-from textstyle_core.schemas.evidence import Timestamp
-from textstyle_core.schemas.fragility import (
+from ryuzaki_core.fragility import PlaneAdapter, TimelineAdapter, run_plan
+from ryuzaki_core.schemas import EvidenceEvent
+from ryuzaki_core.schemas.evidence import Timestamp
+from ryuzaki_core.schemas.fragility import (
     ExcludeExhibit,
     FragilityPlan,
     FragilityRun,

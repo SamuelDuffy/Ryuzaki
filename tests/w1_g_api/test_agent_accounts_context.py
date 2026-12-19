@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import agent_tools as t
-from textstyle_api.app import create_app
+from ryuzaki_api import agent_tools as t
+from ryuzaki_api.app import create_app
 
 FILES = {
     "march_chat.json": ["kate_r", "Tom", "chat-bot"],

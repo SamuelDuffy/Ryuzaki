@@ -1,7 +1,7 @@
 # Ingest importers and their validation on real email (2026-11-24)
 
 ## What was built
-- `packages/core/textstyle_core/ingest/importers.py` imports WhatsApp `.txt`, Slack export
+- `packages/core/ryuzaki_core/ingest/importers.py` imports WhatsApp `.txt`, Slack export
   directories, DiscordChatExporter JSON, Telegram Desktop JSON, email (`.mbox`/`.eml`), and a
   generic CSV, JSON or JSON Lines with a dotted-path field mapping (`mapped`, the hook for
   agent-proposed mappings).
@@ -61,7 +61,7 @@ someone else's quoted reply.
     it is 8 of 70,841.
   - The author split shifts slightly: 124 vs 125 authors, train 42 vs 43, val 41 in both.
 - **Not fixed silently.** Fixing it changes the dataset, so the Enron runs must be redone.
-  Implemented as an opt-in (v1 stays the default so old runs rebuild identically): adapter v2 using `textstyle_core.ingest.importers.strip_email_body`, a new
+  Implemented as an opt-in (v1 stays the default so old runs rebuild identically): adapter v2 using `ryuzaki_core.ingest.importers.strip_email_body`, a new
   `dataset_version`, then rerun W3-A Enron (queued: `w3a_enron_v2_{train,val}` plus fusion and LUAR run-5). X2 rerun still to do.
 
 ## Known limits

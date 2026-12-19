@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from textstyle_core.ingest import (
+from ryuzaki_core.ingest import (
     ChatFormat,
     ParseConfig,
     ParseError,
@@ -21,7 +21,7 @@ from textstyle_core.ingest import (
     parse_txt_single,
     select_speaker,
 )
-from textstyle_core.quality import corpus_stats
+from ryuzaki_core.quality import corpus_stats
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
 EDGE = FIXTURES / "edge_cases"

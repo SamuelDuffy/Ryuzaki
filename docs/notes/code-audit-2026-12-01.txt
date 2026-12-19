@@ -19,8 +19,8 @@ browser E2E and exhaustive recomputation of historical metrics were not run.
 No sealed test was opened or run by this audit.
 
 1. HIGH: W6 person groups cross calibration/evaluation halves
-packages/eval/textstyle_eval/fusion_run.py:59-63 hashes individual author IDs.
-packages/eval/textstyle_eval/datasets/asf_lists.py:227-260 groups multiple
+packages/eval/ryuzaki_eval/fusion_run.py:59-63 hashes individual author IDs.
+packages/eval/ryuzaki_eval/datasets/asf_lists.py:227-260 groups multiple
 addresses only for the outer train/val/test split. That grouping is not
 propagated into fusion's calibration/evaluation split.
 Confirmed against the local ASF split manifest and the saved W6 val predictions:
@@ -35,7 +35,7 @@ freezing. Grouping by display name is itself a heuristic and needs review.
 
 2. HIGH: known same-person groups are treated as negative author pairs
 The ASF adapter explicitly keeps grouped addresses as separate pair authors.
-packages/eval/textstyle_eval/pairs/sampler.py:314,333,366 excludes only equal
+packages/eval/ryuzaki_eval/pairs/sampler.py:314,333,366 excludes only equal
 address IDs, not other addresses in the same recorded person group.
 Confirmed 10 such negative rows in the W6 validation predictions: six survive
 in the calibration half, two in the evaluation half, two cross halves and

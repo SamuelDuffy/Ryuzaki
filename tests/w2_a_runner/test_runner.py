@@ -11,13 +11,13 @@ import numpy as np
 import pandas as pd
 import pytest
 from pydantic import ValidationError
-from textstyle_core.schemas import Message, Window
-from textstyle_eval.artifacts import verify_run, write_checksums
-from textstyle_eval.runner import RunConfig, load_run_config, run_benchmark
-from textstyle_eval.runner.cache import CachingEncoder
+from ryuzaki_core.schemas import Message, Window
+from ryuzaki_eval.artifacts import verify_run, write_checksums
+from ryuzaki_eval.runner import RunConfig, load_run_config, run_benchmark
+from ryuzaki_eval.runner.cache import CachingEncoder
 
 ROOT = Path(__file__).resolve().parents[2]
-DATASET = "packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml"
+DATASET = "packages/eval/ryuzaki_eval/datasets/configs/synthetic_fixture.yaml"
 
 
 def _config(**kw: Any) -> RunConfig:
@@ -230,7 +230,7 @@ def test_cross_domain_fit_dataset(tmp_path: Path) -> None:
 
 
 def test_paired_comparison_artifact(run_dir: Path, tmp_path: Path) -> None:
-    from textstyle_eval.artifacts.compare import verify_comparison, write_comparison
+    from ryuzaki_eval.artifacts.compare import verify_comparison, write_comparison
 
     runs_root = tmp_path / "runs"
     runs_root.mkdir()
@@ -259,7 +259,7 @@ def test_paired_comparison_artifact(run_dir: Path, tmp_path: Path) -> None:
 
 def test_comparison_rejects_different_pairs(run_dir: Path, tmp_path: Path) -> None:
     import yaml
-    from textstyle_eval.artifacts.compare import write_comparison
+    from ryuzaki_eval.artifacts.compare import write_comparison
 
     other_cfg = tmp_path / "seed7.yaml"
     cfg = yaml.safe_load((ROOT / DATASET).read_text())
@@ -280,11 +280,11 @@ def _unit(v: Any) -> Any:
 
 
 def test_snorm_matches_hand_computation() -> None:
-    from textstyle_core.encoders import MockEncoder
-    from textstyle_core.encoders.pooling import pool
-    from textstyle_core.schemas import Corpus
-    from textstyle_core.scoring import EmbeddingCosineScorer
-    from textstyle_eval.runner.comparators import SNormScorer, _windower
+    from ryuzaki_core.encoders import MockEncoder
+    from ryuzaki_core.encoders.pooling import pool
+    from ryuzaki_core.schemas import Corpus
+    from ryuzaki_core.scoring import EmbeddingCosineScorer
+    from ryuzaki_eval.runner.comparators import SNormScorer, _windower
 
     msgs = [Message.model_validate_json(line) for line in _fixture_lines()]
 
@@ -362,7 +362,7 @@ def test_sealed_run_writes_a_verifiable_manifest(tmp_path: Path) -> None:
 def test_verify_without_predictions_is_partial(run_dir: Path, tmp_path: Path) -> None:
     import shutil
 
-    from textstyle_eval.artifacts.verify import verify_without_predictions
+    from ryuzaki_eval.artifacts.verify import verify_without_predictions
 
     copy = tmp_path / "copy"
     shutil.copytree(run_dir, copy)

@@ -15,8 +15,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog, sha256_hex, verify_entries
-from textstyle_api.settings import Settings
+from ryuzaki_api.audit import AuditLog, sha256_hex, verify_entries
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock, comparison_files, make_chat
 

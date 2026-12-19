@@ -22,19 +22,19 @@ from typing import Any, cast
 
 import numpy as np
 import pandas as pd
-from textstyle_core.calibration import ScoreCalibrator, cllr, cllr_min
-from textstyle_core.fusion import LogisticFusion
-from textstyle_core.schemas import MetricRecord
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.metrics import (
+from ryuzaki_core.calibration import ScoreCalibrator, cllr, cllr_min
+from ryuzaki_core.fusion import LogisticFusion
+from ryuzaki_core.schemas import MetricRecord
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.metrics import (
     PairSet,
     author_grouped_bootstrap,
     paired_bootstrap,
     roc_auc,
     tpr_at_fpr,
 )
-from textstyle_eval.metrics._pairs import make_record
+from ryuzaki_eval.metrics._pairs import make_record
 
 N_RES = 1000
 SEED = 0

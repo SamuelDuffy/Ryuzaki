@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from textstyle_api.conversations import ConversationFacts, SideConversations
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_core.decision import DecisionPolicy
-from textstyle_core.quality.register import RegisterGate
-from textstyle_core.schemas import ComponentScore, Corpus, Message, QualityReport
+from ryuzaki_api.conversations import ConversationFacts, SideConversations
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_core.decision import DecisionPolicy
+from ryuzaki_core.quality.register import RegisterGate
+from ryuzaki_core.schemas import ComponentScore, Corpus, Message, QualityReport
 
 SEPARATE = ConversationFacts(
     SideConversations(frozenset({("e1", "t1")}), 20, 0),

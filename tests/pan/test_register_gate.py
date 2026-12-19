@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from textstyle_core.quality.register import RegisterGate, window_text
+from ryuzaki_core.quality.register import RegisterGate, window_text
 
 
 def _formal(i: int) -> list[str]:

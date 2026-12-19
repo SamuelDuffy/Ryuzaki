@@ -16,14 +16,14 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from textstyle_core.clocks import Anchor, Reading, bounds, order, reconcile
-from textstyle_core.ingest.device_records import (
+from ryuzaki_core.clocks import Anchor, Reading, bounds, order, reconcile
+from ryuzaki_core.ingest.device_records import (
     DeviceLogError,
     device_log_revision,
     native_seconds,
     read_device_log,
 )
-from textstyle_core.schemas.clocks import (
+from ryuzaki_core.schemas.clocks import (
     ClockAnchorDeclaration,
     ClockResetDeclaration,
     ClocksPayload,

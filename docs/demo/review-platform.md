@@ -11,7 +11,7 @@ from the fixture files. With `WAVE3_GALLERY=<folder>` it saves one screenshot pe
 
 ```bash
 # terminal 1: a local API with a scratch case directory
-TEXTSTYLE_CASES_DIR=/tmp/harbour-review-cases uv run uvicorn textstyle_api.main:app
+RYUZAKI_CASES_DIR=/tmp/harbour-review-cases uv run uvicorn ryuzaki_api.main:app
 # terminal 2: E1-E10 in one go (the demo below adds E7-E10 by hand instead)
 uv run python scripts/seed_demo_case.py --mixed
 ```

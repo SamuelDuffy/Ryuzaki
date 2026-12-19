@@ -23,9 +23,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_api.scoring_wiring import choose_route
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.metrics import PairSet, tpr_at_fpr
+from ryuzaki_api.scoring_wiring import choose_route
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.metrics import PairSet, tpr_at_fpr
 
 N_RESAMPLES = 2000
 SEED = 0

@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.agent_alternatives import (
+from ryuzaki_api.agent_alternatives import (
     AlternativesPhrasingRequest,
     apply_alternatives_phrasing,
 )

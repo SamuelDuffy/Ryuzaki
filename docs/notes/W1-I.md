@@ -1,7 +1,7 @@
 # W1-I: Async pipeline and CDK
 
 ## What was built
-`packages/workers/textstyle_workers/`:
+`packages/workers/ryuzaki_workers/`:
 - `states.py`: the job state machine from outline 12.5. It has an explicit
   `ALLOWED` table. Terminal states have no exits. A lease takeover always
   restarts at `VALIDATING`.
@@ -51,10 +51,10 @@
   messages never carry text.
 - `mock_scorer.py`: `SleepingMockScorer` implements the `Scorer` protocol. It
   only sleeps and returns `raw_score=None`.
-- `python -m textstyle_workers` is the worker container entry point. It reads
+- `python -m ryuzaki_workers` is the worker container entry point. It reads
   its settings from env vars (`config.py`).
 
-`infrastructure/cdk/` is a Python CDK app (`app.py`, `textstyle_cdk/stack.py`,
+`infrastructure/cdk/` is a Python CDK app (`app.py`, `ryuzaki_cdk/stack.py`,
 `teardown.sh`). See the resource list below.
 
 ## Decisions

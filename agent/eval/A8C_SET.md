@@ -7,7 +7,7 @@ out and a new set is needed.
 
     uv run python scripts/a8c_build_set.py                                          # regenerate
     uv run python scripts/a8_eval.py --set agent/eval/a8c_heldout.jsonl --dry-run   # validate
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 \
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765 \
       uv run python scripts/a8_eval.py --set agent/eval/a8c_heldout.jsonl         # score
     uv run pytest tests/a8/test_a8c_set.py                                          # set checks
 
@@ -112,7 +112,7 @@ names `F`, `cmp`); no case line was displayed.
 
 Not opened: `agent/eval/a8_heldout.jsonl`, `agent/eval/a8b_heldout.jsonl`,
 `agent/heldout*_cases.jsonl`, `agent/eval_cases.jsonl`, `agent/*.py`, `agent/server.py`,
-`apps/api/textstyle_api/agent_*.py`, `scripts/a8_build_set.py`, the case lines of
+`apps/api/ryuzaki_api/agent_*.py`, `scripts/a8_build_set.py`, the case lines of
 `scripts/a8b_build_set.py`, `tests/a8/test_a8_set.py`, `tests/a8/test_a8b_set.py`,
 `docs/notes/A8*.md`, `docs/notes/X15*`, `artifacts/analyses/a8_eval-*`, `agent_eval-*`.
 A8c was not compared against A8/A8b text programmatically either (that would mean loading

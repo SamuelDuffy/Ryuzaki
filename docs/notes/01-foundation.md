@@ -24,8 +24,8 @@ Roadmap: [docs/roadmap/01-foundation.md](../roadmap/01-foundation.md), implement
     status, reason and UTC, reply target and eligibility. It also records the expected event
     order, three pinned scopes (day one, a morning window that crosses explicit and assumed
     times, undated only), the repeated labels, the exact repeat and the timezone policy.
-- **Shared contracts** (`packages/core/textstyle_core/schemas/evidence.py`, exported from
-  `textstyle_core.schemas`). The fields are listed below.
+- **Shared contracts** (`packages/core/ryuzaki_core/schemas/evidence.py`, exported from
+  `ryuzaki_core.schemas`). The fields are listed below.
 - **Time basis in the importers** (`ingest/parsers.py`, `ingest/importers.py`).
   `RawMessage.time_basis` (`offset` / `epoch` / `zoneless` / `unreadable` / None) records how
   each importer read the time.
@@ -34,14 +34,14 @@ Roadmap: [docs/roadmap/01-foundation.md](../roadmap/01-foundation.md), implement
     replays are unaffected.
   - The private `_parse_iso` became `_parse_iso_basis`. It had no callers outside the
     importers.
-- **Import projection** (`packages/core/textstyle_core/ingest/projection.py`).
+- **Import projection** (`packages/core/ryuzaki_core/ingest/projection.py`).
   - `project_events` turns every parsed message into a metadata-only `EvidenceEvent`. This
     happens before any scoring filter, so excluded messages stay as events with
     `text.eligible=false` and the exclusion code.
   - `coverage_counts` gives each count with its unit and denominator. `parse_revision`,
     `account_ref` and `conversation_ref` derive the case-local ids.
   - `PROJECTION_REVISION = "1"`.
-- **API** (`apps/api/textstyle_api/evidence_events.py`, on `cases_router`; wire types in
+- **API** (`apps/api/ryuzaki_api/evidence_events.py`, on `cases_router`; wire types in
   `transport.py`).
   - `GET /v1/cases/{case_id}/evidence/events`. Query fields: `file_id`* and `account_ref`*
     (repeatable), `start`/`end` (UTC with an offset, half-open), `undated` (`include` /
@@ -162,7 +162,7 @@ Every command below ran on this branch:
 
 - `uv run pytest tests/w1_b_ingest tests/w1_g_api/test_cases.py tests/w1_g_api/test_case_history.py tests/w1_g_api/test_account_sample.py tests/w1_g_api/test_field_mapping.py tests/w1_g_api/test_meta_routes.py`
   passed, as part of the full suite.
-- `uv run python -m textstyle_api.openapi_export` regenerated `apps/api/openapi.json`.
+- `uv run python -m ryuzaki_api.openapi_export` regenerated `apps/api/openapi.json`.
 - `(cd apps/web && npm ci && npm run gen:api)` regenerated `apps/web/lib/api/schema.d.ts`.
 - `(cd apps/web && npm run test:e2e -- e2e/workspace-cases.spec.ts e2e/workspace-mapping.spec.ts e2e/case-map.spec.ts)`:
   11 passed.
@@ -219,7 +219,7 @@ The existing case history, report and comparison tests pass unchanged.
   - Phase 05 (relationships) can use `ReplyLink` and should set `links_sha256` on the
     snapshot if it consumes reviewed links.
   - Shared contract changes go through the foundation owner
-    (`packages/core/textstyle_core/schemas/evidence.py`).
+    (`packages/core/ryuzaki_core/schemas/evidence.py`).
 
 ## Step 4: Case View evidence tab
 
@@ -332,11 +332,11 @@ chip.
 ## Step 5: export boundary
 
 Built on `1c844b0`. Adds a route, wire types in `transport.py`, one audit event name, and a
-small UI control. No change to the shared contracts in `textstyle_core.schemas`.
+small UI control. No change to the shared contracts in `ryuzaki_core.schemas`.
 
 ### What was built
 
-- **`POST /v1/cases/{case_id}/exports`** (`apps/api/textstyle_api/case_export.py`). The body is
+- **`POST /v1/cases/{case_id}/exports`** (`apps/api/ryuzaki_api/case_export.py`). The body is
   `CaseExportRequest`: an optional `snapshot_id` (the snapshot the selection was made on) and
   1–50 `items`, each one of:
   - `coverage`: an `import_coverage` result over a scope (`file_ids`, `account_refs`,
@@ -413,7 +413,7 @@ small UI control. No change to the shared contracts in `textstyle_core.schemas`.
 
 - `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy` (repo-wide) passed.
 - `uv run pytest -m "not slow"`: 1330 passed, 1 skipped (torch).
-- `uv run python -m textstyle_api.openapi_export` and `npm run gen:api`: additive changes
+- `uv run python -m ryuzaki_api.openapi_export` and `npm run gen:api`: additive changes
   only. The export route is imported last in `app.py` (after an `isort: split`) so the
   existing routes keep their order in `openapi.json`.
 - `(cd apps/web && npm run lint)`: 0 errors (the 74 warnings are the existing complexity and

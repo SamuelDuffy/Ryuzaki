@@ -8,7 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from textstyle_core.schemas import Message
+from ryuzaki_core.schemas import Message
 
 FIXTURE_JSONL = Path(__file__).parents[1] / "fixtures" / "synthetic_only" / "messages.jsonl"
 SAMPLES = Path(__file__).parent / "samples"

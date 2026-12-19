@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from textstyle_api.explain import _percentile, compare_style
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_core.schemas import Corpus, Message
+from ryuzaki_api.explain import _percentile, compare_style
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_core.schemas import Corpus, Message
 
 from .test_scoring_wiring import _bundle, _forum, _side, _StubScorer
 
@@ -95,7 +95,7 @@ def test_pipeline_attaches_style_features_for_scored_cases() -> None:
 
 
 def test_topic_note_only_with_a_validated_table_and_high_overlap() -> None:
-    from textstyle_api.explain import topic_note, topic_overlap
+    from ryuzaki_api.explain import topic_note, topic_overlap
 
     same = ["the coffee grinder burrs need cleaning weekly"] * 5
     assert topic_overlap(same, same) == 1.0

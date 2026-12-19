@@ -16,11 +16,11 @@ the LR and the conclusion. The UI shows the result with its calibration populati
 error rates (from `docs/VALIDATION_REPORT.md`), warnings, an explanation, and a full audit trail.
 
 ## A. Normalizer: raw exports to the model's Message format
-Today, `textstyle_core.ingest` parses plain-text chat, single-author text, and a JSON chat list
+Today, `ryuzaki_core.ingest` parses plain-text chat, single-author text, and a JSON chat list
 into `Message`s, and has speaker selection.
 
 To add:
-- [x] **Deterministic importers** (2026-11-24): `textstyle_core/ingest/importers.py` with
+- [x] **Deterministic importers** (2026-11-24): `ryuzaki_core/ingest/importers.py` with
   8 synthetic-fixture tests, plus the CLI `scripts/normalize.py` (auto-detects the format and
   writes model-ready JSON Lines with a per-speaker summary, never printing text).
   - [x] email: `.mbox` and `.eml`, with quoted-reply, "On … wrote:", "Original Message",

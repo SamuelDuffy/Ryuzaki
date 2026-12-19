@@ -11,9 +11,9 @@ import zlib
 from datetime import UTC, datetime
 
 import pytest
-from textstyle_core.artifact_times import image_time
-from textstyle_core.ingest import artifact_readers as ar
-from textstyle_core.ingest.image_metadata import (
+from ryuzaki_core.artifact_times import image_time
+from ryuzaki_core.ingest import artifact_readers as ar
+from ryuzaki_core.ingest.image_metadata import (
     EXIF_MAX_BYTES,
     IFD_MAX_ENTRIES,
     IMAGE_METADATA_VERSION,

@@ -42,8 +42,8 @@ fresh nicks, `docs/notes/W5.md`) and the X18 topic-overlap warning (a report not
 | Part | What | Source |
 |---|---|---|
 | Style encoder | LUAR (`rrivera1849/LUAR-MUD`, pinned revision), 512-d author embedding; messages truncated to 32 tokens, groups of ≤ 16 messages averaged | Rivera-Soto et al. 2021; digest `docs/references/luar.md` |
-| Score | Cosine of the two sides' mean embeddings (uncalibrated similarity) | `textstyle_core.scoring` |
-| Calibration | Platt (logistic) on the score plus log known size, log questioned size and score × log questioned size, fitted per genre on a calibration half of validation authors | `textstyle_eval.fusion_run`, ADR-fusion |
+| Score | Cosine of the two sides' mean embeddings (uncalibrated similarity) | `ryuzaki_core.scoring` |
+| Calibration | Platt (logistic) on the score plus log known size, log questioned size and score × log questioned size, fitted per genre on a calibration half of validation authors | `ryuzaki_eval.fusion_run`, ADR-fusion |
 | Decision thresholds | One support / one inconsistent log10 LR per genre, meeting ≤ 5% false SUPPORTS and ≤ 5% false INCONSISTENT in every calibration size cell, with errors counted over **authors** | ADR-thresholds-authors |
 | Gates (→ INCONCLUSIVE) | < 5 questioned messages; known/questioned register mismatch (gate distance ≥ 0.7); possible AI-assisted text (per-genre thresholds); genre without a calibration population | X13, `scripts/build_profile.py` |
 

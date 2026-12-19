@@ -31,7 +31,7 @@ work proportional to the whole case:
 
 ## What changed
 
-New module `apps/api/textstyle_api/artifact_cache.py`. It holds two bounded LRU caches per case
+New module `apps/api/ryuzaki_api/artifact_cache.py`. It holds two bounded LRU caches per case
 store (one per app, like the Phase 02 projection cache), process memory only, metadata only.
 
 1. **Per exhibit revision.**

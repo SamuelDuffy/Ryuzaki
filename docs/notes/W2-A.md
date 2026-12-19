@@ -1,13 +1,13 @@
 # W2-A — Benchmark runner + artifact writer
 
 ## Built
-- `textstyle_eval.runner`:
+- `ryuzaki_eval.runner`:
   - `RunConfig` (YAML): run name and category, dataset config, eval split, comparators
     (E-ids with kind char_ngram | stylometry | luar | star | mock), max FPRs, bootstrap.
   - `run_benchmark()`: builds the dataset through the W1-F adapter, which splits authors and
     samples pairs within splits. It fits comparators on TRAIN messages only, scores every
     eval-split pair, and writes `artifacts/runs/<run_id>/`.
-- `textstyle_eval.artifacts`:
+- `ryuzaki_eval.artifacts`:
   - `compute_all()`: the single source of metrics, curves and slices. Both the runner and
     the verifier call it.
   - Checksums, and `verify_run()`.

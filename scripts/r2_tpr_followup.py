@@ -16,10 +16,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import canonical_json, write_checksums, write_json
-from textstyle_eval.fusion_run import _features, _wide, fit_policy
-from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import canonical_json, write_checksums, write_json
+from ryuzaki_eval.fusion_run import _features, _wide, fit_policy
+from ryuzaki_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
 
 sys.path.insert(0, str(Path(__file__).parent))
 from build_profile import POLICY_KW, REGISTERS

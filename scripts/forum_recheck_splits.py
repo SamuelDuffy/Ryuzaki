@@ -21,10 +21,10 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from textstyle_eval.artifacts.io import write_checksums, write_json
-from textstyle_eval.datasets.build import make_adapter
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.datasets.build import make_adapter
 
-CONFIGS = Path("packages/eval/textstyle_eval/datasets/configs")
+CONFIGS = Path("packages/eval/ryuzaki_eval/datasets/configs")
 LEGACY = CONFIGS / "convokit_subreddit_q.yaml"
 THREAD = CONFIGS / "convokit_subreddit_q_thread.yaml"
 FRESH = CONFIGS / "convokit_subreddit_fresh2016.yaml"

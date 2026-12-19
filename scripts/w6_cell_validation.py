@@ -6,7 +6,7 @@ true SUPPORTS and TPR at FPR <= 5%, with author counts and author-grouped bootst
         --fusion-run artifacts/runs/<w6 fusion run> --val-run artifacts/runs/<w6 val run> \
         --profile data/models/<deployed profile>.pkl --compare-register email
 
-Decision rates reuse textstyle_eval.case_validation.condition_tables (the same tables the
+Decision rates reuse ryuzaki_eval.case_validation.condition_tables (the same tables the
 deployed profile carries). The optional comparison applies the deployed register's calibration
 (e.g. Enron business email) to the SAME evaluation-half pairs' raw LUAR scores, through the
 route the API takes, to answer the plan's question: do the two populations give the same LRs?
@@ -34,11 +34,11 @@ from typing import Any, cast
 
 import numpy as np
 import pandas as pd
-from textstyle_api.scoring_wiring import choose_route
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.case_validation import condition_tables
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, tpr_at_fpr
+from ryuzaki_api.scoring_wiring import choose_route
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.case_validation import condition_tables
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, tpr_at_fpr
 
 N_RESAMPLES = 1000
 SEED = 0

@@ -5,25 +5,25 @@
 Binds to 127.0.0.1 only. POST /extract {"request": str, "files": {file name: [account names]}}
 returns {"extraction": {...}} - the model's reading of the request (intent, scope, names as typed,
 known / questioned as a name or a case file name, files; schema in
-textstyle_api.agent_tools.EXTRACT_SCHEMA). The model sees account names only, never message
+ryuzaki_api.agent_tools.EXTRACT_SCHEMA). The model sees account names only, never message
 text. It never resolves names, chooses actions or runs anything: the API
-(textstyle_api.agent_tools.resolve + validate) does that deterministically, and the examiner
+(ryuzaki_api.agent_tools.resolve + validate) does that deterministically, and the examiner
 approves the plan. POST /describe {"facts": {...}} returns {"sentence": str}: one sentence about a
 case file written from its facts only (format, counts, dates, kind of writing; no names, no
-message text). The API (textstyle_api.agent_describe) checks the sentence deterministically and
+message text). The API (ryuzaki_api.agent_describe) checks the sentence deterministically and
 falls back to a template when it fails. POST /review {"warnings": [{id, text, action}]} returns
 {"review": {"order": [ids], "texts": {id: text}}}: the skeptical reviewer's deterministic
-warnings (A7), reordered and reworded only; the API (textstyle_api.agent_review) rejects any
+warnings (A7), reordered and reworded only; the API (ryuzaki_api.agent_review) rejects any
 answer that adds a warning, a number or a likelihood claim.
 POST /phrase-alternatives {"side": "known"|"questioned", "options": [{id, text}]} returns
 {"phrasing": {"order": [ids], "texts": {id: text}}}: the short lines under the gate's
 deterministic alternatives (A5), reordered and reworded only; the API
-(textstyle_api.agent_alternatives) rejects any answer that adds or drops an alternative, a
+(ryuzaki_api.agent_alternatives) rejects any answer that adds or drops an alternative, a
 number, an exhibit id or a file name, or uses likelihood or identity language.
 POST /map {"structure": {...}} returns {"proposal": {...}}:
 which fields of an unrecognised CSV/JSON file hold the account, the message text, the time and
 the conversation, from the file's STRUCTURE only (field paths, kinds, fill rates, sample rows
-with every value replaced by its shape; textstyle_api.field_mapping). The API checks the
+with every value replaced by its shape; ryuzaki_api.field_mapping). The API checks the
 proposal deterministically and falls back to fixed rules when it fails. Model:
 Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in X15 (87% on a held-out set, 0 unsafe
 calls). No network calls, no paid API.
@@ -42,7 +42,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
-    "agent_tools", ROOT / "apps" / "api" / "textstyle_api" / "agent_tools.py"
+    "agent_tools", ROOT / "apps" / "api" / "ryuzaki_api" / "agent_tools.py"
 )
 assert _spec is not None and _spec.loader is not None
 tools = importlib.util.module_from_spec(_spec)
@@ -64,7 +64,7 @@ MAP_EXAMPLE_REASONS = {
     "text": "Longest varied text: median 14 words, distinct rate 1.0, fill rate 1.0.",
     "timestamp": "Holds ISO times, fill rate 1.0.",
 }
-# Words the API's checks reject (textstyle_api.agent_describe.BANNED); named in the prompts so
+# Words the API's checks reject (ryuzaki_api.agent_describe.BANNED); named in the prompts so
 # the model avoids them. The checks themselves stay as they are.
 AVOID_WORDS = (
     "author, writer, wrote, written, identity, likely, probably, possibly, suggests, "

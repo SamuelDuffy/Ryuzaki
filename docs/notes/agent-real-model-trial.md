@@ -3,7 +3,7 @@
 ## What was run
 `scripts/agent_real_model_trial.py` sends synthetic cases through the product's own code paths
 with the local agent server (`agent/server.py`, default Qwen2.5-7B-Instruct-4bit on MLX) behind
-`TEXTSTYLE_AGENT_URL`. The model's output goes through the same deterministic checks the API
+`RYUZAKI_AGENT_URL`. The model's output goes through the same deterministic checks the API
 uses, and a failed check falls back exactly as it does in the product.
 - **A4 field mapping**: 14 synthetic record layouts (CSV and JSON, flat and nested, with
   recipient, reply-to, quoted, edited and mention fields as decoys), through `propose`.

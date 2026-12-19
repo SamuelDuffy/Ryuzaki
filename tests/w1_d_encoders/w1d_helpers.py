@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import pytest
-from textstyle_core.schemas import AuthorSlot, Corpus, Message, Split, Window
+from ryuzaki_core.schemas import AuthorSlot, Corpus, Message, Split, Window
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "messages.jsonl"
 

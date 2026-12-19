@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.agent_describe import FileFacts, check_sentence, template_sentence
-from textstyle_api.app import create_app
+from ryuzaki_api.agent_describe import FileFacts, check_sentence, template_sentence
+from ryuzaki_api.app import create_app
 
 FACTS: dict[str, Any] = {
     "format": "WhatsApp export",

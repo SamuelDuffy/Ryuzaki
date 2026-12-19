@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.schemas import Message
-from textstyle_eval.pairs import (
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.pairs import (
     PairManifest,
     PairRecord,
     PairSamplerConfig,
@@ -16,7 +16,7 @@ from textstyle_eval.pairs import (
     materialize_pair,
     sample_pairs,
 )
-from textstyle_eval.splits import (
+from ryuzaki_eval.splits import (
     LeakageError,
     SplitManifest,
     apply_split,

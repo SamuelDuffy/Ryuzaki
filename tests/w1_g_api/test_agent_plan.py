@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
+from ryuzaki_api.app import create_app
 
 FILES = {"general.json": ["Bob", "Sally", "Ines R", "Ines T"], "memes.json": ["Bob", "Sally"]}
 
@@ -52,7 +52,7 @@ def test_ambiguous_name_asks_and_unavailable_agent_fails_closed() -> None:
 
 
 def test_widened_scope_guard_refuses_whatever_the_model_extracts() -> None:
-    from textstyle_api import agent_tools as t
+    from ryuzaki_api import agent_tools as t
 
     files = {"general.json": ["Ava", "Ben", "Carlos"]}
     compare = {"intent": "compare", "names": ["Ava", "Ben"]}

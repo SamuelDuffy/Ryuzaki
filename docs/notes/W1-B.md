@@ -1,7 +1,7 @@
 # W1-B — Parsing, normalization, windowing, quality gates
 
 ## What was built
-- `textstyle_core.ingest`
+- `ryuzaki_core.ingest`
   - `parse_txt_chat` (`[YYYY-MM-DD HH:MM:SS] Speaker: text`, continuation lines =
     multi-line messages), `parse_txt_single` (one message per non-blank line,
     caller-named speaker), `parse_json_chat` (`[{speaker, content, timestamp?,
@@ -14,12 +14,12 @@
     exactly the named speaker(s) plus `excluded_reason_counts`.
   - `prepare_corpus(...)` -> `PreparedCorpus` (Corpus in "style" or "masked" view,
     windows, `QualityReport`, `CorpusStats`, mask counts); `mask_messages`.
-- `textstyle_core.normalize`: `style_view` (BOM, CRLF/CR -> LF, NFC; nothing else),
+- `ryuzaki_core.normalize`: `style_view` (BOM, CRLF/CR -> LF, NFC; nothing else),
   `mask_sensitive` (URL/EMAIL/HANDLE/PHONE/ID/NAME typed placeholders + counts),
   `classify` eligibility with reasons system/bot/quote/forward/empty/media.
-- `textstyle_core.windows`: tokenizer `regex-v1`, `build_windows` (non-overlapping,
+- `ryuzaki_core.windows`: tokenizer `regex-v1`, `build_windows` (non-overlapping,
   whole messages, closest-to-K rule, long-message cap, short-tail drop).
-- `textstyle_core.quality`: `corpus_stats` (order-independent bag statistics),
+- `ryuzaki_core.quality`: `corpus_stats` (order-independent bag statistics),
   `detect_language` heuristic, `assess_quality` -> `QualityReport` with warning
   codes from outline 06.7 plus `too_few_tokens` / `too_few_windows`.
 

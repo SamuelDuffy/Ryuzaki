@@ -1,7 +1,7 @@
 # W1-C - Stylometric feature registry
 
 ## Built
-- `textstyle_core.features` (outline 07.1-07.3, 07.5):
+- `ryuzaki_core.features` (outline 07.1-07.3, 07.5):
   - `registry.py`: `FEATURES` / `REGISTRY` (version `REGISTRY_VERSION = "1"`). Each
     `FeatureSpec` has name, group, definition, units, version, aggregations, language
     (`"en"` for English-specific features, `None` otherwise) and an extractor.

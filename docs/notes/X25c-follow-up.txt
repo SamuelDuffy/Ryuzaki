@@ -55,7 +55,7 @@ all previously scored authors and alias groups has not been established.
 The existing adapter and its split-unit metadata can support an account
 and alias exclusion audit before a new protocol.
   docs/dataset_cards/asf_mailing_lists.md
-  packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml
+  packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml
 
 Million Authors Corpus has a distinct editor population and the most useful
 local explicit topic controls. The approved local English config uses 23
@@ -69,7 +69,7 @@ geometry differ from short-chat collections. Wikipedia backbone-pretraining
 overlap is likely, and the same 23 shards were already used by project X7.
 Fresh author-controlled eligibility outside prior cohorts remains unverified.
   docs/dataset_cards/million_authors_corpus.md
-  packages/eval/textstyle_eval/datasets/configs/mac_en_local23.yaml
+  packages/eval/ryuzaki_eval/datasets/configs/mac_en_local23.yaml
 
 Ubuntu IRC and NUS SMS are the best local natural short-message genres, but
 both were used by X23. Ubuntu already has multiple explored and sealed
@@ -99,7 +99,7 @@ choice. StyleDistance, multilingual style representation, and ModernBERT
 are also pinned locally. The X23 variants implemented 128-token message
 pooling or 512-token joined collection scoring. Those budgets differ from
 the release setups, including ModernBERT's 4,096-token document evaluation.
-  packages/core/textstyle_core/encoders/star.py
+  packages/core/ryuzaki_core/encoders/star.py
   experiments/configs/r0_val_neural.yaml
   docs/notes/X23.txt
 

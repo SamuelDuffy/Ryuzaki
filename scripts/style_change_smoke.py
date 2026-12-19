@@ -34,17 +34,17 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from textstyle_core.features import REGISTRY_VERSION
-from textstyle_core.schemas import AccountRef, EvidenceEvent, MessageRef, TextEligibility, Timestamp
-from textstyle_core.schemas.style_change import (
+from ryuzaki_core.features import REGISTRY_VERSION
+from ryuzaki_core.schemas import AccountRef, EvidenceEvent, MessageRef, TextEligibility, Timestamp
+from ryuzaki_core.schemas.style_change import (
     StyleChangeConfig,
     StyleChangeNull,
     StyleChangePayload,
     StyleChangeSelection,
 )
-from textstyle_core.style_change import STYLE_CHANGE_REVISION, config_sha256, scan
-from textstyle_core.windows import TOKENIZER_NAME
-from textstyle_eval.style_change import ScannedHistory, evaluate, fit_margin, fit_null
+from ryuzaki_core.style_change import STYLE_CHANGE_REVISION, config_sha256, scan
+from ryuzaki_core.windows import TOKENIZER_NAME
+from ryuzaki_eval.style_change import ScannedHistory, evaluate, fit_margin, fit_null
 
 ROOT = Path(__file__).resolve().parents[1]
 N_MESSAGES = 192
@@ -230,8 +230,8 @@ def _mechanics(eval_specs: list[Spec], null: StyleChangeNull | None) -> dict[str
 def _api_checks() -> dict[str, Any]:
     """Through the case route on the Harbour stream fixture: replay, stale snapshot, report."""
     from fastapi.testclient import TestClient
-    from textstyle_api.app import create_app
-    from textstyle_api.settings import Settings
+    from ryuzaki_api.app import create_app
+    from ryuzaki_api.settings import Settings
 
     fixture = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_stream"
     exp = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))

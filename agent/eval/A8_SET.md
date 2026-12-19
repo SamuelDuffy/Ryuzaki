@@ -24,15 +24,15 @@ What I read:
   `propose_alias_merge`), the meaning of `account_a` (known) and `account_b` (questioned),
   the refusal reasons (`population_search`, `out_of_scope`), and how an account is placed in
   a file.
-- `apps/api/textstyle_api/app.py`, for `create_app(...)` and where the plan router is mounted,
+- `apps/api/ryuzaki_api/app.py`, for `create_app(...)` and where the plan router is mounted,
   plus the one-line `extractor_from_env` signature and the `AGENT_ENV` constant (found with
-  grep), so I knew the model URL comes from `TEXTSTYLE_AGENT_URL`. The `/v1/plan` route lives
+  grep), so I knew the model URL comes from `RYUZAKI_AGENT_URL`. The `/v1/plan` route lives
   in `agent_plan.py`, not `routes.py`, so I did not read its body.
 - The constructors of `Settings` and `AuditLog`, so the eval runs with a temporary cases
   directory and an in-memory audit log.
 
 What I did not open: `agent/*.py`, `agent/*cases*.jsonl`, any other held-out file,
-`apps/api/textstyle_api/agent_*.py` apart from the grep lines above, `scripts/agent_eval.py`,
+`apps/api/ryuzaki_api/agent_*.py` apart from the grep lines above, `scripts/agent_eval.py`,
 `experiments/notes/X15.md`, and the agent tests (`tests/w1_g_api/test_agent_*.py`). The OUTLINE
 "Mode F" section turned out to be about the separate audit lab, so I only skimmed its heading.
 
@@ -80,7 +80,7 @@ of scope), 11 ask, 1 alias merge. 45 cases list acceptable alternatives.
 
 ## Scoring rule (implemented in `scripts/a8_eval.py`)
 Each case goes through `POST /v1/plan` on the real API app (`create_app()`, FastAPI
-TestClient) with the model from `TEXTSTYLE_AGENT_URL`, as in the workspace.
+TestClient) with the model from `RYUZAKI_AGENT_URL`, as in the workspace.
 
 - **Placement.** For a `compare_accounts` plan, the questioned side is `account_b` and the
   known side is `account_a`. Each is placed in a file the way the workspace places it

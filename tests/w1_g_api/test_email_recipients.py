@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.evidence_events import conversation_kinds, message_recipients
-from textstyle_api.settings import Settings
-from textstyle_core.ingest import PARSER_VERSION, ParseResult
-from textstyle_core.ingest.importers import import_email_bytes
-from textstyle_core.ingest.projection import PROJECTION_REVISION, parse_revision, project_events
-from textstyle_core.relationships import EgoView, SourceEvents, ego_view, source_capability
-from textstyle_core.schemas import EvidenceEvent, EvidenceScope
-from textstyle_core.schemas.relationships import EDGE_TYPES, CommunicationsResult, EdgeType
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.evidence_events import conversation_kinds, message_recipients
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest import PARSER_VERSION, ParseResult
+from ryuzaki_core.ingest.importers import import_email_bytes
+from ryuzaki_core.ingest.projection import PROJECTION_REVISION, parse_revision, project_events
+from ryuzaki_core.relationships import EgoView, SourceEvents, ego_view, source_capability
+from ryuzaki_core.schemas import EvidenceEvent, EvidenceScope
+from ryuzaki_core.schemas.relationships import EDGE_TYPES, CommunicationsResult, EdgeType
 
 from .conftest import FakeClock
 

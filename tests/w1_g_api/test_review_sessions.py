@@ -25,9 +25,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.review_blinding import SESSION_GETS, SESSION_READS
-from textstyle_api.settings import Settings
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.review_blinding import SESSION_GETS, SESSION_READS
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 from .test_artifacts_routes import SEED

@@ -1,7 +1,7 @@
 # W1-D: Text baselines + encoder adapters
 
 ## What was built
-- `textstyle_core.scoring.CharNgramTfidf`: char / char_wb TF-IDF, n-gram range
+- `ryuzaki_core.scoring.CharNgramTfidf`: char / char_wb TF-IDF, n-gram range
   configurable (default 2-5), `lowercase=False`, sublinear tf, L2 norm. `fit()`
   accepts only messages with `split == "train"` (anything else raises), one
   document per author by default. `score()` before fit raises `NotFittedError`.
@@ -9,11 +9,11 @@
   The score is the cosine of the corpus-level vectors, reported as
   `uncalibrated_similarity`; `raw_score=None` when one side has no in-vocab n-grams.
   `version` embeds the first 16 hex chars of the vocab hash.
-- `textstyle_core.encoders.MockEncoder`: deterministic signed feature hashing of
+- `ryuzaki_core.encoders.MockEncoder`: deterministic signed feature hashing of
   char trigrams (blake2b keyed by seed). For tests only, not a style model.
-- `textstyle_core.encoders.pooling`: `mean_pool`, `median_pool`, `cosine`
+- `ryuzaki_core.encoders.pooling`: `mean_pool`, `median_pool`, `cosine`
   (None for zero vectors), `cosine_matrix` (window-to-window).
-- `textstyle_core.scoring.EmbeddingCosineScorer(encoder, windower, pooling)`:
+- `ryuzaki_core.scoring.EmbeddingCosineScorer(encoder, windower, pooling)`:
   window -> encode -> mean/median pool -> cosine; `window_similarities()` returns
   the window-to-window matrix. Windowing is injected because W1-B owns it.
 - `LuarEncoder` and `StarEncoder`: lazy torch/transformers import, CPU by
@@ -95,7 +95,7 @@ No real model has been run. Before the first run, the user must approve:
 - sklearn is untyped. A narrow `# type: ignore[import-untyped]` is used because
   the root mypy config is owned elsewhere.
 - Install the extras with `uv sync --all-packages --all-extras`. Plain
-  `uv sync --all-extras` at the workspace root does not install textstyle-core's
+  `uv sync --all-extras` at the workspace root does not install ryuzaki-core's
   `models` extra.
 
 ## Gate outcome (2026-11-23)

@@ -21,9 +21,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.ingest.image_redact import chunk_types
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest.image_redact import chunk_types
 
 from .conftest import FakeClock
 

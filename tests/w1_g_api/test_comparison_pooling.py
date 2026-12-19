@@ -11,11 +11,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog, sha256_hex
-from textstyle_api.scoring import MockScorer, ModelProfile
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_api.settings import Settings
-from textstyle_core.decision import DecisionPolicy
+from ryuzaki_api.audit import AuditLog, sha256_hex
+from ryuzaki_api.scoring import MockScorer, ModelProfile
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.decision import DecisionPolicy
 
 from .conftest import FakeClock, make_chat
 from .test_scoring_wiring import _bundle, _Fitted, _forum, _StubScorer

@@ -9,7 +9,7 @@
 - `scripts/a8_build_set.py`: the readable source of the set (writes the jsonl).
 - `scripts/a8_eval.py`: `--dry-run` checks the set against `PlanRequest` (taken from
   `apps/api/openapi.json`) and against its own contexts. Without `--dry-run`, every case goes
-  through `POST /v1/plan` on `create_app()` (model from `TEXTSTYLE_AGENT_URL`). The report
+  through `POST /v1/plan` on `create_app()` (model from `RYUZAKI_AGENT_URL`). The report
   goes to `artifacts/analyses/a8_eval-<hash>/report.json` and holds ids and codes only, with
   latency p50/p95 and battery from `pmset`.
 - `tests/a8/test_a8_set.py`: the dry run passes, coverage minimums hold, and the scorer is

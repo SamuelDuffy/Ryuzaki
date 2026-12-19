@@ -16,15 +16,15 @@ from typing import Any
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import cross, scoring
-from textstyle_api.audit import AuditLog, sha256_hex
-from textstyle_api.embed_cache import CachingEncoder
-from textstyle_api.parsing import prepare_side
-from textstyle_api.scoring import MOCK_PROFILE, ModelProfile, _mock_profiles, compare
-from textstyle_api.settings import Settings
-from textstyle_core.encoders.mock import MockEncoder
-from textstyle_core.ingest import PARSER_VERSION, ParseResult
-from textstyle_core.schemas import Message, Window
+from ryuzaki_api import cross, scoring
+from ryuzaki_api.audit import AuditLog, sha256_hex
+from ryuzaki_api.embed_cache import CachingEncoder
+from ryuzaki_api.parsing import prepare_side
+from ryuzaki_api.scoring import MOCK_PROFILE, ModelProfile, _mock_profiles, compare
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.encoders.mock import MockEncoder
+from ryuzaki_core.ingest import PARSER_VERSION, ParseResult
+from ryuzaki_core.schemas import Message, Window
 
 from .conftest import FakeClock
 
@@ -711,7 +711,7 @@ def test_screening_with_other_selection_rules_is_stale(
 ) -> None:
     """A screen records the parser and selection rules it applied; a pair from it is refused
     when they changed since (or when an older screen did not record them)."""
-    from textstyle_api import specs
+    from ryuzaki_api import specs
 
     cid = _spec_case(sc)
     out = _screen(sc, cid)
@@ -744,7 +744,7 @@ def test_unreadable_evidence_blocks_rerun_instead_of_failing(
 ) -> None:
     """A file whose bytes can't be read (permissions, an I/O error) blocks the spec with
     evidence_inaccessible and 409 spec_blocked, never a server error."""
-    from textstyle_api.cases import CaseStore
+    from ryuzaki_api.cases import CaseStore
 
     cid = _spec_case(sc)
     spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
@@ -774,7 +774,7 @@ def test_failed_spec_audit_at_the_retention_limit_keeps_the_evicted_spec(
     """At SPECS_KEPT, a new spec evicts the oldest; if its audit entry can't be written the
     request fails and the case is exactly as before: the oldest spec still resolves and the
     new one was never kept."""
-    from textstyle_api import cases
+    from ryuzaki_api import cases
 
     monkeypatch.setattr(cases, "SPECS_KEPT", 1)
     cid = _spec_case(sc)

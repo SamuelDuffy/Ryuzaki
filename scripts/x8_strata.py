@@ -11,7 +11,7 @@ scores only; no text. For each comparator x (k known, q questioned) x positive s
 ROC-AUC (author-grouped CI), EER, TPR at FPR <= 5% (CI) against (a) all negatives and (b)
 negatives whose questioned essay has the same task; plus the score distribution of each
 stratum. W3-A part: the Reddit size-conditioned fusion is refit from its own component runs
-(same code path as textstyle_eval.fusion_run, checked against its fusion.json), then its LR
+(same code path as ryuzaki_eval.fusion_run, checked against its fusion.json), then its LR
 and decision policy are applied UNCHANGED to these pairs.
 """
 
@@ -25,12 +25,12 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.calibration import ScoreCalibrator
-from textstyle_core.decision import DecisionPolicy, choose_thresholds
-from textstyle_core.fusion import LogisticFusion
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.fusion_run import _features, _sizes, _split_val, _wide
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
+from ryuzaki_core.calibration import ScoreCalibrator
+from ryuzaki_core.decision import DecisionPolicy, choose_thresholds
+from ryuzaki_core.fusion import LogisticFusion
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.fusion_run import _features, _sizes, _split_val, _wide
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
 
 TASKS = ("control", "obfuscation", "imitation")
 
