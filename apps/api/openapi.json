@@ -14843,6 +14843,17 @@
             ],
             "title": "N Previews"
           },
+          "n_redacted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Redacted"
+          },
           "package_includes": {
             "anyOf": [
               {
@@ -21222,6 +21233,14 @@
             "maxItems": 3,
             "title": "Include"
           },
+          "include_redacted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Redacted"
+          },
           "results": {
             "items": {
               "oneOf": [
@@ -21474,6 +21493,13 @@
             "type": "integer",
             "title": "N Tags",
             "default": 0
+          },
+          "redacted_copies": {
+            "items": {
+              "$ref": "#/components/schemas/PlanRedactedCopy"
+            },
+            "type": "array",
+            "title": "Redacted Copies"
           }
         },
         "additionalProperties": false,
@@ -27050,6 +27076,52 @@
         ],
         "title": "PlanApprovalRequest",
         "description": "The examiner approved the assistant's proposal (possibly after editing it)."
+      },
+      "PlanRedactedCopy": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "approved_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "target",
+          "media_type",
+          "n_bytes"
+        ],
+        "title": "PlanRedactedCopy",
+        "description": "An approved redacted copy of the item (RP10) that the package can include."
       },
       "PlanRequest": {
         "properties": {

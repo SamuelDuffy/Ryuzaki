@@ -810,12 +810,13 @@ class CaseEvent(_Out):
     """review_note_saved / review_note_deleted (RP05)."""
     n_originals: int | None = None
     n_previews: int | None = None
+    n_redacted: int | None = None
     package_includes: list[str] | None = None
     contains_message_text: bool | None = None
     """exhibit_package_created (RP09): how many original exhibits and previews the package
-    holds, which examiner text the examiner opted in to (note_text, tag_labels, query_text),
-    and whether an included original holds message text. `export_sha256` is the manifest's
-    SHA-256 and `n_items` its item count."""
+    holds, how many redacted copies (RP10) it holds, which examiner text the examiner opted in
+    to (note_text, tag_labels, query_text), and whether an included original holds message
+    text. `export_sha256` is the manifest's SHA-256 and `n_items` its item count."""
 
 
 class CaseHistoryResponse(_Out):

@@ -76,6 +76,7 @@ export function ExhibitBuilder({
   const [error, setError] = useState("");
   const [originals, setOriginals] = useState<Set<string>>(new Set());
   const [previews, setPreviews] = useState<Set<string>>(new Set());
+  const [redacted, setRedacted] = useState<Set<string>>(new Set());
   const [include, setInclude] = useState<Set<ExhibitInclude>>(new Set());
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -131,6 +132,7 @@ export function ExhibitBuilder({
         ...selection,
         include_originals: items.filter((it) => originals.has(it.artifact_id)).map((it) => it.artifact_id),
         include_previews: items.filter((it) => previews.has(it.artifact_id)).map((it) => it.artifact_id),
+        include_redacted: items.flatMap((it) => (it.redacted_copies ?? []).map((c) => c.derivative_id)).filter((d) => redacted.has(d)),
         include: OPT_INS.map(([k]) => k).filter((k) => include.has(k)),
         results: results.filter((_, i) => picked.has(i)).map((r) => r.item),
       });
@@ -180,6 +182,7 @@ export function ExhibitBuilder({
                 <th scope="col">Notes</th>
                 <th scope="col">Original</th>
                 <th scope="col">Preview</th>
+                <th scope="col">Redacted copy</th>
               </tr>
             </thead>
             <tbody>
@@ -230,6 +233,25 @@ export function ExhibitBuilder({
                       ) : (
                         "—"
                       )}
+                    </td>
+                    <td>
+                      {it.redacted_copies?.length
+                        ? it.redacted_copies.map((c) => (
+                            <label key={c.derivative_id} className={x.pick}>
+                              <input
+                                type="checkbox"
+                                checked={redacted.has(c.derivative_id)}
+                                onChange={(e) => toggle(redacted, setRedacted, c.derivative_id, e.target.checked)}
+                                aria-label={`Include the redacted copy of item ${it.index + 1} (${it.ref.file_id}, ${c.target})`}
+                                data-testid="include-redacted"
+                              />
+                              <span>
+                                {size(c.n_bytes)}
+                                <span className={x.sub}>redacted copy — not the original</span>
+                              </span>
+                            </label>
+                          ))
+                        : "—"}
                     </td>
                   </tr>
                 );
@@ -289,6 +311,12 @@ export function ExhibitBuilder({
         <p className={x.warn} role="note">
           The ticked original{textOriginals.length === 1 ? "" : "s"} of {[...new Set(textOriginals.map((it) => it.ref.file_id))].join(", ")} hold message text: the package will
           contain it inside those files (never in the manifest or viewer).
+        </p>
+      )}
+      {redacted.size > 0 && (
+        <p className={x.muted} role="note">
+          {redacted.size} redacted {redacted.size === 1 ? "copy" : "copies"} will be included, labelled “Redacted copy — not the original”, with the original’s hash, the redaction instructions, the leakage-check report
+          and the approval. The checks run again when the package is built; a failed check stops the build.
         </p>
       )}
       {error && (

@@ -268,7 +268,7 @@ export function describeEvent(e: CaseEvent): string {
     case "exhibit_package_created":
       return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
         e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""
-      }, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
+      }${e.n_redacted ? `, ${e.n_redacted} redacted ${e.n_redacted === 1 ? "copy" : "copies"}` : ""}, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }

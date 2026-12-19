@@ -3064,6 +3064,8 @@ export interface components {
             n_originals?: number | null;
             /** N Previews */
             n_previews?: number | null;
+            /** N Redacted */
+            n_redacted?: number | null;
             /** Package Includes */
             package_includes?: string[] | null;
             /** Contains Message Text */
@@ -5458,6 +5460,8 @@ export interface components {
             include_previews?: string[];
             /** Include */
             include?: ("note_text" | "tag_labels" | "query_text")[];
+            /** Include Redacted */
+            include_redacted?: string[];
             /** Results */
             results?: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"])[];
         };
@@ -5550,6 +5554,8 @@ export interface components {
              * @default 0
              */
             n_tags: number;
+            /** Redacted Copies */
+            redacted_copies?: components["schemas"]["PlanRedactedCopy"][];
         };
         /**
          * ExhibitSelectionIn
@@ -7545,6 +7551,25 @@ export interface components {
             tool: "compare_accounts";
             known: components["schemas"]["CaseChoice"];
             questioned: components["schemas"]["CaseChoice"];
+        };
+        /**
+         * PlanRedactedCopy
+         * @description An approved redacted copy of the item (RP10) that the package can include.
+         */
+        PlanRedactedCopy: {
+            /** Derivative Id */
+            derivative_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "message" | "record" | "image";
+            /** Media Type */
+            media_type: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Approved Seq */
+            approved_seq?: number | null;
         };
         /** PlanRequest */
         PlanRequest: {
