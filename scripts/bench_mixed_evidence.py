@@ -100,6 +100,7 @@ def _routes(
             {"snapshot_id": snap, "limit": 100},
         ),
     }
+    routes["search_phrase"] = ("POST", f"{base}/search", {})
     if first_cursor:
         routes["artifacts_second_page"] = (
             "GET",
@@ -112,9 +113,9 @@ def _routes(
 def _absent_routes(app_paths: set[str]) -> dict[str, str]:
     """Routes the brief names that this commit does not have (RP04 search, RP05 review)."""
     out = {}
-    for name, suffix in (("search_phrase", "/search"), ("review_state", "/review")):
+    for name, suffix in (("review_state", "/review"), ("search_phrase", "/search")):
         if f"/v1/cases/{{case_id}}{suffix}" not in app_paths:
-            out[name] = f"GET /v1/cases/{{case_id}}{suffix} is not in this commit's OpenAPI"
+            out[name] = f"/v1/cases/{{case_id}}{suffix} is not in this commit's OpenAPI"
     return out
 
 
@@ -149,11 +150,21 @@ def run(wl: Any, n_artifacts: int, cold_runs: int, warm_runs: int) -> dict[str, 
         }
         routes = _routes(base, first["next_cursor"], snap)
         paths = set(c.get("/openapi.json").json()["paths"])
+        absent = _absent_routes(paths)
+        routes = {k: v for k, v in routes.items() if k not in absent}
+        if "search_phrase" in routes:
+            hits = c.post(
+                f"{base}/search", json={"query": f'"{w.expected["planted_phrase"]}"'}
+            ).json()
+            checks["search_hits_match_generator"] = hits.get("n_hits") == sum(
+                w.expected["planted_phrase_rows"].values()
+            )
         out_routes: dict[str, Any] = {
             name: {"status": "unavailable", "reason": why, "cold": None, "warm": None}
-            for name, why in _absent_routes(paths).items()
+            for name, why in absent.items()
         }
-        for name, (_method, url, params) in routes.items():
+        for name, (method, url, params) in routes.items():
+            body = {"query": f'"{w.expected["planted_phrase"]}"'} if method == "POST" else None
             cold_ms: list[float] = []
             cold_bytes: list[int] = []
             warm_ms: list[float] = []
@@ -161,18 +172,18 @@ def run(wl: Any, n_artifacts: int, cold_runs: int, warm_runs: int) -> dict[str, 
             for i in range(cold_runs):
                 fresh = client()
                 t0 = time.perf_counter()
-                r = fresh.get(url, params=params)
+                r = fresh.request(method, url, params=params, json=body)
                 cold_ms.append((time.perf_counter() - t0) * 1000)
                 assert r.status_code == 200, (name, r.status_code)
                 cold_bytes.append(len(r.content))
                 if i == 0:
                     for _ in range(warm_runs):
                         t0 = time.perf_counter()
-                        r = fresh.get(url, params=params)
+                        r = fresh.request(method, url, params=params, json=body)
                         warm_ms.append((time.perf_counter() - t0) * 1000)
                         warm_bytes.append(len(r.content))
                     tracemalloc.start()
-                    fresh.get(url, params=params)
+                    fresh.request(method, url, params=params, json=body)
                     _, peak = tracemalloc.get_traced_memory()
                     tracemalloc.stop()
             out_routes[name] = {

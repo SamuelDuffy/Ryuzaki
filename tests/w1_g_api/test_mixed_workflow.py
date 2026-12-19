@@ -29,7 +29,6 @@ from textstyle_api.settings import Settings
 ROOT = Path(__file__).resolve().parents[2]
 MIXED = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_mixed"
 MX: dict[str, Any] = json.loads((MIXED / "expected.json").read_text(encoding="utf-8"))
-SEARCH: dict[str, Any] = json.loads((MIXED / "search_expected.json").read_text(encoding="utf-8"))
 
 
 def _script(name: str) -> ModuleType:
@@ -113,10 +112,17 @@ def test_table_totals_and_stable_paging_match_the_fixture(
     assert len(only) == MX["exhibits"]["E8"]["n_records"]
 
 
-def test_search_planted_phrase(cc: TestClient, fixture_case: str) -> None:
+def test_search_finds_exactly_the_planted_phrase(cc: TestClient) -> None:
     if "/v1/cases/{case_id}/search" not in _paths(cc):
-        pytest.skip("RP04 search route is not in this commit; planted-term oracle is ready")
-    assert SEARCH["queries"]["S2-phrase"]["n_hits"] > 0  # extend with the route's contract
+        pytest.skip("RP04 search route is not in this commit")
+    w = WL.build(3000)
+    case_id = cc.post("/v1/cases", json={"name": "mixed search"}).json()["case_id"]
+    WL.import_workload(cc, case_id, w)
+    r = cc.post(f"/v1/cases/{case_id}/search", json={"query": f'"{WL.PLANT_PHRASE}"'})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["n_hits"] == sum(w.expected["planted_phrase_rows"].values())
+    assert WL.PLANT_PHRASE not in r.text and WL.SECRET not in r.text  # spans, never snippets
 
 
 def test_review_state(cc: TestClient, fixture_case: str) -> None:
