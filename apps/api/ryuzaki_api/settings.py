@@ -83,6 +83,10 @@ class Settings:
     # One background worker thread per app probes and commits stored items. Tests set False
     # and drive `IntakeRunner.step()` themselves.
     intake_worker: bool = True
+    # Investigation jobs (AI-1): a local model agent is off unless a loopback endpoint and a
+    # pinned model revision are set; the deterministic baseline needs neither.
+    investigation_model_endpoint: str | None = None
+    investigation_model_revision: str | None = None
 
     @property
     def max_request_bytes(self) -> int:

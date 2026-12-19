@@ -231,6 +231,10 @@ export function describeEvent(e: CaseEvent): string {
       return `You promoted lead ${e.lead_id ?? ""} to a reviewed finding`;
     case "lead_review_invalidated":
       return `Lead ${e.lead_id ?? ""} reopened (round ${e.lead_round ?? ""}): ${LEAD_REOPENED[e.invalidation_reason ?? ""] ?? "the case's exhibits changed"}`;
+    case "investigation_job_created":
+      return "Investigation job created";
+    case "investigation_job_run":
+      return "Investigation job run (drafts, not verified)";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

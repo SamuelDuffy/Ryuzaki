@@ -159,6 +159,9 @@ _CASE_EVENTS = frozenset(
         "lead_review_invalidated",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
+        # AI-1: investigation jobs (ids, counts, versions and hashes only).
+        "investigation_job_created",
+        "investigation_job_run",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

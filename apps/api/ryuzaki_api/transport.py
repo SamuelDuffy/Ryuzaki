@@ -718,6 +718,8 @@ CaseEventName = Literal[
     "lead_promoted",
     "lead_review_invalidated",
     "case_clock_declaration_saved",
+    "investigation_job_created",
+    "investigation_job_run",
 ]
 
 

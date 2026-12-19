@@ -30,6 +30,7 @@ import { AcquisitionsPanel } from "./AcquisitionsPanel";
 import { HypothesesPanel } from "./HypothesesPanel";
 import { ObjectionsPanel } from "./ObjectionsPanel";
 import { FragilityPanel } from "./FragilityPanel";
+import { InvestigationPanel } from "./InvestigationPanel";
 import { LeadReviewPanel } from "./LeadReviewPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
@@ -759,6 +760,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         <AcquisitionsPanel caseId={caseId} />
         <ObjectionsPanel caseId={caseId} loc={loc} go={go} />
         <FragilityPanel caseId={caseId} messageFiles={k.files.map((x) => x.file_id)} go={go} />
+        <InvestigationPanel caseId={caseId} go={go} />
         <LeadReviewPanel caseId={caseId} loc={loc} go={go} />
 
         <div className={v.cols}>
