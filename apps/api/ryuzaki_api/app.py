@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .accommodation import case_accommodation as _case_accommodation  # noqa: F401  (on cases_router)
 from .account_sample import account_sample_router
 from .activity import case_heatmap as _case_heatmap  # noqa: F401  (on cases_router)
 from .agent_alternatives import (
@@ -44,6 +45,7 @@ from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
+from .research_accommodation import research_accommodation_router
 from .reuse import case_reuse as _case_reuse  # noqa: F401  (on cases_router)
 from .review import review_bulk as _review_bulk  # noqa: F401  (on cases_router)
 from .routes import Services, router
@@ -210,6 +212,7 @@ def create_app(
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
     app.include_router(research_router)
+    app.include_router(research_accommodation_router)
     app.include_router(precedents_router)
     app.include_router(failures_router)
     app.include_router(explain_messages_router)
