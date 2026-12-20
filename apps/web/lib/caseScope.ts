@@ -8,8 +8,30 @@
 // each with its own pattern; anything that doesn't match is dropped. Only exhibit ids, opaque
 // refs, digests, dates and numbers go here: never a label or any message text.
 
-export type CaseTab = "overview" | "evidence" | "timeline" | "communications" | "reuse" | "writing" | "style";
-export const CASE_TABS: CaseTab[] = ["overview", "evidence", "timeline", "communications", "reuse", "writing", "style"];
+// The hash tab is a module id of the case shell's registry (lib/modules/registry.ts). The first
+// seven are the pre-redesign tabs; their bookmarks keep working unchanged.
+export const CASE_TABS = [
+  "overview",
+  "evidence",
+  "timeline",
+  "communications",
+  "reuse",
+  "writing",
+  "style",
+  "analysis",
+  "authorship",
+  "fragility",
+  "reconstruction",
+  "clocks",
+  "hypotheses",
+  "leads",
+  "objections",
+  "acquisitions",
+  "dependencies",
+  "pool",
+  "reports",
+] as const;
+export type CaseTab = (typeof CASE_TABS)[number];
 
 export type CaseScope = {
   fileIds: string[];
@@ -128,7 +150,7 @@ export function validZone(tz: string): boolean {
 export function parseCaseHash(hash: string): CaseLocation {
   const h = hash.replace(/^#/, "");
   const [tabPart = "", query = ""] = h.split("?", 2);
-  const tab = (CASE_TABS as string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
+  const tab = (CASE_TABS as readonly string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
   // A "+" in the hash is literal (a UTC offset such as ev=...+01:00), not a space.
   const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
   const day = (k: string) => (DAY.test(q.get(k) ?? "") ? (q.get(k) as string) : "");

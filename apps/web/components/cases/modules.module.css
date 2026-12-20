@@ -1,3 +1,6 @@
+/* Redesign: the case shell adds the section navigation (about 200 px) beside every module, so
+   the viewport breakpoints below are the pre-redesign ones plus 200 px. Module agents: replace
+   them with container queries on your own wrapper when you migrate. */
 /* Case workspace modules (Timeline, Communications, Style change): the Evidence tab's look.
    White panels, 1px rule, 10px corners, muted small labels, no accent stripes. Data marks use
    the workspace ink and blue; orange only for things that need attention. */
@@ -163,7 +166,7 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .computed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; font-size: 13px; color: var(--muted); }
 .reuseText { margin: 6px 0 2px !important; padding-top: 8px; border-top: 1px solid var(--rule-soft); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
 .reuseText mark { background: var(--blue-tint); color: var(--ink); box-shadow: 0 0 0 1px var(--blue); border-radius: 2px; }
-@media (max-width: 900px) { .pairCols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1100px) { .pairCols { grid-template-columns: minmax(0, 1fr); } }
 
 /* Scope sidebar: one scope for every module; the module takes the rest of the width */
 .layout { display: grid; grid-template-columns: 19.5rem minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -219,7 +222,7 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .evList { display: grid; gap: 12px; min-width: 0; }
 .undatedHead { display: grid; gap: 2px; }
 
-@media (max-width: 1100px) {
+@media (max-width: 1300px) {
   .cols, .colsHeat, .egoRow { grid-template-columns: minmax(0, 1fr); }
   .comms { grid-template-columns: minmax(0, 1fr); }
   ol.tiles5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -241,20 +244,20 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .noShrink { flex: none; font-variant-numeric: tabular-nums; }
 .evTable td.wrap { white-space: normal; }
 .classCell { white-space: nowrap; }
-@media (max-width: 1400px) { .evTable td.classCell { white-space: normal; } }
+@media (max-width: 1600px) { .evTable td.classCell { white-space: normal; } }
 .start { justify-self: start; }
 .table th:last-child, .table td:last-child { padding-right: 0; }
 .num.wrapNum { white-space: normal; }
 /* At 1280-1360 px the message table and the detail pane share about 800 px: narrow both so the
    Notes column stays in view without a sideways scroll. */
-@media (min-width: 1101px) and (max-width: 1360px) {
+@media (min-width: 1301px) and (max-width: 1560px) {
   .evBody { grid-template-columns: minmax(0, 1fr) 16rem; }
   .cWho { max-width: 8rem; }
   .cConv { max-width: 6rem; }
 }
 /* RP05 adds a selection column: up to 1500 px the account and conversation columns stay narrow
    too, so the Notes column (with the review record) stays in view. */
-@media (min-width: 1361px) and (max-width: 1500px) {
+@media (min-width: 1561px) and (max-width: 1700px) {
   .cWho { max-width: 8rem; }
   .cConv { max-width: 6.5rem; }
 }
@@ -291,11 +294,11 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* RP11 added the Type column: at 1101-1500 px the Evidence table was again wider than its box
    (588 px in 522 at 1280), hiding Notes behind a sideways scroll. Tighter cell padding, wrapping
    headers and narrower name columns keep every column in view. */
-@media (min-width: 1101px) and (max-width: 1500px) {
+@media (min-width: 1301px) and (max-width: 1700px) {
   .evTable th, .evTable td { padding-left: 6px; padding-right: 6px; }
   .evTable thead th { white-space: normal; }
 }
-@media (min-width: 1101px) and (max-width: 1360px) {
+@media (min-width: 1301px) and (max-width: 1560px) {
   .cWho { max-width: 6rem; }
   .cConv { max-width: 4.5rem; }
   /* Review leftovers: Notes took what the other columns left (87 px) and wrapped each note over

@@ -67,7 +67,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("one dominant view is named, a stable plan stays stable, and both runs survive reopening", async ({ page }) => {
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#fragility`);
   const panel = page.getByTestId("fragility");
   await expect(panel.getByRole("heading", { name: "Fragility" })).toBeVisible({ timeout: 30_000 });
 
@@ -123,7 +123,7 @@ test("a timeline run declared in the form leaves out each exhibit in turn", asyn
     });
     expect(r.status()).toBe(201);
   }
-  await page.goto(`/case/${id}`);
+  await page.goto(`/case/${id}#fragility`);
   const panel = page.getByTestId("fragility");
   await expect(panel.getByText("No fragility runs yet.")).toBeVisible({ timeout: 30_000 });
   await panel.getByRole("button", { name: "New timeline run" }).click();

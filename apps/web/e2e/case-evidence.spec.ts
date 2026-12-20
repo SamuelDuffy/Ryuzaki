@@ -5,6 +5,7 @@
 // snapshot) and an unreadable exhibit (partial) must be shown as such.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { tab } from "./caseWorkspace";
 import { expect, test, type Page } from "@playwright/test";
 import { LIVE_API, LIVE_API_DIR } from "./liveApi";
 
@@ -33,8 +34,8 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
 
   // One case entry point: the saved Case View, Evidence tab.
   await page.goto(`/case/${caseId}`);
-  await page.getByRole("tab", { name: "Evidence" }).click();
-  await expect(page.getByRole("tab", { name: "Evidence" })).toHaveAttribute("aria-selected", "true");
+  await tab(page, "Evidence").click();
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/#evidence$/);
   await expect(page.locator('[data-state="empty"]')).toHaveText("No exhibits yet. Add one to list its messages.");
 

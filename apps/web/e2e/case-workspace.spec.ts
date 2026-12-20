@@ -34,8 +34,8 @@ test("workspace: one scope across modules, kept in the URL; Back, reload, keyboa
   // Every module reads the same scope.
   for (const [name, hash] of [
     ["Communications", "communications"],
-    ["Reuse", "reuse"],
-    ["Writing features", "writing"],
+    ["Content reuse", "reuse"],
+    ["Writing characteristics", "writing"],
     ["Style change", "style"],
     ["Evidence", "evidence"],
   ] as const) {
@@ -49,24 +49,27 @@ test("workspace: one scope across modules, kept in the URL; Back, reload, keyboa
   await expect(page.locator('[data-ref^="E2:"]')).toHaveCount(0);
   await expect(page.getByText("times in Europe/London")).toBeVisible();
 
-  // Tabs by keyboard: arrows move between modules, and the scope stays.
+  // Section navigation by keyboard: arrows move between modules, Enter opens, and the scope stays.
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(new RegExp(`#timeline\\?${scoped.source}`));
 
   // Back returns to the previous module with the same scope; Forward again.
   await page.goBack();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await page.goBack();
-  await expect(tab(page, "Style change")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Style change")).toHaveAttribute("aria-current", "page");
   await page.goForward();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
 
   // A reload restores tab and scope.
   await page.reload();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(side.getByLabel("From", { exact: true })).toHaveValue("2026-03-01");
   await expect(side.getByRole("button", { name: "Explicit + assumed" })).toHaveAttribute("aria-pressed", "true");
 

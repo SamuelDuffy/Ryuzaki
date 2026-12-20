@@ -90,8 +90,8 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("a distinguishing candidate ranks above an equal-cost one that predicts the same under both", async ({ page, request }) => {
-  await page.goto(`/case/${caseId}`);
-  await tab(page, "Overview").click();
+  await page.goto(`/case/${caseId}#acquisitions`);
+  await tab(page, "Acquisition planning").click();
   const panel = page.getByRole("region", { name: "Acquisitions" });
   await expect(panel.getByTestId("acq-basis")).toContainText(BASIS);
   await expect(panel.getByTestId("acq-basis")).toContainText("examiner's decision");
@@ -114,7 +114,7 @@ test("a distinguishing candidate ranks above an equal-cost one that predicts the
 
   // Survives a reload; nothing was acted on beyond the declaration (history: ids and counts).
   await page.reload();
-  await tab(page, "Overview").click();
+  await tab(page, "Acquisition planning").click();
   const again = page.getByRole("region", { name: "Acquisitions" }).locator(`[data-acq-matrix="${timestampId}"]`);
   await expect.poll(() => order(again)).toEqual(["A1:1:stable", "A2:2:stable", "A3::not_assessed"]);
   const history = JSON.stringify(await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json());
@@ -124,8 +124,8 @@ test("a distinguishing candidate ranks above an equal-cost one that predicts the
 });
 
 test("changing the declared priors changes the ranking, and a near tie is flagged unstable", async ({ page }) => {
-  await page.goto(`/case/${caseId}`);
-  await tab(page, "Overview").click();
+  await page.goto(`/case/${caseId}#acquisitions`);
+  await tab(page, "Acquisition planning").click();
   const block = page.getByRole("region", { name: "Acquisitions" }).locator(`[data-acq-matrix="${sensitiveId}"]`);
   await expect.poll(() => order(block)).toEqual(["A1:1:stable", "A2:2:stable"]);
 

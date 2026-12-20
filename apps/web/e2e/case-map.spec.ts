@@ -34,7 +34,7 @@ test("case map: a stack of grids, one per pair of files, Supports pairs open fir
     const body = { [`/v1/cases/${CASE_ID}`]: CASE, "/v1/cases": { cases: [] } }[path] ?? {};
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
-  await page.goto(`/case/${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}#authorship`);
   const map = page.locator("section", { has: page.getByRole("heading", { name: "Comparison map", exact: true }) });
   const blocks = map.locator("details");
   const heads = blocks.locator("summary");

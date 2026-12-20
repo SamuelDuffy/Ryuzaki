@@ -64,7 +64,8 @@ export async function accountRefs(request: APIRequestContext, caseId: string): P
   return out;
 }
 
-export const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+/** A case section or module in the section navigation (it was a tab before the redesign). */
+export const tab = (page: Page, name: string) => page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name, exact: true });
 
 export const SHOTS = process.env.CASE_SHOTS;
 /** A 1440x900 screenshot for the review gallery, when CASE_SHOTS names a folder. `at`: scroll

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -199,7 +199,7 @@ test("save, reload with s=, breadcrumb; revoke the OCR derivative; another case'
   await page.keyboard.press("Escape");
 
   // Other tabs say the search applies to Evidence.
-  await page.getByRole("tab", { name: "Timeline", exact: true }).click();
+  await tab(page, "Timeline").click();
   await expect(page.getByTestId("search-applies")).toBeVisible();
   await page.getByRole("button", { name: "Show the results" }).click();
 

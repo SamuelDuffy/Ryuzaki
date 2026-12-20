@@ -59,7 +59,7 @@ async function decide(row: ReturnType<Page["locator"]>, action: "Accept" | "Edit
 
 test("a shared source grounds an objection with a control test; decisions persist with reasons", async ({ page, request }) => {
   const caseId = await seed(request);
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#objections`);
   const panel = page.getByRole("region", { name: "Objections" });
   await expect(panel.getByText("No review run yet for this case.")).toBeVisible({ timeout: 30_000 });
   await panel.getByRole("button", { name: "Review case" }).click();
@@ -105,13 +105,13 @@ test("a shared source grounds an objection with a control test; decisions persis
 
   // A cited exhibit opens in the Evidence tab.
   await shared.getByRole("button", { name: /^E3 · message/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("evidence-detail")).toBeVisible({ timeout: 30_000 });
 });
 
 test("the same case without the re-export gets no shared-source objection", async ({ page, request }) => {
   const caseId = await seed(request, ["E3"]);
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#objections`);
   const panel = page.getByRole("region", { name: "Objections" });
   await panel.getByRole("button", { name: "Review case" }).click({ timeout: 30_000 });
   const table = panel.getByRole("table", { name: "Objections" });

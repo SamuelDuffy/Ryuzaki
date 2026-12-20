@@ -54,7 +54,7 @@ test("style change: experimental scan abstains with its reason; windows open sou
   await expect(detail).toContainText("3 · reference");
   await shot(page, "style-change-window", page.getByTestId("style-outcome"));
   await detail.getByRole("button", { name: /^first: E1 row \d+$/ }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref][aria-selected="true"]')).toHaveCount(1, { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("window-detail")).toContainText("3 · reference");

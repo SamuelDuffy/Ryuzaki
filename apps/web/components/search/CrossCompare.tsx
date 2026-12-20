@@ -37,11 +37,12 @@ const KINDS: { value: Register; label: string }[] = [
   { value: "email_technical", label: "Technical email" },
 ];
 
-export function CrossCompare() {
+/** `caseId`: the case shell's case (/case/<id>/cross-compare); otherwise the legacy ?case=. */
+export function CrossCompare({ caseId: shellCase }: { caseId?: string } = {}) {
   const router = useRouter();
   const params = useSearchParams();
   const [cases, setCases] = useState<CaseSummary[] | null>(null);
-  const urlCase = params.get("case");
+  const urlCase = shellCase ?? params.get("case");
   const [caseId, setCaseId] = useState<string | null>(urlCase);
   // The case follows the URL (client and history navigation keep this component mounted); without
   // a case in the URL the current one, or the first case, stays.
@@ -161,8 +162,8 @@ export function CrossCompare() {
   // service), the legacy preselection by exhibit and account. A link names the result's own case.
   const benchFor = (r: NonNullable<typeof result>) => (p: CrossPair) =>
     p.pair_ref
-      ? `/?case=${r.caseId}&pair=${encodeURIComponent(p.pair_ref)}`
-      : `/?case=${r.caseId}&q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
+      ? `/case/${r.caseId}/compare?pair=${encodeURIComponent(p.pair_ref)}`
+      : `/case/${r.caseId}/compare?q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
 
   return (
     <div className={s.root}>
@@ -181,7 +182,7 @@ export function CrossCompare() {
                 value={caseId ?? ""}
                 onChange={(e) => {
                   setCaseId(e.target.value);
-                  router.replace(`/search?case=${e.target.value}`);
+                  router.replace(`/case/${e.target.value}/cross-compare`);
                 }}
               >
                 {cases.map((c) => (

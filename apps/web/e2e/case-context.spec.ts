@@ -179,7 +179,7 @@ test("contacts: exhibit-scoped records, ambiguity marked, nothing merged, calls 
   // its own exhibit's messages of that account only.
   const dana = EXP.contacts.E2!["Dana Reyes (id …7)"]!;
   await rows.and(page.locator('[data-file="E2"]')).filter({ hasText: "Dana Reyes (id …7)" }).getByRole("button", { name: "Show in source" }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/f=E2/);
   await expect(page.locator('[data-ref^="E2:"]')).toHaveCount(dana.n_sent, { timeout: 30_000 });
   await expect(page.locator('[data-ref^="E1:"]')).toHaveCount(0);

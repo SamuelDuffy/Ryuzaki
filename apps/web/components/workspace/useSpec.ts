@@ -17,7 +17,7 @@ const SPEC_FAILED = "Could not open the comparison specification. Is the Ryuzaki
 export const specRefs = (s: ComparisonSpec): AccountRef[] =>
   [s.questioned, ...s.known].map((x) => ({ fileId: x.file_id, speaker: x.account }));
 
-const specUrl = (caseId: string, specId: string) => `/?case=${caseId}&spec=${specId}`;
+const specUrl = (caseId: string, specId: string) => `/case/${caseId}/compare?spec=${specId}`;
 
 /** Load (or pin) the spec named by the case and reference, apply its sides to the bench when the
  *  case's files are in, and `replace` it with a new spec saved after an edit. A different case or

@@ -35,7 +35,7 @@ test("planted losses surface in a labelled table; no new tab; source pivot narro
 
   // No new top-level tab for this feature.
   await expect(tab(page, "Evidence")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("tab", { name: /parser/i })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name: /parser/i })).toHaveCount(0);
 
   // The exhibit row in the scope sidebar, then the exhibit in the table.
   const side = page.getByTestId("scope-bar");

@@ -44,7 +44,7 @@ export const useReader = () => useContext(ReaderContext);
 
 const STORE = "ryuzaki.reader.v1";
 const PAGE = 50;
-const HIDDEN_ON = ["/research", "/about"];
+const HIDDEN_ON = ["/research", "/about", "/settings"];
 
 const bookId = (s: Source, speaker: string | null) =>
   `${s.kind === "case" ? `${s.caseId}/${s.fileId}` : s.key}#${speaker ?? "*"}`;

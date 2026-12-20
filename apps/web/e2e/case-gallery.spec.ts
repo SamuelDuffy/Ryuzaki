@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -102,7 +102,8 @@ test("gallery: thumbnails, the unavailable reason, the audit and the EXIF time",
   await expect(view.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "true");
   await view.getByRole("button", { name: "Gallery" }).click();
   await expect(page).toHaveURL(/vw=gallery/);
-  await expect(page.getByRole("tab", { name: "Evidence", exact: true })).toHaveAttribute("aria-selected", "true");
+  // The gallery is the Evidence > Media view of the same scoped evidence.
+  await expect(tab(page, "Media")).toHaveAttribute("aria-current", "page");
 
   const gallery = page.getByRole("listbox", { name: "Images in this selection" });
   await expect(gallery.getByRole("option")).toHaveCount(2, { timeout: 30_000 });

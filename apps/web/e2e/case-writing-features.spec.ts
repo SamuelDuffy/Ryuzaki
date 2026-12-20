@@ -29,7 +29,7 @@ test("writing features: registry rows, unavailable rows kept, records drilldown,
   await expect(records).toContainText(`${applies} records`, { timeout: 30_000 });
   await shot(page, "writing-features-records", page.getByTestId("feature-records"));
   await records.getByRole("button", { name: /^Open E\d row \d+ in Evidence$/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref][aria-selected="true"]')).toHaveCount(1, { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("feature-records")).toBeVisible();

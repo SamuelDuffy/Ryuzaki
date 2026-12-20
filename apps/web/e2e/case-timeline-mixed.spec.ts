@@ -100,7 +100,7 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await page.goto(`/case/${caseId}#evidence?tz=America/New_York&x=E7.${revOf("E7")}.i`);
   await expect(page.locator('[data-artifact="E7:i"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.getByTestId("evidence-detail").getByRole("button", { name: "In Timeline" }).click();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await expect(selected(page)).toContainText("E7 image", { timeout: 30_000 });
   await expect(selected(page)).toContainText(`explicit (EXIF time with its offset: ${E7.timestamps[0]!.raw})`);
   await expect(selected(page)).toHaveAttribute("data-placement", "counted");
@@ -128,10 +128,10 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await expect(page.getByTestId("records-split")).toContainText("device record");
   const filters = new URL(page.url()).hash.split("?")[1]!.split("&").filter((x) => !x.startsWith("x=") && !x.startsWith("m="));
   await row.getByRole("button", { name: /^Open E8 record/ }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator(`[data-artifact="E8:r${r}"]`)).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.goBack();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   for (const f of filters) expect(page.url()).toContain(f);
   await expect(row).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
 

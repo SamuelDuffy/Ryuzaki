@@ -63,7 +63,7 @@ const rows = (page: Page) => page.locator("[data-ref], [data-artifact]");
 const box = (page: Page) => page.getByRole("searchbox", { name: "Search this case" });
 const queue = (page: Page) => page.getByTestId("intake-queue");
 const detail = (page: Page) => page.getByTestId("search-hit-detail");
-const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+const tab = (page: Page, name: string) => page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name, exact: true });
 const part = (dir: string, ex: Exhibit, fileId: string) => ({
   file_id: fileId,
   file: { name: ex.filename, mimeType: ex.media_type, buffer: readFileSync(join(dir, ex.filename)) },
@@ -196,12 +196,12 @@ test("6-8. Timeline and back, Shift-select and review, reload restores it from t
   // The scope change runs the search again over it: a new run id, the same hits.
   await expect(rows(page)).toHaveCount(PHRASE.artifacts.length, { timeout: 30_000 });
   await tab(page, "Timeline").click();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(new RegExp(`#timeline\\?.*f=${scope}`));
   await expect(page.getByTestId("search-applies")).toBeVisible();
   await shot(page, "06-timeline-same-scope");
   await page.goBack();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(new RegExp(`f=${scope}`));
   await expect(page).toHaveURL(/s=[0-9a-f]{32}/);
   await expect(rows(page)).toHaveCount(PHRASE.artifacts.length, { timeout: 30_000 });
