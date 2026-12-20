@@ -1943,6 +1943,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/footwear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Footwear review: declarations, quality records, comparisons, gallery (experimental) */
+        get: operations["case_footwear_v1_cases__case_id__footwear_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/footwear/images/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Declare an image as a questioned impression or a known reference (experimental) */
+        put: operations["declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put"];
+        post?: never;
+        /** Withdraw an image's footwear declaration (kept in the audit trail) */
+        delete: operations["withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/footwear/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save one questioned image beside one declared reference, with your marks */
+        put: operations["save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/footwear/comparisons/{comparison_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a saved footwear comparison (kept in the audit trail) */
+        delete: operations["remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/footwear/gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Declare which reference designs and sizes the gallery lacks (experimental) */
+        put: operations["declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/fragility": {
         parameters: {
             query?: never;
@@ -3265,6 +3351,57 @@ export interface components {
             version: string;
             /** Model Revision */
             model_revision?: string | null;
+        };
+        /**
+         * Alignment
+         * @description The examiner's point pairs fitted as reference pixels -> questioned pixels.
+         *
+         *     `matrix` is `(a, b, c, d, e, f)`: x' = a x + c y + e, y' = b x + d y + f (CSS order).
+         */
+        Alignment: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "aligned" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("too_few_pairs" | "coincident_points" | "collinear_points" | "reflection")[];
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "similarity" | "affine";
+            /** Revision */
+            revision: string;
+            /** N Pairs */
+            n_pairs: number;
+            /** Matrix */
+            matrix?: [
+                number,
+                number,
+                number,
+                number,
+                number,
+                number
+            ] | null;
+            /** Rotation Deg */
+            rotation_deg?: number | null;
+            /** Scale */
+            scale?: number | null;
+            /** Rms Px */
+            rms_px?: number | null;
+            /** Residual Dof */
+            residual_dof?: number | null;
+            /**
+             * Residuals
+             * @default []
+             */
+            residuals: components["schemas"]["PairResidual"][];
+            /** Expected Scale */
+            expected_scale?: number | null;
         };
         /**
          * AlternativeLine
@@ -4905,6 +5042,14 @@ export interface components {
             observation_class: "examiner_assertion";
             /** Findings */
             findings: components["schemas"]["CaseFindingOut"][];
+        };
+        /**
+         * CaseFootwearResponse
+         * @description The case's footwear review state (experimental examiner tooling).
+         */
+        CaseFootwearResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["FootwearResult"];
         };
         /**
          * CaseHeatmapResponse
@@ -9196,6 +9341,211 @@ export interface components {
             n_time_unknown: number;
         };
         /**
+         * FootwearComparison
+         * @description One questioned image beside one examiner-chosen reference, with the examiner's marks.
+         */
+        FootwearComparison: {
+            questioned: components["schemas"]["ArtifactRef"];
+            reference: components["schemas"]["ArtifactRef"];
+            /**
+             * Model
+             * @default similarity
+             * @enum {string}
+             */
+            model: "similarity" | "affine";
+            /**
+             * Pairs
+             * @default []
+             */
+            pairs: components["schemas"]["PointPair"][];
+            /**
+             * Regions
+             * @default []
+             */
+            regions: components["schemas"]["RegionPair"][];
+        };
+        /** FootwearComparisonRequest */
+        FootwearComparisonRequest: {
+            comparison: components["schemas"]["FootwearComparison"];
+        };
+        /** FootwearComparisonSaved */
+        FootwearComparisonSaved: {
+            comparison: components["schemas"]["FootwearComparisonState"];
+        };
+        /** FootwearComparisonState */
+        FootwearComparisonState: {
+            /** Comparison Id */
+            comparison_id: string;
+            comparison: components["schemas"]["FootwearComparison"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "stale";
+            /** Saved Seq */
+            saved_seq: number;
+            alignment?: components["schemas"]["Alignment"] | null;
+        };
+        /** FootwearGallerySaved */
+        FootwearGallerySaved: {
+            gallery: components["schemas"]["GalleryNoteDeclaration"];
+            /** Declared Seq */
+            declared_seq: number;
+        };
+        /**
+         * FootwearImageDeclaration
+         * @description The examiner's declaration for one whole image exhibit.
+         */
+        FootwearImageDeclaration: {
+            image: components["schemas"]["ArtifactRef"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "questioned" | "reference";
+            /** Physical Shoe */
+            physical_shoe?: string | null;
+            /** Scene Item */
+            scene_item?: string | null;
+            /**
+             * Impression Method
+             * @enum {string}
+             */
+            impression_method: "scene_impression" | "lift_gel" | "lift_electrostatic" | "lift_adhesive" | "cast" | "test_impression" | "outsole_photograph" | "other";
+            /**
+             * Capture
+             * @enum {string}
+             */
+            capture: "photograph_perpendicular" | "photograph_oblique" | "flatbed_scan" | "screen_capture" | "unknown";
+            /** Design */
+            design?: string | null;
+            /** Size */
+            size?: string | null;
+            /**
+             * Side
+             * @default unknown
+             * @enum {string}
+             */
+            side: "left" | "right" | "unknown";
+            /** Scale Present */
+            scale_present: boolean;
+            scale_mark?: components["schemas"]["ScaleMark"] | null;
+            /** Coverage Percent */
+            coverage_percent?: number | null;
+            impression_region?: components["schemas"]["Rect"] | null;
+        };
+        /** FootwearImageSaved */
+        FootwearImageSaved: {
+            image: components["schemas"]["FootwearImageState"];
+        };
+        /** FootwearImageState */
+        FootwearImageState: {
+            declaration: components["schemas"]["FootwearImageDeclaration"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "stale";
+            /** Declared Seq */
+            declared_seq: number;
+            quality?: components["schemas"]["QualityRecord"] | null;
+            /**
+             * Copies
+             * @default []
+             */
+            copies: string[];
+        };
+        /** FootwearPayload */
+        FootwearPayload: {
+            /**
+             * Version
+             * @default footwear-review-v1
+             * @constant
+             */
+            version: "footwear-review-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /** Images */
+            images: components["schemas"]["FootwearImageState"][];
+            /** Copies */
+            copies: components["schemas"]["FormatCopy"][];
+            /** Comparisons */
+            comparisons: components["schemas"]["FootwearComparisonState"][];
+            gallery: components["schemas"]["GalleryState"];
+            quality_method: components["schemas"]["QualityMethod"];
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * FootwearResult
+         * @description `AnalysisResult` with the footwear review payload typed (same JSON and `result_id`).
+         */
+        FootwearResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["FootwearPayload"];
+        };
+        /** FormatCopy */
+        FormatCopy: {
+            /** File Id */
+            file_id: string;
+            /** Source File Id */
+            source_file_id: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "examiner_declared" | "identical_sha256";
+            /** Declaration Id */
+            declaration_id?: string | null;
+        };
+        /**
          * FragilityDriver
          * @description What drove a change: the excluded exhibit (and control point), or for a parameter
          *     change the exhibit whose part moved most. `same_source_as` names other exhibits of the
@@ -9399,6 +9749,59 @@ export interface components {
              * @constant
              */
             status: "possible_remnants";
+        };
+        /**
+         * GalleryNoteDeclaration
+         * @description The examiner's statement of what the reference gallery lacks.
+         */
+        GalleryNoteDeclaration: {
+            /**
+             * Missing Designs
+             * @default []
+             */
+            missing_designs: string[];
+            /**
+             * Missing Sizes
+             * @default []
+             */
+            missing_sizes: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** GalleryReference */
+        GalleryReference: {
+            /** File Id */
+            file_id: string;
+            /** Physical Shoe */
+            physical_shoe: string;
+            /** Design */
+            design: string;
+            /** Size */
+            size: string | null;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "left" | "right" | "unknown";
+            /** Copies */
+            copies: string[];
+        };
+        /** GalleryState */
+        GalleryState: {
+            /** References */
+            references: components["schemas"]["GalleryReference"][];
+            /** N Physical Shoes */
+            n_physical_shoes: number;
+            /** Designs */
+            designs: string[];
+            /** Sizes */
+            sizes: string[];
+            declared: components["schemas"]["GalleryNoteDeclaration"] | null;
+            /** Declared Seq */
+            declared_seq?: number | null;
         };
         /**
          * GenreCheck
@@ -9916,6 +10319,21 @@ export interface components {
              */
             kind: "image";
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** ImageMeasures */
+        ImageMeasures: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "unavailable";
+            /** Reason */
+            reason?: ("format_unsupported" | "decode_failed" | "source_unavailable" | "region_too_small") | null;
+            region: components["schemas"]["Rect"];
+            /** Contrast */
+            contrast?: number | null;
+            /** Sharpness */
+            sharpness?: number | null;
         };
         /**
          * ImporterCapability
@@ -12478,6 +12896,17 @@ export interface components {
             /** Rowid */
             rowid?: number | null;
         };
+        /** PairResidual */
+        PairResidual: {
+            /** Pair Id */
+            pair_id: string;
+            /** Dx */
+            dx: number;
+            /** Dy */
+            dy: number;
+            /** Distance */
+            distance: number;
+        };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
             /**
@@ -13016,6 +13445,13 @@ export interface components {
             /** Y */
             y: number;
         };
+        /** PointPair */
+        PointPair: {
+            /** Pair Id */
+            pair_id: string;
+            questioned: components["schemas"]["Point"];
+            reference: components["schemas"]["Point"];
+        };
         /**
          * Polygon
          * @description A region in original pixels. Its bounds are checked against the exhibit's dimensions
@@ -13339,6 +13775,51 @@ export interface components {
             };
             /** Unsupported Registers */
             unsupported_registers: string[];
+        };
+        /** QualityMethod */
+        QualityMethod: {
+            /** Revision */
+            revision: string;
+            /** Min Coverage Percent */
+            min_coverage_percent: number;
+            /** Min Contrast */
+            min_contrast: number;
+            /** Min Sharpness */
+            min_sharpness: number;
+            /** Min Region Side Px */
+            min_region_side_px: number;
+            /** Contrast */
+            contrast: string;
+            /** Sharpness */
+            sharpness: string;
+        };
+        /** QualityRecord */
+        QualityRecord: {
+            /** File Id */
+            file_id: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Scale Present */
+            scale_present: boolean;
+            /** Px Per Mm */
+            px_per_mm?: number | null;
+            /** Ppi */
+            ppi?: number | null;
+            /** Coverage Percent */
+            coverage_percent?: number | null;
+            /** Region Marked */
+            region_marked: boolean;
+            measures: components["schemas"]["ImageMeasures"];
+            /** Flags */
+            flags: ("coverage_not_marked" | "insufficient_coverage" | "low_contrast" | "blurred" | "scale_absent" | "scale_not_marked" | "measures_unavailable")[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "within_screening_limits" | "low_quality" | "insufficient_coverage" | "not_assessed";
+            method: components["schemas"]["QualityMethod"];
         };
         /** QualityReport */
         QualityReport: {
@@ -13760,6 +14241,20 @@ export interface components {
             /** Withheld */
             withheld?: ("no_chronological_source" | "no_dated_neighbour" | "bounds_disagree" | "source_unavailable") | null;
         };
+        /**
+         * Rect
+         * @description An axis-aligned rectangle on the original pixel grid (`x1`, `y1` exclusive).
+         */
+        Rect: {
+            /** X0 */
+            x0: number;
+            /** Y0 */
+            y0: number;
+            /** X1 */
+            x1: number;
+            /** Y1 */
+            y1: number;
+        };
         /** RedactedCell */
         RedactedCell: {
             /** Column */
@@ -13844,6 +14339,18 @@ export interface components {
             fields?: string[];
             /** Regions */
             regions?: components["schemas"]["Polygon"][];
+        };
+        /** RegionPair */
+        RegionPair: {
+            /** Region Id */
+            region_id: string;
+            questioned: components["schemas"]["Rect"];
+            reference: components["schemas"]["Rect"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** RegisterRules */
         RegisterRules: {
@@ -15296,6 +15803,16 @@ export interface components {
         SavedQueryRequest: {
             /** Search Id */
             search_id: string;
+        };
+        /**
+         * ScaleMark
+         * @description Two points on a scale in the image and their known separation in millimetres.
+         */
+        ScaleMark: {
+            start: components["schemas"]["Point"];
+            end: components["schemas"]["Point"];
+            /** Length Mm */
+            length_mm: number;
         };
         /** ScoreHistogramsResponse */
         ScoreHistogramsResponse: {
@@ -26059,6 +26576,338 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_footwear_v1_cases__case_id__footwear_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFootwearResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FootwearImageDeclaration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootwearImageSaved"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FootwearComparisonRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootwearComparisonSaved"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                comparison_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GalleryNoteDeclaration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FootwearGallerySaved"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -13162,6 +13162,458 @@
         }
       }
     },
+    "/v1/cases/{case_id}/footwear": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Footwear review: declarations, quality records, comparisons, gallery (experimental)",
+        "operationId": "case_footwear_v1_cases__case_id__footwear_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFootwearResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/images/{file_id}": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare an image as a questioned impression or a known reference (experimental)",
+        "operationId": "declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FootwearImageDeclaration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearImageSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Withdraw an image's footwear declaration (kept in the audit trail)",
+        "operationId": "withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/comparisons": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Save one questioned image beside one declared reference, with your marks",
+        "operationId": "save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FootwearComparisonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearComparisonSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/comparisons/{comparison_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Remove a saved footwear comparison (kept in the audit trail)",
+        "operationId": "remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "comparison_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Comparison Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/gallery": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare which reference designs and sizes the gallery lacks (experimental)",
+        "operationId": "declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GalleryNoteDeclaration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearGallerySaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/fragility": {
       "post": {
         "tags": [
@@ -18644,6 +19096,155 @@
           "version"
         ],
         "title": "AgentSpec"
+      },
+      "Alignment": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "aligned",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_few_pairs",
+                "coincident_points",
+                "collinear_points",
+                "reflection"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "similarity",
+              "affine"
+            ],
+            "title": "Model"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "matrix": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 6,
+                "minItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix"
+          },
+          "rotation_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotation Deg"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          },
+          "rms_px": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rms Px"
+          },
+          "residual_dof": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Dof"
+          },
+          "residuals": {
+            "items": {
+              "$ref": "#/components/schemas/PairResidual"
+            },
+            "type": "array",
+            "title": "Residuals",
+            "default": []
+          },
+          "expected_scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "model",
+          "revision",
+          "n_pairs"
+        ],
+        "title": "Alignment",
+        "description": "The examiner's point pairs fitted as reference pixels -> questioned pixels.\n\n`matrix` is `(a, b, c, d, e, f)`: x' = a x + c y + e, y' = b x + d y + f (CSS order)."
       },
       "AlternativeLine": {
         "properties": {
@@ -24163,6 +24764,24 @@
           "findings"
         ],
         "title": "CaseFindingsResponse"
+      },
+      "CaseFootwearResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FootwearResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseFootwearResponse",
+        "description": "The case's footwear review state (experimental examiner tooling)."
       },
       "CaseHeatmapResponse": {
         "properties": {
@@ -35557,6 +36176,547 @@
         ],
         "title": "FocusCounts"
       },
+      "FootwearComparison": {
+        "properties": {
+          "questioned": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "similarity",
+              "affine"
+            ],
+            "title": "Model",
+            "default": "similarity"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PointPair"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Pairs",
+            "default": []
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionPair"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Regions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "questioned",
+          "reference"
+        ],
+        "title": "FootwearComparison",
+        "description": "One questioned image beside one examiner-chosen reference, with the examiner's marks."
+      },
+      "FootwearComparisonRequest": {
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparison"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison"
+        ],
+        "title": "FootwearComparisonRequest"
+      },
+      "FootwearComparisonSaved": {
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparisonState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison"
+        ],
+        "title": "FootwearComparisonSaved"
+      },
+      "FootwearComparisonState": {
+        "properties": {
+          "comparison_id": {
+            "type": "string",
+            "title": "Comparison Id"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparison"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "saved_seq": {
+            "type": "integer",
+            "title": "Saved Seq"
+          },
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison_id",
+          "comparison",
+          "state",
+          "saved_seq"
+        ],
+        "title": "FootwearComparisonState"
+      },
+      "FootwearGallerySaved": {
+        "properties": {
+          "gallery": {
+            "$ref": "#/components/schemas/GalleryNoteDeclaration"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Declared Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gallery",
+          "declared_seq"
+        ],
+        "title": "FootwearGallerySaved"
+      },
+      "FootwearImageDeclaration": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "questioned",
+              "reference"
+            ],
+            "title": "Role"
+          },
+          "physical_shoe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Shoe"
+          },
+          "scene_item": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene Item"
+          },
+          "impression_method": {
+            "type": "string",
+            "enum": [
+              "scene_impression",
+              "lift_gel",
+              "lift_electrostatic",
+              "lift_adhesive",
+              "cast",
+              "test_impression",
+              "outsole_photograph",
+              "other"
+            ],
+            "title": "Impression Method"
+          },
+          "capture": {
+            "type": "string",
+            "enum": [
+              "photograph_perpendicular",
+              "photograph_oblique",
+              "flatbed_scan",
+              "screen_capture",
+              "unknown"
+            ],
+            "title": "Capture"
+          },
+          "design": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "unknown"
+            ],
+            "title": "Side",
+            "default": "unknown"
+          },
+          "scale_present": {
+            "type": "boolean",
+            "title": "Scale Present"
+          },
+          "scale_mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScaleMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Percent"
+          },
+          "impression_region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rect"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "role",
+          "impression_method",
+          "capture",
+          "scale_present"
+        ],
+        "title": "FootwearImageDeclaration",
+        "description": "The examiner's declaration for one whole image exhibit."
+      },
+      "FootwearImageSaved": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/FootwearImageState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "FootwearImageSaved"
+      },
+      "FootwearImageState": {
+        "properties": {
+          "declaration": {
+            "$ref": "#/components/schemas/FootwearImageDeclaration"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "title": "Declared Seq"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualityRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Copies",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration",
+          "state",
+          "declared_seq"
+        ],
+        "title": "FootwearImageState"
+      },
+      "FootwearPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "footwear-review-v1",
+            "title": "Version",
+            "default": "footwear-review-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/FootwearImageState"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/FormatCopy"
+            },
+            "type": "array",
+            "title": "Copies"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/FootwearComparisonState"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "gallery": {
+            "$ref": "#/components/schemas/GalleryState"
+          },
+          "quality_method": {
+            "$ref": "#/components/schemas/QualityMethod"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "images",
+          "copies",
+          "comparisons",
+          "gallery",
+          "quality_method",
+          "limits"
+        ],
+        "title": "FootwearPayload"
+      },
+      "FootwearResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/FootwearPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "FootwearResult",
+        "description": "`AnalysisResult` with the footwear review payload typed (same JSON and `result_id`)."
+      },
+      "FormatCopy": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "source_file_id": {
+            "type": "string",
+            "title": "Source File Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "examiner_declared",
+              "identical_sha256"
+            ],
+            "title": "Basis"
+          },
+          "declaration_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "source_file_id",
+          "basis"
+        ],
+        "title": "FormatCopy"
+      },
       "FragilityDriver": {
         "properties": {
           "file_id": {
@@ -36121,6 +37281,152 @@
           "nonzero_bytes"
         ],
         "title": "FreelistPage"
+      },
+      "GalleryNoteDeclaration": {
+        "properties": {
+          "missing_designs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Missing Designs",
+            "default": []
+          },
+          "missing_sizes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Missing Sizes",
+            "default": []
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GalleryNoteDeclaration",
+        "description": "The examiner's statement of what the reference gallery lacks."
+      },
+      "GalleryReference": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "physical_shoe": {
+            "type": "string",
+            "title": "Physical Shoe"
+          },
+          "design": {
+            "type": "string",
+            "title": "Design"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "unknown"
+            ],
+            "title": "Side"
+          },
+          "copies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Copies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "physical_shoe",
+          "design",
+          "size",
+          "side",
+          "copies"
+        ],
+        "title": "GalleryReference"
+      },
+      "GalleryState": {
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/GalleryReference"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "n_physical_shoes": {
+            "type": "integer",
+            "title": "N Physical Shoes"
+          },
+          "designs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Designs"
+          },
+          "sizes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sizes"
+          },
+          "declared": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GalleryNoteDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "references",
+          "n_physical_shoes",
+          "designs",
+          "sizes",
+          "declared"
+        ],
+        "title": "GalleryState"
       },
       "GenreCheck": {
         "properties": {
@@ -37459,6 +38765,67 @@
         "type": "object",
         "title": "ImageLocator",
         "description": "An image, or a region of it (`region=None`: the whole image)."
+      },
+      "ImageMeasures": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "format_unsupported",
+                  "decode_failed",
+                  "source_unavailable",
+                  "region_too_small"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "contrast": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrast"
+          },
+          "sharpness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpness"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "region"
+        ],
+        "title": "ImageMeasures"
       },
       "ImporterCapability": {
         "properties": {
@@ -44406,6 +45773,35 @@
         ],
         "title": "PageRegion"
       },
+      "PairResidual": {
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "title": "Pair Id"
+          },
+          "dx": {
+            "type": "number",
+            "title": "Dx"
+          },
+          "dy": {
+            "type": "number",
+            "title": "Dy"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pair_id",
+          "dx",
+          "dy",
+          "distance"
+        ],
+        "title": "PairResidual"
+      },
       "ParsePreviewResponse": {
         "properties": {
           "format": {
@@ -45737,6 +47133,29 @@
         "title": "Point",
         "description": "A vertex on the original pixel grid (origin top-left, x right, y down). A vertex may lie\non the far edge (`x == width`), so a polygon can cover the whole image."
       },
+      "PointPair": {
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Pair Id"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pair_id",
+          "questioned",
+          "reference"
+        ],
+        "title": "PointPair"
+      },
       "Polygon": {
         "properties": {
           "points": {
@@ -46588,6 +48007,155 @@
         ],
         "title": "ProfileRulesResponse",
         "description": "The deployed profile's per-register rules, so clients never hard-code them."
+      },
+      "QualityMethod": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "min_coverage_percent": {
+            "type": "integer",
+            "title": "Min Coverage Percent"
+          },
+          "min_contrast": {
+            "type": "number",
+            "title": "Min Contrast"
+          },
+          "min_sharpness": {
+            "type": "number",
+            "title": "Min Sharpness"
+          },
+          "min_region_side_px": {
+            "type": "integer",
+            "title": "Min Region Side Px"
+          },
+          "contrast": {
+            "type": "string",
+            "title": "Contrast"
+          },
+          "sharpness": {
+            "type": "string",
+            "title": "Sharpness"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "min_coverage_percent",
+          "min_contrast",
+          "min_sharpness",
+          "min_region_side_px",
+          "contrast",
+          "sharpness"
+        ],
+        "title": "QualityMethod"
+      },
+      "QualityRecord": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Height"
+          },
+          "scale_present": {
+            "type": "boolean",
+            "title": "Scale Present"
+          },
+          "px_per_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Px Per Mm"
+          },
+          "ppi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ppi"
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Percent"
+          },
+          "region_marked": {
+            "type": "boolean",
+            "title": "Region Marked"
+          },
+          "measures": {
+            "$ref": "#/components/schemas/ImageMeasures"
+          },
+          "flags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "coverage_not_marked",
+                "insufficient_coverage",
+                "low_contrast",
+                "blurred",
+                "scale_absent",
+                "scale_not_marked",
+                "measures_unavailable"
+              ]
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "within_screening_limits",
+              "low_quality",
+              "insufficient_coverage",
+              "not_assessed"
+            ],
+            "title": "State"
+          },
+          "method": {
+            "$ref": "#/components/schemas/QualityMethod"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "width",
+          "height",
+          "scale_present",
+          "region_marked",
+          "measures",
+          "flags",
+          "state",
+          "method"
+        ],
+        "title": "QualityRecord"
       },
       "QualityReport": {
         "properties": {
@@ -47716,6 +49284,40 @@
         "title": "RecordTime",
         "description": "When a record happened, and how that is known. `earliest`/`latest` are the observed\ntimes (equal for a point; apart for `conflicting`), or the inferred bounds (`bounded`:\nafter `earliest`, before `latest`; either may be open). `cited` are the occurrences a bound\nrests on."
       },
+      "Rect": {
+        "properties": {
+          "x0": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Y1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "Rect",
+        "description": "An axis-aligned rectangle on the original pixel grid (`x1`, `y1` exclusive)."
+      },
       "RedactedCell": {
         "properties": {
           "column": {
@@ -47939,6 +49541,35 @@
         ],
         "title": "RedactionRequest",
         "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
+      },
+      "RegionPair": {
+        "properties": {
+          "region_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Region Id"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region_id",
+          "questioned",
+          "reference"
+        ],
+        "title": "RegionPair"
       },
       "RegisterRules": {
         "properties": {
@@ -52031,6 +53662,31 @@
           "search_id"
         ],
         "title": "SavedQueryRequest"
+      },
+      "ScaleMark": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "length_mm": {
+            "type": "number",
+            "maximum": 2000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Length Mm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "length_mm"
+        ],
+        "title": "ScaleMark",
+        "description": "Two points on a scale in the image and their known separation in millimetres."
       },
       "ScoreHistogramsResponse": {
         "properties": {
