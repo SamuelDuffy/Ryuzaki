@@ -16,6 +16,7 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationJob,
     InvestigationRun,
 )
+from ryuzaki_core.schemas.investigation_model import ModelAgentManifest, ModelRunSummary
 from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft
 
 from .transport import _In, _Out
@@ -49,13 +50,28 @@ class InvestigationOut(_Out):
     run: InvestigationRun | None
     current: bool
     """Whether the case still has the job's pinned snapshot."""
+    agent_manifest: ModelAgentManifest | None = None
+    """Local model jobs: the prompt and tool schema hashes and model revision pinned at
+    creation."""
+    model_run: ModelRunSummary | None = None
+    """Local model jobs, once run: turns, tokens, rejected calls and dropped citations."""
     verification: Literal["Draft, not verified"] = VERIFICATION_LABEL
+
+
+class ModelAgentAvailability(_Out):
+    """The local model agent as Settings configures it (the endpoint is never returned)."""
+
+    enabled: bool
+    model_revision: str | None = None
+    manifest: ModelAgentManifest | None = None
+    """What a new job would pin: agent version, prompt and tool schema hashes."""
 
 
 class InvestigationsResponse(_Out):
     jobs: list[InvestigationOut]
     model_agent_enabled: bool
     """Whether a local model endpoint is configured (off by default)."""
+    model_agent: ModelAgentAvailability | None = None
 
 
 class InvestigationLeadsResponse(_Out):

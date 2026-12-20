@@ -8,6 +8,9 @@ type S = components["schemas"];
 export type InvestigationOut = S["InvestigationOut"];
 export type InvestigationsResponse = S["InvestigationsResponse"];
 export type InvestigationCreateRequest = S["InvestigationCreateRequest"];
+export type AgentKind = InvestigationCreateRequest["agent_kind"] & string;
+/** The local model agent as the service's Settings configure it, and what a job would pin. */
+export type ModelAgentAvailability = S["ModelAgentAvailability"];
 export type InvestigationLeadsResponse = S["InvestigationLeadsResponse"];
 /** v1 (`investigation-v1`) or v2 (`investigation-lead-v2`: typed claim, observed detail, offset). */
 export type LeadDraft = S["LeadDraft"] | S["LeadDraftV2"];

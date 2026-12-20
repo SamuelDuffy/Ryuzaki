@@ -22,12 +22,10 @@ import pytest
 from fastapi.testclient import TestClient
 from ryuzaki_api.audit import AuditLog
 from ryuzaki_api.cases import CaseStore
-from ryuzaki_api.investigation_agents import (
-    AgentOutput,
-    LocalModelAgent,
-    check_local_endpoint,
-)
+from ryuzaki_api.investigation_agents import check_local_endpoint
+from ryuzaki_api.investigation_model import LocalModelAgent
 from ryuzaki_api.investigation_tools import InvestigationTools, SnapshotChanged
+from ryuzaki_api.model_chat import ChatResponse, ToolCall
 from ryuzaki_api.settings import Settings
 from ryuzaki_core.schemas.artifacts import ArtifactRef, MessageLocator
 from ryuzaki_core.schemas.investigation import (
@@ -418,14 +416,23 @@ def test_a_local_model_adapter_uses_the_same_tools(cc: TestClient, case_id: str)
     store: CaseStore = app.state.cases  # type: ignore[attr-defined]
     snap = cc.get(f"/v1/cases/{case_id}/manifest").json()["snapshot"]["snapshot_id"]
     job = _job(case_id, snap, ("E1", "E2"))
-    seen: list[str] = []
+    script = [
+        [ToolCall(call_id="a", name="search", arguments={"query": _term(), "exhibits": ["E4"]})],
+        [ToolCall(call_id="b", name="submit_leads", arguments={"leads": []})],
+    ]
 
-    def propose(j: InvestigationJob, tools: InvestigationTools) -> AgentOutput:
-        r = tools.search(_term(), ["E4"])  # the adapter cannot widen its scope
-        seen.append(r.outcome)
-        return AgentOutput(inconclusive_reason="insufficient_support")
+    class Scripted:
+        def chat(self, messages: Any, tools: Any, budget: Any) -> ChatResponse:
+            return ChatResponse(
+                content="",
+                tool_calls=tuple(script.pop(0)),
+                finish_reason="tool_calls",
+                latency_ms=0,
+            )
 
-    agent = LocalModelAgent("http://127.0.0.1:9", "rev", propose=propose)
+    agent = LocalModelAgent("http://127.0.0.1:9", "rev", client=Scripted())
     tools = InvestigationTools(svc, store, job)
     out = agent.run(job, tools)
-    assert seen == ["refused_out_of_scope"] and out.inconclusive_reason == "insufficient_support"
+    # The model cannot widen its scope: the tools refuse the read and log the refusal.
+    assert [c.outcome for c in tools.calls] == ["refused_out_of_scope"]
+    assert out.inconclusive_reason == "no_hits" and out.leads == []

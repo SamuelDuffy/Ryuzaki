@@ -244,6 +244,21 @@ class InvestigationTools:
             used += n
         return out, used, len(out) < len(items)
 
+    def check_snapshot(self) -> None:
+        """Raise `SnapshotChanged` unless the case still has the job's pinned snapshot.
+
+        Reads the case's exhibit list only (no evidence), so it is not a logged tool call: an
+        agent runs it before emitting drafts, so nothing is emitted from a changed case."""
+        case = self._store.get(self.job.case_id)
+        if case is None or case_snapshot(case).snapshot_id != self.job.snapshot_id:
+            raise SnapshotChanged
+
+    def calls_left(self) -> int:
+        return max(0, self.job.budget.max_tool_calls - len(self.calls))
+
+    def records_left(self) -> int:
+        return max(0, self.job.budget.max_records_returned - self._records)
+
     def _api(
         self, tool: ToolName, params: dict[str, Any], exhibits: Sequence[str], e: ApiError
     ) -> ToolResult[Any]:

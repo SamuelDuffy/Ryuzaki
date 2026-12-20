@@ -30,18 +30,17 @@ is observed as `text` by the unit's hash and the match's UTF-16 span (never the 
 contrary record as its `time_utc` (or its `account` when undated); and `created_offset_ms` is
 the job clock when the lead was written.
 
-**Local model adapter (`local_model`).** `LocalModelAgent` takes the same tools. It accepts only
-a loopback endpoint and a pinned model revision, and is off unless
-`Settings.investigation_model_endpoint` is set. This slice ships no model runtime: without an
-injected local `propose` function it fails explicitly (`agent_unavailable`), never falls back to
-a network service.
+**Local model agent (`local_model`).** `investigation_model.LocalModelAgent` drives the same
+tools from a model on a loopback runtime (a structured tool-calling loop; see that module). It
+accepts only a loopback endpoint (`check_local_endpoint`) and a pinned model revision, and is
+off unless `Settings.investigation_model_endpoint` is set. An unreachable runtime fails the job
+explicitly (`agent_unavailable`), never falls back to a network service.
 """
 
 from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -54,6 +53,7 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationJob,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_model import ModelRunSummary
 from ryuzaki_core.schemas.investigation_v2 import (
     SUBJECTS_MAX,
     CitationObservation,
@@ -80,6 +80,8 @@ _WORD = re.compile(r"[^\W\d_]{5,}")
 class AgentOutput:
     leads: list[LeadDraft] = field(default_factory=list)
     inconclusive_reason: InconclusiveReason | None = None
+    model_run: ModelRunSummary | None = None
+    """The model loop's counts (local model agent only)."""
 
 
 class AgentUnavailable(Exception):
@@ -320,11 +322,9 @@ class BaselineAgent:
         )
 
 
-# -- the local model adapter ---------------------------------------------------------------------
+# -- the local model endpoint ---------------------------------------------------------------------
 
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
-
-Propose = Callable[[InvestigationJob, InvestigationTools], AgentOutput]
 
 
 def check_local_endpoint(endpoint: str) -> str:
@@ -333,34 +333,3 @@ def check_local_endpoint(endpoint: str) -> str:
     if parts.scheme not in ("http", "https") or parts.hostname not in LOOPBACK_HOSTS:
         raise ValueError("the model endpoint must be a loopback http(s) URL")
     return endpoint
-
-
-class LocalModelAgent:
-    """Adapter for a model running inside the agency boundary, over the same tools.
-
-    `propose` is the local runtime binding (it drives the tools and returns drafts). None in
-    this slice: running fails explicitly with `AgentUnavailable`."""
-
-    def __init__(
-        self,
-        endpoint: str,
-        model_revision: str,
-        version: str = "local-adapter-v1",
-        propose: Propose | None = None,
-    ) -> None:
-        self.endpoint = check_local_endpoint(endpoint)
-        self.spec = AgentSpec(kind="local_model", version=version, model_revision=model_revision)
-        self._propose = propose
-
-    def run(self, job: InvestigationJob, tools: InvestigationTools) -> AgentOutput:
-        if self._propose is None:
-            raise AgentUnavailable
-        out = self._propose(job, tools)
-        for lead in out.leads:
-            if (lead.case_id, lead.job_id, lead.snapshot_id) != (
-                job.case_id,
-                job.job_id,
-                job.snapshot_id,
-            ):
-                raise ValueError("a model draft names another case, job or snapshot")
-        return out

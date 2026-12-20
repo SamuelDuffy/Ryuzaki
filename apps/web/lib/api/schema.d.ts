@@ -10231,6 +10231,8 @@ export interface components {
             run: components["schemas"]["InvestigationRun"] | null;
             /** Current */
             current: boolean;
+            agent_manifest?: components["schemas"]["ModelAgentManifest"] | null;
+            model_run?: components["schemas"]["ModelRunSummary"] | null;
             /**
              * Verification
              * @default Draft, not verified
@@ -10329,6 +10331,7 @@ export interface components {
             jobs: components["schemas"]["InvestigationOut"][];
             /** Model Agent Enabled */
             model_agent_enabled: boolean;
+            model_agent?: components["schemas"]["ModelAgentAvailability"] | null;
         };
         /**
          * JobStatusResponse
@@ -12052,6 +12055,38 @@ export interface components {
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["MixedTimelinePayload"];
         };
+        /**
+         * ModelAgentAvailability
+         * @description The local model agent as Settings configures it (the endpoint is never returned).
+         */
+        ModelAgentAvailability: {
+            /** Enabled */
+            enabled: boolean;
+            /** Model Revision */
+            model_revision?: string | null;
+            manifest?: components["schemas"]["ModelAgentManifest"] | null;
+        };
+        /** ModelAgentManifest */
+        ModelAgentManifest: {
+            /**
+             * Schema Version
+             * @default investigation-model-v1
+             * @constant
+             */
+            schema_version: "investigation-model-v1";
+            /** Agent Version */
+            agent_version: string;
+            /** Prompt Name */
+            prompt_name: string;
+            /** Prompt Sha256 */
+            prompt_sha256: string;
+            /** Tool Schema Name */
+            tool_schema_name: string;
+            /** Tool Schema Sha256 */
+            tool_schema_sha256: string;
+            /** Model Revision */
+            model_revision: string;
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -12071,6 +12106,40 @@ export interface components {
             calibrated: boolean;
             /** Calibration Population */
             calibration_population: string | null;
+        };
+        /** ModelRunSummary */
+        ModelRunSummary: {
+            /**
+             * Schema Version
+             * @default investigation-model-v1
+             * @constant
+             */
+            schema_version: "investigation-model-v1";
+            /**
+             * Stop Reason
+             * @enum {string}
+             */
+            stop_reason: "submitted" | "budget" | "turn_limit" | "no_submission" | "context_limit";
+            /** N Model Turns */
+            n_model_turns: number;
+            /** Prompt Tokens */
+            prompt_tokens?: number | null;
+            /** Completion Tokens */
+            completion_tokens?: number | null;
+            /** N Tool Calls Proposed */
+            n_tool_calls_proposed: number;
+            /** N Tool Calls Rejected */
+            n_tool_calls_rejected: number;
+            /** N Malformed Tool Calls */
+            n_malformed_tool_calls: number;
+            /** N Leads Submitted */
+            n_leads_submitted: number;
+            /** N Leads Dropped */
+            n_leads_dropped: number;
+            /** N Leads Downgraded */
+            n_leads_downgraded: number;
+            /** N Citations Dropped */
+            n_citations_dropped: number;
         };
         /** ModelsResponse */
         ModelsResponse: {

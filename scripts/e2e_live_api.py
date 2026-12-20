@@ -63,10 +63,15 @@ def main() -> int:
     ap.add_argument("--origin", action="append", required=True, help="allowed browser origin")
     ap.add_argument("--dir", type=Path, required=True, help="cases and audit trail (emptied)")
     ap.add_argument("--keep", action="store_true", help="restart over the same --dir")
+    ap.add_argument(
+        "--investigation-model-endpoint",
+        help="loopback model runtime for the local model investigator (a test fake in e2e)",
+    )
+    ap.add_argument("--investigation-model-revision", help="the model revision it pins")
     args = ap.parse_args()
     demo = _demo()
     tmp = _fresh(args.dir, args.keep)
-    with demo.offline():
+    with demo.offline(allow_loopback=bool(args.investigation_model_endpoint)):
         smoke = demo.FixtureSmokeProfile()
         # Only the smoke profile is served, so the pages (which take the first profile listed when
         # none is a real model) score with it rather than the word-overlap mock.
@@ -81,7 +86,12 @@ def main() -> int:
         )
         profiles = {demo.PROFILE_NAME: profile}
         app = create_app(
-            settings=Settings(cases_dir=tmp / "cases", cors_origins=tuple(args.origin)),
+            settings=Settings(
+                cases_dir=tmp / "cases",
+                cors_origins=tuple(args.origin),
+                investigation_model_endpoint=args.investigation_model_endpoint,
+                investigation_model_revision=args.investigation_model_revision,
+            ),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
             # ER01: the invented decisions (one excluded) for the Precedents page.

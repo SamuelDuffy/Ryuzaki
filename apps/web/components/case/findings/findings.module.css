@@ -19,6 +19,10 @@
 @container findings (max-width: 640px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
 .hint { font-weight: 400; color: var(--text-3); font-size: var(--fs-2xs); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* The agent choice: one option per row, its availability beside it. */
+.agentChoice { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.agentChoice legend { padding: 0; margin-bottom: 2px; font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); }
+.agentChoice label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: var(--fs-sm); color: var(--text); }
 .formTitle { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 
 /* A short read-only text block (statement, rationale) in the inspector and preview. */

@@ -43,6 +43,7 @@ from ryuzaki_core.schemas.investigation import (
     JobStatus,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_model import ModelAgentManifest, ModelRunSummary
 from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
 from .audit import canonical, sha256_hex
@@ -54,8 +55,8 @@ from .investigation_agents import (
     AgentUnavailable,
     BaselineAgent,
     InvestigationAgent,
-    LocalModelAgent,
 )
+from .investigation_model import LocalModelAgent
 from .investigation_tools import BudgetExhausted, InvestigationTools, SnapshotChanged
 from .log_redaction import SafeStr
 from .routes import Services, Svc
@@ -67,6 +68,7 @@ from .transport_investigation import (
     InvestigationLeadsResponse,
     InvestigationOut,
     InvestigationsResponse,
+    ModelAgentAvailability,
 )
 
 log = logging.getLogger("ryuzaki_api.investigations")
@@ -128,8 +130,14 @@ def _find(records: list[dict[str, Any]], job_id: str) -> int:
 def _out(case: dict[str, Any], record: dict[str, Any]) -> InvestigationOut:
     job = InvestigationJob.model_validate(record["job"])
     run = InvestigationRun.model_validate(record["run"]) if record.get("run") else None
+    manifest = record.get("agent_manifest")
+    model_run = record.get("model_run")
     return InvestigationOut(
-        job=job, run=run, current=case_snapshot(case).snapshot_id == job.snapshot_id
+        job=job,
+        run=run,
+        current=case_snapshot(case).snapshot_id == job.snapshot_id,
+        agent_manifest=ModelAgentManifest.model_validate(manifest) if manifest else None,
+        model_run=ModelRunSummary.model_validate(model_run) if model_run else None,
     )
 
 
@@ -140,40 +148,67 @@ def model_agent_enabled(settings: Settings) -> bool:
     return bool(settings.investigation_model_endpoint and settings.investigation_model_revision)
 
 
-def _agent(settings: Settings, job: InvestigationJob) -> InvestigationAgent:
-    if job.agent.kind == "deterministic_baseline":
-        return BaselineAgent()
+def _local_agent(settings: Settings) -> LocalModelAgent:
     endpoint = settings.investigation_model_endpoint
     revision = settings.investigation_model_revision
-    if not endpoint or not revision or revision != job.agent.model_revision:
+    if not endpoint or not revision:
         raise AgentUnavailable
     try:
-        return LocalModelAgent(endpoint, revision, job.agent.version)
+        return LocalModelAgent(endpoint, revision)
     except ValueError:
         raise AgentUnavailable from None
 
 
-def _agent_spec(settings: Settings, kind: str) -> AgentSpec:
+def model_agent_availability(settings: Settings) -> ModelAgentAvailability:
+    """What Settings configures for the local model agent, and what a new job would pin."""
+    try:
+        agent = _local_agent(settings)
+    except AgentUnavailable:
+        return ModelAgentAvailability(enabled=False)
+    return ModelAgentAvailability(
+        enabled=True, model_revision=agent.spec.model_revision, manifest=agent.manifest()
+    )
+
+
+def _agent(
+    settings: Settings, job: InvestigationJob, manifest: dict[str, Any] | None
+) -> InvestigationAgent:
+    if job.agent.kind == "deterministic_baseline":
+        return BaselineAgent()
+    agent = _local_agent(settings)
+    # The job runs only as pinned: the same model revision, agent version, prompt and tool
+    # schema bytes as when it was created. Anything else fails explicitly.
+    if (
+        agent.spec != job.agent
+        or manifest is None
+        or agent.manifest() != ModelAgentManifest.model_validate(manifest)
+    ):
+        raise AgentUnavailable
+    return agent
+
+
+def _agent_spec(settings: Settings, kind: str) -> tuple[AgentSpec, ModelAgentManifest | None]:
     if kind == "deterministic_baseline":
-        return BaselineAgent.spec
+        return BaselineAgent.spec, None
     if not model_agent_enabled(settings):
         raise ApiError(422, "agent_disabled", "No local model agent is configured.")
-    assert settings.investigation_model_endpoint and settings.investigation_model_revision
     try:
-        return LocalModelAgent(
-            settings.investigation_model_endpoint, settings.investigation_model_revision
-        ).spec
-    except ValueError:
+        agent = _local_agent(settings)
+    except AgentUnavailable:
         raise ApiError(422, "agent_disabled", "The model endpoint is not local.") from None
+    return agent.spec, agent.manifest()
 
 
 def run_job(
-    svc: Services, store: CaseStore, job: InvestigationJob
-) -> tuple[InvestigationRun, list[LeadDraft]]:
+    svc: Services,
+    store: CaseStore,
+    job: InvestigationJob,
+    manifest: dict[str, Any] | None = None,
+) -> tuple[InvestigationRun, list[LeadDraft], ModelRunSummary | None]:
     """Run one job through its agent and tools (no storage)."""
     tools = InvestigationTools(svc, store, job)
     try:
-        out = _agent(svc.settings, job).run(job, tools)
+        out = _agent(svc.settings, job, manifest).run(job, tools)
     except BudgetExhausted:
         out = AgentOutput(inconclusive_reason="budget_exhausted")
     except SnapshotChanged:
@@ -205,6 +240,7 @@ def run_job(
             leads_digest=digest_id([x.draft_digest() for x in leads]) if leads else None,
         ),
         leads,
+        out.model_run,
     )
 
 
@@ -227,6 +263,7 @@ def list_investigations(
     return InvestigationsResponse(
         jobs=[_out(case, r) for r in records],
         model_agent_enabled=model_agent_enabled(svc.settings),
+        model_agent=model_agent_availability(svc.settings),
     )
 
 
@@ -253,7 +290,7 @@ def create_investigation(
         raise ApiError(422, "no_exhibits", "The case has no exhibits to investigate.")
     if any(f not in known for f in exhibits):
         raise ApiError(422, "unknown_file", "An authorized exhibit is not a file of this case.")
-    agent = _agent_spec(svc.settings, body.agent_kind)
+    agent, manifest = _agent_spec(svc.settings, body.agent_kind)
     try:
         job = InvestigationJob(
             job_id=secrets.token_hex(16),
@@ -270,6 +307,14 @@ def create_investigation(
             422, "invalid_investigation", "The investigation job is not valid."
         ) from None
     record: dict[str, Any] = {"job": job.model_dump(mode="json"), "run": None, "leads": []}
+    pins: dict[str, str] = {}
+    if manifest is not None:
+        record["agent_manifest"] = manifest.model_dump(mode="json")
+        pins = {
+            "prompt_sha256": manifest.prompt_sha256,
+            "tool_schema_sha256": manifest.tool_schema_sha256,
+            "model_revision": manifest.model_revision,
+        }
     with store._lock:
         records = _records(store, case_id)
         if len(records) >= JOBS_MAX:
@@ -288,6 +333,7 @@ def create_investigation(
             objective_sha256=job.objective_sha256(),
             n_queries=len(job.objective.queries),
             budget=job.budget.model_dump(),
+            **pins,
         )
     log.info("investigation created case=%s", SafeStr(case_id))
     return _out(case, record)
@@ -319,14 +365,14 @@ def run_investigation(
     case_id: CaseIdPath, job_id: JobIdPath, response: Response, svc: Svc, store: Store
 ) -> InvestigationOut:
     response.headers["Cache-Control"] = "no-store"
-    case = _get(store, case_id)
+    _get(store, case_id)
     with store._lock:
         records = _records(store, case_id)
         record = records[_find(records, job_id)]
     if record.get("run"):
         raise ApiError(409, "investigation_already_run", "This job has already run.")
     job = InvestigationJob.model_validate(record["job"])
-    run, leads = run_job(svc, store, job)
+    run, leads, model_run = run_job(svc, store, job, record.get("agent_manifest"))
     with store._lock:
         records = _records(store, case_id)
         i = _find(records, job_id)
@@ -336,7 +382,22 @@ def run_investigation(
             **records[i],
             "run": run.model_dump(mode="json"),
             "leads": [x.model_dump(mode="json") for x in leads],
+            "model_run": model_run.model_dump(mode="json") if model_run else None,
         }
+        model_counts: dict[str, Any] = (
+            {
+                "model_stop_reason": model_run.stop_reason,
+                "n_model_turns": model_run.n_model_turns,
+                "prompt_tokens": model_run.prompt_tokens,
+                "completion_tokens": model_run.completion_tokens,
+                "n_tool_calls_rejected": model_run.n_tool_calls_rejected,
+                "n_citations_dropped": model_run.n_citations_dropped,
+                "n_leads_dropped": model_run.n_leads_dropped,
+                "n_leads_downgraded": model_run.n_leads_downgraded,
+            }
+            if model_run
+            else {}
+        )
         _write(
             store,
             case_id,
@@ -355,10 +416,12 @@ def run_investigation(
             tool_calls_sha256=sha256_hex(
                 canonical([c.model_dump(mode="json") for c in run.tool_calls])
             ),
+            **model_counts,
         )
         record = records[i]
     log.info("investigation run case=%s status=%s", SafeStr(case_id), SafeStr(run.status))
-    return _out(case, record)
+    # `current` as the case is now: it may have changed while the agent ran.
+    return _out(_get(store, case_id), record)
 
 
 @cases_router.get(
