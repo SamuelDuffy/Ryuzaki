@@ -3,9 +3,10 @@
 // Existing implementations hosted unchanged inside the case shell, one default-export view per
 // module (the registry lazy-loads them). Each wrapper only adapts the shell's workspace context
 // to the panel's props. Module agents replace these with migrated views.
+import { useCallback } from "react";
 import { useWorkspace } from "@/components/cases/workspace";
+import { publishClockLane, type ClockLane } from "@/lib/clockLane";
 import { EvidencePanel } from "@/components/cases/EvidencePanel";
-import { TimelinePanel } from "@/components/cases/TimelinePanel";
 import { CommunicationsPanel } from "@/components/cases/CommunicationsPanel";
 import { ReusePanel } from "@/components/cases/ReusePanel";
 import { WritingFeaturesPanel } from "@/components/cases/WritingFeaturesPanel";
@@ -22,13 +23,18 @@ import { DependenciesPanel } from "@/components/cases/DependenciesPanel";
 import { CorrelationPoolPanel } from "@/components/cases/CorrelationPoolPanel";
 
 export const Evidence = () => <EvidencePanel />;
-export const Timeline = () => <TimelinePanel />;
 export const Communications = () => <CommunicationsPanel />;
 export const Reuse = () => <ReusePanel />;
 export const Writing = () => <WritingFeaturesPanel />;
 export const Style = () => <StyleChangePanel />;
 export const Reconstruction = () => <ReconstructionPanel />;
-export const Clocks = () => <ClocksPanel />;
+export function Clocks() {
+  // The lane this panel draws is handed to the Timeline (lib/clockLane.ts), which no longer hosts it.
+  const w = useWorkspace();
+  const id = w.caseData.case_id;
+  const onResult = useCallback((lane: ClockLane | null) => publishClockLane(id, lane), [id]);
+  return <ClocksPanel onResult={onResult} />;
+}
 
 export function Hypotheses() {
   const w = useWorkspace();

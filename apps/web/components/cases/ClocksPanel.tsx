@@ -21,7 +21,7 @@ import type {
 } from "@/lib/api/types";
 import { ClockDeclarations, type LanePolicy } from "./ClockDeclarations";
 import { DeviceLogs } from "./DeviceLogs";
-import type { ClockLane } from "./TimelineMixed";
+import type { ClockLane } from "@/lib/clockLane";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";

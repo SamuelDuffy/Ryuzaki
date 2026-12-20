@@ -75,6 +75,11 @@ function messageBasis(ev: EvidenceEvent): string {
   return t.reason === "unreadable" ? "time unreadable" : "no time in the source";
 }
 
+function messageStatus(ev: EvidenceEvent): TimeStatus {
+  if (ev.timestamp.status !== "unknown") return ev.timestamp.status;
+  return ev.timestamp.reason === "unreadable" ? "unreadable" : "absent";
+}
+
 export function fromEvent(ev: EvidenceEvent): TimelineRecord {
   const r = ev.ref;
   const p = messageParam(r);
@@ -86,7 +91,7 @@ export function fromEvent(ev: EvidenceEvent): TimelineRecord {
     label: `${r.file_id} row ${r.row_index}`,
     kind: "message",
     utc: ev.timestamp.utc ?? null,
-    status: ev.timestamp.status === "unknown" ? (ev.timestamp.reason === "unreadable" ? "unreadable" : "absent") : ev.timestamp.status,
+    status: messageStatus(ev),
     basis: messageBasis(ev),
     native: null,
     account: ev.account_label,

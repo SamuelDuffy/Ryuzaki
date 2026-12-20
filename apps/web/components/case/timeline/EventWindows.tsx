@@ -26,7 +26,8 @@ const RATE: Record<string, string> = {
   incomplete_coverage: "incomplete coverage",
 };
 const rate = (x: number | null | undefined) => (x == null ? "" : x.toFixed(2));
-const signed = (x: number | null | undefined) => (x == null ? "" : `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toFixed(2)}`);
+const SIGN: Record<string, string> = { "1": "+", "-1": "−" };
+const signed = (x: number | null | undefined) => (x == null ? "" : `${SIGN[String(Math.sign(x))] ?? ""}${Math.abs(x).toFixed(2)}`);
 const unitOf = (dur: number) => (dur ? ([86400, 3600].find((x) => dur % x === 0) ?? 60) : 3600);
 
 function splitEvent(ev: string | undefined): { wall: string; offset: string } {

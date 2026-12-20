@@ -178,10 +178,10 @@ export const MODULES: ModuleDef[] = [
     section: "timeline",
     label: "Timeline",
     nav: "section",
-    summary: "Records per time bucket, heatmap, event windows and turn latency.",
+    summary: "Records per time bucket with dated and undated lists, heatmap, event windows and turn latency.",
     help: "Counts of parsed records under the active time policy. Nothing is a rate unless coverage is declared. Undated and assumed-clock records are shown apart.",
     destination: { kind: "hash", tab: "timeline" },
-    view: hosted("Timeline"),
+    view: () => import("@/components/case/timeline/TimelineView"),
     evidenceTypes: [...ALL_KINDS],
     requiredInputs: [],
     scopeFields: ["exhibits", "accounts", "range", "displayZone", "timePolicy", "evidenceTypes", "coverage"],
@@ -193,8 +193,8 @@ export const MODULES: ModuleDef[] = [
     available: true,
     specs: ["case-timeline", "case-timeline-mixed", "case-coverage"],
   },
-  within({ id: "event-windows", host: "timeline", label: "Event comparison", summary: "Counts in adjacent windows around an event you enter, with its explicit offset.", where: "Timeline, below the heatmap", specs: ["case-timeline"] }),
-  within({ id: "turn-latency", host: "timeline", label: "Turn latency", summary: "Transitions between accounts' runs per observed conversation, with n, median and range.", where: "Timeline, below event comparison", specs: ["case-timeline"] }),
+  within({ id: "event-windows", host: "timeline", label: "Event comparison", summary: "Counts in adjacent windows around an event you enter, with its explicit offset.", where: "Timeline, beside the heatmap", specs: ["case-timeline"] }),
+  within({ id: "turn-latency", host: "timeline", label: "Turn latency", summary: "Transitions between accounts' runs per observed conversation, with n, median and range.", where: "Timeline, last panel", specs: ["case-timeline"] }),
 
   // ---------- Connections ----------
   {
