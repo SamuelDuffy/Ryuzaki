@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import threading
 from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
@@ -328,6 +329,54 @@ def test_processing_run_reuses_intake_with_retry_history(lc: TestClient, audit: 
     assert lc.get(f"/v1/cases/{case_id}/files").status_code == 200
     r = lc.post(f"{runs}/P1/retry", json={})
     assert r.status_code == 409
+
+
+def test_retry_history_matches_the_item_state_when_the_retry_fails_during_a_read(
+    lc: TestClient, audit: AuditLog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression (main CI, after #86): the intake worker failed the retried item while a read
+    was between taking the audit trail and reading the batch. The response showed the item failed
+    again, its history with one failure, and the run no longer running, so the page never re-read
+    it. A read is now one snapshot: either the retry is still in progress, or both failures show."""
+    case_id = _case(lc)
+    out = _submit(lc, case_id)
+    batch_id = _batch(lc, case_id, [("more.txt", GOOD_CHAT + b"\n"), ("broken.json", BAD_JSON)])
+    runs = f"/v1/cases/{case_id}/lab/requests/R1/runs"
+    _to_in_progress(lc, case_id, out)
+    _ok(lc.post(runs, json={"intake_batch_id": batch_id, "actor_role": "examiner"}))
+    intake = lc.app.state.intake  # type: ignore[attr-defined]
+    intake.run_until_idle()
+    _ok(lc.post(f"{runs}/P1/retry", json={"actor_role": "examiner"}))  # I2 stored, not probed
+
+    # The worker gets to run while the read is taking the audit trail.
+    real = audit.entries
+    worker: list[threading.Thread] = []
+
+    def entries() -> list[dict[str, Any]]:
+        snap = real()
+        if not worker:
+            worker.append(threading.Thread(target=intake.run_until_idle))
+            worker[0].start()
+            worker[0].join(timeout=1.0)  # blocks on the store lock when the read holds it
+        return snap
+
+    monkeypatch.setattr(audit, "entries", entries)
+    run = _ok(lc.get(f"/v1/cases/{case_id}/lab/requests/R1"))["runs"][0]
+    worker[0].join(timeout=10)
+    assert not worker[0].is_alive()
+    i2 = {i["item_id"]: i for i in run["items"]}["I2"]
+    if i2["state"] == "failed":
+        assert i2["failures"] == ["invalid_json", "invalid_json"]
+    else:
+        assert run["status"] == "running" and i2["failures"] == ["invalid_json"]
+
+    # Read again once the worker is done: the item failed twice and both are in its history.
+    monkeypatch.setattr(audit, "entries", real)
+    run = _ok(lc.get(f"/v1/cases/{case_id}/lab/requests/R1"))["runs"][0]
+    assert run["status"] == "completed_with_errors"
+    assert run["throughput"]["n_attempts"] == 2
+    i2 = {i["item_id"]: i for i in run["items"]}["I2"]
+    assert (i2["state"], i2["failures"]) == ("failed", ["invalid_json", "invalid_json"])
 
 
 def test_run_inputs_must_be_declared(lc: TestClient) -> None:

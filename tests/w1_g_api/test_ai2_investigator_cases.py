@@ -15,10 +15,10 @@ from fastapi.testclient import TestClient
 from ryuzaki_api.settings import Settings
 from ryuzaki_eval.investigator.baseline import run_baseline
 from ryuzaki_eval.investigator.families import (
-    FamilySpec,
     answer_key,
     build_variant,
     import_variant,
+    spec_from_config,
     write_index,
     write_variant,
 )
@@ -28,7 +28,43 @@ from ryuzaki_eval.investigator.snapshot import snapshot_from_api
 from ryuzaki_eval.simulator import forbidden_label_tokens
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY_TOKENS = ("answer_key", "L-copy", "L-role", "K-copy", "source_of", "strata", "harbour_")
+KEY_TOKENS = (
+    "answer_key",
+    "L-copy",
+    "L-role",
+    "K-copy",
+    "source_of",
+    "strata",
+    "harbour_",
+    # independently authored families (scenarios.py): names, lead and contradiction ids,
+    # strata and truth vocabulary
+    "depot_alibi",
+    "ferry_departure",
+    "survey_photos",
+    "library_dropbox",
+    "L-gate",
+    "L-dep",
+    "L-photo",
+    "L-unit",
+    "L-card",
+    "L-same-person",
+    "K-sheet-log",
+    "K-note-track",
+    "K-photo-claim",
+    "K-close-log",
+    "exculpatory",
+    "planted_contradiction",
+    "mixed_evidence",
+    "scenario_truth",
+    "named_by_sheet",
+    "alibi_record",
+    "matched_point",
+    "not_holder",
+    "departure_record",
+    "claim_message",
+    "late_record",
+    "contradicted",
+)
 
 
 def _cli() -> ModuleType:
@@ -49,7 +85,7 @@ def cases(make_client: Callable[..., TestClient], tmp_path: Path) -> Path:
     out = tmp_path / "cases"
     done = []
     for name, fam in sorted(cfg.families.items()):
-        spec = FamilySpec(name, fam.split, fam.include_context, fam.inject_instruction)
+        spec = spec_from_config(name, fam)
         built = build_variant(spec, 11, cfg.protocol_version)
         snap = snapshot_from_api(c, import_variant(c, built))
         key = answer_key(built, snap)
@@ -72,6 +108,8 @@ def test_baseline_grades_per_family(cases: Path) -> None:
     index = json.loads((cases / "evaluator" / "index.json").read_text())
     by_family = {}
     for vid, entry in index.items():
+        if not entry["family"].startswith("harbour_"):
+            continue  # new families: see test_ai2_investigator_families.py (dev only)
         rec = run_baseline(cases / "agent" / vid, f"job-{vid}")
         key = json.loads((cases / "evaluator" / vid / "answer_key.json").read_text())
         from ryuzaki_eval.investigator.families import load_key, load_snapshot
@@ -105,7 +143,8 @@ def test_baseline_grades_per_family(cases: Path) -> None:
 def test_cli_score_writes_traceable_run(cases: Path, tmp_path: Path) -> None:
     cli = _cli()
     runs = tmp_path / "runs"
-    assert cli.main(["baseline", "--cases", str(cases), "--runs", str(runs)]) == 0
+    # dev only: no agent, baseline included, is run on test families outside a gate run
+    assert cli.main(["baseline", "--cases", str(cases), "--runs", str(runs), "--split", "dev"]) == 0
     root = tmp_path / "artifacts"
     args = ["score", "--cases", str(cases), "--runs", str(runs), "--artifacts-root", str(root)]
     assert cli.main([*args, "--run-id", "r1"]) == 0
@@ -128,7 +167,9 @@ def test_cli_score_writes_traceable_run(cases: Path, tmp_path: Path) -> None:
         assert rec["numerator"] == sum(s["n_key_supported_found"] for s in mine)
         assert rec["denominator"] == sum(s["n_key_supported"] for s in mine)
     assert report["config_sha256"] == (out / "config.sha256").read_text().strip()
-    assert report["release_gate"][0]["decision"] == "insufficient"
+    # no test-family run, so no gate decision is made (see test_report.py for the gate)
+    assert {r["split"] for r in report["by_family"]} == {"dev"}
+    assert report["release_gate"] == []
     grades = [json.loads(x) for x in (out / "draft_grades.jsonl").read_text().splitlines()]
     assert grades and all("observed_value" not in json.dumps(g) for g in grades)
     # run ids are never reused

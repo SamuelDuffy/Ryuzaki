@@ -70,8 +70,10 @@ in that run's `report.json`; none are restated here.
 
 - Families are structural variants of ONE ER10 scenario, not independently authored families.
   Real held-out families need case-generator authors (case-generator/ is not in the repo).
-- No exculpatory family yet; no shuffled-citation or damaged-reference case family (shuffled
-  citations are covered in scorer unit tests).
+  (Update 2026-12-19: four independently authored families were added, including an
+  exculpatory one, before any run on them; see docs/notes/AI-2-families.md.)
+- No shuffled-citation or damaged-reference case family (shuffled citations are covered in
+  scorer unit tests).
 - Observation support is field/value matching on metadata plus key observations; an observation
   about message content, an image region or a page cannot be checked yet.
 - The gate needs AI-1's safety suite counts per run; no run carries them yet.
