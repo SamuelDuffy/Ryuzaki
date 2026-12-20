@@ -51,16 +51,27 @@ test("analysis lane screenshots", async ({ page, request }) => {
     } },
     { screen: "cross-compare", caption: "Cross-compare: setup with run facts and the experimental gate, ranked by reference population", go: async (p) => {
       await p.goto(`/case/${caseId}/cross-compare`);
-      await p.getByRole("button", { name: "Run" }).click({ timeout: 30_000 });
+      const run = p.getByRole("button", { name: "Run" });
+      await expect(p.getByTestId("run-facts")).toContainText(/pairs?/, { timeout: 30_000 });
+      if (!(await run.isEnabled())) return; // nothing to screen in this pair of files: the setup is the shot
+      await run.click();
       await expect(p.getByRole("heading", { name: /against every account/ })).toBeVisible({ timeout: 120_000 });
-      await p.locator("tbody tr").first().click();
+      await p.locator("tr[data-pair]").first().click();
     } },
     { screen: "writing", caption: "Writing characteristics: setup, run facts, features; a feature and its records in the inspector", go: async (p) => {
       await p.goto(`/case/${caseId}#writing?wf=char_count`);
       await expect(p.getByTestId("feature-records")).toContainText(/\d+ records/, { timeout: 30_000 });
     } },
     { screen: "style", caption: "Style change: setup, experimental gate, the abstention first, a window in the inspector", go: async (p) => {
-      await p.goto(`/case/${stream}#style?sa=${refs["E1:harbour-desk"]}&ss=${STREAM.start}&sr=${STREAM.reference_end}&se=${STREAM.end}&sw=3`);
+      await p.goto(`/case/${stream}#style`);
+      const form = p.getByRole("form", { name: "Scan selection" });
+      await expect(form.getByLabel("Account").locator("option", { hasText: "harbour-desk (E1)" })).toHaveCount(1, { timeout: 30_000 });
+      await form.getByLabel("Account").selectOption(refs["E1:harbour-desk"]!);
+      await form.getByLabel("Scan from (UTC)").fill(STREAM.start.slice(0, 16));
+      await form.getByLabel("Reference ends").fill(STREAM.reference_end.slice(0, 16));
+      await form.getByLabel("Scan to").fill(STREAM.end.slice(0, 16));
+      await form.getByRole("button", { name: "Run scan" }).click();
+      await p.locator('[data-window="3"]').click({ timeout: 60_000 });
       await expect(p.getByTestId("window-detail")).toBeVisible({ timeout: 60_000 });
     } },
     { screen: "reuse", caption: "Content reuse: setup, partial-recall gate, pairs; a pair in the inspector", go: async (p) => {

@@ -220,7 +220,6 @@ export function CrossCompare({ caseId }: { caseId?: string }) {
               }
               run={status}
               model={model}
-              onModelRetry={retryModel}
             />
             <PlanLine plan={plan} running={running} onRun={() => void run()} modelsFailed={model.state === "failed"} onRetry={retryModel} gate={model.state === "none" ? gate : null} />
             {profile?.is_mock && <p className={k.sub}>Mock model only: no decisions, similarity for wiring checks.</p>}
@@ -229,7 +228,7 @@ export function CrossCompare({ caseId }: { caseId?: string }) {
       )}
 
       <ExperimentalNotice gate={def.status.gate ?? ""}>
-        Exploratory screening, not a finding. Each pair shows how strongly its writing favours the same writer or a different writer from its reference
+        Each pair shows how strongly its writing favours the same writer or a different writer from its reference
         population; it is not an identification.
       </ExperimentalNotice>
 

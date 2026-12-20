@@ -80,7 +80,7 @@ const FORBIDDEN = [
 ];
 
 async function expectNoIdentityLanguage(page: Page) {
-  const text = await page.locator("main").innerText();
+  const text = await page.locator("#main").innerText();
   for (const re of FORBIDDEN) expect(text, `forbidden wording ${re}`).not.toMatch(re);
 }
 
