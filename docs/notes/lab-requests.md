@@ -119,3 +119,15 @@ automation) and the Guardian Forensics, Magnet AUTOMATE and Axon Evidence rows o
 - `apps/web/e2e/lab-requests.spec.ts` (live API): the request lifecycle through the UI with a
   processing run and a retry, ending in the queue and the case workspace; the retention refusal
   in the workspace's "Export selected", and the warning acknowledged.
+
+## Fix: retry history read as one snapshot (main CI, 2026-12-20)
+
+Main CI failed `lab-requests.spec.ts:69` after #86 (which touched no lab code). A read built the
+run's failure history from the audit trail first and read the intake batch after. When the
+intake worker failed the retried item in between, the response showed the item failed again,
+its history with one failure, and the run no longer running, so the page never read it again.
+Locally the worker usually finished first or later, so the spec passed; on the CI runner it
+landed in the gap every time. The lab reads (request, list, queue) now take the audit trail and
+the batches under the store lock, the same lock the worker holds while it writes a failure's
+audit entry and the batch. `test_retry_history_matches_the_item_state_when_the_retry_fails_during_a_read`
+runs the worker in that gap and fails without the fix. The spec was right and is unchanged.
