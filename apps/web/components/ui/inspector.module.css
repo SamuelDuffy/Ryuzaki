@@ -8,6 +8,8 @@
 }
 .pane[hidden] { display: none; }
 .pane[data-collapsed] { width: 40px; }
+/* Wide mode: wide content (SQLite pages, byte views, wide tables) gets most of the workspace. */
+.pane[data-wide] { width: max(var(--inspector-size, 380px), min(1080px, calc(100vw - var(--sectionnav-w) - 420px))) !important; }
 .inner { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
 .inner[hidden] { display: none; }
 .rail {
@@ -40,7 +42,28 @@
 .body { padding: 4px 16px 16px; }
 .section { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .section:last-child { border-bottom: 0; }
-.sectionHead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sectionHead { display: flex; align-items: center; gap: 6px; min-height: 22px; margin-bottom: 8px; }
+.section[data-open="false"] .sectionHead { margin-bottom: 0; }
+.sectionToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  cursor: pointer;
+}
+.sectionToggle:hover { background: var(--surface-hover); color: var(--text); }
+.sectionToggle:hover .sectionTitle { color: var(--text); }
+.sectionToggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.sectionMeta { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.sectionActions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.sectionBody { display: grid; gap: 10px; min-width: 0; }
+.sectionBody[hidden] { display: none; }
 .sectionTitle {
   margin: 0;
   font-size: var(--fs-2xs);
