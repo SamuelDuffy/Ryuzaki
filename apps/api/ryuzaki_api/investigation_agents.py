@@ -24,6 +24,12 @@ lead, makes the job INCONCLUSIVE. Every number in a lead comes from a tool resul
 text is a fixed template over metadata (exhibit ids, counts, UTC times, account labels shown in
 the workspace) and never quotes evidence text.
 
+Each lead is a `LeadDraftV2` (`investigation-lead-v2`): its typed claim is `term_match` (the
+query by index and hash, then the exhibits of the distinct matched texts); each matched artifact
+is observed as `text` by the unit's hash and the match's UTF-16 span (never the text); each
+contrary record as its `time_utc` (or its `account` when undated); and `created_offset_ms` is
+the job clock when the lead was written.
+
 **Local model adapter (`local_model`).** `LocalModelAgent` takes the same tools. It accepts only
 a loopback endpoint and a pinned model revision, and is off unless
 `Settings.investigation_model_endpoint` is set. This slice ships no model runtime: without an
@@ -41,19 +47,28 @@ from datetime import datetime, timedelta
 from typing import Protocol
 from urllib.parse import urlsplit
 
-from ryuzaki_core.schemas.artifacts import ArtifactRef
+from ryuzaki_core.schemas.artifacts import TextSpan
 from ryuzaki_core.schemas.investigation import (
     AgentSpec,
     InconclusiveReason,
     InvestigationJob,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_v2 import (
+    SUBJECTS_MAX,
+    CitationObservation,
+    ExhibitSubject,
+    LeadDraftV2,
+    QuerySubject,
+    TypedClaim,
+)
 
 from .audit import sha256_hex
 from .investigation_tools import BudgetExhausted, InvestigationTools, ToolSearchHit
 from .transport_artifacts import ArtifactRow
 
-BASELINE_VERSION = "search-rules-v1"
+BASELINE_VERSION = "search-rules-v2"
+"""v2: emits `investigation-lead-v2` drafts (v1 emitted `investigation-v1`)."""
 DERIVED_TERMS_MAX = 6
 HITS_USED_MAX = 20
 CONTRARY_MAX = 10
@@ -117,7 +132,7 @@ def _sample(hits: list[ToolSearchHit]) -> list[ToolSearchHit]:
 
 def _contrary(
     tools: InvestigationTools, times: list[datetime], hit_ids: set[str], hit_files: set[str]
-) -> list[ArtifactRef]:
+) -> list[ArtifactRow]:
     """Records in the hits' time window (plus WINDOW either side) that do not match, from
     exhibits with no hit first."""
     if not times:
@@ -127,7 +142,20 @@ def _contrary(
         return []
     others = [r for r in tl.data.rows if r.artifact_id not in hit_ids]
     others.sort(key=lambda r: r.ref.file_id in hit_files)
-    return [r.ref for r in others[:CONTRARY_MAX]]
+    return others[:CONTRARY_MAX]
+
+
+def _row_observation(row: ArtifactRow) -> CitationObservation | None:
+    """A contrary record's observed detail: its UTC time as the API serializes it, else its
+    account label; None when it has neither."""
+    if row.timestamp is not None and row.timestamp.utc is not None:
+        utc = row.timestamp.model_dump(mode="json")["utc"]
+        return CitationObservation(artifact_id=row.ref.artifact_id(), field="time_utc", value=utc)
+    if row.account_label:
+        return CitationObservation(
+            artifact_id=row.ref.artifact_id(), field="account", value=row.account_label
+        )
+    return None
 
 
 def _relation(
@@ -214,7 +242,7 @@ class BaselineAgent:
         )
         n_undated = len(hits) - len(times)
 
-        contrary = _contrary(tools, times, set(first), set(hit_files))
+        contrary_rows = _contrary(tools, times, set(first), set(hit_files))
         relation = _relation(tools, hits, rows)
 
         k, u = len(hits), len(distinct)
@@ -247,16 +275,32 @@ class BaselineAgent:
             "check the Reuse view for a shared source before counting them as independent."
             + relation
             + (
-                f" The {len(contrary)} contrary refs are records in the same time window that do "
-                "not match: check whether they contradict or simply do not mention it."
-                if contrary
+                f" The {len(contrary_rows)} contrary refs are records in the same time window "
+                "that do not match: check whether they contradict or simply do not mention it."
+                if contrary_rows
                 else ""
             )
         )
         supporting = [h.ref for h in distinct]
-        contrary_ids = {h.artifact_id for h in hits}
-        contrary = [r for r in contrary if r.artifact_id() not in contrary_ids]
-        return LeadDraft(
+        hit_ids = {h.artifact_id for h in hits}
+        contrary_rows = [r for r in contrary_rows if r.ref.artifact_id() not in hit_ids]
+        observations = [
+            CitationObservation(
+                artifact_id=h.ref.artifact_id(),
+                field="text",
+                span=TextSpan(view_sha256=h.view_sha256, start=h.start, end=h.end),
+            )
+            for h in hits
+        ] + [o for r in contrary_rows if (o := _row_observation(r)) is not None]
+        exhibits = sorted({h.ref.file_id for h in distinct}, key=lambda f: int(f[1:]))
+        claim_kind = TypedClaim(
+            kind="term_match",
+            subjects=(
+                QuerySubject(index=qi, sha256=sha256_hex(query)),
+                *(ExhibitSubject(file_id=f) for f in exhibits[: SUBJECTS_MAX - 1]),
+            ),
+        )
+        return LeadDraftV2(
             lead_id=f"L{n}",
             job_id=job.job_id,
             case_id=job.case_id,
@@ -266,10 +310,13 @@ class BaselineAgent:
             observed_facts=tuple(h.ref for h in hits),
             uncertainty=uncertainty,
             supporting_refs=tuple(supporting),
-            contrary_refs=tuple(contrary),
+            contrary_refs=tuple(r.ref for r in contrary_rows),
             alternative_explanation=alternative,
             discriminator=discriminator,
             status="draft" if u >= 2 else "unresolved",
+            claim=claim_kind,
+            observations=tuple(observations),
+            created_offset_ms=tools.wall_ms(),
         )
 
 

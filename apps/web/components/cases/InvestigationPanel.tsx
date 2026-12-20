@@ -5,14 +5,18 @@
 // local model when one is configured) reads the case only through read-only tools and writes
 // lead drafts. Jobs, then the selected job's leads, one per row. Every lead is labelled
 // "Draft, not verified": opening the originals is the reviewer's step, never the agent's.
+// "Send to review" queues a lead into lead review (AI-3, the Drafted leads section below); the
+// server refuses a lead drafted on an earlier snapshot. The row then shows the review's state.
 import { expectKeys } from "@/lib/api/shape";
 import { useCallback, useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
 import { artifactParam, type ArtifactRef } from "@/lib/api/artifacts";
 import type { MessageRef } from "@/lib/api/types";
 import { investigationsApi, type InvestigationOut, type LeadDraft } from "@/lib/api/investigations";
+import { leadReviewsApi, type LeadReviewOut } from "@/lib/api/leadReviews";
 import { messageParam } from "@/lib/evidenceView";
 import { refLabel } from "./HypothesesPanel";
+import { STATE as REVIEW_STATE } from "./LeadReviewPanel";
 import type { Workspace } from "./workspace";
 import e from "./evidence.module.css";
 import h from "./hypotheses.module.css";
@@ -69,7 +73,58 @@ function Refs({ refs, label, go }: { refs: ArtifactRef[]; label: string; go: Go 
   );
 }
 
-function Leads({ job, leads, go }: { job: InvestigationOut; leads: LeadDraft[]; go: Go }) {
+function openReview(go: Go, reviewId: string) {
+  go({ merge: { ld: reviewId } });
+  requestAnimationFrame(() => document.getElementById("leads-h")?.scrollIntoView({ block: "start" }));
+}
+
+function ReviewCell({
+  job,
+  lead,
+  review,
+  busy,
+  onSend,
+  go,
+}: {
+  job: InvestigationOut;
+  lead: LeadDraft;
+  review: LeadReviewOut | undefined;
+  busy: boolean;
+  onSend: (l: LeadDraft) => void;
+  go: Go;
+}) {
+  if (review)
+    return (
+      <>
+        {REVIEW_STATE[review.state]}{" "}
+        <button type="button" className={m.link} onClick={() => openReview(go, review.review_id)}>
+          Open review
+        </button>
+      </>
+    );
+  if (!job.current) return <span className={m.small}>Case changed: run again</span>;
+  return (
+    <button type="button" className={m.link} disabled={busy} onClick={() => onSend(lead)}>
+      Send to review
+    </button>
+  );
+}
+
+function Leads({
+  job,
+  leads,
+  reviews,
+  busy,
+  onSend,
+  go,
+}: {
+  job: InvestigationOut;
+  leads: LeadDraft[];
+  reviews: LeadReviewOut[];
+  busy: boolean;
+  onSend: (l: LeadDraft) => void;
+  go: Go;
+}) {
   const id = job.job.job_id.slice(0, 8);
   if (!leads.length)
     return <p className={v.none}>No leads: {REASON[job.run?.inconclusive_reason ?? ""] ?? "nothing was drafted"}.</p>;
@@ -84,6 +139,7 @@ function Leads({ job, leads, go }: { job: InvestigationOut; leads: LeadDraft[]; 
               <th scope="col">Scoped claim</th>
               <th scope="col" className={m.num}>Supporting</th>
               <th scope="col" className={m.num}>Contrary</th>
+              <th scope="col">Review</th>
             </tr>
           </thead>
           <tbody>
@@ -94,6 +150,16 @@ function Leads({ job, leads, go }: { job: InvestigationOut; leads: LeadDraft[]; 
                 <td>{l.scoped_claim}</td>
                 <td className={m.num}>{l.supporting_refs.length}</td>
                 <td className={m.num}>{l.contrary_refs.length}</td>
+                <td>
+                  <ReviewCell
+                    job={job}
+                    lead={l}
+                    review={reviews.find((r) => r.job_id === l.job_id && r.lead_id === l.lead_id)}
+                    busy={busy}
+                    onSend={onSend}
+                    go={go}
+                  />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -172,6 +238,16 @@ export function InvestigationPanel({ caseId, go }: { caseId: string; go: Go }) {
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [leads, setLeads] = useState<LeadDraft[] | null>(null);
+  const [reviews, setReviews] = useState<LeadReviewOut[]>([]);
+
+  const loadReviews = useCallback(
+    () =>
+      leadReviewsApi
+        .list(caseId)
+        .then((r) => setReviews(expectKeys(r, "reviews").reviews))
+        .catch((x: unknown) => setError(errorText(x, "The lead reviews could not be read."))),
+    [caseId],
+  );
 
   const load = useCallback(
     () =>
@@ -189,13 +265,29 @@ export function InvestigationPanel({ caseId, go }: { caseId: string; go: Go }) {
     (jobId: string) => {
       setOpen(jobId);
       setLeads(null);
+      void loadReviews();
       investigationsApi
         .leads(caseId, jobId)
         .then((r) => setLeads(expectKeys(r, "leads").leads))
         .catch((x: unknown) => setError(errorText(x, "The leads could not be read.")));
     },
-    [caseId],
+    [caseId, loadReviews],
   );
+
+  const send = async (lead: LeadDraft) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await leadReviewsApi.queue(caseId, lead);
+      setReviews((xs) => [...xs.filter((x) => x.review_id !== r.review_id), r]);
+      openReview(go, r.review_id);
+    } catch (x) {
+      setError(errorText(x, "The lead could not be sent to review."));
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const runJob = async (jobId: string) => {
     setBusy(true);
@@ -307,7 +399,7 @@ export function InvestigationPanel({ caseId, go }: { caseId: string; go: Go }) {
           </table>
         </div>
       )}
-      {selected && leads && <Leads job={selected} leads={leads} go={go} />}
+      {selected && leads && <Leads job={selected} leads={leads} reviews={reviews} busy={busy} onSend={(l) => void send(l)} go={go} />}
     </section>
   );
 }

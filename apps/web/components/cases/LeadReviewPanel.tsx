@@ -12,7 +12,16 @@ import { useCallback, useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
 import type { ArtifactRef } from "@/lib/api/artifacts";
 import { artifactParam } from "@/lib/api/artifacts";
-import { leadReviewsApi, type LeadDecision, type LeadOriginal, type LeadReviewOut, type LeadReviewsResponse, type LeadReviewState } from "@/lib/api/leadReviews";
+import {
+  leadReviewsApi,
+  type CitationObservation,
+  type LeadDecision,
+  type LeadOriginal,
+  type LeadReviewOut,
+  type LeadReviewsResponse,
+  type LeadReviewState,
+  type TypedClaim,
+} from "@/lib/api/leadReviews";
 import { expectKeys } from "@/lib/api/shape";
 import type { MessageRef } from "@/lib/api/types";
 import type { CaseLocation } from "@/lib/caseScope";
@@ -24,7 +33,7 @@ import v from "./caseView.module.css";
 import { refLabel } from "./HypothesesPanel";
 import type { Workspace } from "./workspace";
 
-const STATE: Record<LeadReviewState, string> = {
+export const STATE: Record<LeadReviewState, string> = {
   not_started: "Not started",
   reopened: "Reopened",
   opening_originals: "Opening originals",
@@ -51,6 +60,41 @@ const REASON: Record<string, string> = {
   draft_changed: "the draft changed",
 };
 
+const CLAIM: Record<TypedClaim["kind"], string> = {
+  term_match: "Term match",
+  same_account_activity: "Same account activity",
+  copied_exhibit: "Copied exhibit",
+  timing: "Timing",
+  contact_between: "Contact between",
+  handle_role: "Handle role",
+  same_person: "Same person",
+};
+const FIELD: Record<CitationObservation["field"], string> = {
+  account: "Account",
+  native_id: "Native id",
+  time_utc: "Time (UTC)",
+  text: "Text",
+  handle_listed: "Listed handle",
+};
+
+function subject(x: TypedClaim["subjects"][number]): string {
+  if (x.type === "exhibit") return x.file_id;
+  if (x.type === "account") return x.label;
+  if (x.type === "query") return `query ${x.index}`;
+  if (x.type === "value") return `value ${x.sha256.slice(0, 8)}`;
+  return "any";
+}
+
+/** v2 drafts: the observed detail, never text (a text observation is a hash and a span). */
+export function observedText(o: CitationObservation): string {
+  if (o.span) return `${FIELD[o.field]}: characters ${o.span.start}–${o.span.end} of text ${o.span.view_sha256.slice(0, 8)}`;
+  return `${FIELD[o.field]}: ${o.value ?? ""}`;
+}
+
+export function claimText(c: TypedClaim): string {
+  return `${CLAIM[c.kind]} (${c.subjects.map(subject).join(", ")})`;
+}
+
 const when = (t: string) => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function openIn(go: Workspace["go"], ref: ArtifactRef) {
@@ -70,7 +114,12 @@ function openedText(o: LeadOriginal, started: boolean): string {
 
 function Originals({ r, started, go }: { r: LeadReviewOut; started: boolean; go: Workspace["go"] }) {
   const roles = new Map<string, string[]>();
-  for (const c of r.interpretation?.citations ?? []) roles.set(c.artifact_id, [...(roles.get(c.artifact_id) ?? []), ROLE[c.role] ?? c.role]);
+  const observed = new Map<string, string>();
+  for (const c of r.interpretation?.citations ?? []) {
+    roles.set(c.artifact_id, [...(roles.get(c.artifact_id) ?? []), ROLE[c.role] ?? c.role]);
+    if (c.observed) observed.set(c.artifact_id, observedText(c.observed));
+  }
+  const typed = r.interpretation?.claim != null;
   return (
     <div className={m.tableWrap}>
       <table className={m.table} aria-label="Cited originals">
@@ -80,6 +129,7 @@ function Originals({ r, started, go }: { r: LeadReviewOut; started: boolean; go:
             <th scope="col">Status</th>
             <th scope="col">Opened in this round</th>
             <th scope="col">Role</th>
+            {(typed || !r.interpretation) && <th scope="col">Agent observed</th>}
           </tr>
         </thead>
         <tbody>
@@ -97,6 +147,12 @@ function Originals({ r, started, go }: { r: LeadReviewOut; started: boolean; go:
               <td className={o.status === "ok" ? undefined : m.warnNote}>{REF_STATUS[o.status] ?? o.status}</td>
               <td>{openedText(o, started)}</td>
               <td>{r.interpretation ? (roles.get(o.artifact_id) ?? []).join(", ") : <span className={m.small}>Hidden</span>}</td>
+              {!r.interpretation && (
+                <td>
+                  <span className={m.small}>Hidden</span>
+                </td>
+              )}
+              {typed && <td>{observed.get(o.artifact_id) ?? "–"}</td>}
             </tr>
           ))}
         </tbody>
@@ -110,6 +166,12 @@ function Interpretation({ r }: { r: LeadReviewOut }) {
   if (!interp) return null;
   return (
     <dl className={e.meta} aria-label="Agent interpretation">
+      {interp.claim && (
+        <>
+          <dt>Claim type</dt>
+          <dd>{claimText(interp.claim)}</dd>
+        </>
+      )}
       <dt>Claim</dt>
       <dd>{interp.scoped_claim}</dd>
       <dt>Uncertainty</dt>
@@ -314,6 +376,13 @@ export function LeadReviewPanel({ caseId, loc, go }: { caseId: string; loc: Case
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A lead sent to review from the Investigation section is selected before this list has it.
+  const want = loc.params.ld;
+  const known = data?.reviews.some((x) => x.review_id === want) ?? true;
+  useEffect(() => {
+    if (want && !known) void load();
+  }, [want, known, load]);
 
   const saved = (x: LeadReviewOut) => setData((d) => d && { ...d, reviews: d.reviews.map((y) => (y.review_id === x.review_id ? x : y)) });
   const list = data?.reviews ?? [];

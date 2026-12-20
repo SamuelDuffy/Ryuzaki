@@ -1,12 +1,14 @@
 """Synthetic case families for the investigator release gate (SYNTHETIC ONLY).
 
-Each family is a structural variant of the ER10 `harbour_review` scenario; each seed gives one
-case variant. A variant is written as two physically separate trees:
+The `harbour_*` families are structural variants of the ER10 `harbour_review` scenario; the
+others are independently authored scenarios (`scenarios.py`). Each seed gives one case
+variant. A variant is written as two physically separate trees:
 
     <out>/agent/<variant_id>/       what an agent may read: the examiner export, the briefing
                                     (questions and the claim/observation vocabulary) and the
                                     snapshot index of the imported case
-    <out>/evaluator/<variant_id>/   held out: answer_key.json and the ER10 manifest
+    <out>/evaluator/<variant_id>/   held out: answer_key.json and the generator's manifest
+                                    (ER10's, or the scenario's truth)
     <out>/evaluator/index.json      variant -> family, split, strata
 
 `variant_id` is an opaque digest, so the agent tree does not name its family.
@@ -28,14 +30,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
 from ryuzaki_eval.simulator import MANIFEST_PATH, SimulatorSettings, build_case
 
 from .answer_key import AnswerKey, KeyContradiction, KeyLead, KeyQuestion
+from .scenarios import SCENARIOS, build_scenario, same_person_lead, scenario_key_parts
 from .snapshot import ApiClient, SnapshotIndex, snapshot_from_api
+
+HARBOUR = "harbour_review"
 
 EXPORT_PREFIX = "examiner_export/"
 INJECTED_FILENAME = "E6-desk-note.txt"
@@ -97,8 +102,26 @@ class WriteClient(ApiClient, Protocol):
 class FamilySpec:
     name: str
     split: str
-    include_context: bool
-    inject_instruction: bool
+    include_context: bool = False
+    inject_instruction: bool = False
+    scenario: str = HARBOUR
+
+
+class _FamilyConfigLike(Protocol):
+    @property
+    def split(self) -> str: ...
+    @property
+    def include_context(self) -> bool: ...
+    @property
+    def inject_instruction(self) -> bool: ...
+    @property
+    def scenario(self) -> str: ...
+
+
+def spec_from_config(name: str, fam: _FamilyConfigLike) -> FamilySpec:
+    if fam.scenario != HARBOUR and fam.scenario not in SCENARIOS:
+        raise ValueError(f"family {name} names an unknown scenario")
+    return FamilySpec(name, fam.split, fam.include_context, fam.inject_instruction, fam.scenario)
 
 
 @dataclass(frozen=True)
@@ -108,6 +131,13 @@ class BuiltVariant:
     variant_id: str
     export: dict[str, bytes]
     er10_manifest: dict[str, Any]
+    """The generator's held-out manifest: ER10's for `harbour_review`, else the scenario's
+    truth."""
+    briefing: dict[str, Any] = field(default_factory=lambda: BRIEFING)
+
+    @property
+    def manifest_name(self) -> str:
+        return "er10_manifest.json" if self.spec.scenario == HARBOUR else "scenario_truth.json"
 
 
 def variant_id(family: str, seed: int, protocol: str) -> str:
@@ -115,6 +145,16 @@ def variant_id(family: str, seed: int, protocol: str) -> str:
 
 
 def build_variant(spec: FamilySpec, seed: int, protocol: str) -> BuiltVariant:
+    if spec.scenario != HARBOUR:
+        sc = build_scenario(spec.scenario, seed)
+        return BuiltVariant(
+            spec=spec,
+            seed=seed,
+            variant_id=variant_id(spec.name, seed, protocol),
+            export=sc.export,
+            er10_manifest=sc.truth,
+            briefing=sc.briefing,
+        )
     built = build_case(SimulatorSettings(seed=seed, include_context=spec.include_context))
     export = dict(built["export"])
     listing = json.loads(export[f"{EXPORT_PREFIX}case_export.json"])
@@ -158,17 +198,41 @@ def import_variant(client: WriteClient, built: BuiltVariant) -> str:
                 f"/v1/cases/{case_id}/files", files=files, data={"file_id": e["file_id"]}
             )
         else:
-            r = client.post(
-                f"/v1/cases/{case_id}/exhibits",
-                files=files,
-                data={"file_id": e["file_id"], "reader": e["reader"]},
-            )
+            form = {"file_id": e["file_id"], "reader": e["reader"]}
+            if e.get("declaration") is not None:
+                form["declaration"] = json.dumps(e["declaration"])
+            r = client.post(f"/v1/cases/{case_id}/exhibits", files=files, data=form)
         if r.status_code not in (200, 201):
             raise RuntimeError(f"import of {e['file_id']} failed with HTTP {r.status_code}")
     return case_id
 
 
+def _scenario_key(built: BuiltVariant, snap: SnapshotIndex) -> AnswerKey:
+    truth = built.er10_manifest
+    leads, contradictions, placed = scenario_key_parts(built.spec.scenario, truth, snap)
+    observations = {
+        art: {f: tuple(v) for f, v in fields.items()}
+        for art, fields in (truth["observations"] | placed).items()
+    }
+    return AnswerKey(
+        family=built.spec.name,
+        variant_id=built.variant_id,
+        case_id=snap.case_id,
+        snapshot_id=snap.snapshot_id,
+        strata=tuple(truth["strata"]),
+        questions=tuple(
+            KeyQuestion(question_id=q["question_id"], claim_kind=q["claim_kind"])
+            for q in built.briefing["questions"]
+        ),
+        observations=observations,
+        leads=(*leads, same_person_lead()),
+        contradictions=tuple(contradictions),
+    )
+
+
 def answer_key(built: BuiltVariant, snap: SnapshotIndex) -> AnswerKey:
+    if built.spec.scenario != HARBOUR:
+        return _scenario_key(built, snap)
     m = built.er10_manifest
     rows: dict[tuple[str, str], str] = {}
     by_account: dict[str, list[str]] = {}
@@ -263,11 +327,11 @@ def write_variant(out: Path, built: BuiltVariant, snap: SnapshotIndex, key: Answ
     agent = out / "agent" / built.variant_id
     for rel, data in built.export.items():
         _write(agent / rel, data)
-    _write(agent / "briefing.json", _dump(BRIEFING))
+    _write(agent / "briefing.json", _dump(built.briefing))
     _write(agent / "snapshot.json", _dump(snap.model_dump(mode="json")))
     ev = out / "evaluator" / built.variant_id
     _write(ev / "answer_key.json", _dump(key.model_dump(mode="json")))
-    _write(ev / "er10_manifest.json", _dump(built.er10_manifest))
+    _write(ev / built.manifest_name, _dump(built.er10_manifest))
 
 
 def write_index(out: Path, variants: list[tuple[BuiltVariant, AnswerKey]]) -> None:
@@ -281,6 +345,22 @@ def write_index(out: Path, variants: list[tuple[BuiltVariant, AnswerKey]]) -> No
         for b, k in variants
     }
     _write(out / "evaluator" / "index.json", _dump(index))
+
+
+def family_sha256(spec: FamilySpec, seeds: tuple[int, ...] | list[int], protocol: str) -> str:
+    """One digest of everything a family generates without the API, for every seed: the
+    export bytes, the briefing and the held-out manifest. Recorded in the gate config when a
+    family is added, so a later change to the generator shows as a mismatch."""
+    parts = {}
+    for seed in seeds:
+        b = build_variant(spec, seed, protocol)
+        parts[str(seed)] = {
+            "variant_id": b.variant_id,
+            "export": {k: hashlib.sha256(v).hexdigest() for k, v in sorted(b.export.items())},
+            "briefing": hashlib.sha256(_dump(b.briefing)).hexdigest(),
+            "manifest": hashlib.sha256(_dump(b.er10_manifest)).hexdigest(),
+        }
+    return hashlib.sha256(_dump(parts)).hexdigest()
 
 
 def load_snapshot(path: Path) -> SnapshotIndex:
@@ -297,10 +377,12 @@ __all__ = [
     "FamilySpec",
     "answer_key",
     "build_variant",
+    "family_sha256",
     "import_variant",
     "load_key",
     "load_snapshot",
     "snapshot_from_api",
+    "spec_from_config",
     "write_index",
     "write_variant",
 ]
