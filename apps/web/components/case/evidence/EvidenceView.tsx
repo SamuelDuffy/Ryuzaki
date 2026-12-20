@@ -553,11 +553,15 @@ export default function EvidenceView() {
   // ---- Scroll: kept per view and query, restored after the rows render; the open row is shown ----
   const scrollBox = useRef<HTMLDivElement | null>(null);
   const scrollKey = `${caseId}|${view}|${cv ?? ""}|${JSON.stringify([sel.fileIds, sel.accountRefs, vk.kinds, sel.from, sel.to, filters, searchId])}`;
-  const restored = useRef("");
+  // Restored once per list element, and only into rows read for this query: on Back the first
+  // render still shows the previous view's rows (`refreshing`), and the list element is then
+  // replaced when its own rows arrive, so a restore made earlier would be lost.
+  const restored = useRef<{ key: string; box: HTMLDivElement | null }>({ key: "", box: null });
   useLayoutEffect(() => {
     const box = scrollBox.current;
-    if (!box || !data || restored.current === scrollKey) return;
-    restored.current = scrollKey;
+    if (!box || !data || pages.refreshing) return;
+    if (restored.current.key === scrollKey && restored.current.box === box) return;
+    restored.current = { key: scrollKey, box };
     const top = scrollAt.get(scrollKey);
     if (top) box.scrollTop = top;
   });
