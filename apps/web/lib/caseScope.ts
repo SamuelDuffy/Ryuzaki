@@ -20,6 +20,7 @@ export const CASE_TABS = [
   "style",
   "analysis",
   "authorship",
+  "cross-platform",
   "fragility",
   "reconstruction",
   "clocks",
@@ -137,6 +138,8 @@ const PARAMS: [string, RegExp][] = [
   ["fr", DIGEST],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
+  // Authorship > Cross-platform eligibility: the selected ordered specification (its id).
+  ["xs", DIGEST],
   // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
   ["fd", DIGEST],
   ["lj", DIGEST],
