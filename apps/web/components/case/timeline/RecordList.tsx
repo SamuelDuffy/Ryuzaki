@@ -99,7 +99,7 @@ export function RecordTable({
       id: "open",
       header: <span className={u.srOnly}>Open in Evidence</span>,
       headerText: "Open in Evidence",
-      width: "40px",
+      width: "52px",
       align: "end",
       cell: (r) => (
         <Button

@@ -60,8 +60,8 @@ export function TurnLatency({ open, onOpen }: { open: string | null; onOpen: (id
       sortValue: (c) => convId(c),
       nowrap: true,
     },
-    { id: "n", header: "Records", cell: (c) => c.n_records, sortValue: (c) => c.n_records, align: "end", width: "80px" },
-    { id: "t", header: "Transitions", cell: (c) => (c.status === "withheld" ? "none" : c.n_transitions), sortValue: (c) => c.n_transitions, align: "end", width: "96px" },
+    { id: "n", header: "Records", cell: (c) => c.n_records, sortValue: (c) => c.n_records, align: "end", width: "100px" },
+    { id: "t", header: "Transitions", cell: (c) => (c.status === "withheld" ? "none" : c.n_transitions), sortValue: (c) => c.n_transitions, align: "end", width: "120px" },
     { id: "med", header: "Median", cell: (c) => (c.median_seconds == null ? "none" : durText(c.median_seconds)), sortValue: (c) => c.median_seconds ?? null, align: "end", width: "90px" },
     {
       id: "rng",
@@ -75,7 +75,7 @@ export function TurnLatency({ open, onOpen }: { open: string | null; onOpen: (id
       id: "open",
       header: <span className={u.srOnly}>Transitions</span>,
       headerText: "Transitions",
-      width: "110px",
+      width: "150px",
       align: "end",
       cell: (c) =>
         c.transitions.length > 0 ? (

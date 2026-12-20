@@ -151,7 +151,7 @@ function EdgeEvidence({ edge, focus, snapshot, onFocus }: { edge: CommunicationE
       id: "o",
       header: <span className={u.srOnly}>Open</span>,
       headerText: "Open",
-      width: "36px",
+      width: "52px",
       align: "end",
       cell: (r) => (
         <Button

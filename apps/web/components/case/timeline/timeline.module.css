@@ -181,3 +181,5 @@
 .mini th { text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-3); padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line-strong); }
 .mini td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .mini .end { text-align: right; font-variant-numeric: tabular-nums; }
+.legend svg { width: 28px; height: 8px; flex: none; }
+.actions { margin-top: var(--sp-2); }
