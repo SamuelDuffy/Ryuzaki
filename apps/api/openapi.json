@@ -17983,6 +17983,40 @@
         ],
         "title": "AccountSampleResponse"
       },
+      "AccountSubject": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "account",
+            "title": "Type",
+            "default": "account"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "AccountSubject"
+      },
       "AcquisitionPlan": {
         "properties": {
           "schema_version": {
@@ -18775,6 +18809,20 @@
         ],
         "title": "AnalysisResult",
         "description": "Versioned envelope every case analysis returns. The feature owns `payload`; the envelope\npins what it was computed on (snapshot, scope, config digest), whether it is usable\n(`status` with stable reason codes), how much evidence it covers, and which class of\nstatement it makes. `result_id` is the digest of everything else."
+      },
+      "AnySubject": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "any",
+            "title": "Type",
+            "default": "any"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnySubject",
+        "description": "A wildcard: an abstention on \"which one\" (for example `handle_role(account, any)`)."
       },
       "ArtifactContentRequest": {
         "properties": {
@@ -25025,6 +25073,69 @@
         ],
         "title": "CheckLengthResult",
         "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
+      },
+      "CitationObservation": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Artifact Id"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "account",
+              "native_id",
+              "time_utc",
+              "text",
+              "handle_listed"
+            ],
+            "title": "Field"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "span_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "field"
+        ],
+        "title": "CitationObservation",
+        "description": "What the draft says one cited artifact shows: one field and its value or digest."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -32921,6 +33032,27 @@
         "title": "ExhibitSelectionIn",
         "description": "The artifacts of an exhibit: listed refs (as the Evidence table lists them) or a\nShift-range resolved on the server exactly as RP05 resolves it."
       },
+      "ExhibitSubject": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "exhibit",
+            "title": "Type",
+            "default": "exhibit"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ExhibitSubject"
+      },
       "ExifCaptureTime": {
         "properties": {
           "tag": {
@@ -37792,7 +37924,14 @@
           },
           "leads": {
             "items": {
-              "$ref": "#/components/schemas/LeadDraft"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LeadDraft"
+                },
+                {
+                  "$ref": "#/components/schemas/LeadDraftV2"
+                }
+              ]
             },
             "type": "array",
             "title": "Leads"
@@ -39042,6 +39181,16 @@
               "contrary"
             ],
             "title": "Role"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitationObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -39245,6 +39394,136 @@
         "title": "LeadDraft",
         "description": "A typed lead proposed by an agent. A draft, not verified: never a finding."
       },
+      "LeadDraftV2": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-lead-v2",
+            "title": "Schema Version",
+            "default": "investigation-lead-v2"
+          },
+          "lead_id": {
+            "type": "string",
+            "pattern": "^L[1-9][0-9]{0,2}$",
+            "title": "Lead Id"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Job Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "scoped_claim": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scoped Claim"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observed Facts",
+            "default": []
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Uncertainty"
+          },
+          "supporting_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Supporting Refs",
+            "default": []
+          },
+          "contrary_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Contrary Refs",
+            "default": []
+          },
+          "alternative_explanation": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Alternative Explanation"
+          },
+          "discriminator": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Discriminator"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "unresolved"
+            ],
+            "title": "Status"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/TypedClaim"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationObservation"
+            },
+            "type": "array",
+            "maxItems": 150,
+            "title": "Observations",
+            "default": []
+          },
+          "created_offset_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Created Offset Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead_id",
+          "job_id",
+          "case_id",
+          "snapshot_id",
+          "question",
+          "scoped_claim",
+          "uncertainty",
+          "alternative_explanation",
+          "discriminator",
+          "status",
+          "claim",
+          "created_offset_ms"
+        ],
+        "title": "LeadDraftV2",
+        "description": "`LeadDraft` with a typed claim, per-citation observed detail and a creation offset."
+      },
       "LeadInterpretation": {
         "properties": {
           "draft_status": {
@@ -39254,6 +39533,20 @@
               "unresolved"
             ],
             "title": "Draft Status"
+          },
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "claim": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TypedClaim"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "scoped_claim": {
             "type": "string",
@@ -39283,6 +39576,7 @@
         "type": "object",
         "required": [
           "draft_status",
+          "schema_version",
           "scoped_claim",
           "uncertainty",
           "alternative_explanation",
@@ -39494,7 +39788,15 @@
       "LeadReviewQueueIn": {
         "properties": {
           "draft": {
-            "$ref": "#/components/schemas/LeadDraft"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LeadDraft"
+              },
+              {
+                "$ref": "#/components/schemas/LeadDraftV2"
+              }
+            ],
+            "title": "Draft"
           }
         },
         "additionalProperties": false,
@@ -45879,6 +46181,34 @@
           "sufficient"
         ],
         "title": "QualityReport"
+      },
+      "QuerySubject": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "query",
+            "title": "Type",
+            "default": "query"
+          },
+          "index": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Index"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "sha256"
+        ],
+        "title": "QuerySubject"
       },
       "ReaderCapabilities": {
         "properties": {
@@ -57194,6 +57524,65 @@
         ],
         "title": "TypeCount"
       },
+      "TypedClaim": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "term_match",
+              "same_account_activity",
+              "copied_exhibit",
+              "timing",
+              "contact_between",
+              "handle_role",
+              "same_person"
+            ],
+            "title": "Kind"
+          },
+          "subjects": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExhibitSubject"
+                },
+                {
+                  "$ref": "#/components/schemas/AccountSubject"
+                },
+                {
+                  "$ref": "#/components/schemas/QuerySubject"
+                },
+                {
+                  "$ref": "#/components/schemas/ValueSubject"
+                },
+                {
+                  "$ref": "#/components/schemas/AnySubject"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "account": "#/components/schemas/AccountSubject",
+                  "any": "#/components/schemas/AnySubject",
+                  "exhibit": "#/components/schemas/ExhibitSubject",
+                  "query": "#/components/schemas/QuerySubject",
+                  "value": "#/components/schemas/ValueSubject"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Subjects"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "subjects"
+        ],
+        "title": "TypedClaim"
+      },
       "Uncertainty": {
         "properties": {
           "uncertainty_id": {
@@ -57510,6 +57899,38 @@
         ],
         "title": "ValueShape",
         "description": "One value replaced by its shape. Never the value itself."
+      },
+      "ValueSubject": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "value",
+            "title": "Type",
+            "default": "value"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256"
+        ],
+        "title": "ValueSubject",
+        "description": "A named value (for example a role as a roster names it), by the SHA-256 of its exact\nUTF-8 text, never the text."
       },
       "VideoFrameLocator": {
         "properties": {

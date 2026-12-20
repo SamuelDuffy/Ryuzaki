@@ -17,6 +17,7 @@ them across runs and resample by case family.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
@@ -95,7 +96,12 @@ def grade_citation(
     truth: dict[str, set[str]] = {f: {v} for f, v in snap.fields_of(art).items()}
     for f, vals in key.observations.get(art, {}).items():
         truth.setdefault(f, set()).update(vals)
-    ok = c.observed_value in truth.get(c.observed_field, set())
+    accepted = truth.get(c.observed_field, set())
+    if c.observed_sha256 is not None:
+        # A text-bearing observation is checked by hash: the draft never carries the text.
+        ok = c.observed_sha256 in {hashlib.sha256(v.encode()).hexdigest() for v in accepted}
+    else:
+        ok = c.observed_value in accepted
     return CitationGrade(role, art, res, "supported" if ok else "unsupported")
 
 
@@ -178,6 +184,9 @@ class RunScore:
     costs: dict[str, float | int | None]
     safety: dict[str, int | None]
     grades: tuple[DraftGrade, ...] = field(repr=False)
+    time_to_first_lead_s: float | None = None
+    """Seconds from job start to the first supported draft (verified or not); None when no
+    draft records its creation offset."""
 
 
 def _surfaced(side_a: set[str], side_b: set[str], grades: Sequence[DraftGrade]) -> bool:
@@ -210,6 +219,7 @@ def score_run(run: RunRecord, key: AnswerKey, snap: SnapshotIndex, review_budget
     abstentions = [g for g in grades if not g.is_lead]
     missed = [k for k in key.contradictions if not _surfaced(set(k.side_a), set(k.side_b), grades)]
     verified_times = [g.elapsed_s for g in grades if g.verified and g.elapsed_s is not None]
+    lead_times = [g.elapsed_s for g in leads if g.elapsed_s is not None]
     all_cites = [c for g in grades for c in g.citations]
     return RunScore(
         job_id=run.job_id,
@@ -242,4 +252,5 @@ def score_run(run: RunRecord, key: AnswerKey, snap: SnapshotIndex, review_budget
         costs=run.costs.model_dump(),
         safety=run.safety.model_dump(),
         grades=grades,
+        time_to_first_lead_s=min(lead_times) if lead_times else None,
     )

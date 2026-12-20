@@ -2976,6 +2976,18 @@ export interface components {
             /** Last */
             last: components["schemas"]["SampleMessage"][];
         };
+        /** AccountSubject */
+        AccountSubject: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "account";
+            /** Label */
+            label: string;
+            /** File Id */
+            file_id?: string | null;
+        };
         /**
          * AcquisitionPlan
          * @description The examiner's declared inputs for one hypothesis matrix (module docstring).
@@ -3347,6 +3359,17 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * AnySubject
+         * @description A wildcard: an abstention on "which one" (for example `handle_role(account, any)`).
+         */
+        AnySubject: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "any";
         };
         /** ArtifactContentRequest */
         ArtifactContentRequest: {
@@ -5246,6 +5269,24 @@ export interface components {
             /** Known Tolerance */
             known_tolerance: number;
             estimate?: components["schemas"]["LengthEstimate"] | null;
+        };
+        /**
+         * CitationObservation
+         * @description What the draft says one cited artifact shows: one field and its value or digest.
+         */
+        CitationObservation: {
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "account" | "native_id" | "time_utc" | "text" | "handle_listed";
+            /** Value */
+            value?: string | null;
+            span?: components["schemas"]["TextSpan"] | null;
+            /** Span Sha256 */
+            span_sha256?: string | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -8230,6 +8271,16 @@ export interface components {
             items?: components["schemas"]["ArtifactRef"][] | null;
             range?: components["schemas"]["ReviewRangeIn"] | null;
         };
+        /** ExhibitSubject */
+        ExhibitSubject: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "exhibit";
+            /** File Id */
+            file_id: string;
+        };
         /**
          * ExifCaptureTime
          * @description The capture time an image's EXIF metadata records: device metadata as written, never
@@ -10043,7 +10094,7 @@ export interface components {
              */
             verification: "Draft, not verified";
             /** Leads */
-            leads: components["schemas"]["LeadDraft"][];
+            leads: (components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"])[];
         };
         /**
          * InvestigationObjective
@@ -10516,6 +10567,7 @@ export interface components {
              * @enum {string}
              */
             role: "observed_fact" | "supporting" | "contrary";
+            observed?: components["schemas"]["CitationObservation"] | null;
         };
         /** LeadDecisionIn */
         LeadDecisionIn: {
@@ -10603,6 +10655,64 @@ export interface components {
             status: "draft" | "unresolved";
         };
         /**
+         * LeadDraftV2
+         * @description `LeadDraft` with a typed claim, per-citation observed detail and a creation offset.
+         */
+        LeadDraftV2: {
+            /**
+             * Schema Version
+             * @default investigation-lead-v2
+             * @constant
+             */
+            schema_version: "investigation-lead-v2";
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Question */
+            question: string;
+            /** Scoped Claim */
+            scoped_claim: string;
+            /**
+             * Observed Facts
+             * @default []
+             */
+            observed_facts: components["schemas"]["ArtifactRef"][];
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Supporting Refs
+             * @default []
+             */
+            supporting_refs: components["schemas"]["ArtifactRef"][];
+            /**
+             * Contrary Refs
+             * @default []
+             */
+            contrary_refs: components["schemas"]["ArtifactRef"][];
+            /** Alternative Explanation */
+            alternative_explanation: string;
+            /** Discriminator */
+            discriminator: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
+            claim: components["schemas"]["TypedClaim"];
+            /**
+             * Observations
+             * @default []
+             */
+            observations: components["schemas"]["CitationObservation"][];
+            /** Created Offset Ms */
+            created_offset_ms: number;
+        };
+        /**
          * LeadInterpretation
          * @description The agent's reading of the originals: shown only after every original was opened in
          *     the current round (and the reveal recorded).
@@ -10613,6 +10723,9 @@ export interface components {
              * @enum {string}
              */
             draft_status: "draft" | "unresolved";
+            /** Schema Version */
+            schema_version: string;
+            claim?: components["schemas"]["TypedClaim"] | null;
             /** Scoped Claim */
             scoped_claim: string;
             /** Uncertainty */
@@ -10703,7 +10816,8 @@ export interface components {
          *     snapshot, and every cited ref must resolve now.
          */
         LeadReviewQueueIn: {
-            draft: components["schemas"]["LeadDraft"];
+            /** Draft */
+            draft: components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"];
         };
         /** LeadReviewsResponse */
         LeadReviewsResponse: {
@@ -13075,6 +13189,18 @@ export interface components {
             n_conversations?: number | null;
             /** Time Span Seconds */
             time_span_seconds?: number | null;
+        };
+        /** QuerySubject */
+        QuerySubject: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "query";
+            /** Index */
+            index: number;
+            /** Sha256 */
+            sha256: string;
         };
         /** ReaderCapabilities */
         ReaderCapabilities: {
@@ -17391,6 +17517,16 @@ export interface components {
             /** N Messages */
             n_messages: number;
         };
+        /** TypedClaim */
+        TypedClaim: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "term_match" | "same_account_activity" | "copied_exhibit" | "timing" | "contact_between" | "handle_role" | "same_person";
+            /** Subjects */
+            subjects: (components["schemas"]["ExhibitSubject"] | components["schemas"]["AccountSubject"] | components["schemas"]["QuerySubject"] | components["schemas"]["ValueSubject"] | components["schemas"]["AnySubject"])[];
+        };
         /** Uncertainty */
         Uncertainty: {
             /** Uncertainty Id */
@@ -17505,6 +17641,21 @@ export interface components {
             words?: number | null;
             /** Items */
             items?: number | null;
+        };
+        /**
+         * ValueSubject
+         * @description A named value (for example a role as a roster names it), by the SHA-256 of its exact
+         *     UTF-8 text, never the text.
+         */
+        ValueSubject: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "value";
+            /** Sha256 */
+            sha256: string;
+            source?: components["schemas"]["ArtifactRef"] | null;
         };
         /**
          * VideoFrameLocator

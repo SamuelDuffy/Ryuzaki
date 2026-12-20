@@ -72,9 +72,10 @@ test("type mismatches show as a column, a filter and in the detail pane", async 
   await expect(count(page, "type_mismatch")).toHaveText("3");
   await expect(count(page, "hash_flagged")).toHaveText("0");
 
-  // The column: the PNG named .jpg, the ZIP named .pdf and the message whose attachment lies.
-  // Short labels in the cell; the full note is the cell's title (and in the detail pane).
-  const cell = (row: string) => page.locator(`${row} td`).filter({ has: page.locator("[data-file-check]") });
+  // The labels: the PNG named .jpg, the ZIP named .pdf and the message whose attachment lies.
+  // Short labels (in the Notes cell at 1280 px, in their own column wider); the full note is the
+  // labels' title (and in the detail pane).
+  const cell = (row: string) => page.locator(`${row} [data-file-check]:visible`);
   await expect(cell('[data-artifact="E2:i"]')).toHaveText("Type mismatch");
   await expect(cell('[data-artifact="E2:i"]')).toHaveAttribute("title", "claims .jpg, content PNG image");
   await expect(cell('[data-artifact="E3:w"]')).toHaveAttribute("title", "claims .pdf, content ZIP archive");
@@ -130,7 +131,7 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   await facets(page).getByLabel("Hide known good").check();
   await expect.poll(() => listed(page)).toEqual(EXP.filters.hide_known_good);
   await facets(page).getByLabel("Hide known good").uncheck();
-  await expect(page.locator('[data-artifact="E4:w"] [data-file-check]')).toHaveText("Known good");
+  await expect(page.locator('[data-artifact="E4:w"] [data-file-check]:visible')).toHaveText("Known good");
   await page.locator('[data-artifact="E4:w"]').click();
   await expect(page.getByTestId("file-check-detail").locator('[data-cell="hash-sets"]')).toHaveText("Known good: Synthetic reference set 2026.01 (as readme.txt)");
   await shot(page, "known-good");
@@ -144,3 +145,47 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   const history = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json()).events as { event: string }[];
   expect(history.map((e) => e.event).filter((e) => e.startsWith("hash_set_"))).toEqual(["hash_set_imported", "hash_set_imported", "hash_set_removed"]);
 });
+
+// Owner decision: nothing may hide evidence. Between 1101 and 1360 px the "File checks" column
+// is hidden and the labels sit in the Notes cell; wider, the column shows. Either way, with the
+// detail pane open, the table has no sideways scroll and the labels are seen and heard. Runs
+// after the hash-set test, so the known-good set is still imported and the flag set removed.
+for (const width of [1280, 1440, 1920]) {
+  test(`file-check labels stay in view at ${width} px with the detail pane open`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/case/${caseId}#evidence`);
+    await expect(page.locator('[data-ref="E1:0"]')).toBeVisible({ timeout: 30_000 });
+    await page.locator('[data-artifact="E2:i"]').click();
+    await expect(page.getByTestId("file-check-detail")).toBeVisible();
+
+    const head = page.getByRole("columnheader", { name: "File checks" });
+    if (width <= 1360) await expect(head).toHaveCount(0);
+    else await expect(head.first()).toBeVisible();
+
+    const labels: [string, string, string][] = [
+      ['[data-artifact="E2:i"]', "Type mismatch", "claims .jpg, content PNG image"],
+      ['[data-artifact="E3:w"]', "Type mismatch", "claims .pdf, content ZIP archive"],
+      ['[data-artifact="E4:w"]', "Known good", "known good: Synthetic reference set 2026.01"],
+      ['[data-ref="E1:0"]', "Attachment type mismatch", "attachment gate-photo.jpg: claims .jpg, content PDF document"],
+    ];
+    for (const [row, text, title] of labels) {
+      const label = page.locator(`${row} [data-file-check]:visible`);
+      await expect(label).toHaveText(text);
+      await expect(label).toHaveAttribute("title", title);
+      // Screen readers: exactly one cell of the row exposes the label (the hidden copy is not in
+      // the accessibility tree).
+      await expect(page.locator(row).getByRole("cell", { name: text })).toHaveCount(1);
+      // Inside the table's box, not past its right edge.
+      const scroll = page.locator("[data-scroll]").filter({ has: page.locator(row) });
+      const [lb, sb] = [await label.boundingBox(), await scroll.boundingBox()];
+      expect(lb!.x + lb!.width).toBeLessThanOrEqual(sb!.x + sb!.width);
+    }
+
+    // No sideways overflow: the page, and every table scroll box.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const over = await page.locator("[data-scroll]").evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth));
+    expect(over.length).toBeGreaterThan(0);
+    expect(over.every((d) => d <= 0)).toBe(true);
+    await shot(page, `labels-${width}`);
+  });
+}
