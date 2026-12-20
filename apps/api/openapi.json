@@ -13352,8 +13352,10 @@
         "tags": [
           "cases"
         ],
-        "summary": "Queue an agent-drafted lead for original-first review",
+        "summary": "Queue an agent-drafted lead for original-first review (deprecated: posts the draft)",
+        "description": "Deprecated for one release: the client sends the whole draft back, so it had to hold the\nagent's prose. Use `POST .../investigations/{job_id}/leads/{lead_id}/review`, which copies\nthe stored draft on the server.",
         "operationId": "queue_lead_review_v1_cases__case_id__lead_reviews_post",
+        "deprecated": true,
         "parameters": [
           {
             "name": "case_id",
@@ -13419,6 +13421,184 @@
           },
           "422": {
             "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/investigations/{job_id}/leads/{lead_id}/review": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Queue a job's stored lead draft for original-first review, by id",
+        "description": "The server copies the job's stored draft into the review queue: the browser never needs\nthe draft's prose. Same checks, events and answers as queueing the draft itself (201 new,\n200 already queued).",
+        "operationId": "queue_lead_review_by_id_v1_cases__case_id__investigations__job_id__leads__lead_id__review_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "lead_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^L[1-9][0-9]{0,2}$",
+              "title": "Lead Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/investigations/{job_id}/lead-summaries": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A job's leads without their interpretation: ids, status, claim kind, review state",
+        "description": "What the case's lead lists show outside the review pane (originals first): no claim,\nuncertainty, alternative, discriminator, claim subject or observed detail. The review\nstate is the current round's, after the same invalidation check as the review reads.",
+        "operationId": "list_lead_summaries_v1_cases__case_id__investigations__job_id__lead_summaries_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadSummariesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
             "content": {
               "application/json": {
                 "schema": {
@@ -16097,8 +16277,9 @@
         "tags": [
           "cases"
         ],
-        "summary": "A job's lead drafts (every one a draft, not verified)",
+        "summary": "A job's lead drafts with their prose (deprecated: use lead-summaries)",
         "operationId": "list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get",
+        "deprecated": true,
         "parameters": [
           {
             "name": "case_id",
@@ -39989,6 +40170,149 @@
           "round"
         ],
         "title": "LeadRoundIn"
+      },
+      "LeadSummariesResponse": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          },
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/LeadSummary"
+            },
+            "type": "array",
+            "title": "Leads"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "current",
+          "leads"
+        ],
+        "title": "LeadSummariesResponse"
+      },
+      "LeadSummary": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "title": "Lead Id"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "schema_version": {
+            "type": "string",
+            "enum": [
+              "investigation-v1",
+              "investigation-lead-v2"
+            ],
+            "title": "Schema Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "unresolved"
+            ],
+            "title": "Status"
+          },
+          "verification": {
+            "type": "string",
+            "const": "Draft, not verified",
+            "title": "Verification",
+            "default": "Draft, not verified"
+          },
+          "claim_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "term_match",
+                  "same_account_activity",
+                  "copied_exhibit",
+                  "timing",
+                  "contact_between",
+                  "handle_role",
+                  "same_person"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Kind"
+          },
+          "n_cited": {
+            "type": "integer",
+            "title": "N Cited"
+          },
+          "review_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Id"
+          },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "reopened",
+                  "opening_originals",
+                  "interpretation_shown",
+                  "verified",
+                  "rejected",
+                  "unresolved",
+                  "promoted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
+          },
+          "review_round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Round"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead_id",
+          "job_id",
+          "schema_version",
+          "status",
+          "claim_kind",
+          "n_cited",
+          "review_id",
+          "review_state",
+          "review_round"
+        ],
+        "title": "LeadSummary",
+        "description": "A drafted lead without its interpretation (originals first, outside the review pane):\nids, its draft status, the kind of its typed claim, how many distinct originals it cites\nand the state of its review. Never the claim, the uncertainty, the alternative, the\ndiscriminator, a claim subject or an observed detail."
       },
       "LeakageCheck": {
         "properties": {

@@ -3,10 +3,10 @@
 // Findings > Leads: AI-1 investigation jobs and AI-3 original-first review of the leads they
 // draft, in the design system. Originals first (brief item 12): outside the review pane a lead
 // is its id, its status and the count of cited originals (WithheldInterpretation); the agent's
-// prose is never rendered there. The Investigation API still returns each draft's prose to the
-// browser (GET .../investigations/{job}/leads), because "Send to review" posts the draft back
-// (POST .../lead-reviews {draft}); the client keeps it in memory only. That is a server-side gap
-// (docs/notes/redesign-findings.md). The review pane (`ld`) is the only place the
+// prose is never rendered there, and never reaches the browser outside the review: a job's
+// leads are read as summaries (GET .../investigations/{job}/lead-summaries: ids, status, cited
+// count, review state) and "Send to review" queues the stored draft by id (POST
+// .../investigations/{job}/leads/{lead}/review). The review pane (`ld`) is the only place the
 // interpretation appears, and only after the server's reveal.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { errorText } from "@/lib/api/client";
@@ -15,7 +15,7 @@ import { expectKeys } from "@/lib/api/shape";
 import {
   investigationsApi,
   type InvestigationOut,
-  type LeadDraft,
+  type LeadSummary,
 } from "@/lib/api/investigations";
 import {
   leadReviewsApi,
@@ -42,7 +42,7 @@ import {
   type Column,
 } from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
-import { refKey, refLabel, refParams, REF_STATUS } from "./refs";
+import { refLabel, refParams, REF_STATUS } from "./refs";
 import f from "./findings.module.css";
 
 const GATE =
@@ -100,19 +100,7 @@ const REOPEN: Record<string, string> = {
   draft_changed: "the draft changed",
 };
 
-/** Distinct cited originals of a draft (ids only). */
-function cited(l: LeadDraft): ArtifactRef[] {
-  const out = new Map<string, ArtifactRef>();
-  for (const r of [
-    ...l.observed_facts,
-    ...l.supporting_refs,
-    ...l.contrary_refs,
-  ])
-    out.set(refKey(r), r);
-  return [...out.values()];
-}
-
-const draftStatus = (l: LeadDraft) =>
+const draftStatus = (l: LeadSummary) =>
   l.status === "draft" ? NOT_VERIFIED : "Unresolved, not verified";
 function openedText(opened: boolean, started: boolean) {
   if (opened) return "Opened";
@@ -645,7 +633,7 @@ export default function LeadsView() {
   const reviewId = w.loc.params.ld ?? null;
   const [jobs, setJobs] = useState<InvestigationOut[] | null>(null);
   const [reviews, setReviews] = useState<LeadReviewOut[] | null>(null);
-  const [leads, setLeads] = useState<{ job: string; list: LeadDraft[] } | null>(
+  const [leads, setLeads] = useState<{ job: string; list: LeadSummary[] } | null>(
     null,
   );
   const [activeLead, setActiveLead] = useState<string | null>(null);
@@ -678,12 +666,12 @@ export default function LeadsView() {
     void loadReviews();
   }, [loadJobs, loadReviews, w.epoch]);
 
-  // The selected job's drafts (kept in memory only; never rendered as prose here).
+  // The selected job's leads as summaries: no interpretation reaches the browser here.
   useEffect(() => {
     if (!jobId) return setLeads(null);
     let live = true;
     investigationsApi
-      .leads(caseId, jobId)
+      .leadSummaries(caseId, jobId)
       .then(
         (r) =>
           live && setLeads({ job: jobId, list: expectKeys(r, "leads").leads }),
@@ -746,9 +734,9 @@ export default function LeadsView() {
       await loadJobs();
       showJob(id);
     }, "The investigation run failed.");
-  const send = (l: LeadDraft) =>
+  const send = (l: LeadSummary) =>
     run(async () => {
-      const r = await leadReviewsApi.queue(caseId, l);
+      const r = await leadReviewsApi.queueById(caseId, l.job_id, l.lead_id);
       setReviews((xs) => [
         ...(xs ?? []).filter((x) => x.review_id !== r.review_id),
         r,
@@ -888,7 +876,7 @@ export default function LeadsView() {
     },
   ];
 
-  const leadCols: Column<LeadDraft>[] = [
+  const leadCols: Column<LeadSummary>[] = [
     {
       id: "id",
       header: "Lead",
@@ -906,7 +894,7 @@ export default function LeadsView() {
     {
       id: "n",
       header: "Cited originals",
-      cell: (l) => cited(l).length,
+      cell: (l) => l.n_cited,
       align: "end",
       width: "120px",
     },
@@ -1167,7 +1155,7 @@ export default function LeadsView() {
               status={
                 leadReview ? REVIEW_STATE[leadReview.state] : draftStatus(lead)
               }
-              citedOriginals={cited(lead).length}
+              citedOriginals={lead.n_cited}
               openedOriginals={leadReview?.n_opened}
               action={
                 leadReview
@@ -1197,10 +1185,10 @@ export default function LeadsView() {
                 [
                   "Drafted on",
                   <span key="s" className={u.mono}>
-                    snapshot {lead.snapshot_id.slice(0, 8)}
+                    snapshot {(job?.job.snapshot_id ?? "").slice(0, 8)}
                   </span>,
                 ],
-                ["Cited originals", cited(lead).length],
+                ["Cited originals", lead.n_cited],
                 [
                   "Review",
                   leadReview ? REVIEW_STATE[leadReview.state] : "Not sent",

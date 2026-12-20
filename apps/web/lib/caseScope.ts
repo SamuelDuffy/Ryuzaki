@@ -140,6 +140,12 @@ const PARAMS: [string, RegExp][] = [
   // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
   ["fd", DIGEST],
   ["lj", DIGEST],
+  // Findings: the open hypothesis question (shared by Hypotheses and Acquisition planning), its
+  // open entry (H1, O2, T1, U1), the open objection and the open acquisition candidate (ids only).
+  ["hq", DIGEST],
+  ["he", /^[HOTU][1-9][0-9]{0,2}$/],
+  ["ob", DIGEST],
+  ["ac", /^A[1-9][0-9]{0,2}$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
   // ref (exhibit.parse_revision.row), kept as before so older links still open.

@@ -1,8 +1,8 @@
 // ER06: acquisition recommendations for information gain, against the REAL API
 // (scripts/e2e_live_api.py). Questions come from the ER04 fixtures (created through the API); the
 // declared inputs are the synthetic ER06 fixtures (tests/fixtures/synthetic_only/acquisitions/).
-// The examiner declares priors, candidates, costs and outcome probabilities in the Overview
-// "Acquisitions" section; the distinguishing candidate ranks above the equal-cost one expected to
+// The examiner opens a question (Findings > Acquisition planning, `hq`) and declares priors,
+// candidates, costs and outcome probabilities; the distinguishing candidate ranks above the equal-cost one expected to
 // give the same result under both hypotheses, and changing the declared priors changes the
 // ranking. With RP_GALLERY=<dir> it writes screenshots.
 import { readFileSync } from "node:fs";
@@ -126,8 +126,16 @@ test("a distinguishing candidate ranks above an equal-cost one that predicts the
 test("changing the declared priors changes the ranking, and a near tie is flagged unstable", async ({ page }) => {
   await page.goto(`/case/${caseId}#acquisitions`);
   await tab(page, "Acquisition planning").click();
-  const block = page.getByRole("region", { name: "Acquisitions" }).locator(`[data-acq-matrix="${sensitiveId}"]`);
+  const panel = page.getByRole("region", { name: "Acquisitions" });
+  await panel.getByRole("table", { name: "Questions" }).locator(`tr[data-question="${sensitiveId}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`[?&]hq=${sensitiveId}`));
+  const block = panel.locator(`[data-acq-matrix="${sensitiveId}"]`);
   await expect.poll(() => order(block)).toEqual(["A1:1:stable", "A2:2:stable"]);
+  // A ranked candidate opens in the inspector (`ac`), from the declared numbers only.
+  await block.locator('[data-candidate="A1"]').click();
+  const pane = page.getByRole("complementary", { name: "Inspector" });
+  await expect(pane.getByRole("heading", { name: "Acquisition A1" })).toBeVisible();
+  await expect(pane).toContainText("From declared probabilities");
 
   const setPriors = async (values: number[]) => {
     await block.getByRole("button", { name: "Edit inputs" }).click();

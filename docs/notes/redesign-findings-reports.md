@@ -12,8 +12,8 @@ through `origin/redesign`.
 | Reports: comparison reports + export record | Reports: **Findings report** (choose findings, preview, print/PDF, structured download) above the comparison reports and the export record. |
 | Evidence Export selected / Exhibit builder: acknowledgement as a secondary link | The retention acknowledgement replaces Download / Create package as the **primary** action, shown with the warning. |
 
-Hypotheses (ER04), Objections (ER02) and Acquisition planning (ER06) are still hosted unchanged
-(`components/case/hosted.tsx`); see Known gaps.
+Hypotheses (ER04), Objections (ER02) and Acquisition planning (ER06) were migrated afterwards
+(docs/notes/redesign-findings-2.md).
 
 ## Findings record (backend, additive)
 
@@ -42,13 +42,8 @@ Hypotheses (ER04), Objections (ER02) and Acquisition planning (ER06) are still h
 - Outside the review pane a lead is its id, status and cited-original count. The lead inspector
   renders it through `WithheldInterpretation`; its prose is the review's revealed
   interpretation, never the draft's. The jobs and leads tables have no prose column.
-- **API gap (not changed):** `GET /v1/cases/{id}/investigations/{job}/leads` returns every
-  draft's prose (`scoped_claim`, `uncertainty`, `alternative_explanation`, `discriminator`)
-  to the browser before any review, and "Send to review" posts the whole draft back
-  (`POST .../lead-reviews {draft}`). The UI keeps it in memory only and never renders it. A
-  server-side fix would be a queue-by-id route (`POST .../lead-reviews {job_id, lead_id}`) and
-  a leads list without prose; that changes the AI-1/AI-3 contracts, so it is listed here for the
-  owner, not done.
+- **API gap: closed in redesign-findings-2** (docs/notes/redesign-findings-2.md): the lists read
+  `.../lead-summaries` (no prose) and Send to review queues by id; the old routes are deprecated.
 
 ## Brief items
 
@@ -84,7 +79,6 @@ Hypotheses (ER04), Objections (ER02) and Acquisition planning (ER06) are still h
 
 ## Known gaps
 
-- Hypotheses, Objections and Acquisition planning are still the hosted pre-redesign panels.
 - The structured report is not signed (its SHA-256 is in the hash-chained trail).
 - Lead review rows link a cited original by its label only (no Copy reference in that table:
   the specs open the single button per row).
