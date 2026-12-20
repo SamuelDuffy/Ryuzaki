@@ -642,7 +642,7 @@ export default function TimelineView() {
         >
           <div data-testid="timeline-selected" data-placement={located?.placement}>
             <InspectorSection title="Reference">
-              <EvidenceRef value={rec?.ref ?? (loc.params.m || loc.params.x || item)} openHref={evidenceHref(rec?.params ?? { m: loc.params.m, x: loc.params.x })} openLabel="Open in Evidence" />
+              <EvidenceRef value={rec?.ref ?? (loc.params.m || loc.params.x || item)} label={rec?.label ?? itemText(item)} openHref={evidenceHref(rec?.params ?? { m: loc.params.m, x: loc.params.x })} openLabel="Open in Evidence" />
             </InspectorSection>
             <InspectorSection title="Time">
               <Facts
