@@ -12,6 +12,7 @@ import type { ArtifactRow, ArtifactSourceStatus } from "@/lib/api/artifacts";
 import { sectorsApi, type CaseSectorsResponse, type SectorCheckRow, type SectorInventoryRow } from "@/lib/api/sectors";
 import e from "./evidence.module.css";
 import s from "./sectors.module.css";
+import { ExperimentalNotice } from "@/components/ui/States";
 
 const VERDICT: Record<string, string> = {
   agrees: "Record and inventory agree",
@@ -183,9 +184,10 @@ export function SectorCheck({ caseId, row, sources }: { caseId: string; row: Art
   return (
     <details className={s.box} data-testid="sector-check">
       <summary>
-        Sector check <span className={s.exp}>Experimental</span>
+        Sector check
       </summary>
       <div className={s.body}>
+        <ExperimentalNotice gate="Inventory matching without a validation population: a sector record is not a handset location and attributes nothing to a person." />
         <p className={s.note} data-testid="sector-note">
           Compares the site and sector each record names with a dated inventory. It concerns sector records only: it is not a handset location and does not
           attribute anything to a person. Times and effective dates are read in the zones you declare.

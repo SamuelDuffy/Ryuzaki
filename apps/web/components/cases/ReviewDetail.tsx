@@ -22,6 +22,8 @@ import {
   type ReviewStateFilter,
 } from "@/lib/api/review";
 import r from "./review.module.css";
+import t from "./tools.module.css";
+import { Timestamp } from "@/components/ui/Timestamp";
 
 /** The opened message's view, for a note on a span of its text. */
 export type ViewedText = { view_sha256: string; text: string };
@@ -217,8 +219,7 @@ export function ReviewDetail({
   const draftRegion = draft && (draft.ref.locator.kind === "image" ? draft.ref.locator.region : null);
 
   return (
-    <section className={r.section} aria-labelledby="review-detail-h" data-testid="review-detail">
-      <h3 id="review-detail-h">Review</h3>
+    <section className={t.bare} aria-label="Review" data-testid="review-detail">
       {!detail ? (
         <p className={r.live}>Reading the review…</p>
       ) : (
@@ -245,7 +246,7 @@ export function ReviewDetail({
           {item?.bookmarked && detail.breadcrumb && (
             <p className={r.live} data-testid="bookmark-breadcrumb">
               Found by search{detail.breadcrumb.rank ? `, result ${detail.breadcrumb.rank}` : ""} · run{" "}
-              {new Date(detail.breadcrumb.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · snapshot{" "}
+              <Timestamp value={detail.breadcrumb.created_at} /> · snapshot{" "}
               {detail.breadcrumb.snapshot_id.slice(0, 8)}
             </p>
           )}
@@ -291,7 +292,7 @@ export function ReviewDetail({
                   <div key={n.note_id} className={r.note} role="listitem" data-testid="review-note">
                     <span className={r.noteMeta}>
                       {anchorText(n.anchor)}
-                      {n.stale ? " · stale anchor: the exhibit changed since" : ""} · {new Date(n.updated).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+                      {n.stale ? " · stale anchor: the exhibit changed since" : ""} · <Timestamp value={n.updated} />
                     </span>
                     {reg && dims && <Plan width={dims.width} height={dims.height} region={reg} label="Note region on the image’s pixel grid" />}
                     {editing?.id === n.note_id ? (

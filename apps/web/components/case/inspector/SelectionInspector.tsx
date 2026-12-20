@@ -6,7 +6,7 @@
 // (GET /artifacts?item=…), and shows the same ItemInspector as Evidence. It is the inspector's
 // fallback content: a module that puts its own content in the inspector (Evidence, Overview)
 // always wins. Closing it clears the selection and returns focus; collapsing keeps it.
-import { useCallback } from "react";
+import { useCallback, type ReactNode } from "react";
 import { parseRef } from "@/lib/evidenceView";
 import { useWorkspace } from "@/components/cases/workspace";
 import { ItemInspector } from "./ItemInspector";
@@ -26,20 +26,25 @@ export function SelectionInspector() {
   if (!key) return null;
   const ready = state.kind === "ready" && state.key === key ? state : null;
   const row = ready?.row ?? null;
-  const status =
-    state.kind === "failed" ? (
+  let status: ReactNode = null;
+  if (state.kind === "failed")
+    status = (
       <p className={s.warn} role="alert">
         {state.message}
       </p>
-    ) : !ready ? (
+    );
+  else if (!ready)
+    status = (
       <p className={s.hint} role="status">
         Reading the selected item…
       </p>
-    ) : !row ? (
+    );
+  else if (!row)
+    status = (
       <p className={s.hint} data-state="not-listed">
         This item is not in the case now, or the review session withholds it.
       </p>
-    ) : null;
+    );
   return (
     <ItemInspector
       fallback

@@ -25,6 +25,8 @@ import m from "./modules.module.css";
 import c from "./parserCompare.module.css";
 import { PageBytes, ROLE, type Open } from "./SqlitePageBytes";
 import s from "./sqliteInspect.module.css";
+import { ExperimentalNotice } from "@/components/ui/States";
+import t from "./tools.module.css";
 
 /** Filenames the Inspect section is offered for; the API checks the SQLite header itself. */
 export const SQLITE_NAME = /\.(db|db3|sqlite|sqlite3|sqlitedb)$/i;
@@ -465,11 +467,9 @@ export function SqliteInspect({
   const result = shown?.data.result;
   const walUsed = shown?.wal ?? null;
   return (
-    <section className={c.section} aria-label="Inspect" data-testid="sqlite-inspect">
-      <div className={m.head}>
-        <h3 className={c.title}>Inspect</h3>
-        <span className={m.tag}>EXPERIMENTAL</span>
-      </div>
+    <section className={t.tool} aria-label="Inspect" data-testid="sqlite-inspect">
+      <h4 className={t.title}>SQLite pages</h4>
+      <ExperimentalNotice gate="Page-level reading without a validation population: carved rows and freed space are leads to verify against the original, never recovered facts." />
       <p className={m.small}>
         Reads this SQLite database’s pages directly. No SQL from the file is run and the exhibit is not changed. Name its WAL to
         compare uncheckpointed frames.

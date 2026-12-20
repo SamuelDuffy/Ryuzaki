@@ -88,7 +88,7 @@ export function InspectorPane() {
   const pane = usePaneSize("inspector", 380, 300, 720);
   const open = !!c && c.mounted + c.fallbacks > 0;
   const collapsed = !!c?.collapsed;
-  const wide = open && !collapsed && !!c?.wide;
+  const wide = open && !collapsed && c.wide;
   const setTarget = c?.setTarget;
   const targetRef = useCallback((el: HTMLDivElement | null) => setTarget?.(el), [setTarget]);
   return (
@@ -154,7 +154,7 @@ export function Inspector({
   useEffect(() => {
     if (!shown) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && c?.target?.contains(document.activeElement)) {
+      if (e.key === "Escape" && c.target?.contains(document.activeElement)) {
         e.preventDefault();
         close();
       }
@@ -229,7 +229,8 @@ export function InspectorSection({
   const flip = () => {
     const next = !open;
     setOpen(next);
-    if (id) writeStore(SECTION_KEY(id), next === defaultOpen ? null : next ? "open" : "closed");
+    const value = next ? "open" : "closed";
+    if (id) writeStore(SECTION_KEY(id), next === defaultOpen ? null : value);
   };
   const bodyId = id ? `inspector-sec-${id}` : undefined;
   return (

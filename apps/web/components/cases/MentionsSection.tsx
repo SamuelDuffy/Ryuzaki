@@ -25,6 +25,8 @@ import type { EvidenceMessageView } from "@/lib/api/types";
 import x from "./entities.module.css";
 import type { TextMark } from "./MarkedText";
 import r from "./review.module.css";
+import t from "./tools.module.css";
+import { Timestamp } from "@/components/ui/Timestamp";
 import { useWorkspace } from "./workspace";
 
 const KINDS: EntityKind[] = ["person", "account", "organisation", "other"];
@@ -181,7 +183,9 @@ function History({ sel, entityName }: { sel: MentionOut; entityName: Named }) {
             <tr key={h.op_id}>
               <td>{ACTION_NAME[h.action]}</td>
               <td>{detail(h)}</td>
-              <td>{new Date(h.at).toISOString().slice(0, 16).replace("T", " ")}</td>
+              <td>
+                <Timestamp value={h.at} />
+              </td>
             </tr>
           ))}
       </tbody>
@@ -443,9 +447,7 @@ export function MentionsSection({ caseId, state }: { caseId: string; state: Mess
   else if (mentions.length) body = <MentionTable mentions={mentions} text={view.text} current={current} onPick={setCurrent} entityName={entityName} />;
 
   return (
-    <section className={r.section} aria-label="Mentions" data-testid="mentions-section">
-      <h3>Mentions</h3>
-      <p className={r.live}>Email addresses and handles found in this text, and spans you marked. A shared string never links anything: links are your assertions.</p>
+    <section className={t.bare} aria-label="Mentions" data-testid="mentions-section">
       {error && (
         <p className={r.warn} role="alert">
           {error}

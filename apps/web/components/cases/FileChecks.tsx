@@ -29,6 +29,7 @@ import {
 import type { ArtifactColumn } from "./ArtifactTable";
 import m from "./modules.module.css";
 import r from "./review.module.css";
+import t from "./tools.module.css";
 import a from "./artifacts.module.css";
 import { useWorkspace } from "./workspace";
 
@@ -191,8 +192,7 @@ export function FileCheckDetail({ row }: { row: ArtifactRow }) {
   const c = lookup(row);
   if (!c.exhibit && !c.attachments.length) return null;
   return (
-    <section className={r.section} aria-labelledby="file-check-h" data-testid="file-check-detail">
-      <h3 id="file-check-h">File checks</h3>
+    <section className={t.bare} aria-label="File checks" data-testid="file-check-detail">
       {c.exhibit && (
         <>
           <h4>

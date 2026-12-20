@@ -12,10 +12,10 @@ import type { ArtifactRef } from "@/lib/api/artifacts";
 import { artifactParam } from "@/lib/api/artifacts";
 import { correlationApi, type CorrelationHit, type CorrelationIdentifier, type CorrelationResponse } from "@/lib/api/correlation";
 import { EMPTY_SCOPE, caseHash } from "@/lib/caseScope";
-import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import s from "./sectors.module.css";
+import { buttonClass } from "@/components/ui/primitives";
 
 const KIND: Record<string, string> = {
   file_sha256: "File SHA-256",
@@ -67,17 +67,15 @@ export function SeenInOtherCases({ caseId, artifactRef }: { caseId: string; arti
   if (load.kind === "idle")
     return (
       <div>
-        <button type="button" className={a.pivot} onClick={() => void run()}>
+        <button type="button" className={buttonClass("secondary", { small: true })} onClick={() => void run()}>
           Seen in other cases
         </button>
+        <p className={s.facts} style={{ marginTop: 6 }}>Searches this case’s correlation pool; each search is recorded in every case it reads.</p>
       </div>
     );
   return (
-    <section className={s.box} aria-labelledby="xcase-h" data-testid="seen-in-other-cases">
-      <h3 id="xcase-h" className={s.note}>
-        <b>Seen in other cases</b>
-      </h3>
-      <div className={s.body}>
+    <section aria-label="Seen in other cases" data-testid="seen-in-other-cases">
+      <div className={s.body} style={{ paddingTop: 0 }}>
         {load.kind === "loading" && <p className={m.muted}>Searching the other cases in this case’s pool…</p>}
         {load.kind === "not_joined" && (
           <p className={s.note} data-state="not-joined">
@@ -125,7 +123,7 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
       )}
       {data.status !== "no_other_members" && !rows.length && <p className={m.muted}>Not seen in the other cases of this pool.</p>}
       {!!rows.length && (
-        <div className={s.scroll}>
+        <div>
           <table className={s.table} aria-label="Seen in other cases">
             <thead>
               <tr>

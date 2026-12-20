@@ -29,7 +29,7 @@ import { MarkedText } from "@/components/cases/MarkedText";
 import { MentionsSection, useMessageMentions } from "@/components/cases/MentionsSection";
 import { ParserCompare } from "@/components/cases/ParserCompare";
 import { RecordView } from "@/components/cases/RecordView";
-import { RedactPanel } from "@/components/cases/RedactPanel";
+import { RedactPanel, redactKind } from "@/components/cases/RedactPanel";
 import { ReviewDetail } from "@/components/cases/ReviewDetail";
 import { SearchHitDetail } from "@/components/cases/searchColumns";
 import { SectorCheck } from "@/components/cases/SectorCheck";
@@ -101,7 +101,7 @@ function Fact({ k, children }: { k: string; children: ReactNode }) {
 function When({ t, tz, basis }: { t: ArtifactRow["timestamp"]; tz: string; basis?: string }) {
   return (
     <>
-      {t?.utc ? <Timestamp value={t.utc} zone={tz} assumed={t.status === "assumed"} /> : t?.reason === "unreadable" ? "Time unreadable" : "Undated"}
+      {t?.utc ? <Timestamp value={t.utc} zone={tz} assumed={t.status === "assumed"} /> : <span>{t?.reason === "unreadable" ? "Time unreadable" : "Undated"}</span>}
       {tz !== "UTC" && t?.utc && (
         <span className={s.sub}>
           <Timestamp value={t.utc} zone="UTC" />
@@ -117,7 +117,7 @@ function MessageContent({ opened, onOpen, marks }: { opened: Opened | null; onOp
     <>
       {opened?.status === "shown" ? (
         <div className={s.text} data-testid="evidence-text">
-          <p>{marks?.length ? <MarkedText text={opened.view.text} marks={marks} /> : opened.view.text}</p>
+          <p>{marks.length ? <MarkedText text={opened.view.text} marks={marks} /> : opened.view.text}</p>
           <span className={s.audit}>
             As parsed{opened.view.truncated ? ", cut to 4,000 characters" : ""}. Recorded in the case history.
           </span>
@@ -187,11 +187,12 @@ export function ItemInspector(p: ItemInspectorProps) {
   const inspector = useInspectorState();
   const tab = w.loc.tab;
   const kind = message ? "message" : (row?.kind ?? "unsupported");
-  const k = KIND[kind] ?? KIND.unsupported!;
+  const k = KIND[kind] ?? { name: "File", icon: "file" as IconName };
   const ev = message ? (row?.event ?? (opened?.status === "shown" ? opened.view.event : null)) : null;
   const src = sources.find((x) => x.file_id === (message?.fileId ?? row?.ref.file_id ?? (wanted ?? "").split(".")[0]));
   const filename = src?.filename ?? files.find((f) => f.file_id === message?.fileId)?.filename;
-  const reference = row ? artifactParam(row.ref) : message ? `${message.fileId}.${message.parseRevision}.m${message.rowIndex}` : (wanted ?? "");
+  const messageKey = message ? `${message.fileId}.${message.parseRevision}.m${message.rowIndex}` : (wanted ?? "");
+  const reference = row ? artifactParam(row.ref) : messageKey;
   // Optional 11: the opened message's mentions, marked in its text and listed below it.
   const mentions = useMessageMentions(caseId, message && opened?.status === "shown" ? opened.view : null);
   const checks = useRowChecks();
@@ -299,7 +300,7 @@ export function ItemInspector(p: ItemInspectorProps) {
         {(message || row) && (
           <InspectorSection
             id="content"
-            title={message ? "Message text" : (k.name === "File" ? "File" : k.name)}
+            title={message ? "Message text" : k.name}
             collapsible
             help={help("Content", SECTION_HELP.content)}
             testId="inspector-content"
@@ -373,7 +374,7 @@ export function ItemInspector(p: ItemInspectorProps) {
           </InspectorSection>
         )}
 
-        {row && (
+        {row && redactKind(row) && (
           <InspectorSection id="redaction" title="Redaction" collapsible help={help("Redaction", SECTION_HELP.redaction)}>
             <RedactPanel key={`redact:${row.artifact_id}`} caseId={caseId} row={row} />
           </InspectorSection>

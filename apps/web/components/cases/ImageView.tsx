@@ -11,6 +11,7 @@ import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
 import { PreviewFacts } from "./PreviewFacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
+import { buttonClass } from "@/components/ui/primitives";
 import { MeasureTool } from "./MeasureTool";
 
 // The row's time is the image reader's EXIF capture time (one reading with the preview facts).
@@ -119,7 +120,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
         </div>
       ) : (
         <div className={e.openRow}>
-          <button type="button" className={e.action} onClick={() => void show()} disabled={shown.status === "loading"}>
+          <button type="button" className={buttonClass("primary", { small: true })} data-inspector-open="true" onClick={() => void show()} disabled={shown.status === "loading"}>
             {shown.status === "loading" ? "Opening…" : "Show image"}
           </button>
           <span className={e.sub}>Showing is recorded in the case history.</span>
