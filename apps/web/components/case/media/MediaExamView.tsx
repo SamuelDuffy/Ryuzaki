@@ -100,12 +100,11 @@ export default function MediaExamView() {
   const filename = (fid: string) => sources.find((v) => v.file_id === fid)?.filename ?? "";
 
   const itemCols: Column<ArtifactRow>[] = [
-    { id: "ex", header: "Exhibit", cell: (r) => r.ref.file_id, sortValue: (r) => r.ref.file_id, mono: true, width: "76px" },
+    { id: "ex", header: "Exhibit", cell: (r) => r.ref.file_id, sortValue: (r) => r.ref.file_id, mono: true, width: "68px" },
     { id: "file", header: "File", cell: (r) => filename(r.ref.file_id) || "–", sortValue: (r) => filename(r.ref.file_id), nowrap: true },
-    { id: "type", header: "Type", cell: (r) => r.media_type ?? "not recorded", width: "120px" },
-    { id: "dim", header: "Size", cell: (r) => (r.dimensions ? `${r.dimensions.width} × ${r.dimensions.height} px` : "–"), width: "130px" },
-    { id: "bytes", header: "Bytes", cell: (r) => bytes(r.n_bytes), sortValue: (r) => r.n_bytes ?? 0, align: "end", width: "90px" },
-    { id: "time", header: "Capture time", cell: (r) => TIME[r.time_status] ?? r.time_status, width: "22%" },
+    { id: "dim", header: "Size", cell: (r) => (r.dimensions ? `${r.dimensions.width} × ${r.dimensions.height}` : "–"), nowrap: true, width: "96px" },
+    { id: "bytes", header: "Bytes", cell: (r) => bytes(r.n_bytes), sortValue: (r) => r.n_bytes ?? 0, align: "end", nowrap: true, width: "84px" },
+    { id: "time", header: "Capture time", cell: (r) => TIME[r.time_status] ?? r.time_status, nowrap: true, width: "24%" },
   ];
   const exCols: Column<ArtifactSourceStatus>[] = [
     { id: "ex", header: "Exhibit", cell: (v) => v.file_id, sortValue: (v) => v.file_id, mono: true, width: "76px" },

@@ -582,13 +582,21 @@ function Duplicates({
 }) {
   if (!p.possible_duplicates.length) return null;
   const cols: Column<Dup>[] = [
-    { id: "recs", header: "Records", cell: (d) => d.record_ids.map((id) => `#${(pos.get(id) ?? 0) + 1}`).join(", "), width: "90px" },
-    { id: "occ", header: "Occurrences", cell: (d) => d.refs.map(at).join(", "), width: "20%" },
+    { id: "recs", header: "Records", cell: (d) => d.record_ids.map((id) => `#${(pos.get(id) ?? 0) + 1}`).join(", "), width: "76px" },
     {
-      id: "st",
-      header: "Status",
-      cell: (d) => (d.status === "unresolved" ? "Unresolved: same content and account label, no shared id" : "You marked them as different messages"),
+      id: "occ",
+      header: "Occurrences",
+      cell: (d) => (
+        <span className={r.occ}>
+          {d.refs.map((m) => (
+            <span key={`${m.file_id}.${m.row_index}`} className={x.nowrap}>
+              {at(m)}
+            </span>
+          ))}
+        </span>
+      ),
     },
+    { id: "st", header: "Status", cell: (d) => (d.status === "unresolved" ? "Unresolved" : "Marked different"), width: "110px" },
     {
       id: "decide",
       header: "Your decision",
@@ -601,7 +609,7 @@ function Duplicates({
         ) : (
           "–"
         ),
-      width: "330px",
+      width: "300px",
     },
   ];
   return (
@@ -612,7 +620,7 @@ function Duplicates({
       flush
       help={
         <HelpTip title="Possible duplicates">
-          Same content and account label without a shared message id. Never joined unless you decide; each decision names its basis, is recorded in the
+          Unresolved: the same content and account label without a shared message id. Never joined unless you decide; each decision names its basis, is recorded in the
           case history and can be withdrawn.
         </HelpTip>
       }
