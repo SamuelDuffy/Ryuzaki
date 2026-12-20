@@ -7,7 +7,6 @@ import { useCallback } from "react";
 import { useWorkspace } from "@/components/cases/workspace";
 import { publishClockLane, type ClockLane } from "@/lib/clockLane";
 import { EvidencePanel } from "@/components/cases/EvidencePanel";
-import { CommunicationsPanel } from "@/components/cases/CommunicationsPanel";
 import { ReusePanel } from "@/components/cases/ReusePanel";
 import { WritingFeaturesPanel } from "@/components/cases/WritingFeaturesPanel";
 import { StyleChangePanel } from "@/components/cases/StyleChangePanel";
@@ -23,7 +22,6 @@ import { DependenciesPanel } from "@/components/cases/DependenciesPanel";
 import { CorrelationPoolPanel } from "@/components/cases/CorrelationPoolPanel";
 
 export const Evidence = () => <EvidencePanel />;
-export const Communications = () => <CommunicationsPanel />;
 export const Reuse = () => <ReusePanel />;
 export const Writing = () => <WritingFeaturesPanel />;
 export const Style = () => <StyleChangePanel />;

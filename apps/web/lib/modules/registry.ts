@@ -205,7 +205,7 @@ export const MODULES: ModuleDef[] = [
     summary: "Observed edges of one focus account: direct, recipients, replies and co-posting.",
     help: "Observations only: no association, relationship or identity conclusion. Edge types an exhibit cannot produce are reported as unavailable.",
     destination: { kind: "hash", tab: "communications" },
-    view: hosted("Communications"),
+    view: () => import("@/components/case/connections/CommunicationsView"),
     evidenceTypes: ["message"],
     requiredInputs: ["A focus account"],
     scopeFields: [...MESSAGE_SCOPE],
