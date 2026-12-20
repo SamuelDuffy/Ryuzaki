@@ -64,7 +64,7 @@ Lane `global`, branch `redesign-global`, into `redesign`.
 
 ## Shared files touched (additive, minimal)
 
-- `components/ui/DataTable.tsx`: optional `rowData` (data-* attributes on a row, for tests).
+- `components/ui/DataTable.tsx`: uses the `rowAttrs` prop added by the analysis-media lane (my own `rowData` dropped in the merge).
 - `components/ui/Icon.tsx`: glyphs `requests`, `intake`, `refresh`, `storage`, `model`, `server`.
 - `app/globals.css`: the legacy element defaults (`select`, `textarea`, search and text inputs,
   file inputs) are wrapped in `:where()` (zero specificity) so a design-system class such as
