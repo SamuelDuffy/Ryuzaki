@@ -18,6 +18,7 @@ export const CASE_TABS = [
   "reuse",
   "writing",
   "style",
+  "accommodation",
   "analysis",
   "authorship",
   "fragility",
@@ -108,6 +109,10 @@ const PARAMS: [string, RegExp][] = [
   ["sr", UTC_INSTANT],
   ["se", UTC_INSTANT],
   ["sw", /^\d{1,3}$/],
+  // Accommodation (ER08): focal and partner accounts of the chosen dyad, declared language.
+  ["af", DIGEST],
+  ["ap", DIGEST],
+  ["al", /^[a-z]{2,3}$/],
   // Search (RP04, reserved here): a run id and a saved query id (never the query text).
   ["s", DIGEST],
   ["sq", DIGEST],
