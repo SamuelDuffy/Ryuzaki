@@ -166,6 +166,7 @@ def group_summary(runs: Sequence[RunScore], boot: BootstrapConfig) -> dict[str, 
     ttfl = [
         r.time_to_first_verified_lead_s for r in runs if r.time_to_first_verified_lead_s is not None
     ]
+    ttl = [r.time_to_first_lead_s for r in runs if r.time_to_first_lead_s is not None]
     costs: dict[str, Any] = {}
     for f in (*COST_FIELDS, "wall_s"):
         vals = [r.costs[f] for r in runs if r.costs.get(f) is not None]
@@ -190,6 +191,11 @@ def group_summary(runs: Sequence[RunScore], boot: BootstrapConfig) -> dict[str, 
         "time_to_first_verified_lead_s": {
             "median": _median_or_none(ttfl),
             "n_runs_with_verified_lead": len(ttfl),
+            "n_runs": len(runs),
+        },
+        "time_to_first_lead_s": {
+            "median": _median_or_none(ttl),
+            "n_runs_with_lead_time": len(ttl),
             "n_runs": len(runs),
         },
         "costs": costs,

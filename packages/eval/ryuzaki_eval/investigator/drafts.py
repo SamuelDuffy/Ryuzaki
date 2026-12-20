@@ -39,6 +39,11 @@ class CitationLike(Protocol):
     def observed_field(self) -> str: ...
     @property
     def observed_value(self) -> str: ...
+    @property
+    def observed_sha256(self) -> str | None:
+        """For a text-bearing observation: the SHA-256 of the observed text (never the text);
+        the value is then empty."""
+        ...
 
 
 class LeadDraftLike(Protocol):
@@ -76,6 +81,7 @@ class LocalCitation(_Model):
     ref: ArtifactRef
     observed_field: str = Field(min_length=1, max_length=40)
     observed_value: str = Field(max_length=300)
+    observed_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class LocalLeadDraft(_Model):

@@ -41,6 +41,7 @@ from ryuzaki_core.schemas.investigation import (
     JobStatus,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
@@ -373,5 +374,5 @@ def list_investigation_leads(
         records = _records(store, case_id)
     record = records[_find(records, job_id)]
     return InvestigationLeadsResponse(
-        job_id=job_id, leads=[LeadDraft.model_validate(x) for x in record.get("leads", [])]
+        job_id=job_id, leads=[load_lead_draft(x) for x in record.get("leads", [])]
     )

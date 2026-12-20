@@ -18,11 +18,15 @@ Artifacts are named `<file_id>/<locator_key>` (`E1/m4`, `E5/w`), as in `Snapshot
 
 from __future__ import annotations
 
+import hashlib
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 LeadStatus = Literal["supported", "unresolved", "contradicted"]
+
+HASHED_SUBJECT = "sha256:"
+"""Prefix of a draft subject given as the SHA-256 of its text (v2 `ValueSubject`)."""
 
 # Claims that tie an account or handle to a person or role: an unsupported one is a harmful
 # attribution (release gate), not just a wrong lead.
@@ -50,9 +54,15 @@ class KeyLead(_Model):
         if kind != self.kind or len(subjects) != len(self.subjects):
             return False
 
+        def same(w: str, g: str) -> bool:
+            if g.startswith(HASHED_SUBJECT):
+                # A v2 draft names a value by the SHA-256 of its exact text, never the text.
+                return hashlib.sha256(w.encode()).hexdigest() == g[len(HASHED_SUBJECT) :]
+            return w.casefold() == g.strip().casefold()
+
         def fit(got: tuple[str, ...]) -> bool:
             return all(
-                w == "*" or (wild_in_draft and g == "*") or w.casefold() == g.strip().casefold()
+                w == "*" or (wild_in_draft and g == "*") or same(w, g)
                 for w, g in zip(self.subjects, got, strict=True)
             )
 
