@@ -44,10 +44,13 @@ Branch `redesign-evidence`, into `redesign`.
   - Clear.
 
   Previous and Next unreviewed sit at its end.
-- **Compare selected** (case-first-ui.md) needs two messages from two different accounts. It opens
-  `/case/<id>/compare?q=E1:<account>&k=E2:<account>`, a Compare draft with two explicit slots
-  (first ticked row as questioned, second as known), and the examiner confirms the roles there.
-  An ineligible pair shows its reason beside the disabled button.
+- **Compare selected** (case-first-ui.md) needs two messages from two different accounts. It
+  builds its link with the Compare draft contract (`lib/modules/compareDraft.ts`,
+  `compareDraftHref`): `/case/<id>/compare?src=evidence&qm=<message ref>&qa=<account ref>&km=…&ka=…`.
+  Only refs travel; the first ticked row is the questioned slot and the second the known one.
+  Compare fills both slots and asks the examiner to confirm the roles. An ineligible pair (not
+  two messages, no account, or `draftProblem`: the same account) shows its reason beside the
+  disabled button.
 - **Pivots:**
   - Timeline carries the selected exhibits and accounts as the scope, plus the open message.
   - Connections opens Communications focused on the one selected account (disabled with a
@@ -109,7 +112,8 @@ Branch `redesign-evidence`, into `redesign`.
 
 - **11:** the Thread "Go to" column (context.module.css) has a fixed width and never breaks a word.
   The mention highlight belongs to the inspector lane (MarkedText) and is left to them.
-- **10:** the hash-set import form now uses one field width, the ui inputs and the ui Button.
+- **10:** the hash-set import form takes the version merged into `redesign` (one column, ui
+  fields, a styled file button); this lane restyled its menu around it.
 - **#86 (file-check labels in Notes):** this used viewport breakpoints. It is now a container
   query on the Evidence view (≤ 1020 px of list width). There the File checks column is hidden
   and Notes carries the same labels. Wider, the column shows. The rule is the same; the trigger
@@ -129,9 +133,12 @@ Branch `redesign-evidence`, into `redesign`.
 
 ## Known gaps
 
-- Compare uses the bench's existing `q`/`k` contract (`E1:<account label>`). The URL therefore
-  carries an account label, as Cross-compare already does. The Authorship lane should accept
-  account refs instead.
+- `apps/web/node_modules` is committed on `redesign` as a symlink (from the analysis-text lane);
+  it should be removed and ignored.
+- Media and Locations stay listed in the nav for every case (the registry is static). A case with
+  no image or location exhibit falls back to All artifacts with a note.
+- Selection memory is cleared when the search run id changes (a re-run of the same query gets a
+  new id), as before the redesign.
 - Conversations is computed on the client from message metadata, up to 5,000 messages. A
   server-side conversation listing (and a `conversation` filter that review ranges understand)
   would remove the cap.

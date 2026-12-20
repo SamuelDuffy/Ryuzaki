@@ -338,6 +338,11 @@
   .convTable .cWhenFirst, .convTable .cAccounts { width: 0 !important; padding: 0 !important; visibility: hidden; font-size: 0; }
 }
 
+/* The selection row's idle hint gives way on a narrow list (the "?" overlay lists the keys). */
+@container evidence (max-width: 1100px) {
+  .selHint { display: none; }
+}
+
 /* Hash-set import form (brief item 10: one field width, one button style). */
 .fForm { display: grid; gap: 8px; margin-top: 8px; }
 .fFile { font: inherit; font-size: var(--fs-xs); color: var(--text-2); max-width: 100%; }

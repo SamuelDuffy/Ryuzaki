@@ -418,7 +418,7 @@ export default function EvidenceView() {
     scopeKey: JSON.stringify([view, cv, sel.fileIds, sel.accountRefs, vk.kinds, sel.from, sel.to, filters, searchId]),
     memo: view,
     listed,
-    idle: <span className={x.selWhy}>Space or a checkbox ticks a row; Shift extends a range</span>,
+    idle: <span className={`${x.selWhy} ${x.selHint}`}>Space or a checkbox ticks a row; Shift extends a range</span>,
   });
 
   const buildExhibit = () => {
