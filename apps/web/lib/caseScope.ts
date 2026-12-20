@@ -30,6 +30,7 @@ export const CASE_TABS = [
   "dependencies",
   "pool",
   "reports",
+  "findings",
 ] as const;
 export type CaseTab = (typeof CASE_TABS)[number];
 
@@ -123,6 +124,9 @@ const PARAMS: [string, RegExp][] = [
   ["vw", /^(map|gallery)$/],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
+  // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
+  ["fd", DIGEST],
+  ["lj", DIGEST],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
   // ref (exhibit.parse_revision.row), kept as before so older links still open.
