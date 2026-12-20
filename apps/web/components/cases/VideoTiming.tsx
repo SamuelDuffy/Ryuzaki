@@ -31,8 +31,9 @@ import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import c from "./parserCompare.module.css";
 import { CorrespondenceView } from "./VideoCorrespondence";
-import { ExperimentalNotice } from "@/components/ui/States";
 import t from "./tools.module.css";
+import { ExperimentalNotice } from "@/components/ui";
+import { toolById } from "@/components/case/media/tools";
 
 const FIRST_ROWS = 60;
 
@@ -412,7 +413,7 @@ export function VideoTiming({
   return (
     <section className={t.tool} aria-label="Timing map" data-testid="video-timing">
       <h4 className={t.title}>Timing map</h4>
-      <ExperimentalNotice gate="Container timing tables only, with no validation population: frame times are leads to verify against the original." />
+      <ExperimentalNotice gate={toolById("video").gate ?? ""} />
       {state.status === "loading" && (
         <p className={m.muted}>Reading the container’s timing tables…</p>
       )}

@@ -11,8 +11,9 @@ import { errorText } from "@/lib/api/client";
 import type { ArtifactRow, ArtifactSourceStatus } from "@/lib/api/artifacts";
 import { sectorsApi, type CaseSectorsResponse, type SectorCheckRow, type SectorInventoryRow } from "@/lib/api/sectors";
 import e from "./evidence.module.css";
+import { ExperimentalNotice } from "@/components/ui";
+import { toolById } from "@/components/case/media/tools";
 import s from "./sectors.module.css";
-import { ExperimentalNotice } from "@/components/ui/States";
 import { StatusLabel } from "@/components/ui/primitives";
 
 const VERDICT: Record<string, string> = {
@@ -120,7 +121,7 @@ function period(r: SectorInventoryRow): string {
   return `${from} to ${to}`;
 }
 
-export function SectorCheck({ caseId, row, sources }: { caseId: string; row: ArtifactRow; sources: ArtifactSourceStatus[] }) {
+export function SectorCheck({ caseId, row, sources, open }: { caseId: string; row: ArtifactRow; sources: ArtifactSourceStatus[]; open?: boolean }) {
   const [form, setForm] = useState<Form>(BLANK);
   const [result, setResult] = useState<CaseSectorsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -183,12 +184,12 @@ export function SectorCheck({ caseId, row, sources }: { caseId: string; row: Art
   }, [payload]);
 
   return (
-    <details className={s.box} data-testid="sector-check">
+    <details className={s.box} data-testid="sector-check" open={open}>
       <summary>
         Sector check <StatusLabel status="experimental" />
       </summary>
       <div className={s.body}>
-        <ExperimentalNotice gate="Inventory matching without a validation population: a sector record is not a handset location and attributes nothing to a person." />
+        <ExperimentalNotice gate={toolById("sectors").gate ?? ""} />
         <p className={s.note} data-testid="sector-note">
           Compares the site and sector each record names with a dated inventory. It concerns sector records only: it is not a handset location and does not
           attribute anything to a person. Times and effective dates are read in the zones you declare.
