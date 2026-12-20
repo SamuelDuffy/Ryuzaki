@@ -20,7 +20,7 @@ test("style change: experimental scan abstains with its reason; windows open sou
   const refs = await accountRefs(request, caseId);
   await page.goto(`/case/${caseId}#style`);
   const panel = page.getByTestId("style-change");
-  await expect(panel).toContainText("Experimental · exploratory");
+  await expect(panel.getByTestId("experimental-note")).toContainText("Experimental");
   await expect(panel.getByTestId("experimental-note")).toContainText("cannot support a finding");
 
   // Validation: the reference end must sit inside the scan range.
@@ -50,7 +50,8 @@ test("style change: experimental scan abstains with its reason; windows open sou
   await win.focus();
   await page.keyboard.press("Enter");
   await expect(win).toHaveAttribute("aria-pressed", "true");
-  const detail = panel.getByTestId("window-detail");
+  // The window opens in the inspector (beside the module, not inside it).
+  const detail = page.getByTestId("window-detail");
   await expect(detail).toContainText("3 · reference");
   await shot(page, "style-change-window", page.getByTestId("style-outcome"));
   await detail.getByRole("button", { name: /^first: E1 row \d+$/ }).click();

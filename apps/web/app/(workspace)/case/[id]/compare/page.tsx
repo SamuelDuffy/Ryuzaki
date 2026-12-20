@@ -1,5 +1,6 @@
 import { ComparisonBench } from "@/components/workspace/ComparisonBench";
 import { ModuleFrame } from "@/components/shell/ModuleFrame";
+import { parseCompareDraft } from "@/lib/modules/compareDraft";
 
 export const metadata = {
   title: "Compare · Ryuzaki",
@@ -30,9 +31,11 @@ export default async function ComparePage({
   if (caseId && specId) specRef = { spec: specId };
   else if (caseId && pair) specRef = { pair };
   const preset = caseId && !specRef ? { questioned: pick(q.q), known: pick(q.k) } : null;
+  // Evidence > Compare selected: two slots of ids for the examiner to confirm (lib/modules/compareDraft.ts).
+  const draft = caseId && !specRef ? parseCompareDraft(q) : null;
   return (
     <ModuleFrame moduleId="compare">
-      <ComparisonBench caseId={caseId} preset={preset} specRef={specRef} />
+      <ComparisonBench caseId={caseId} preset={preset} specRef={specRef} draft={draft} />
     </ModuleFrame>
   );
 }

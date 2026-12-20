@@ -249,10 +249,10 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(fw).not.toContainText("→");
   // Style change names the zone on every time field, and stays labelled experimental.
   await tab(page, "Style change").click();
-  await expect(page.getByText("Experimental · exploratory", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("experimental-note")).toContainText("Experimental", { timeout: 30_000 });
   for (const l of ["Scan from (UTC)", "Reference ends (UTC)", "Scan to (UTC)"]) await expect(page.getByLabel(l, { exact: true })).toBeVisible();
   await tab(page, "Content reuse").click();
-  await expect(page.getByText("Algorithmic candidate", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("reuse").getByText(/^Algorithmic candidate/)).toBeVisible({ timeout: 30_000 });
   await tab(page, "Communications").click();
   await expect(page.getByRole("heading", { name: "Contacts and calls" })).toBeVisible({ timeout: 30_000 });
   // Accounts keyed by display name only are marked, in the sidebar and in Contacts (E2 is a

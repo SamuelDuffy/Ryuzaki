@@ -244,7 +244,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await compare.click();
   const pair = page.getByTestId("reuse-pair");
   await expect(pair.getByTestId("alignment-summary")).toContainText("0 token edits");
-  await inView(pair.getByRole("heading", { name: "Pair" })); // opened from the table, shown
+  await inView(pair.getByTestId("alignment-summary")); // opened from the table, shown (in the inspector)
   const before = await views(page, caseId);
   await pair.getByRole("button", { name: "Open both messages" }).click();
   await expect(pair.locator("mark")).toHaveCount(2);
@@ -255,7 +255,8 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   for (const id of ["E1", "E3", "E5"]) expect(readFileSync(join(DEMO, EXP.exhibits[id]!.filename), "utf8")).toContain(P1);
   expect(await views(page, caseId)).toBe(before + 2);
   await g(page, 12, "reuse-pair", "Reuse", "pair opened", "The planted passage P1 is marked in both messages after an audited view of each.", pair);
-  await pair.getByRole("button", { name: "Close" }).click();
+  // The pair is in the shell's inspector: closing it returns focus to the pair's button.
+  await page.getByRole("complementary", { name: "Inspector" }).getByRole("button", { name: "Close inspector" }).click();
   await expect(pair).toHaveCount(0);
   await expect(compare).toBeFocused();
 
@@ -294,7 +295,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(sc.getByRole("list", { name: "What the scan used" })).toContainText(`${EXP.stream.n_account_messages}Account messages`);
   await g(page, 15, "style-change", "Style change", "scan abstained", "The experimental style-change scan abstains first and shows its candidate region as uncalibrated.");
   await sc.locator('[data-window="15"]').click();
-  const detail = sc.getByTestId("window-detail");
+  const detail = page.getByTestId("window-detail"); // in the shell's inspector
   await expect(detail).toContainText("15 · scan");
   await g(page, 16, "style-change-window", "Style change", "window detail", "A window shows its dates, counts and descriptive deviations, and opens its source rows.", outcome);
   await detail.getByRole("button", { name: /^first: E6 row \d+$/ }).click();

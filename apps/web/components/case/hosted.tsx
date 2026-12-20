@@ -5,9 +5,6 @@
 // to the panel's props. Module agents replace these with migrated views.
 import { useWorkspace } from "@/components/cases/workspace";
 import { EvidencePanel } from "@/components/cases/EvidencePanel";
-import { ReusePanel } from "@/components/cases/ReusePanel";
-import { WritingFeaturesPanel } from "@/components/cases/WritingFeaturesPanel";
-import { StyleChangePanel } from "@/components/cases/StyleChangePanel";
 import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
@@ -15,9 +12,6 @@ import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
 import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
 
 export const Evidence = () => <EvidencePanel />;
-export const Reuse = () => <ReusePanel />;
-export const Writing = () => <WritingFeaturesPanel />;
-export const Style = () => <StyleChangePanel />;
 
 export function Hypotheses() {
   const w = useWorkspace();
