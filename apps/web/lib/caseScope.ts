@@ -34,6 +34,7 @@ export const CASE_TABS = [
   "pool",
   "reports",
   "findings",
+  "channels",
 ] as const;
 export type CaseTab = (typeof CASE_TABS)[number];
 
@@ -143,6 +144,8 @@ const PARAMS: [string, RegExp][] = [
   ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
   ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],
   ["fr", DIGEST],
+  // Evidence channels (P07): list messages that have or lack one channel (channel.mode).
+  ["chf", /^(lexical_text|timing|reply_structure|media_attachments)\.(available|missing)$/],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
   // Authorship > Cross-platform eligibility: the selected ordered specification (its id).

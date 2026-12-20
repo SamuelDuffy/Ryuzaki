@@ -895,6 +895,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/evidence-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which evidence channels each scoped message has (descriptive, no message text) */
+        get: operations["case_evidence_channels_v1_cases__case_id__evidence_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/locations": {
         parameters: {
             query?: never;
@@ -1943,92 +1960,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/footwear": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Footwear review: declarations, quality records, comparisons, gallery (experimental) */
-        get: operations["case_footwear_v1_cases__case_id__footwear_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/footwear/images/{file_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Declare an image as a questioned impression or a known reference (experimental) */
-        put: operations["declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put"];
-        post?: never;
-        /** Withdraw an image's footwear declaration (kept in the audit trail) */
-        delete: operations["withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/footwear/comparisons": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Save one questioned image beside one declared reference, with your marks */
-        put: operations["save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/footwear/comparisons/{comparison_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a saved footwear comparison (kept in the audit trail) */
-        delete: operations["remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/footwear/gallery": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Declare which reference designs and sizes the gallery lacks (experimental) */
-        put: operations["declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/cases/{case_id}/fragility": {
         parameters: {
             query?: never;
@@ -2652,57 +2583,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/boundary-review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One account's ordered messages with the examiner's boundary marks and groups (experimental; no model output, no message text) */
-        get: operations["get_boundary_review_v1_cases__case_id__boundary_review_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/boundary-review/marks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace an account's boundary marks (examiner observations; groups untouched) */
-        put: operations["save_boundary_marks_v1_cases__case_id__boundary_review_marks_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/boundary-review/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace an account's style groups (examiner observations; marks untouched) */
-        put: operations["save_style_groups_v1_cases__case_id__boundary_review_groups_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -3056,15 +2936,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/research/phase06": {
+    "/v1/research/fusion-benchmark": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Codex's Phase 06 boundary research results, read-only (experimental research diagnostic; unavailable when the file is absent) */
-        get: operations["phase06_results_v1_research_phase06_get"];
+        /** Phase 07 evidence-channel fusion benchmark (aggregate research results, read-only) */
+        get: operations["fusion_benchmark_v1_research_fusion_benchmark_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3419,57 +3299,6 @@ export interface components {
             version: string;
             /** Model Revision */
             model_revision?: string | null;
-        };
-        /**
-         * Alignment
-         * @description The examiner's point pairs fitted as reference pixels -> questioned pixels.
-         *
-         *     `matrix` is `(a, b, c, d, e, f)`: x' = a x + c y + e, y' = b x + d y + f (CSS order).
-         */
-        Alignment: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "aligned" | "abstained";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: ("too_few_pairs" | "coincident_points" | "collinear_points" | "reflection")[];
-            /**
-             * Model
-             * @enum {string}
-             */
-            model: "similarity" | "affine";
-            /** Revision */
-            revision: string;
-            /** N Pairs */
-            n_pairs: number;
-            /** Matrix */
-            matrix?: [
-                number,
-                number,
-                number,
-                number,
-                number,
-                number
-            ] | null;
-            /** Rotation Deg */
-            rotation_deg?: number | null;
-            /** Scale */
-            scale?: number | null;
-            /** Rms Px */
-            rms_px?: number | null;
-            /** Residual Dof */
-            residual_dof?: number | null;
-            /**
-             * Residuals
-             * @default []
-             */
-            residuals: components["schemas"]["PairResidual"][];
-            /** Expected Scale */
-            expected_scale?: number | null;
         };
         /**
          * AlternativeLine
@@ -4436,151 +4265,6 @@ export interface components {
              */
             replay: boolean;
         };
-        /**
-         * BoundaryMark
-         * @description A possible author boundary the examiner marked between two adjacent messages.
-         */
-        BoundaryMark: {
-            /** Mark Id */
-            mark_id: string;
-            before: components["schemas"]["MessageRef"];
-            after: components["schemas"]["MessageRef"];
-            /**
-             * Basis
-             * @enum {string}
-             */
-            basis: "punctuation" | "casing" | "vocabulary" | "spelling" | "formatting" | "length" | "register" | "other";
-            /** Reason */
-            reason: string;
-        };
-        /**
-         * BoundaryMarkIn
-         * @description One mark as the examiner saves it. Omit `mark_id` for a new mark (the server adds one).
-         */
-        BoundaryMarkIn: {
-            /** Mark Id */
-            mark_id?: string | null;
-            before: components["schemas"]["MessageRef"];
-            after: components["schemas"]["MessageRef"];
-            /**
-             * Basis
-             * @enum {string}
-             */
-            basis: "punctuation" | "casing" | "vocabulary" | "spelling" | "formatting" | "length" | "register" | "other";
-            /** Reason */
-            reason: string;
-        };
-        /**
-         * BoundaryMarksSave
-         * @description Replace the account's boundary marks (segmentation only; groups are not touched).
-         */
-        BoundaryMarksSave: {
-            /** Account Ref */
-            account_ref: string;
-            /**
-             * Base Revision
-             * @description The revision the examiner edited (0: none).
-             */
-            base_revision: number;
-            /**
-             * Include Assumed
-             * @default false
-             */
-            include_assumed: boolean;
-            /** Snapshot Id */
-            snapshot_id?: string | null;
-            /** Marks */
-            marks?: components["schemas"]["BoundaryMarkIn"][];
-        };
-        /**
-         * BoundaryReviewResponse
-         * @description One account's sequence on the current snapshot, with the examiner's marks and groups.
-         *     The marks and the groups are saved and revised separately.
-         */
-        BoundaryReviewResponse: {
-            snapshot: components["schemas"]["CaseSnapshot"];
-            /** Sources */
-            sources: components["schemas"]["EvidenceSourceStatus"][];
-            sequence: components["schemas"]["BoundarySequence"];
-            /** Marks Revision */
-            marks_revision: number;
-            /** Marks Saved At */
-            marks_saved_at?: string | null;
-            /** Groups Revision */
-            groups_revision: number;
-            /** Groups Saved At */
-            groups_saved_at?: string | null;
-        };
-        /**
-         * BoundarySequence
-         * @description One account's sequence with the examiner's marks and groups, each with its status now.
-         *
-         *     `segments` follow from the marks with status `ok` only; `groups` are reported beside them
-         *     and never change them. No model output is part of this payload.
-         */
-        BoundarySequence: {
-            /**
-             * Schema Version
-             * @default boundary-review-v1
-             * @constant
-             */
-            schema_version: "boundary-review-v1";
-            /**
-             * Observation Class
-             * @default examiner_assertion
-             * @constant
-             */
-            observation_class: "examiner_assertion";
-            /**
-             * Claim Enabled
-             * @default false
-             * @constant
-             */
-            claim_enabled: false;
-            /**
-             * Mode
-             * @default chat
-             * @constant
-             */
-            mode: "chat";
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "ready" | "insufficient_text" | "missing_order" | "input_cap" | "empty";
-            /** Account Ref */
-            account_ref: string;
-            /** File Id */
-            file_id: string;
-            /** Include Assumed */
-            include_assumed: boolean;
-            /** Tokenizer */
-            tokenizer: string;
-            /**
-             * Min Segment Tokens
-             * @default 256
-             */
-            min_segment_tokens: number;
-            /**
-             * Min Segment Units
-             * @default 3
-             */
-            min_segment_units: number;
-            /**
-             * Units Max
-             * @default 5000
-             */
-            units_max: number;
-            counts: components["schemas"]["SequenceCounts"];
-            /** Units */
-            units: components["schemas"]["SequenceUnit"][];
-            /** Segments */
-            segments: components["schemas"]["SequenceSegment"][];
-            /** Marks */
-            marks: components["schemas"]["MarkView"][];
-            /** Groups */
-            groups: components["schemas"]["GroupView"][];
-        };
         /** CallRecord */
         CallRecord: {
             /** Call Id */
@@ -5079,6 +4763,16 @@ export interface components {
             result: components["schemas"]["EventWindowsResult"];
         };
         /**
+         * CaseEvidenceChannelsResponse
+         * @description Channel availability of the scoped messages (metadata only, never message text).
+         */
+        CaseEvidenceChannelsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["EvidenceChannelsResult"];
+        };
+        /**
          * CaseExportDocument
          * @description The exported content: a fixed function of the case state and the selection (no export
          *     time, no examiner), so the same selection on the same snapshot gives the same bytes.
@@ -5255,14 +4949,6 @@ export interface components {
             observation_class: "examiner_assertion";
             /** Findings */
             findings: components["schemas"]["CaseFindingOut"][];
-        };
-        /**
-         * CaseFootwearResponse
-         * @description The case's footwear review state (experimental examiner tooling).
-         */
-        CaseFootwearResponse: {
-            snapshot: components["schemas"]["CaseSnapshot"];
-            result: components["schemas"]["FootwearResult"];
         };
         /**
          * CaseHeatmapResponse
@@ -5668,6 +5354,78 @@ export interface components {
             cell_offset: number;
             /** File Offset */
             file_offset: number;
+        };
+        /**
+         * ChannelCoverage
+         * @description How many messages in the scope have one channel, and the state of the others.
+         */
+        ChannelCoverage: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "lexical_text" | "timing" | "reply_structure" | "media_attachments";
+            /** N Available */
+            n_available: number;
+            /** N Messages */
+            n_messages: number;
+            /** States */
+            states: components["schemas"]["StateCount"][];
+        };
+        /**
+         * ChannelItem
+         * @description One message's channels, with the facts they come from (metadata only, never text).
+         */
+        ChannelItem: {
+            ref: components["schemas"]["MessageRef"];
+            account: components["schemas"]["AccountRef"];
+            /** Account Label */
+            account_label: string;
+            conversation?: components["schemas"]["ConversationRef"] | null;
+            timestamp: components["schemas"]["Timestamp"];
+            text: components["schemas"]["TextEligibility"];
+            reply?: components["schemas"]["ReplyLink"] | null;
+            /** N Replies Received */
+            n_replies_received: number;
+            /**
+             * Attachment Support
+             * @enum {string}
+             */
+            attachment_support: "available" | "unsupported_by_reader" | "context_unreadable";
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: components["schemas"]["AttachmentEntry"][];
+            states: components["schemas"]["ChannelStates"];
+            /** Available */
+            available: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
+        };
+        /**
+         * ChannelStates
+         * @description One message's state in each channel.
+         */
+        ChannelStates: {
+            /**
+             * Lexical Text
+             * @enum {string}
+             */
+            lexical_text: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Reply Structure
+             * @enum {string}
+             */
+            reply_structure: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Media Attachments
+             * @enum {string}
+             */
+            media_attachments: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
         };
         /**
          * CheckLengthDeclaration
@@ -8204,6 +7962,82 @@ export interface components {
             evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
             evidence_review?: components["schemas"]["EvidenceReview"] | null;
         };
+        /** EvidenceChannelsPayload */
+        EvidenceChannelsPayload: {
+            /**
+             * Payload Version
+             * @default evidence-channels-v1
+             * @constant
+             */
+            payload_version: "evidence-channels-v1";
+            /** N Messages */
+            n_messages: number;
+            /** Channels */
+            channels: components["schemas"]["ChannelCoverage"][];
+            /** Patterns */
+            patterns: components["schemas"]["PatternCount"][];
+            /** Filter Channel */
+            filter_channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
+            /** Filter */
+            filter?: ("available" | "missing") | null;
+            /** N Items */
+            n_items: number;
+            /** Offset */
+            offset: number;
+            /** Items */
+            items: components["schemas"]["ChannelItem"][];
+        };
+        /**
+         * EvidenceChannelsResult
+         * @description `AnalysisResult` with the channel payload typed (same JSON and `result_id`).
+         */
+        EvidenceChannelsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["EvidenceChannelsPayload"];
+        };
         /**
          * EvidenceEvent
          * @description One imported message as metadata: no text. Labels are case-sensitive data; they are
@@ -9554,211 +9388,6 @@ export interface components {
             n_time_unknown: number;
         };
         /**
-         * FootwearComparison
-         * @description One questioned image beside one examiner-chosen reference, with the examiner's marks.
-         */
-        FootwearComparison: {
-            questioned: components["schemas"]["ArtifactRef"];
-            reference: components["schemas"]["ArtifactRef"];
-            /**
-             * Model
-             * @default similarity
-             * @enum {string}
-             */
-            model: "similarity" | "affine";
-            /**
-             * Pairs
-             * @default []
-             */
-            pairs: components["schemas"]["PointPair"][];
-            /**
-             * Regions
-             * @default []
-             */
-            regions: components["schemas"]["RegionPair"][];
-        };
-        /** FootwearComparisonRequest */
-        FootwearComparisonRequest: {
-            comparison: components["schemas"]["FootwearComparison"];
-        };
-        /** FootwearComparisonSaved */
-        FootwearComparisonSaved: {
-            comparison: components["schemas"]["FootwearComparisonState"];
-        };
-        /** FootwearComparisonState */
-        FootwearComparisonState: {
-            /** Comparison Id */
-            comparison_id: string;
-            comparison: components["schemas"]["FootwearComparison"];
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "active" | "stale";
-            /** Saved Seq */
-            saved_seq: number;
-            alignment?: components["schemas"]["Alignment"] | null;
-        };
-        /** FootwearGallerySaved */
-        FootwearGallerySaved: {
-            gallery: components["schemas"]["GalleryNoteDeclaration"];
-            /** Declared Seq */
-            declared_seq: number;
-        };
-        /**
-         * FootwearImageDeclaration
-         * @description The examiner's declaration for one whole image exhibit.
-         */
-        FootwearImageDeclaration: {
-            image: components["schemas"]["ArtifactRef"];
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "questioned" | "reference";
-            /** Physical Shoe */
-            physical_shoe?: string | null;
-            /** Scene Item */
-            scene_item?: string | null;
-            /**
-             * Impression Method
-             * @enum {string}
-             */
-            impression_method: "scene_impression" | "lift_gel" | "lift_electrostatic" | "lift_adhesive" | "cast" | "test_impression" | "outsole_photograph" | "other";
-            /**
-             * Capture
-             * @enum {string}
-             */
-            capture: "photograph_perpendicular" | "photograph_oblique" | "flatbed_scan" | "screen_capture" | "unknown";
-            /** Design */
-            design?: string | null;
-            /** Size */
-            size?: string | null;
-            /**
-             * Side
-             * @default unknown
-             * @enum {string}
-             */
-            side: "left" | "right" | "unknown";
-            /** Scale Present */
-            scale_present: boolean;
-            scale_mark?: components["schemas"]["ScaleMark"] | null;
-            /** Coverage Percent */
-            coverage_percent?: number | null;
-            impression_region?: components["schemas"]["Rect"] | null;
-        };
-        /** FootwearImageSaved */
-        FootwearImageSaved: {
-            image: components["schemas"]["FootwearImageState"];
-        };
-        /** FootwearImageState */
-        FootwearImageState: {
-            declaration: components["schemas"]["FootwearImageDeclaration"];
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "active" | "stale";
-            /** Declared Seq */
-            declared_seq: number;
-            quality?: components["schemas"]["QualityRecord"] | null;
-            /**
-             * Copies
-             * @default []
-             */
-            copies: string[];
-        };
-        /** FootwearPayload */
-        FootwearPayload: {
-            /**
-             * Version
-             * @default footwear-review-v1
-             * @constant
-             */
-            version: "footwear-review-v1";
-            /**
-             * Status
-             * @default experimental
-             * @constant
-             */
-            status: "experimental";
-            /** Images */
-            images: components["schemas"]["FootwearImageState"][];
-            /** Copies */
-            copies: components["schemas"]["FormatCopy"][];
-            /** Comparisons */
-            comparisons: components["schemas"]["FootwearComparisonState"][];
-            gallery: components["schemas"]["GalleryState"];
-            quality_method: components["schemas"]["QualityMethod"];
-            /** Limits */
-            limits: string;
-        };
-        /**
-         * FootwearResult
-         * @description `AnalysisResult` with the footwear review payload typed (same JSON and `result_id`).
-         */
-        FootwearResult: {
-            /**
-             * Schema Version
-             * @default analysis-result-v1
-             * @constant
-             */
-            schema_version: "analysis-result-v1";
-            /** Result Id */
-            result_id: string;
-            /** Feature */
-            feature: string;
-            /** Feature Revision */
-            feature_revision: string;
-            /** Case Id */
-            case_id: string;
-            /** Snapshot Id */
-            snapshot_id: string;
-            scope: components["schemas"]["EvidenceScope"];
-            /** Config Sha256 */
-            config_sha256: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ready" | "partial" | "insufficient" | "unavailable";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: string[];
-            /**
-             * Observation Class
-             * @enum {string}
-             */
-            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
-            /**
-             * Coverage
-             * @default []
-             */
-            coverage: components["schemas"]["CoverageCount"][];
-            /**
-             * Evidence Refs
-             * @default []
-             */
-            evidence_refs: components["schemas"]["MessageRef"][];
-            payload: components["schemas"]["FootwearPayload"];
-        };
-        /** FormatCopy */
-        FormatCopy: {
-            /** File Id */
-            file_id: string;
-            /** Source File Id */
-            source_file_id: string;
-            /**
-             * Basis
-             * @enum {string}
-             */
-            basis: "examiner_declared" | "identical_sha256";
-            /** Declaration Id */
-            declaration_id?: string | null;
-        };
-        /**
          * FragilityDriver
          * @description What drove a change: the excluded exhibit (and control point), or for a parameter
          *     change the exhibit whose part moved most. `same_source_as` names other exhibits of the
@@ -9963,58 +9592,119 @@ export interface components {
              */
             status: "possible_remnants";
         };
-        /**
-         * GalleryNoteDeclaration
-         * @description The examiner's statement of what the reference gallery lacks.
-         */
-        GalleryNoteDeclaration: {
+        /** FusionArm */
+        FusionArm: {
+            /** Arm Id */
+            arm_id: string;
+            /** Label */
+            label: string;
+            /** Channels */
+            channels: string[];
             /**
-             * Missing Designs
-             * @default []
-             */
-            missing_designs: string[];
-            /**
-             * Missing Sizes
-             * @default []
-             */
-            missing_sizes: string[];
-            /**
-             * Note
-             * @default
-             */
-            note: string;
-        };
-        /** GalleryReference */
-        GalleryReference: {
-            /** File Id */
-            file_id: string;
-            /** Physical Shoe */
-            physical_shoe: string;
-            /** Design */
-            design: string;
-            /** Size */
-            size: string | null;
-            /**
-             * Side
+             * Role
              * @enum {string}
              */
-            side: "left" | "right" | "unknown";
-            /** Copies */
-            copies: string[];
+            role: "baseline" | "candidate" | "ablation" | "control";
+            /** Note */
+            note: string;
+            /** In File */
+            in_file: boolean;
+            /** Cllr */
+            cllr?: number | null;
+            /** Auc */
+            auc?: number | null;
+            /** Coverage */
+            coverage?: number | null;
+            /** False Supports */
+            false_supports?: number | null;
+            /** False Inconsistent */
+            false_inconsistent?: number | null;
+            /** Delta Cllr */
+            delta_cllr?: number | null;
+            /** Delta Cllr Interval */
+            delta_cllr_interval?: number[] | null;
         };
-        /** GalleryState */
-        GalleryState: {
-            /** References */
-            references: components["schemas"]["GalleryReference"][];
-            /** N Physical Shoes */
-            n_physical_shoes: number;
-            /** Designs */
-            designs: string[];
-            /** Sizes */
-            sizes: string[];
-            declared: components["schemas"]["GalleryNoteDeclaration"] | null;
-            /** Declared Seq */
-            declared_seq?: number | null;
+        /** FusionBenchmark */
+        FusionBenchmark: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Source File
+             * @default experiments/forensic_research/fusion_wiki/results.json
+             */
+            source_file: string;
+            /** Source Sha256 */
+            source_sha256?: string | null;
+            /** Study Status */
+            study_status?: string | null;
+            /** Archive Sha256 */
+            archive_sha256?: string | null;
+            /** Archive Rows */
+            archive_rows?: number | null;
+            /** Eligible Threads */
+            eligible_threads?: number | null;
+            /** Matched Blocks */
+            matched_blocks?: number | null;
+            /**
+             * Partitions
+             * @default []
+             */
+            partitions: components["schemas"]["FusionPartition"][];
+            /**
+             * Arms
+             * @default []
+             */
+            arms: components["schemas"]["FusionArm"][];
+            /**
+             * Primary Baseline
+             * @default lexical
+             */
+            primary_baseline: string;
+            /**
+             * Primary Candidate
+             * @default lexical_fusion
+             */
+            primary_candidate: string;
+            /** Channel Availability */
+            channel_availability?: string | null;
+            gate: components["schemas"]["FusionGate"];
+        };
+        /** FusionGate */
+        FusionGate: {
+            /** Text */
+            text: string;
+            /** Met */
+            met: boolean;
+            /** Checks */
+            checks: components["schemas"]["GateCheck"][];
+        };
+        /** FusionPartition */
+        FusionPartition: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "train" | "calibration" | "evaluation";
+            /** Blocks */
+            blocks?: number | null;
+            /** Distinct Accounts */
+            distinct_accounts?: number | null;
+        };
+        /** GateCheck */
+        GateCheck: {
+            /** Check Id */
+            check_id: string;
+            /** Requirement */
+            requirement: string;
+            /** Met */
+            met: boolean | null;
+            /** Basis */
+            basis: string;
         };
         /**
          * GenreCheck
@@ -10112,25 +9802,6 @@ export interface components {
             neighbor: components["schemas"]["CommunicationAccount"];
             /** Edges */
             edges: components["schemas"]["CommunicationEdge"][];
-        };
-        /** GroupMemberView */
-        GroupMemberView: {
-            ref: components["schemas"]["MessageRef"];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "segment_missing";
-            /** Segment */
-            segment?: number | null;
-            /** Segment Status */
-            segment_status?: ("sufficient" | "insufficient_text") | null;
-        };
-        /** GroupView */
-        GroupView: {
-            group: components["schemas"]["StyleGroup"];
-            /** Members */
-            members: components["schemas"]["GroupMemberView"][];
         };
         /**
          * HalfDifferenceUncertainty
@@ -10551,21 +10222,6 @@ export interface components {
              */
             kind: "image";
             region?: components["schemas"]["Polygon"] | null;
-        };
-        /** ImageMeasures */
-        ImageMeasures: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "measured" | "unavailable";
-            /** Reason */
-            reason?: ("format_unsupported" | "decode_failed" | "source_unavailable" | "region_too_small") | null;
-            region: components["schemas"]["Rect"];
-            /** Contrast */
-            contrast?: number | null;
-            /** Sharpness */
-            sharpness?: number | null;
         };
         /**
          * ImporterCapability
@@ -12193,22 +11849,6 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
-        /** MarkView */
-        MarkView: {
-            mark: components["schemas"]["BoundaryMark"];
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ok" | "stale";
-            /** Position */
-            position?: number | null;
-            /**
-             * Tied Time
-             * @default false
-             */
-            tied_time: boolean;
-        };
         /** MeasurementDeclaration */
         MeasurementDeclaration: {
             start: components["schemas"]["Point"];
@@ -13144,17 +12784,6 @@ export interface components {
             /** Rowid */
             rowid?: number | null;
         };
-        /** PairResidual */
-        PairResidual: {
-            /** Pair Id */
-            pair_id: string;
-            /** Dx */
-            dx: number;
-            /** Dy */
-            dy: number;
-            /** Distance */
-            distance: number;
-        };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
             /**
@@ -13324,6 +12953,16 @@ export interface components {
             /** Text */
             text: string;
         };
+        /**
+         * PatternCount
+         * @description Messages with exactly this set of available channels.
+         */
+        PatternCount: {
+            /** Channels */
+            channels: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
+            /** Count */
+            count: number;
+        };
         /** PerturbationOutcome */
         PerturbationOutcome: {
             /** Perturbation */
@@ -13337,102 +12976,6 @@ export interface components {
              */
             verdict: "within_tolerance" | "beyond_tolerance" | "status_changed" | "not_comparable";
             driver?: components["schemas"]["FragilityDriver"] | null;
-        };
-        /** Phase06Gate */
-        Phase06Gate: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "available" | "unavailable";
-            /**
-             * Source
-             * @default HANDOFF.md
-             */
-            source: string;
-            /** Build Now */
-            build_now?: string | null;
-            /** Withhold */
-            withhold?: string | null;
-        };
-        /** Phase06Metric */
-        Phase06Metric: {
-            /** Model */
-            model: string;
-            /** Transitions */
-            transitions: number;
-            /** Truth Positive */
-            truth_positive: number;
-            /** Predicted Positive */
-            predicted_positive: number;
-            /** True Positive */
-            true_positive: number;
-            /** F1 */
-            f1: number;
-            /** Accuracy */
-            accuracy: number;
-        };
-        /**
-         * Phase06Research
-         * @description Codex's Phase 06 aggregate results as the file states them, or `unavailable`.
-         */
-        Phase06Research: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "available" | "unavailable";
-            /** Reason */
-            reason?: ("not_found" | "malformed" | "too_large") | null;
-            /**
-             * Source
-             * @default phase06_followup/results.json
-             */
-            source: string;
-            /** File Sha256 */
-            file_sha256?: string | null;
-            /** Protocol Sha256 */
-            protocol_sha256?: string | null;
-            /** Archive Sha256 */
-            archive_sha256?: string | null;
-            /** Archive Exclusions */
-            archive_exclusions?: {
-                [key: string]: number;
-            };
-            /** Cross Partition Components */
-            cross_partition_components?: number | null;
-            /** Duplicate Exclusions */
-            duplicate_exclusions?: {
-                [key: string]: number;
-            };
-            /** Split Counts */
-            split_counts?: {
-                [key: string]: number;
-            };
-            /** Slices */
-            slices?: components["schemas"]["Phase06Slice"][];
-            gate: components["schemas"]["Phase06Gate"];
-        };
-        /** Phase06Slice */
-        Phase06Slice: {
-            /** Name */
-            name: string;
-            /** Documents */
-            documents: number;
-            /** Components */
-            components: number;
-            /** Metrics */
-            metrics: components["schemas"]["Phase06Metric"][];
-            /** Context Minus Logistic Ci95 */
-            context_minus_logistic_ci95: [
-                number,
-                number
-            ];
-            /** Context Minus All Boundary Ci95 */
-            context_minus_all_boundary_ci95: [
-                number,
-                number
-            ];
         };
         /** PhrasedLine */
         PhrasedLine: {
@@ -13789,13 +13332,6 @@ export interface components {
             /** Y */
             y: number;
         };
-        /** PointPair */
-        PointPair: {
-            /** Pair Id */
-            pair_id: string;
-            questioned: components["schemas"]["Point"];
-            reference: components["schemas"]["Point"];
-        };
         /**
          * Polygon
          * @description A region in original pixels. Its bounds are checked against the exhibit's dimensions
@@ -14119,51 +13655,6 @@ export interface components {
             };
             /** Unsupported Registers */
             unsupported_registers: string[];
-        };
-        /** QualityMethod */
-        QualityMethod: {
-            /** Revision */
-            revision: string;
-            /** Min Coverage Percent */
-            min_coverage_percent: number;
-            /** Min Contrast */
-            min_contrast: number;
-            /** Min Sharpness */
-            min_sharpness: number;
-            /** Min Region Side Px */
-            min_region_side_px: number;
-            /** Contrast */
-            contrast: string;
-            /** Sharpness */
-            sharpness: string;
-        };
-        /** QualityRecord */
-        QualityRecord: {
-            /** File Id */
-            file_id: string;
-            /** Width */
-            width: number;
-            /** Height */
-            height: number;
-            /** Scale Present */
-            scale_present: boolean;
-            /** Px Per Mm */
-            px_per_mm?: number | null;
-            /** Ppi */
-            ppi?: number | null;
-            /** Coverage Percent */
-            coverage_percent?: number | null;
-            /** Region Marked */
-            region_marked: boolean;
-            measures: components["schemas"]["ImageMeasures"];
-            /** Flags */
-            flags: ("coverage_not_marked" | "insufficient_coverage" | "low_contrast" | "blurred" | "scale_absent" | "scale_not_marked" | "measures_unavailable")[];
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "within_screening_limits" | "low_quality" | "insufficient_coverage" | "not_assessed";
-            method: components["schemas"]["QualityMethod"];
         };
         /** QualityReport */
         QualityReport: {
@@ -14585,20 +14076,6 @@ export interface components {
             /** Withheld */
             withheld?: ("no_chronological_source" | "no_dated_neighbour" | "bounds_disagree" | "source_unavailable") | null;
         };
-        /**
-         * Rect
-         * @description An axis-aligned rectangle on the original pixel grid (`x1`, `y1` exclusive).
-         */
-        Rect: {
-            /** X0 */
-            x0: number;
-            /** Y0 */
-            y0: number;
-            /** X1 */
-            x1: number;
-            /** Y1 */
-            y1: number;
-        };
         /** RedactedCell */
         RedactedCell: {
             /** Column */
@@ -14683,18 +14160,6 @@ export interface components {
             fields?: string[];
             /** Regions */
             regions?: components["schemas"]["Polygon"][];
-        };
-        /** RegionPair */
-        RegionPair: {
-            /** Region Id */
-            region_id: string;
-            questioned: components["schemas"]["Rect"];
-            reference: components["schemas"]["Rect"];
-            /**
-             * Note
-             * @default
-             */
-            note: string;
         };
         /** RegisterRules */
         RegisterRules: {
@@ -16148,16 +15613,6 @@ export interface components {
             /** Search Id */
             search_id: string;
         };
-        /**
-         * ScaleMark
-         * @description Two points on a scale in the image and their known separation in millimetres.
-         */
-        ScaleMark: {
-            start: components["schemas"]["Point"];
-            end: components["schemas"]["Point"];
-            /** Length Mm */
-            length_mm: number;
-        };
         /** ScoreHistogramsResponse */
         ScoreHistogramsResponse: {
             /** Run Id */
@@ -16758,85 +16213,6 @@ export interface components {
              */
             likelihood_delta: number;
         };
-        /** SequenceCounts */
-        SequenceCounts: {
-            /** N Account Messages */
-            n_account_messages: number;
-            /** N Units */
-            n_units: number;
-            /** N Tokens */
-            n_tokens: number;
-            /** Excluded */
-            excluded: [
-                "undated" | "assumed_time" | "system" | "bot" | "quote" | "forward" | "empty" | "media",
-                number
-            ][];
-        };
-        /**
-         * SequenceSegment
-         * @description A run of units between the examiner's current marks, with its coverage.
-         */
-        SequenceSegment: {
-            /** Index */
-            index: number;
-            /** First Position */
-            first_position: number;
-            /** Last Position */
-            last_position: number;
-            first_ref: components["schemas"]["MessageRef"];
-            last_ref: components["schemas"]["MessageRef"];
-            /** N Units */
-            n_units: number;
-            /** N Tokens */
-            n_tokens: number;
-            /**
-             * Start Utc
-             * Format: date-time
-             */
-            start_utc: string;
-            /**
-             * End Utc
-             * Format: date-time
-             */
-            end_utc: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "sufficient" | "insufficient_text";
-            /** Contains Long Gap */
-            contains_long_gap: boolean;
-        };
-        /**
-         * SequenceUnit
-         * @description One message of the sequence, in verified order (metadata only, never text).
-         */
-        SequenceUnit: {
-            /** Position */
-            position: number;
-            ref: components["schemas"]["MessageRef"];
-            /**
-             * Utc
-             * Format: date-time
-             */
-            utc: string;
-            /** Assumed Time */
-            assumed_time: boolean;
-            /** N Tokens */
-            n_tokens: number;
-            /** Gap Before S */
-            gap_before_s?: number | null;
-            /**
-             * Long Gap Before
-             * @default false
-             */
-            long_gap_before: boolean;
-            /**
-             * Tied Time Before
-             * @default false
-             */
-            tied_time_before: boolean;
-        };
         /**
          * SetIncludeAssumed
          * @description `timeline_counts` only: re-run counting (or not counting) assumed times.
@@ -17343,6 +16719,16 @@ export interface components {
              * @description Closing only.
              */
             reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
+        };
+        /** StateCount */
+        StateCount: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /** Count */
+            count: number;
         };
         /** StorageOut */
         StorageOut: {
@@ -17953,57 +17339,6 @@ export interface components {
             features: components["schemas"]["StyleFeature"][];
             /** Note */
             note: string;
-        };
-        /**
-         * StyleGroup
-         * @description Segments the examiner reads as resembling each other ("Style A"). Members are the first
-         *     message of each segment; a group never makes or moves a boundary.
-         */
-        StyleGroup: {
-            /** Group Id */
-            group_id: string;
-            /** Label */
-            label: string;
-            /** Members */
-            members: components["schemas"]["MessageRef"][];
-            /** Reason */
-            reason: string;
-        };
-        /**
-         * StyleGroupIn
-         * @description One group as the examiner saves it. Omit `group_id` for a new group.
-         */
-        StyleGroupIn: {
-            /** Group Id */
-            group_id?: string | null;
-            /** Label */
-            label: string;
-            /** Members */
-            members: components["schemas"]["MessageRef"][];
-            /** Reason */
-            reason: string;
-        };
-        /**
-         * StyleGroupsSave
-         * @description Replace the account's style groups (grouping only; marks are not touched).
-         */
-        StyleGroupsSave: {
-            /** Account Ref */
-            account_ref: string;
-            /**
-             * Base Revision
-             * @description The revision the examiner edited (0: none).
-             */
-            base_revision: number;
-            /**
-             * Include Assumed
-             * @default false
-             */
-            include_assumed: boolean;
-            /** Snapshot Id */
-            snapshot_id?: string | null;
-            /** Groups */
-            groups?: components["schemas"]["StyleGroupIn"][];
         };
         /**
          * TableEntry
@@ -22623,6 +21958,80 @@ export interface operations {
             };
         };
     };
+    case_evidence_channels_v1_cases__case_id__evidence_channels_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description List only messages that have or lack it. */
+                channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
+                /** @description `available` or `missing` (with `channel`). */
+                filter?: ("available" | "missing") | null;
+                offset?: number;
+                limit?: number;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEvidenceChannelsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     case_locations_v1_cases__case_id__locations_post: {
         parameters: {
             query?: never;
@@ -27059,338 +26468,6 @@ export interface operations {
             };
         };
     };
-    case_footwear_v1_cases__case_id__footwear_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseFootwearResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FootwearImageDeclaration"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FootwearImageSaved"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FootwearComparisonRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FootwearComparisonSaved"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                comparison_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GalleryNoteDeclaration"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FootwearGallerySaved"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     list_fragility_runs_v1_cases__case_id__fragility_get: {
         parameters: {
             query?: never;
@@ -29978,211 +29055,6 @@ export interface operations {
             };
         };
     };
-    get_boundary_review_v1_cases__case_id__boundary_review_get: {
-        parameters: {
-            query: {
-                account_ref: string;
-                /** @description Also order by times read as UTC from a zoneless source. */
-                include_assumed?: boolean;
-                snapshot_id?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoundaryReviewResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_boundary_marks_v1_cases__case_id__boundary_review_marks_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BoundaryMarksSave"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoundaryReviewResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_style_groups_v1_cases__case_id__boundary_review_groups_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StyleGroupsSave"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoundaryReviewResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     account_sample_v1_account_sample_post: {
         parameters: {
             query?: never;
@@ -30970,7 +29842,7 @@ export interface operations {
             };
         };
     };
-    phase06_results_v1_research_phase06_get: {
+    fusion_benchmark_v1_research_fusion_benchmark_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -30985,7 +29857,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Phase06Research"];
+                    "application/json": components["schemas"]["FusionBenchmark"];
                 };
             };
         };

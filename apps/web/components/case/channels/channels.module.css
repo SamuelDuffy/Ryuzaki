@@ -1,0 +1,10 @@
+/* Evidence channels: one state per cell, a plain Yes/No before its words (no colour coding). */
+.state { display: inline-flex; gap: 6px; align-items: baseline; min-width: 0; font-size: var(--fs-sm); }
+.mark { flex: none; min-width: 2.2em; color: var(--text-3); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.state[data-available="true"] .mark { color: var(--text); }
+.listBtns { display: inline-flex; gap: var(--sp-3); }
+.pairWrap { overflow-x: auto; }
+.pair { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.pair th, .pair td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.pair thead th { color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
