@@ -1,0 +1,346 @@
+/* Evidence section: the five views, the facet row, the selection row and the artifact table.
+   Tokens only (app/tokens.css). Layout reacts to the width of the Evidence workspace itself
+   (container queries), not to the viewport, so the sidebar and the inspector can open and
+   resize without a column falling off the table's edge. */
+
+.view {
+  container: evidence / inline-size;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+}
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--text-3); }
+.small { color: var(--text-3); font-size: var(--fs-xs); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.ex { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text); }
+.live { margin: 0; min-height: 0; color: var(--text-2); font-size: var(--fs-sm); }
+.live:empty { display: none; }
+
+/* ---------- The list frame: one panel with the bars and the table ---------- */
+.frame {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--sp-2);
+  min-height: 40px;
+  padding: 6px var(--sp-3) 6px var(--sp-4);
+  border-bottom: 1px solid var(--line);
+}
+.title { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.titleMeta { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.titleActions { margin-left: auto; display: flex; align-items: center; gap: var(--sp-1); }
+
+/* Facets above the list: one menu per facet, the active choices named on the button. */
+.facets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.facetsLabel { color: var(--text-3); font-size: var(--fs-xs); margin-right: 2px; }
+.facet { position: relative; display: inline-flex; }
+.facetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.facetBtn:hover { background: var(--surface-hover); }
+.facetBtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.facetBtn[data-active] { border-color: var(--accent-line); background: var(--accent-weak); color: var(--accent); }
+.facetBtn[aria-expanded="true"] { border-color: var(--accent); }
+.facetValue { color: var(--text-2); font-weight: 400; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+.facetBtn[data-active] .facetValue { color: var(--accent); }
+.facetPop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 300px;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  padding: 4px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.facetPop[hidden] { display: none; }
+.facetPop[data-wide] { width: 360px; }
+.facetHelp { margin: 0; padding: 6px 12px 8px; border-top: 1px solid var(--line); color: var(--text-3); font-size: var(--fs-xs); line-height: var(--lh); }
+
+/* The facet groups inside a menu (shared by the four facet components). */
+.fGroup { padding: 4px 0; }
+.fGroup + .fGroup { border-top: 1px solid var(--line); }
+.fHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 12px 2px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.fRows { list-style: none; margin: 0; padding: 0; }
+.fRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 12px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  cursor: pointer;
+}
+.fRow:hover { background: var(--surface-hover); }
+.fRow input { margin: 0; accent-color: var(--accent); }
+.fName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fNum { color: var(--text-3); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.fStatic { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 3px 12px; font-size: var(--fs-sm); }
+.fNote { margin: 0; padding: 4px 12px; color: var(--text-3); font-size: var(--fs-xs); }
+.fWarn { margin: 0; padding: 4px 12px; color: var(--danger); font-size: var(--fs-xs); }
+.fDetails { padding: 4px 12px 8px; border-top: 1px solid var(--line); }
+.fDetails summary { cursor: pointer; padding: 4px 0; color: var(--text-2); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.fSets { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.fSets li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); }
+
+/* Field coverage table inside the Fields menu. */
+.fieldTable { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
+.fieldTable th, .fieldTable td { padding: 4px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.fieldTable th { color: var(--text-3); font-weight: var(--fw-semibold); }
+.fieldTable td + td, .fieldTable th + th { text-align: right; font-variant-numeric: tabular-nums; padding-left: 4px; }
+
+/* The selection row: the count, then its actions. Always present so the count sits beside them. */
+.selRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+  font-size: var(--fs-sm);
+}
+.selRow[data-active] { background: var(--accent-weak); border-bottom-color: var(--accent-line); }
+.selCount { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; color: var(--text); margin-right: 4px; white-space: nowrap; }
+.selRow:not([data-active]) .selCount { font-weight: 400; color: var(--text-3); }
+.selSep { width: 1px; height: 18px; background: var(--line-strong); margin: 0 2px; }
+.selSpacer { flex: 1; }
+.selWhy { color: var(--text-3); font-size: var(--fs-xs); }
+.menu { position: relative; display: inline-flex; }
+.menuPop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 200px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  display: grid;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.menuItem:hover, .menuItem:focus-visible { background: var(--surface-hover); outline: none; }
+.menuItem:disabled { color: var(--text-3); cursor: not-allowed; }
+.tagForm { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px var(--sp-3); border-bottom: 1px solid var(--line); }
+
+/* Search results header. */
+.searchHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px var(--sp-3) 8px var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.searchHead b { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.searchNote { flex-basis: 100%; margin: 0; color: var(--text-3); font-size: var(--fs-xs); }
+.linkBtn { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.linkBtn:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Partial and state notes inside the frame. */
+.notice { margin: 0; padding: 8px var(--sp-4); border-bottom: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-sm); }
+.notice[data-state="partial"] { color: var(--warn); }
+.stateBox { padding: var(--sp-3); }
+
+/* Panels opened from the bars (export, exhibit builder). */
+.drawer { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface); }
+
+/* ---------- The table ---------- */
+.scroll {
+  max-height: max(320px, calc(100dvh - 330px));
+  overflow: auto;
+  min-width: 0;
+}
+.scroll[data-fill="false"] { max-height: none; }
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--fs-sm);
+}
+.table th,
+.table td {
+  padding: 0 var(--cell-px, 10px);
+  height: var(--row-h);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table td { padding-top: 4px; padding-bottom: 4px; color: var(--text); }
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 32px;
+  background: var(--surface-sunken);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  border-bottom: 1px solid var(--line-strong);
+}
+.groupRow th {
+  position: sticky;
+  top: 32px;
+  z-index: 1;
+  height: 26px;
+  padding: 0 var(--cell-px, 10px);
+  background: var(--surface);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  border-bottom: 1px solid var(--line);
+}
+.row { cursor: default; outline: none; }
+.row:hover td { background: var(--surface-hover); }
+.row[data-selected] td { background: var(--accent-weak); }
+.row[data-active] td { background: var(--surface-selected); }
+.row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.table tbody:last-child tr:last-child td { border-bottom: 0; }
+.end { text-align: right !important; font-variant-numeric: tabular-nums; }
+.sortBtn { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sortBtn:hover { color: var(--text); }
+.sortOff { color: var(--text-3); opacity: 0.6; display: inline-flex; }
+.sortOn { color: var(--accent); display: inline-flex; }
+.more { display: flex; justify-content: center; padding: 8px; border-top: 1px solid var(--line); }
+.subHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 8px var(--sp-4);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunken);
+}
+.subHead h3 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.subHead p { margin: 0; color: var(--text-3); font-size: var(--fs-xs); flex-basis: 100%; max-width: 90ch; }
+
+/* Columns: widths for a fixed layout; the notes column takes the rest and wraps. */
+.cSelect { width: 34px; padding-left: 12px !important; padding-right: 0 !important; }
+.cSelect input { margin: 0; vertical-align: middle; accent-color: var(--accent); }
+.cTime { width: 168px; }
+.cItem { width: 112px; }
+.cType { width: 84px; }
+.cWho { width: 132px; font-weight: var(--fw-medium); }
+.cConv { width: 120px; color: var(--text-2); }
+.cSource { width: 180px; color: var(--text-2); }
+.cMatch { width: 150px; }
+.cMedia { width: 150px; color: var(--text-2); }
+.cSize { width: 80px; }
+.cHash { width: 120px; }
+.cNotes { white-space: normal !important; overflow: visible; min-width: 9rem; }
+.cHits { width: 120px; }
+.cFileChecks { width: 160px; white-space: normal !important; }
+.notes { color: var(--text-3); font-size: var(--fs-xs); line-height: 1.35; }
+.notes > span + [data-review-state] { display: block; }
+.cNotes [data-review-state] { display: block; color: var(--text-2); font-size: var(--fs-xs); }
+.cNotes [data-review-state]:empty { display: none; }
+
+/* file-triage (#86): where the table is narrow the "File checks" column is hidden and the Notes
+   cell carries the same labels (nothing may hide evidence). Wider, the column shows and Notes
+   does not repeat them. `display: none` also hides the unused copy from screen readers. */
+.fcInNotes { display: none; }
+@container evidence (max-width: 1020px) {
+  .table .cFileChecks { display: none; }
+  .fcInNotes { display: inline; }
+  .cConv { display: none; }
+  .cSource { width: 140px; }
+}
+@container evidence (max-width: 760px) {
+  .cTime { width: 132px; }
+  .cWho { width: 104px; }
+  .cType, .cHash, .cMedia { display: none; }
+}
+
+/* ---------- Conversations ---------- */
+.convLayout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+@container evidence (min-width: 900px) {
+  .convLayout { grid-template-columns: minmax(300px, 38%) minmax(0, 1fr); }
+  .convLayout > :first-child { border-right: 1px solid var(--line); }
+}
+.convPane { min-width: 0; }
+.convPaneHead { display: flex; align-items: baseline; gap: 8px; padding: 8px var(--sp-3); border-bottom: 1px solid var(--line); }
+.convPaneHead h3 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.convTable td, .convTable th { white-space: nowrap; }
+.cConvName { width: auto; }
+.cCount { width: 76px; }
+.cWhen { width: 150px; }
+@container evidence (max-width: 1180px) {
+  .convTable .cWhenFirst { display: none; }
+}
+
+/* Hash-set import form (brief item 10: one field width, one button style). */
+.fForm { display: grid; gap: 8px; margin-top: 8px; }
+.fFile { font: inherit; font-size: var(--fs-xs); color: var(--text-2); max-width: 100%; }
+.fForm input:not([type="file"]), .fForm select { width: 100%; }
+
+/* ---------- Media and Locations hosts ---------- */
+.pad { padding: var(--sp-3) var(--sp-4); }

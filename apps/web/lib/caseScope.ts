@@ -120,7 +120,13 @@ const PARAMS: [string, RegExp][] = [
   // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.
   ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
-  ["vw", /^(map|gallery)$/],
+  // Evidence views (absent = All artifacts): Conversations, Media, Files, Locations. A view never
+  // changes the shared type scope (`k`); Files and Conversations narrow the kinds in their own query.
+  ["vw", /^(map|gallery|conv|files)$/],
+  // Evidence: a complete list's sort (column.dir) and the open conversation (its exhibit,
+  // revision and lowest message row: refs only, never the conversation's native id).
+  ["es", /^[a-z]{1,12}\.(asc|desc)$/],
+  ["cv", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
