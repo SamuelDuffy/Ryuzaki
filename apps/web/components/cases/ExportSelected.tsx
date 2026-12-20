@@ -10,7 +10,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { api, errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import { Button } from "@/components/ui";
-import f from "@/components/case/findings/findings.module.css";
+import f from "./retentionAck.module.css";
 import e from "./evidence.module.css";
 
 type ExportItemIn = CaseExportRequest["items"][number];

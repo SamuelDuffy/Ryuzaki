@@ -11,7 +11,7 @@ import { errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import { exhibitApi, packageBlob, type ExhibitInclude, type ExhibitPlan, type ExhibitPlanItem, type ExhibitSelection } from "@/lib/api/exhibit";
 import { Button } from "@/components/ui";
-import f from "@/components/case/findings/findings.module.css";
+import f from "./retentionAck.module.css";
 import x from "./exhibit.module.css";
 
 export type ExhibitResult = { label: string; item: Extract<CaseExportRequest["items"][number], { kind: "coverage" | "timeline" }> };
