@@ -335,8 +335,8 @@ export default function TimelineView() {
   if (!hasExhibits)
     return (
       <div className={s.view}>
-        <AvailabilityState kind="empty" title="No exhibits yet." data-state="empty">
-          No exhibits yet. Add one to see its timeline.
+        <AvailabilityState kind="empty" title="No exhibits yet" data-state="empty">
+          Add one to see its timeline.
         </AvailabilityState>
       </div>
     );
@@ -666,7 +666,7 @@ export default function TimelineView() {
             </InspectorSection>
             <InspectorSection title="Actions">
               <div className={s.actions}>
-                <Button small variant="primary" icon="external" aria-label={`Open ${rec?.label ?? itemText(item)} in Evidence`} onClick={() => openInEvidence(rec?.params ?? { m: loc.params.m, x: loc.params.x })}>
+                <Button small variant="primary" icon="external" onClick={() => openInEvidence(rec?.params ?? { m: loc.params.m, x: loc.params.x })}>
                   Open in Evidence
                 </Button>
                 {locBucket >= 0 && located?.placement !== "outside_scope" && (

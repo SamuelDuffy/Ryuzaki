@@ -550,8 +550,8 @@ export default function CommunicationsView() {
   if (!caseData.files.length)
     return (
       <div className={s.view}>
-        <AvailabilityState kind="empty" title="No exhibits yet." data-state="empty">
-          No exhibits yet. Add one to see its communications.
+        <AvailabilityState kind="empty" title="No exhibits yet" data-state="empty">
+          Add one to see its communications.
         </AvailabilityState>
       </div>
     );

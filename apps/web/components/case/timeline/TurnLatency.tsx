@@ -88,7 +88,7 @@ export function TurnLatency({ open, onOpen }: { open: string | null; onOpen: (id
               onOpen(open === convId(c) ? null : convId(c));
             }}
           >
-            Transitions
+            Show transitions
           </Button>
         ) : null,
     },

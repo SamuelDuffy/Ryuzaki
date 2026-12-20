@@ -11,6 +11,7 @@ import type { ArtifactKind } from "@/lib/api/artifacts";
 import { AvailabilityState, Button, DataTable, Timestamp, type Column } from "@/components/ui";
 import { KIND_NAME, KIND_ONE, kindTitle, type TimelineRecord } from "./records";
 import { Reading } from "./states";
+import u from "@/components/ui/ui.module.css";
 import s from "./timeline.module.css";
 
 export type RecordPage = { rows: TimelineRecord[]; total: number; byKind?: Record<string, number>; next: string | null };
@@ -94,6 +95,25 @@ export function RecordTable({
     { id: "basis", header: "How the time is known", cell: (r) => <span className={s.basis}>{r.basis}</span> },
     { id: "account", header: "Account", cell: (r) => r.account ?? <span className={s.muted}>none</span>, sortValue: (r) => r.account, nowrap: true, width: "16%" },
     { id: "notes", header: "Notes", cell: (r) => (r.notes.length ? <span className={s.notes}>{r.notes.join(" · ")}</span> : null), width: "16%" },
+    {
+      id: "open",
+      header: <span className={u.srOnly}>Open in Evidence</span>,
+      headerText: "Open in Evidence",
+      width: "40px",
+      align: "end",
+      cell: (r) => (
+        <Button
+          small
+          variant="ghost"
+          icon="external"
+          label={`Open ${r.label} in Evidence`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen(r);
+          }}
+        />
+      ),
+    },
   ];
   return (
     <DataTable
