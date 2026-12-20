@@ -12,7 +12,7 @@ import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import h from "./hypotheses.module.css";
 import m from "./modules.module.css";
-import { refLabel } from "./HypothesesPanel";
+import { refLabel } from "@/components/case/findings/refs";
 
 const region = (r: ArtifactRef) => JSON.stringify(("region" in r.locator && r.locator.region) || null);
 const same = (x: ArtifactRef, y: ArtifactRef) =>

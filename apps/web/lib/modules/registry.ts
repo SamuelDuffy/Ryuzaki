@@ -1,10 +1,8 @@
 // The case module registry: every capability of a case, with its section, destination, inputs,
 // scope, status and gate. Navigation, the Analysis index, section shortcuts and the scope check
 // are generated from this list. Add a module here (and its view); do not edit the nav.
-// Hosted entries point at the existing implementation (components/case/hosted.tsx) until their
-// module agent migrates them. See docs/redesign/README.md.
+// See docs/redesign/README.md.
 import type { CaseLocation } from "@/lib/caseScope";
-import type * as Hosted from "@/components/case/hosted";
 import type { ModuleDef, SectionId } from "./types";
 
 export type SectionDef = { id: SectionId; label: string; icon: string; landing: string; shortcut: string; help: string };
@@ -18,9 +16,6 @@ export const SECTIONS: SectionDef[] = [
   { id: "findings", label: "Findings", icon: "findings", landing: "findings", shortcut: "g f", help: "Your findings with their references, plus hypotheses, leads under review, objections and acquisition planning." },
   { id: "reports", label: "Reports", icon: "reports", landing: "reports", shortcut: "g r", help: "The findings report preview and download, comparison reports and evidence packages built from the case." },
 ];
-
-const hosted = (name: keyof typeof Hosted) => () =>
-  import("@/components/case/hosted").then((m) => ({ default: m[name] }));
 
 const MESSAGE_SCOPE = ["exhibits", "accounts", "range", "displayZone", "timePolicy", "evidenceTypes"] as const;
 const ALL_KINDS = ["message", "record", "image", "document", "video", "audio", "unsupported"] as const;
@@ -516,10 +511,10 @@ export const MODULES: ModuleDef[] = [
     available: true,
     specs: ["case-findings"],
   },
-  findings({ id: "hypotheses", label: "Hypotheses", summary: "Competing hypothesis matrices: observations, what each hypothesis expects, tests still to do.", help: "Every entry is your assertion: nothing is computed or scored. Sources are added from Evidence (Link to hypothesis).", view: "Hypotheses", specs: ["case-hypotheses"] }),
+  findings({ id: "hypotheses", label: "Hypotheses", summary: "Competing hypothesis matrices: observations, what each hypothesis expects, tests still to do.", help: "Every entry is your assertion: nothing is computed or scored. Sources are added from Evidence (Link to hypothesis).", view: () => import("@/components/case/findings/HypothesesView"), specs: ["case-hypotheses"], stateKeys: ["hq", "he"] }),
   findings({ id: "leads", label: "Leads", summary: "Investigation jobs and the original-first review of the leads they draft.", help: "Leads are drafts, not verified. Open each cited original before the interpretation can be revealed; only a verified lead can be promoted.", view: () => import("@/components/case/findings/LeadsView"), specs: ["case-investigation", "case-lead-review", "case-lead-send-to-review"], stateKeys: ["ld", "lj"], status: { kind: "experimental", gate: "Drafted by a read-only agent: a lead is verified only by your review of the originals." } }),
-  findings({ id: "objections", label: "Objections", summary: "Fixed-rule opposing review of what the case records, with your decision on each.", help: "Rules, no model. Nothing here is a finding about the evidence.", view: "Objections", specs: ["case-objections"] }),
-  findings({ id: "acquisitions", label: "Acquisition planning", summary: "Which further acquisition would best separate your hypotheses, per unit of cost.", help: "Every number comes from the probabilities you declare, not from evidence. Nothing is requested or acted on.", view: "Acquisitions", specs: ["case-acquisitions"], stateKeys: [], status: { kind: "experimental", gate: "Ranks from declared probabilities only; the evidence is not read." } }),
+  findings({ id: "objections", label: "Objections", summary: "Fixed-rule opposing review of what the case records, with your decision on each.", help: "Rules, no model. Nothing here is a finding about the evidence.", view: () => import("@/components/case/findings/ObjectionsView"), specs: ["case-objections"], stateKeys: ["ob"], status: { kind: "experimental", gate: "Fixed rules over what the case records, not validated on casework: prompts for your review, never findings." } }),
+  findings({ id: "acquisitions", label: "Acquisition planning", summary: "Which further acquisition would best separate your hypotheses, per unit of cost.", help: "Every number comes from the probabilities you declare, not from evidence. Nothing is requested or acted on.", view: () => import("@/components/case/findings/AcquisitionsView"), specs: ["case-acquisitions"], stateKeys: ["hq", "ac"], status: { kind: "experimental", gate: "Ranks from declared probabilities only; the evidence is not read." } }),
 
   // ---------- Reports ----------
   {
@@ -620,7 +615,7 @@ type FindingsArgs = {
   label: string;
   summary: string;
   help: string;
-  view: "Hypotheses" | "Objections" | "Acquisitions" | NonNullable<ModuleDef["view"]>;
+  view: NonNullable<ModuleDef["view"]>;
   specs: string[];
   stateKeys?: string[];
   status?: ModuleDef["status"];
@@ -635,7 +630,7 @@ function findings({ id, label, summary, help, view, specs, stateKeys = [], statu
     summary,
     help,
     destination: { kind: "hash", tab: id },
-    view: typeof view === "string" ? hosted(view) : view,
+    view,
     evidenceTypes: ["case"],
     requiredInputs: [],
     scopeFields: [],

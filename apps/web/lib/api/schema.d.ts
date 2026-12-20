@@ -1971,8 +1971,58 @@ export interface paths {
         /** Drafted leads under review (interpretation only after the originals are opened) */
         get: operations["list_lead_reviews_v1_cases__case_id__lead_reviews_get"];
         put?: never;
-        /** Queue an agent-drafted lead for original-first review */
+        /**
+         * Queue an agent-drafted lead for original-first review (deprecated: posts the draft)
+         * @deprecated
+         * @description Deprecated for one release: the client sends the whole draft back, so it had to hold the
+         *     agent's prose. Use `POST .../investigations/{job_id}/leads/{lead_id}/review`, which copies
+         *     the stored draft on the server.
+         */
         post: operations["queue_lead_review_v1_cases__case_id__lead_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/leads/{lead_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a job's stored lead draft for original-first review, by id
+         * @description The server copies the job's stored draft into the review queue: the browser never needs
+         *     the draft's prose. Same checks, events and answers as queueing the draft itself (201 new,
+         *     200 already queued).
+         */
+        post: operations["queue_lead_review_by_id_v1_cases__case_id__investigations__job_id__leads__lead_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/lead-summaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A job's leads without their interpretation: ids, status, claim kind, review state
+         * @description What the case's lead lists show outside the review pane (originals first): no claim,
+         *     uncertainty, alternative, discriminator, claim subject or observed detail. The review
+         *     state is the current round's, after the same invalidation check as the review reads.
+         */
+        get: operations["list_lead_summaries_v1_cases__case_id__investigations__job_id__lead_summaries_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2450,7 +2500,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A job's lead drafts (every one a draft, not verified) */
+        /**
+         * A job's lead drafts with their prose (deprecated: use lead-summaries)
+         * @deprecated
+         */
         get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
         put?: never;
         post?: never;
@@ -10897,6 +10950,54 @@ export interface components {
         LeadRoundIn: {
             /** Round */
             round: number;
+        };
+        /** LeadSummariesResponse */
+        LeadSummariesResponse: {
+            /** Job Id */
+            job_id: string;
+            /** Current */
+            current: boolean;
+            /** Leads */
+            leads: components["schemas"]["LeadSummary"][];
+        };
+        /**
+         * LeadSummary
+         * @description A drafted lead without its interpretation (originals first, outside the review pane):
+         *     ids, its draft status, the kind of its typed claim, how many distinct originals it cites
+         *     and the state of its review. Never the claim, the uncertainty, the alternative, the
+         *     discriminator, a claim subject or an observed detail.
+         */
+        LeadSummary: {
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /**
+             * Schema Version
+             * @enum {string}
+             */
+            schema_version: "investigation-v1" | "investigation-lead-v2";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
+            /**
+             * Verification
+             * @default Draft, not verified
+             * @constant
+             */
+            verification: "Draft, not verified";
+            /** Claim Kind */
+            claim_kind: ("term_match" | "same_account_activity" | "copied_exhibit" | "timing" | "contact_between" | "handle_role" | "same_person") | null;
+            /** N Cited */
+            n_cited: number;
+            /** Review Id */
+            review_id: string | null;
+            /** Review State */
+            review_state: ("not_started" | "reopened" | "opening_originals" | "interpretation_shown" | "verified" | "rejected" | "unresolved" | "promoted") | null;
+            /** Review Round */
+            review_round: number | null;
         };
         /**
          * LeakageCheck
@@ -26160,6 +26261,125 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    queue_lead_review_by_id_v1_cases__case_id__investigations__job_id__leads__lead_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_lead_summaries_v1_cases__case_id__investigations__job_id__lead_summaries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadSummariesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

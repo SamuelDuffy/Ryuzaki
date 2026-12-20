@@ -16,7 +16,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ApiError, api } from "@/lib/api/client";
 import { artifactsApi, type CaseManifest } from "@/lib/api/artifacts";
 import type { CaseResponse } from "@/lib/api/types";
-import { EMPTY_SCOPE, caseHash, parseCaseHash, type CaseLocation, type CaseParams } from "@/lib/caseScope";
+import { CASE_TABS, EMPTY_SCOPE, caseHash, parseCaseHash, type CaseLocation, type CaseParams } from "@/lib/caseScope";
 import { rememberCase } from "@/lib/prefs";
 import { useAddExhibit } from "@/components/cases/AddExhibit";
 import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "@/components/cases/ReviewSession";
@@ -114,6 +114,47 @@ export function CaseShell({ caseId, children }: { caseId: string; children: Reac
     },
     [base, router],
   );
+
+  // Hash links to this case's own page (Next Link, ButtonLink, EvidenceRef's Open, a plain <a>):
+  // the App Router changes only the URL on a hash-only navigation, so the shell would not see
+  // it. Handled once here, not per view: a plain click on such a link becomes go() with a
+  // pushed entry, so the module, the section highlight, the scope and the selection follow. A
+  // view whose own click handler already navigated wins; modified clicks, other targets and
+  // downloads are left to the browser. A hash edited by hand (hashchange) is read the same way.
+  useEffect(() => {
+    const hashOf = (e: MouseEvent): string | null => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !onBaseRef.current) return null;
+      const el = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (!(el instanceof HTMLAnchorElement) || (el.target && el.target !== "_self") || el.hasAttribute("download")) return null;
+      const url = new URL(el.href, window.location.href);
+      const here = window.location;
+      if (url.origin !== here.origin || url.pathname.replace(/\/$/, "") !== base || url.search !== here.search) return null;
+      const tab = url.hash.replace(/^#/, "").split("?", 1)[0] ?? "";
+      return (CASE_TABS as readonly string[]).includes(tab) ? url.hash : null;
+    };
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented) return;
+      const hash = hashOf(e);
+      if (hash === null) return;
+      e.preventDefault(); // Next's Link then does nothing; a plain anchor does not jump
+      const before = locRef.current;
+      // After every handler of this click (a view's own may navigate, or stop propagation).
+      window.setTimeout(() => {
+        if (locRef.current !== before || !onBaseRef.current) return;
+        const to = parseCaseHash(hash);
+        go({ tab: to.tab, scope: to.scope, params: to.params }, true);
+      }, 0);
+    };
+    const onHash = () => {
+      if (onBaseRef.current) setLoc(parseCaseHash(window.location.hash));
+    };
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [base, go]);
 
   const load = useCallback(
     () =>

@@ -9,7 +9,9 @@
 - `GET  /v1/cases/{case_id}/investigations[/{job_id}]`: jobs with their runs, each marked
   `current` when the case still has its pinned snapshot.
 - `GET  /v1/cases/{case_id}/investigations/{job_id}/leads`: its lead drafts, every one labelled
-  "Draft, not verified".
+  "Draft, not verified". Deprecated for one release (it returns each draft's prose to the
+  browser before any review): lists use `.../lead-summaries` and queueing uses
+  `.../leads/{lead_id}/review` (both in `lead_reviews.py`).
 
 The agent is the deterministic baseline unless a local model is configured
 (`Settings.investigation_model_endpoint`, loopback only; off by default): asking for
@@ -363,7 +365,8 @@ def run_investigation(
     "/{case_id}/investigations/{job_id}/leads",
     response_model=InvestigationLeadsResponse,
     responses=error_responses(400, 404),
-    summary="A job's lead drafts (every one a draft, not verified)",
+    summary="A job's lead drafts with their prose (deprecated: use lead-summaries)",
+    deprecated=True,
 )
 def list_investigation_leads(
     case_id: CaseIdPath, job_id: JobIdPath, response: Response, store: Store

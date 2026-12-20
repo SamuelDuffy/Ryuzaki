@@ -23,6 +23,12 @@ sessions bind decisions to what was released:
   promotes: a queued draft carries no review state (AI-1's `LeadDraft` has none), and no route
   decides or promotes for the reviewer.
 
+Originals first outside the review. `GET .../investigations/{job_id}/lead-summaries` lists a
+job's leads with no interpretation (ids, draft status, claim kind, cited-original count, review
+state), and `POST .../investigations/{job_id}/leads/{lead_id}/review` queues the stored draft by
+id, so the browser never holds a draft's prose. `POST .../lead-reviews {draft}` and
+`GET .../investigations/{job_id}/leads` stay for one release, deprecated.
+
 Invalidation. Each round is pinned to a case snapshot (the draft's at round 1). On every read
 and before every action, a review whose pinned snapshot is no longer the case's, or whose
 cited originals stopped resolving, is reopened: a new round begins pinned to the current
@@ -56,7 +62,7 @@ from ryuzaki_core.schemas.artifacts import (
     ResolveStatus,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, exhibit_number
-from ryuzaki_core.schemas.investigation import LeadDraft
+from ryuzaki_core.schemas.investigation import LEAD_ID_PATTERN, InvestigationJob, LeadDraft
 from ryuzaki_core.schemas.investigation_v2 import LeadDraftV2, load_lead_draft
 
 from .audit import sha256_hex
@@ -80,11 +86,25 @@ from .transport_lead_reviews import (
     LeadReviewsResponse,
     LeadReviewState,
     LeadRoundIn,
+    LeadSummariesResponse,
+    LeadSummary,
 )
 
 log = logging.getLogger("ryuzaki_api.lead_reviews")
 
 ReviewIdPath = Annotated[str, PathParam(pattern=DIGEST_ID_PATTERN)]
+LeadIdPath = Annotated[str, PathParam(pattern=LEAD_ID_PATTERN)]
+JobIdPath = Annotated[str, PathParam(pattern=DIGEST_ID_PATTERN)]
+
+
+def _job_record(store: CaseStore, case_id: str, job_id: str) -> dict[str, Any]:
+    """A stored investigation job with its lead drafts (call under the store's lock). Imported
+    here, not at module load, so the route order (and the OpenAPI spec) is unchanged."""
+    from .investigations import _find, _records
+
+    jobs = _records(store, case_id)
+    return jobs[_find(jobs, job_id)]
+
 
 _STATUS: dict[str, ResolveStatus] = {
     "ref_other_case": "ref_other_case",
@@ -480,13 +500,50 @@ def list_lead_reviews(
     response_model=LeadReviewOut,
     status_code=201,
     responses=error_responses(400, 404, 409, 422, 500),
-    summary="Queue an agent-drafted lead for original-first review",
+    summary="Queue an agent-drafted lead for original-first review (deprecated: posts the draft)",
+    deprecated=True,
 )
 def queue_lead_review(
     case_id: CaseIdPath, body: LeadReviewQueueIn, response: Response, svc: Svc, store: Store
 ) -> LeadReviewOut:
+    """Deprecated for one release: the client sends the whole draft back, so it had to hold the
+    agent's prose. Use `POST .../investigations/{job_id}/leads/{lead_id}/review`, which copies
+    the stored draft on the server."""
     response.headers["Cache-Control"] = "no-store"
-    draft = body.draft
+    return _queue(svc, store, case_id, body.draft, response)
+
+
+@cases_router.post(
+    "/{case_id}/investigations/{job_id}/leads/{lead_id}/review",
+    response_model=LeadReviewOut,
+    status_code=201,
+    responses=error_responses(400, 404, 409, 422, 500),
+    summary="Queue a job's stored lead draft for original-first review, by id",
+)
+def queue_lead_review_by_id(
+    case_id: CaseIdPath,
+    job_id: JobIdPath,
+    lead_id: LeadIdPath,
+    response: Response,
+    svc: Svc,
+    store: Store,
+) -> LeadReviewOut:
+    """The server copies the job's stored draft into the review queue: the browser never needs
+    the draft's prose. Same checks, events and answers as queueing the draft itself (201 new,
+    200 already queued)."""
+    response.headers["Cache-Control"] = "no-store"
+    with store._lock:
+        _get(store, case_id)
+        stored = _job_record(store, case_id, job_id).get("leads", [])
+    raw = next((x for x in stored if x.get("lead_id") == lead_id), None)
+    if raw is None:
+        raise not_found()
+    return _queue(svc, store, case_id, load_lead_draft(raw), response)
+
+
+def _queue(
+    svc: Services, store: CaseStore, case_id: str, draft: LeadDraft, response: Response
+) -> LeadReviewOut:
     with store._lock:
         case, records = _load(svc, store, case_id)
         if draft.case_id != case_id:
@@ -544,6 +601,54 @@ def queue_lead_review(
         )
         log.info("lead queued for review case=%s", SafeStr(case_id))
         return _one(svc, store, case, rec)
+
+
+@cases_router.get(
+    "/{case_id}/investigations/{job_id}/lead-summaries",
+    response_model=LeadSummariesResponse,
+    responses=error_responses(400, 404, 500),
+    summary="A job's leads without their interpretation: ids, status, claim kind, review state",
+)
+def list_lead_summaries(
+    case_id: CaseIdPath, job_id: JobIdPath, response: Response, svc: Svc, store: Store
+) -> LeadSummariesResponse:
+    """What the case's lead lists show outside the review pane (originals first): no claim,
+    uncertainty, alternative, discriminator, claim subject or observed detail. The review
+    state is the current round's, after the same invalidation check as the review reads."""
+    response.headers["Cache-Control"] = "no-store"
+    with store._lock:
+        case, reviews = _load(svc, store, case_id)
+        record = _job_record(store, case_id, job_id)
+        history = store.history(case_id)
+        by_lead = {(r["draft"]["job_id"], r["draft"]["lead_id"]): r for r in reviews}
+        out = []
+        for raw in record.get("leads", []):
+            draft = load_lead_draft(raw)
+            rec = by_lead.get((draft.job_id, draft.lead_id))
+            state: LeadReviewState | None = None
+            if rec is not None:
+                start, revealed, _ = _round_events(history, rec)
+                decision = next(
+                    (d for d in reversed(rec["decisions"]) if d["round"] == rec["round"]), None
+                )
+                state = _state(rec, start is not None, revealed, decision)
+            out.append(
+                LeadSummary(
+                    lead_id=draft.lead_id,
+                    job_id=draft.job_id,
+                    schema_version=draft.schema_version,
+                    status=draft.status,
+                    claim_kind=draft.claim.kind if isinstance(draft, LeadDraftV2) else None,
+                    n_cited=len(_originals(draft)),
+                    review_id=rec["review_id"] if rec else None,
+                    review_state=state,
+                    review_round=rec["round"] if rec else None,
+                )
+            )
+        snap = InvestigationJob.model_validate(record["job"]).snapshot_id
+        return LeadSummariesResponse(
+            job_id=job_id, current=case_snapshot(case).snapshot_id == snap, leads=out
+        )
 
 
 @cases_router.get(

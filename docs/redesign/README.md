@@ -22,8 +22,11 @@ in [inventory.md](inventory.md) and [route-map.md](route-map.md).
   ModuleHost, ModuleFrame, SettingsNav. Do not edit these from a module lane; ask the shell owner.
 - `components/ui/` (design system): every shared component. Import from `@/components/ui`.
 - `lib/modules/registry.ts`: one entry per module. Module agents edit their own entries.
-- `components/case/<module>/`: your migrated view. `components/case/hosted.tsx` holds the
-  pre-redesign panels hosted unchanged; replace your entry's `view` and delete your wrapper there.
+- `components/case/<module>/`: your migrated view. Every case module is migrated; the hosted
+  wrapper file (`components/case/hosted.tsx`) is gone.
+- Hash links: a link (Next `Link`, `ButtonLink`, `EvidenceRef`'s Open, a plain `<a>`) to
+  `/case/<id>#<module>?…` just works: the shell turns a plain click on it into `go()` (and reads a
+  hash edited by hand), so the module and the section highlight follow. No per-view handler.
 
 ## 2. URL and state
 
@@ -186,9 +189,10 @@ title or an aria-label.
 </WithheldInterpretation>
 ```
 
-Known gap (for the Findings/Investigation agent): the hosted `InvestigationPanel` still prints
-each lead's prose claim in the jobs table. Gate it with this component when migrating, and record
-in your notes whether the API returns the prose there (if it does, that is an API gap to raise).
+The lead lists read `GET .../investigations/{job}/lead-summaries` (no interpretation) and queue
+with `POST .../investigations/{job}/leads/{lead}/review` (the server copies the stored draft), so
+a draft's prose never reaches the browser outside the review. The older `GET .../leads` and
+`POST .../lead-reviews {draft}` are deprecated for one release (docs/notes/redesign-findings-2.md).
 
 ## 7. Tests
 
