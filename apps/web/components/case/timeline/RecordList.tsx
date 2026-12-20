@@ -87,19 +87,31 @@ export function RecordTable({
       cell: (r) => <Timestamp value={r.utc} zone={tz} assumed={r.status === "assumed"} />,
       sortValue: (r) => r.utc,
       nowrap: true,
-      width: "190px",
+      width: "164px",
     },
-    ...(mixed ? [{ id: "kind", header: "Type", cell: (r: TimelineRecord) => kindTitle(r.kind), sortValue: (r: TimelineRecord) => r.kind, width: "84px" }] : []),
-    { id: "item", header: "Item", cell: (r) => <span className={s.mono}>{r.label}</span>, sortValue: (r) => r.label, nowrap: true, width: "150px" },
+    ...(mixed ? [{ id: "kind", header: "Type", cell: (r: TimelineRecord) => kindTitle(r.kind), sortValue: (r: TimelineRecord) => r.kind, width: "76px" }] : []),
+    {
+      id: "item",
+      header: "Item · how its time is known",
+      headerText: "Item",
+      cell: (r) => (
+        <>
+          <span className={s.mono}>{r.label}</span>
+          <span className={s.sub}>
+            {r.basis}
+            {r.notes.length > 0 && ` · ${r.notes.join(" · ")}`}
+          </span>
+        </>
+      ),
+      sortValue: (r) => r.label,
+    },
     ...extraColumns,
-    { id: "basis", header: "How the time is known", cell: (r) => <span className={s.basis}>{r.basis}</span> },
-    { id: "account", header: "Account", cell: (r) => r.account ?? <span className={s.muted}>none</span>, sortValue: (r) => r.account, nowrap: true, width: "16%" },
-    { id: "notes", header: "Notes", cell: (r) => (r.notes.length ? <span className={s.notes}>{r.notes.join(" · ")}</span> : null), width: "16%" },
+    { id: "account", header: "Account", cell: (r) => r.account ?? <span className={s.muted}>none</span>, sortValue: (r) => r.account, width: "18%" },
     {
       id: "open",
       header: <span className={u.srOnly}>Open in Evidence</span>,
       headerText: "Open in Evidence",
-      width: "52px",
+      width: "44px",
       align: "end",
       cell: (r) => (
         <Button
