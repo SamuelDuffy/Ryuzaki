@@ -146,7 +146,7 @@ def test_baseline_drafts_leads_with_supporting_and_contrary_refs(
     assert job["authorized_exhibits"] == ["E1", "E2", "E3", "E4", "E5", "E6"]
     assert job["agent"] == {
         "kind": "deterministic_baseline",
-        "version": "search-rules-v1",
+        "version": "search-rules-v2",
         "model_revision": None,
     }
     assert out["run"] is None and out["current"] and out["verification"] == "Draft, not verified"
@@ -208,7 +208,7 @@ def test_baseline_is_deterministic(cc: TestClient, case_id: str) -> None:
         job = _create(cc, case_id, queries=[_term(), "~harb*"])["job"]
         run = _run(cc, case_id, job["job_id"])["run"]
         leads = [
-            {k: v for k, v in x.items() if k != "job_id"}
+            {k: v for k, v in x.items() if k not in ("job_id", "created_offset_ms")}
             for x in _leads(cc, case_id, job["job_id"])
         ]
         return [{k: v for k, v in c.items()} for c in run["tool_calls"]], leads

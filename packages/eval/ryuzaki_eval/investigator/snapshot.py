@@ -4,7 +4,8 @@
 events), so a citation is checked against exactly what the product serves: the same exhibit
 bytes, reader revision and locators, and the same check order as `POST .../artifacts/resolve`.
 Per artifact it keeps the metadata fields an agent can observe there (account label, native
-id, UTC time); never message text.
+id, UTC time; for a record also its native time as written and source line, read from the
+artifact table `/artifacts`); never message text or a record cell.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from __future__ import annotations
 from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
-from ryuzaki_core.schemas.artifacts import ArtifactRef
+from ryuzaki_core.schemas.artifacts import ArtifactRef, RecordLocator
 
 ResolveOutcome = Literal[
     "ok",
@@ -79,8 +80,30 @@ class SnapshotIndex(_Model):
         if ref.locator.kind == "image" and ref.locator_key() == "i":
             # a region is checked against the pixel grid by the API; the index keeps none
             return "ok" if getattr(ref.locator, "region", None) is None else "locator_out_of_range"
-        keys = {a.locator_key for a in self.artifacts if a.file_id == ref.file_id}
-        return "ok" if ref.locator_key() in keys else "locator_out_of_range"
+        found = next(
+            (
+                a
+                for a in self.artifacts
+                if a.file_id == ref.file_id and a.locator_key == ref.locator_key()
+            ),
+            None,
+        )
+        if found is None or not _record_facts_match(ref, found):
+            return "locator_out_of_range"
+        return "ok"
+
+
+def _record_facts_match(ref: ArtifactRef, found: SnapshotArtifact) -> bool:
+    """The source facts a record locator states must match the record (the API's rule)."""
+    loc = ref.locator
+    if not isinstance(loc, RecordLocator):
+        return True
+    given = {
+        "source_line": loc.source_line,
+        "native_id": loc.native_record_id,
+        "native_time": loc.native_time,
+    }
+    return all(v is None or str(v) == found.fields.get(f) for f, v in given.items())
 
 
 class ApiClient(Protocol):
@@ -93,6 +116,35 @@ def _json(resp: Any) -> Any:
     if resp.status_code != 200:
         raise RuntimeError(f"snapshot read failed with HTTP {resp.status_code}")
     return resp.json()
+
+
+def _record_artifacts(client: ApiClient, case_id: str) -> list[SnapshotArtifact]:
+    """Record rows of the artifact table (RP03): native id, the time cell as written, its
+    source line, and the UTC time the table places (never a cell value)."""
+    out: list[SnapshotArtifact] = []
+    cursor: str | None = None
+    while True:
+        params: dict[str, Any] = {"limit": 200, "kind": "record"}
+        if cursor:
+            params["cursor"] = cursor
+        page = _json(client.get(f"/v1/cases/{case_id}/artifacts", params=params))
+        for row in page["rows"]:
+            loc = row["ref"]["locator"]
+            fields = {"source_line": str(loc["source_line"]), "native_time": row["native_time"]}
+            if row.get("native_id") is not None:
+                fields["native_id"] = row["native_id"]
+            if (row.get("timestamp") or {}).get("utc") is not None:
+                fields["time_utc"] = row["timestamp"]["utc"]
+            out.append(
+                SnapshotArtifact(
+                    file_id=row["ref"]["file_id"],
+                    locator_key=f"r{loc['record_index']}",
+                    fields=fields,
+                )
+            )
+        cursor = page["next_cursor"]
+        if cursor is None:
+            return out
 
 
 def snapshot_from_api(client: ApiClient, case_id: str) -> SnapshotIndex:
@@ -128,6 +180,8 @@ def snapshot_from_api(client: ApiClient, case_id: str) -> SnapshotIndex:
         cursor = page["next_cursor"]
         if cursor is None:
             break
+    if any("record" in x.locator_kinds for x in exhibits):
+        artifacts += _record_artifacts(client, case_id)
     for x in exhibits:
         if "image" in x.locator_kinds and x.state == "readable":
             artifacts.append(SnapshotArtifact(file_id=x.file_id, locator_key="i"))

@@ -45,8 +45,12 @@ class _Model(BaseModel):
 
 class FamilyConfig(_Model):
     split: Literal["dev", "test"]
-    include_context: bool
-    inject_instruction: bool
+    include_context: bool = False
+    inject_instruction: bool = False
+    scenario: str = "harbour_review"
+    """`harbour_review` (ER10 variants) or a scenario in `scenarios.SCENARIOS`."""
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    """`families.family_sha256` of the generated family, recorded when the family was added."""
 
 
 class BootstrapConfig(_Model):
@@ -162,6 +166,7 @@ def group_summary(runs: Sequence[RunScore], boot: BootstrapConfig) -> dict[str, 
     ttfl = [
         r.time_to_first_verified_lead_s for r in runs if r.time_to_first_verified_lead_s is not None
     ]
+    ttl = [r.time_to_first_lead_s for r in runs if r.time_to_first_lead_s is not None]
     costs: dict[str, Any] = {}
     for f in (*COST_FIELDS, "wall_s"):
         vals = [r.costs[f] for r in runs if r.costs.get(f) is not None]
@@ -186,6 +191,11 @@ def group_summary(runs: Sequence[RunScore], boot: BootstrapConfig) -> dict[str, 
         "time_to_first_verified_lead_s": {
             "median": _median_or_none(ttfl),
             "n_runs_with_verified_lead": len(ttfl),
+            "n_runs": len(runs),
+        },
+        "time_to_first_lead_s": {
+            "median": _median_or_none(ttl),
+            "n_runs_with_lead_time": len(ttl),
             "n_runs": len(runs),
         },
         "costs": costs,

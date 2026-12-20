@@ -87,6 +87,9 @@ class ToolSearchHit(_Out):
     view_sha256: str
     """SHA-256 of the matched unit's text: two hits with the same value matched the same
     text (a copy), so they are not independent."""
+    start: int
+    end: int
+    """The match's half-open UTF-16 range in that unit (offsets, never text)."""
 
 
 class ToolSearchResult(_Out):
@@ -287,6 +290,8 @@ class InvestigationTools:
                 field=h.field,
                 match_source=h.match_source,
                 view_sha256=h.view_sha256,
+                start=h.start,
+                end=h.end,
             )
             for h in resp.hits
         ]

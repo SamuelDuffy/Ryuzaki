@@ -23,6 +23,7 @@ export const CASE_TABS = [
   "fragility",
   "reconstruction",
   "clocks",
+  "media",
   "hypotheses",
   "leads",
   "objections",
@@ -121,6 +122,13 @@ const PARAMS: [string, RegExp][] = [
   ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
+  // Analysis (analysis-media lane): Multimedia examination tool and record exhibit, the
+  // reconstruction's record filter, a clock source row (exhibit:row), a fragility run.
+  ["mt", /^(video|plane|sectors|metadata)$/],
+  ["mx", /^E[1-9][0-9]{0,3}$/],
+  ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
+  ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],
+  ["fr", DIGEST],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,

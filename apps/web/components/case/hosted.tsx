@@ -7,12 +7,9 @@ import { useWorkspace } from "@/components/cases/workspace";
 import { EvidencePanel } from "@/components/cases/EvidencePanel";
 import { TimelinePanel } from "@/components/cases/TimelinePanel";
 import { CommunicationsPanel } from "@/components/cases/CommunicationsPanel";
-import { ReconstructionPanel } from "@/components/cases/ReconstructionPanel";
-import { ClocksPanel } from "@/components/cases/ClocksPanel";
 import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
-import { FragilityPanel } from "@/components/cases/FragilityPanel";
 import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
 import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
 import { DependenciesPanel } from "@/components/cases/DependenciesPanel";
@@ -21,8 +18,6 @@ import { CorrelationPoolPanel } from "@/components/cases/CorrelationPoolPanel";
 export const Evidence = () => <EvidencePanel />;
 export const Timeline = () => <TimelinePanel />;
 export const Communications = () => <CommunicationsPanel />;
-export const Reconstruction = () => <ReconstructionPanel />;
-export const Clocks = () => <ClocksPanel />;
 
 export function Hypotheses() {
   const w = useWorkspace();
@@ -35,10 +30,6 @@ export function Acquisitions() {
 export function Objections() {
   const w = useWorkspace();
   return <ObjectionsPanel caseId={w.caseData.case_id} loc={w.loc} go={w.go} />;
-}
-export function Fragility() {
-  const w = useWorkspace();
-  return <FragilityPanel caseId={w.caseData.case_id} messageFiles={w.caseData.files.map((f) => f.file_id)} go={w.go} />;
 }
 export function Leads() {
   const w = useWorkspace();
