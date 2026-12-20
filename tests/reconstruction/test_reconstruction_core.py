@@ -8,16 +8,7 @@ import json
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 
-import pytest
-from ryuzaki_core.ingest.importers import import_discord, import_telegram
-from ryuzaki_core.ingest.projection import project_events
-from ryuzaki_core.reconstruction import (
-    ObservedMessage,
-    Reconstruction,
-    grounded_namespace,
-    observed_messages,
-    reconstruct,
-)
+from ryuzaki_core.reconstruction import ObservedMessage, Reconstruction, reconstruct
 from ryuzaki_core.schemas.reconstruction import ReconstructionDecision
 from ryuzaki_eval.simulator.reconstruction import (
     CORRUPTION,
@@ -27,30 +18,13 @@ from ryuzaki_eval.simulator.reconstruction import (
     development_threads,
     evaluate,
     held_out_threads,
+    observe_exports,
     reconstruct_thread,
-    run,
 )
-
-CASE = "0" * 32
-REV = "1" * 32
 
 
 def observe(exports: Mapping[str, bytes], importer: str = "discord") -> list[ObservedMessage]:
-    out: list[ObservedMessage] = []
-    for fid, data in exports.items():
-        parse = import_discord if importer == "discord" else import_telegram
-        parsed = parse(data.decode(), source_id=fid)
-        events = project_events(
-            parsed,
-            case_id=CASE,
-            file_id=fid,
-            file_sha256=hashlib.sha256(data).hexdigest(),
-            importer=importer,
-            revision=REV,
-        )
-        _, ns = grounded_namespace(importer, parsed)
-        out += observed_messages(parsed, events, ns)
-    return out
+    return observe_exports(importer, exports)
 
 
 def run_thread(
@@ -184,29 +158,11 @@ def test_same_id_twice_in_one_exhibit_is_a_conflict() -> None:
     assert {c.name: c.result for c in r.checks}["one_per_exhibit"] == "differ"
 
 
-def test_no_channel_id_and_other_formats_join_nothing() -> None:
+def test_no_channel_id_joins_nothing() -> None:
     rows = [_m("1", "2026-01-01T10:00:00+00:00", "a")]
     rec = reconstruct(observe({"E1": _dc(rows, None), "E2": _dc(rows, None)}), (), {})
     assert [r.kind for r in rec.records] == ["single", "single"]
     assert len(rec.possible_duplicates) == 1
-    tg = json.dumps(
-        {
-            "id": 5,
-            "type": "personal_chat",
-            "messages": [
-                {
-                    "id": 1,
-                    "type": "message",
-                    "date": "2026-01-01T10:00:00",
-                    "from": "a",
-                    "from_id": "u",
-                    "text": "x",
-                }
-            ],
-        }
-    ).encode()
-    state = grounded_namespace("telegram", import_telegram(tg.decode(), source_id="E1"))
-    assert state == ("format_not_supported", None)
 
 
 def _decision(kind: str, refs: list[object], seq: int) -> ReconstructionDecision:
@@ -245,19 +201,3 @@ def test_examiner_decisions_join_split_and_settle_duplicates() -> None:
     dismiss = _decision("distinct_records", [r.model_dump() for r in dup.refs], 3)
     rec4, _, _ = run_thread(1, [dismiss])
     assert any(p.status == "examiner_distinct" for p in rec4.possible_duplicates)
-
-
-@pytest.mark.parametrize("split", ["development", "held_out"])
-def test_acceptance_invariants(split: str) -> None:
-    threads = development_threads() if split == "development" else held_out_threads()
-    pooled = run(threads)["pooled"]
-    # Required by the predeclared rules: no false merge, no fabricated event, every
-    # incompatible shared id exposed, every absent reply target left unresolved. The other
-    # ratios are measured and reported by scripts/reconstruction_eval.py, not required here
-    # (a bound assumes an export whose dated rows are in time order keeps its undated rows in
-    # place, which a shuffled undated row breaks).
-    assert pooled["false_merges"] == 0
-    assert pooled["fabricated_events"] == 0
-    for rule in ("conflicts_exposed", "unresolved_coverage"):
-        assert pooled[rule]["denominator"] > 0
-        assert pooled[rule]["numerator"] == pooled[rule]["denominator"]

@@ -1,0 +1,43 @@
+{
+ "id": 881016,
+ "messages": [
+  {
+   "date": "2028-12-10T11:43:00",
+   "date_unixtime": "1860061380",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160110,
+   "text": "unrelated note 0 (1015)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T12:02:00",
+   "date_unixtime": "1860062520",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160111,
+   "text": "unrelated note 1 (1015)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T13:16:00",
+   "date_unixtime": "1860066960",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160117,
+   "text": "unrelated note 2 (1015)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T10:04:00",
+   "date_unixtime": "1860055440",
+   "from": "acct-1015-2",
+   "from_id": "user10152",
+   "id": 910160102,
+   "text": "clear the pallet at north (1015.2)",
+   "type": "message"
+  }
+ ],
+ "name": "synthetic group",
+ "type": "private_supergroup"
+}

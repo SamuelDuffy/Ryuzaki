@@ -433,7 +433,7 @@ export const MODULES: ModuleDef[] = [
     label: "Event reconstruction",
     nav: "child",
     summary: "Overlapping exports of one conversation reconciled into a partial chronology.",
-    help: "What each export observed stays separate from what is inferred. Conflicts are never combined; possible duplicates are your decision.",
+    help: "What each export observed stays separate from what is inferred. Exports join only by message id inside one conversation (Discord, Telegram supergroups and channels, email). Conflicts are never combined; possible duplicates are your decision.",
     destination: { kind: "hash", tab: "reconstruction" },
     view: () => import("@/components/case/reconstruction/ReconstructionView"),
     evidenceTypes: ["message"],

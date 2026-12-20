@@ -4,10 +4,12 @@
   "E2": "E2.json",
   "E3": "E3.json"
  },
+ "grounded": true,
  "n_conflicts": 2,
  "n_observations": 30,
  "n_records": 23,
  "n_reply_targets_absent": 1,
  "n_shared_clean": 5,
+ "platform": "discord",
  "thread": 1015
 }
