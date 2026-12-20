@@ -1,4 +1,4 @@
-// Phase 08: conversation reconstruction (Analysis > Event reconstruction; it was in the Timeline tab), against the REAL API
+// Phase 08: conversation reconstruction in the Timeline tab, against the REAL API
 // (scripts/e2e_live_api.py). The case holds the synthetic reconstruction fixture
 // (tests/fixtures/synthetic_only/reconstruction): E1 and E2 are overlapping exports of one Discord
 // channel (truncated, shuffled, timestamps removed, one amended and one re-timed message under a
@@ -41,7 +41,7 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   const caseId = await seed(request);
   await page.goto(`/case/${caseId}#reconstruction`);
   const panel = page.getByTestId("reconstruction");
-  await expect(panel.getByRole("heading", { name: "Conversation reconstruction" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "Reconstructed sequence" })).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByText("Experimental", { exact: true })).toBeVisible();
 
   const counts = panel.getByRole("table", { name: "Observed and reconstructed counts" });
@@ -65,18 +65,17 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   await expect(rows).toHaveCount(EXP.n_conflicts);
   await expect(rows.first()).toHaveAttribute("data-kind", "conflict");
   await expect(rows.first()).toContainText("Conflict: same message id");
-  await rows.first().getByRole("button", { name: /Details of record/ }).click();
-  await expect(panel.getByTestId("record-checks")).toContainText(/(content|time) differs/);
-  const occ = panel.getByRole("table", { name: /Occurrences of record/ });
-  await expect(occ.getByRole("row")).toHaveCount(3);
+  await rows.first().click();
+  await expect(page.getByTestId("record-checks")).toContainText(/(content|time) differs/);
+  const occ = page.getByRole("list", { name: /Occurrences of record/ });
+  await expect(occ.getByRole("listitem")).toHaveCount(2);
   await expect(occ).toContainText("E1");
   await expect(occ).toContainText("E2");
 
-  // "Mark in Timeline" sets the shared selection (m) without leaving the module; the Timeline
-  // shows it when opened.
+  // "Mark in Timeline" shares the selection with the Timeline (m) without leaving the tab.
   await occ.getByRole("button", { name: "Mark in Timeline" }).first().click();
   await expect(page).toHaveURL(/#reconstruction\?.*m=E1\.[0-9a-f]{32}\.\d+/);
-  await expect(rows.first()).toHaveClass(/rowSel/);
+  await expect(rows.first()).toHaveAttribute("aria-current", "true");
 
   // Missing reply target: kept, cited, never filled in.
   await show.selectOption("missing");
@@ -131,8 +130,8 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   // An occurrence opens its message through the audited Evidence view.
-  await rows.first().getByRole("button", { name: /Details of record/ }).click();
-  await panel.getByRole("button", { name: /^Open E\d+ row \d+ in Evidence$/ }).first().click();
+  await rows.first().click();
+  await page.getByRole("button", { name: /^Open E\d+ row \d+ in Evidence$/ }).first().click();
   await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/#evidence\?.*m=E\d+\.[0-9a-f]{32}\.\d+/);
 });

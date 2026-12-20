@@ -1,0 +1,6 @@
+.body { display: grid; gap: var(--sp-3); min-width: 0; }
+.meta { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.what { font-weight: var(--fw-medium); }
+.moved { color: var(--warn); font-weight: var(--fw-semibold); }
+.cells table td { white-space: normal; text-overflow: clip; height: auto; padding-top: 6px; padding-bottom: 6px; }
+.sub { display: flex; align-items: center; gap: 6px; margin: var(--sp-2) 0 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); }

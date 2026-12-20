@@ -83,10 +83,11 @@ test("clocks: declared anchors place records with intervals, ambiguous order and
 
   // Drilldown to the source row of a placed record.
   await cctv.getByRole("button", { name: "Source row" }).click();
-  const src = panel.getByTestId("clocks-source");
-  await expect(src).toContainText("Exhibit E7 (E7-cctv-events.csv)");
-  await expect(src).toContainText("Row 8");
-  await expect(src).toContainText("Native time 2026-03-14 21:03:22.4");
+  const src = page.getByTestId("clocks-source");
+  await expect(src.locator('[data-field="exhibit"]')).toHaveText("E7 (E7-cctv-events.csv)");
+  await expect(src.locator('[data-field="row"]')).toHaveText("8");
+  await expect(src.locator('[data-field="native-time"]')).toHaveText("2026-03-14 21:03:22.4");
+  await expect(page).toHaveURL(/ck=E7:8/);
   await expect(records.getByTestId("clk-row-E7:8")).toHaveAttribute("aria-current", "true");
 });
 

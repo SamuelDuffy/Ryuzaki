@@ -32,7 +32,7 @@ function failure(err: unknown): string {
   return errorText(err, "The image could not be shown.");
 }
 
-export function ImageView({ caseId, row, openSignal }: { caseId: string; row: ArtifactRow; openSignal: number }) {
+export function ImageView({ caseId, row, openSignal, measureOpen = false }: { caseId: string; row: ArtifactRow; openSignal: number; measureOpen?: boolean }) {
   const [shown, setShown] = useState<Shown>({ status: "idle" });
   const urlRef = useRef<string | null>(null);
   const live = useRef(true);
@@ -99,7 +99,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
       <PreviewFacts caseId={caseId} row={row} />
       {shown.status === "shown" && dims ? (
         <div className={e.text} data-testid="artifact-image">
-          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height}>
+          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height} initiallyOpen={measureOpen}>
             {/* An object URL of the audited bytes: next/image can't take it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shown.url} width={dims.width} height={dims.height} alt={`${row.ref.file_id} image`} />
