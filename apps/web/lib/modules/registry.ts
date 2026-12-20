@@ -301,6 +301,8 @@ export const MODULES: ModuleDef[] = [
     specs: ["case-map", "full-site-review"],
   },
   {
+    // Drafts from Evidence > Compare selected (`compare-selected` above) arrive as
+    // ?src=evidence&qm&qa&km&ka: build and parse them only with lib/modules/compareDraft.ts.
     id: "compare",
     section: "analysis",
     parent: "authorship",
@@ -316,7 +318,7 @@ export const MODULES: ModuleDef[] = [
     status: { kind: "validated", gate: "Verdicts apply only inside the deployed model's validation population; outside it the answer is Inconclusive." },
     model: { kind: "comparison", why: "Scores the pair with the installed comparison model." },
     results: { reportable: true, exportable: true, note: "Report per comparison." },
-    stateKeys: ["spec", "pair", "q", "k"],
+    stateKeys: ["spec", "pair", "q", "k", "src", "qm", "qa", "km", "ka"],
     scopeSidebar: false,
     available: true,
     specs: ["bench", "workflow", "reader"],

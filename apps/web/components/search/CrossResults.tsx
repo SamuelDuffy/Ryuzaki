@@ -326,9 +326,9 @@ export function PairDetail({ sel, bench }: { sel: CrossPair; bench: (p: CrossPai
               </span>,
             ],
             ["Messages", `${sel.n_questioned} / ${sel.n_candidate}`],
-            ["Reference population", st.kind === "unavailable" ? "none" : st.population],
           ]}
         />
+        {st.kind !== "unavailable" && <p className={x.muted}>Reference population: {st.population}.</p>}
       </InspectorSection>
       <InspectorSection title="Next">
         <p className={x.muted}>Exploratory screening: weighs this pair’s writing only, not a finding. Compare opens a draft with the screening recorded, for you to confirm.</p>

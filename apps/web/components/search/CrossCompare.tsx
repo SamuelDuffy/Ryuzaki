@@ -137,7 +137,6 @@ export function CrossCompare({ caseId }: { caseId?: string }) {
       : `/case/${r.caseId}/compare?q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
 
   const tooBig = !!plan && plan.n_pairs > plan.max_pairs;
-  const usable = (side: string) => plan?.accounts.filter((a) => a.side === side && a.usable).length ?? 0;
   let status: RunStatus = { text: "Not run", tone: "muted" };
   if (running) status = { text: "Comparing…", tone: "muted" };
   else if (error) status = { text: "Failed", tone: "danger", note: error };
@@ -211,16 +210,13 @@ export function CrossCompare({ caseId }: { caseId?: string }) {
                 </>
               }
               inputs={
-                plan ? (
-                  <>
-                    {usable("questioned")} × {usable("candidate")} accounts
-                    <small>
-                      {qFile} against {kFile}
-                    </small>
-                  </>
-                ) : (
-                  <span className={k.muted}>Counting…</span>
-                )
+                <>
+                  {account || "Every account"} ({qFile})
+                  <small>
+                    against {kFile}
+                    {plan ? `: ${plan.n_pairs.toLocaleString()} ${plan.n_pairs === 1 ? "pair" : "pairs"}` : ""}
+                  </small>
+                </>
               }
               run={status}
               model={model}

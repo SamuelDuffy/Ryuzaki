@@ -80,7 +80,8 @@ test("bench: questioned on the left, a linked known person on the right, summary
   await k.getByRole("button", { name: /^Bob E1/ }).click();
   await k.getByRole("button", { name: "Add another account of the same person" }).click();
   // Files are told apart by exhibit and name, not only by app.
-  await k.getByRole("button", { name: "E2 · texts-bob25.txt" }).click();
+  await k.getByLabel("Known: limit to one file").selectOption("E2");
+  await k.getByRole("searchbox").click();
   await k.getByRole("button", { name: /^bob25 / }).click();
   await expect(k.getByText("Linked as one person: your assumption", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("bobby_tides");
@@ -120,7 +121,7 @@ test("bench: nicknames label the question and result, the full report link opens
   await expect(h1).toContainText("Bobby");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByText("The writing of Anon is consistent with Bobby.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Full report →" })).toHaveAttribute("href", "/report/job-b");
+  await expect(page.getByRole("link", { name: "Full report" })).toHaveAttribute("href", "/report/job-b");
   // A nickname is a label only: the account names go to the API.
   expect(sent[0]).toContain('name="speaker_b"\r\n\r\nbobby_tides');
   // Removing the questioned account brings the search back and disables Compare.
@@ -427,7 +428,8 @@ test("G4 bench: a direct comparison waits for the evidence review of exactly wha
   await page.goto("/compare");
   const { k } = await pickPair(page);
   await k.getByRole("button", { name: "Add another account of the same person" }).click();
-  await k.getByRole("button", { name: "E2 · texts-bob25.txt" }).click();
+  await k.getByLabel("Known: limit to one file").selectOption("E2");
+  await k.getByRole("searchbox").click();
   await k.getByRole("button", { name: /^bob25 / }).click();
   const box = page.getByTestId("evidence-checks");
   await expect(box).toContainText("repeat a known message word for word");
