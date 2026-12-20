@@ -43,6 +43,7 @@ export const SETTINGS_NAV: GlobalNavItem[] = [
       { href: "/research/compare", label: "Compare runs", summary: "Two runs side by side", match: exact("/research/compare") },
       { href: "/research/errors", label: "Error explorer", summary: "Where the model went wrong on validation pairs", match: exact("/research/errors") },
       { href: "/research/failures", label: "Method failures", summary: "Documented failures and null results (experimental)", match: exact("/research/failures") },
+      { href: "/research/multiple-authors", label: "Multiple authors", summary: "Phase 06 boundary research results and their release gate (experimental)", match: exact("/research/multiple-authors") },
       { href: "/research/precedents", label: "Precedents", summary: "Published decisions held locally", match: under("/research/precedents") },
     ],
   },
