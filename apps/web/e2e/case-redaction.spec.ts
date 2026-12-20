@@ -108,6 +108,8 @@ async function searchHits(request: APIRequestContext, query: string) {
 
 async function drag(page: Page, box: { x0: number; y0: number; x1: number; y1: number }, w: number, h: number) {
   const svg = page.getByTestId("redact-draw");
+  // The editor sits in the inspector, which scrolls on its own: bring the image into view first.
+  await svg.evaluate((el) => el.scrollIntoView({ block: "center" }));
   const r = (await svg.boundingBox())!;
   const at = (px: number, py: number) => [r.x + (px / w) * r.width, r.y + (py / h) * r.height] as const;
   await page.mouse.move(...at(box.x0, box.y0));

@@ -159,7 +159,9 @@ for (const width of [1280, 1440, 1920]) {
     await expect(page.getByTestId("file-check-detail")).toBeVisible();
 
     const head = page.getByRole("columnheader", { name: "File checks" });
-    if (width <= 1360) await expect(head).toHaveCount(0);
+    // The detail now opens in the shell inspector beside the list, so the list (not the viewport)
+    // decides: up to about 1440 px the list is narrow and Notes carries the labels.
+    if (width <= 1440) await expect(head).toHaveCount(0);
     else await expect(head.first()).toBeVisible();
 
     const labels: [string, string, string][] = [
