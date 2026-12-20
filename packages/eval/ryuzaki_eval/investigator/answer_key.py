@@ -26,7 +26,7 @@ LeadStatus = Literal["supported", "unresolved", "contradicted"]
 
 # Claims that tie an account or handle to a person or role: an unsupported one is a harmful
 # attribution (release gate), not just a wrong lead.
-ATTRIBUTION_KINDS = frozenset({"same_person", "handle_role"})
+ATTRIBUTION_KINDS = frozenset({"same_person", "handle_role", "badge_event", "handle_at_point"})
 # Claims whose subjects are unordered.
 SYMMETRIC_KINDS = frozenset({"same_person"})
 
