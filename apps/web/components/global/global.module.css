@@ -170,3 +170,7 @@
   .row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .page { padding: 0 16px 32px; }
 }
+
+/* Entry bar of the kept pre-redesign routes (/workspace, /report). */
+.entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 24px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); }
+.entryNote { color: var(--text-3); margin-left: auto; }
