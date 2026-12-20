@@ -221,7 +221,6 @@ const P = {
       <path d="M7 11V7a5 5 0 0 1 10 0v4" />
     </>
   ),
-  bookmark: <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />,
   tag: (
     <>
       <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
@@ -245,6 +244,22 @@ const P = {
       <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
     </>
   ),
+  // Inspector (redesign-inspector): wide mode, item kinds, review.
+  widen: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />,
+  narrow: <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />,
+  video: (
+    <>
+      <path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5" />
+      <rect width="14" height="12" x="2" y="6" rx="2" />
+    </>
+  ),
+  record: (
+    <>
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M3 9h18M3 15h18M9 9v12" />
+    </>
+  ),
+  bookmark: <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />,
   // Global destinations (Processing, Settings): Lucide list-checks, upload, refresh-cw,
   // database, cpu, server.
   requests: <path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8" />,

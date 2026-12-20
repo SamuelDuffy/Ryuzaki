@@ -88,6 +88,9 @@ export type ModuleDef = {
   nav: "section" | "child" | "none";
   /** Where the module's tests live. */
   specs: string[];
+  /** The module shows the shared selection (`m`/`x`) in its own inspector content. Otherwise
+   *  the shell's selection inspector shows it beside the module's view (redesign-inspector). */
+  ownInspector?: boolean;
 };
 
 export type ScopeCheck = { applied: ScopeField[]; notApplied: { field: ScopeField; why: string }[] };

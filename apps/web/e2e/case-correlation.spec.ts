@@ -64,7 +64,7 @@ test("a pool member sees identical identifiers in other pool cases, same-name ac
   await tab(page, "Evidence").click();
   await page.locator('[data-ref="E1:0"]').click();
   const detail = page.getByTestId("evidence-detail");
-  await detail.getByRole("button", { name: "Seen in other cases" }).click();
+  await detail.getByRole("button", { name: "Look up in other cases" }).click();
   await expect(detail.getByTestId("seen-in-other-cases")).toContainText("not in a correlation pool");
   expect(await history(request, b)).toHaveLength(1); // B's own join only
 
@@ -81,7 +81,7 @@ test("a pool member sees identical identifiers in other pool cases, same-name ac
   // "Seen in other cases" on the first message.
   await tab(page, "Evidence").click();
   await page.locator('[data-ref="E1:0"]').click();
-  await detail.getByRole("button", { name: "Seen in other cases" }).click();
+  await detail.getByRole("button", { name: "Look up in other cases" }).click();
   const seen = detail.getByRole("table", { name: "Seen in other cases" });
   await expect(seen).toBeVisible();
   await expect(detail.getByTestId("xcase-summary")).toContainText("1 other case searched");

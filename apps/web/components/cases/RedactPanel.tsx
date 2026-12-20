@@ -12,6 +12,7 @@ import { RedactEditor, type RedactKind } from "./RedactEditor";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import r from "./review.module.css";
+import t from "./tools.module.css";
 import x from "./redact.module.css";
 
 type Shown = { id: string; content: RedactedContent | null; url: string | null };
@@ -246,7 +247,7 @@ function CopyList({ list, pick, onPick }: { list: Redaction[]; pick: string | nu
   );
 }
 
-function redactKind(row: ArtifactRow): RedactKind | null {
+export function redactKind(row: ArtifactRow): RedactKind | null {
   const loc = row.ref.locator;
   if (row.kind === "message" || row.kind === "record") return row.kind;
   if (row.kind === "image" && loc.kind === "image" && !loc.region) return "image";
@@ -307,9 +308,9 @@ export function RedactPanel({ caseId, row }: { caseId: string; row: ArtifactRow 
   };
 
   return (
-    <section className={r.section} aria-labelledby="redact-h" data-testid="redact-panel">
+    <section className={t.bare} aria-label="Redaction" data-testid="redact-panel">
       <div className={x.head}>
-        <h3 id="redact-h">Redaction</h3>
+        <span className={r.live}>{list.length ? `${list.length} redacted ${list.length === 1 ? "copy" : "copies"}` : "No redacted copy yet."}</span>
         <button
           type="button"
           className={r.btn}

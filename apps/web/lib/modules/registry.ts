@@ -93,6 +93,7 @@ export const MODULES: ModuleDef[] = [
     available: true,
     shortcut: "g e",
     specs: ["case-evidence", "case-artifacts", "case-review", "case-search", "case-export", "case-entities", "case-file-checks", "case-context", "redesign-evidence"],
+    ownInspector: true,
   },
   {
     id: "evidence-conversations",

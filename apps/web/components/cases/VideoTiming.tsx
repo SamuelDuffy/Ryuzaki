@@ -31,6 +31,7 @@ import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import c from "./parserCompare.module.css";
 import { CorrespondenceView } from "./VideoCorrespondence";
+import t from "./tools.module.css";
 import { ExperimentalNotice } from "@/components/ui";
 import { toolById } from "@/components/case/media/tools";
 
@@ -410,14 +411,8 @@ export function VideoTiming({
   };
 
   return (
-    <section
-      className={c.section}
-      aria-label="Timing map"
-      data-testid="video-timing"
-    >
-      <div className={m.head}>
-        <h3 className={c.title}>Timing map</h3>
-      </div>
+    <section className={t.tool} aria-label="Timing map" data-testid="video-timing">
+      <h4 className={t.title}>Timing map</h4>
       <ExperimentalNotice gate={toolById("video").gate ?? ""} />
       {state.status === "loading" && (
         <p className={m.muted}>Reading the container’s timing tables…</p>

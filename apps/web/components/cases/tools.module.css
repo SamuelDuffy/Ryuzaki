@@ -1,0 +1,7 @@
+/* Inspector examination tools (redesign-inspector): one block per tool inside the inspector's
+   "Examination tools" section. The outlined EXPERIMENTAL notice opens each; no chips. */
+.tool { display: grid; gap: 10px; min-width: 0; }
+.tool + .tool, :global(details) + .tool, .tool + :global(details) { padding-top: 12px; border-top: 1px solid var(--line); }
+.title { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+/* A root block that the inspector section already frames: no heading, rule or top padding. */
+.bare { display: grid; gap: 10px; min-width: 0; }

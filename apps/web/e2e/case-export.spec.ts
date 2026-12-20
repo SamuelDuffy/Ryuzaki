@@ -60,7 +60,7 @@ test("case export: tick results, download canonical JSON without text, recorded 
     expect(text).not.toContain(`"${m.author.name}"`);
   }
 
-  await expect(page.getByRole("status")).toContainText(`document ${out.document_sha256.slice(0, 12)}`);
+  await expect(page.getByRole("status").filter({ hasText: "Exported" })).toContainText(`document ${out.document_sha256.slice(0, 12)}`);
   await expect(box).toHaveCount(0);
   const history = await (await context.request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json();
   const exports = (history.events as Record<string, unknown>[]).filter((x) => x.event === "case_exported");

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -611,6 +612,27 @@ def _review_facets(rv: ReviewView, sr: ScopeRows, page: list[ArtifactRow]) -> Re
     return facets.model_copy(update={"n_rows": len(sr.in_scope), "states": states})
 
 
+# The `item` filter: an artifact's URL form (the web client's `x` key), at most this many.
+ITEM_KEY = re.compile(
+    r"^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\."
+    r"(m\d{1,7}|r\d{1,7}|p\d{1,5}|i|w|v\d{1,2}\.-?\d{1,15}|a\d{1,2}\.\d{1,12}-\d{1,12})$"
+)
+ITEM_KEYS_MAX = 20
+
+
+def _item_keys(item: list[str] | None) -> frozenset[str]:
+    keys = item or []
+    if len(keys) > ITEM_KEYS_MAX or not all(ITEM_KEY.fullmatch(k) for k in keys):
+        raise ApiError(
+            400, "invalid_item", f"item: up to {ITEM_KEYS_MAX} artifact keys in their URL form."
+        )
+    return frozenset(keys)
+
+
+def _item_key(r: ArtifactRow) -> str:
+    return f"{r.ref.file_id}.{r.ref.parse_revision}.{r.ref.locator_key()}"
+
+
 # -- routes -----------------------------------------------------------------------------------
 
 
@@ -684,6 +706,14 @@ def case_artifacts(
         list[FileCheckFilter] | None,
         Query(description="file-triage: type mismatches, flag-set matches, hide known good."),
     ] = None,
+    item: Annotated[
+        list[str] | None,
+        Query(
+            description="Only these artifacts, by their URL form "
+            "`<file_id>.<parse_revision>.<locator key>` (repeat, up to 20). The inspector "
+            "reads the selected row this way in any section.",
+        ),
+    ] = None,
 ) -> ArtifactsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
@@ -710,6 +740,9 @@ def case_artifacts(
     fc = file_check_filter(svc, store, case, file_check)
     if fc is not None:
         digest = fc.digest(digest)
+    items = _item_keys(item)
+    if items:
+        digest = digest_id({"scope": digest, "items": sorted(items)})
     position = 0
     c_availability: str | None = None
     if cursor is not None:
@@ -723,7 +756,7 @@ def case_artifacts(
     in_scope: Sequence[ArtifactRow]
     # Optional 11: the mention filter (URL key mn) narrows the rows like the review filter.
     keep = None if mention is None else mention_rows(svc, store, case, mention)
-    if rf.empty and keep is None and fc is None:
+    if rf.empty and keep is None and fc is None and not items:
         in_scope = sr.in_scope
         facets = sr.facets()
         coverage = sr.coverage()
@@ -734,6 +767,7 @@ def case_artifacts(
             if rf.admits(rv, r.artifact_id)
             and (keep is None or r.artifact_id in keep)
             and (fc is None or fc.admits(r))
+            and (not items or _item_key(r) in items)
         ]
         in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
         facets = _facets(scope, unkinded, list(in_scope))

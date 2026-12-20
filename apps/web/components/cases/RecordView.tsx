@@ -9,6 +9,7 @@ import { ApiError, errorText } from "@/lib/api/client";
 import { artifactsApi, type ArtifactRecordView, type ArtifactRow } from "@/lib/api/artifacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
+import { buttonClass } from "@/components/ui/primitives";
 
 type Shown =
   | { status: "idle" }
@@ -108,7 +109,7 @@ export function RecordView({ caseId, row, openSignal }: { caseId: string; row: A
         </div>
       ) : (
         <div className={e.openRow}>
-          <button type="button" className={e.action} onClick={() => void show()} disabled={shown.status === "loading"}>
+          <button type="button" className={buttonClass("primary", { small: true })} data-inspector-open="true" onClick={() => void show()} disabled={shown.status === "loading"}>
             {shown.status === "loading" ? "Opening…" : "Show record"}
           </button>
           <span className={e.sub}>Showing is recorded in the case history.</span>

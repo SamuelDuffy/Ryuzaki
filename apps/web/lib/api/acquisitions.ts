@@ -12,7 +12,7 @@ export type AcquisitionPlansResponse = S["AcquisitionPlansResponse"];
 export type AcquisitionRanking = S["AcquisitionRanking"];
 export type CandidateScore = S["CandidateScore"];
 
-/** HypothesesPanel announces its changes so the Acquisitions panel reads the current questions. */
+/** Hypotheses announces its changes so Acquisition planning reads the current questions. */
 export const HYPOTHESES_CHANGED = "ryuzaki:hypotheses-changed";
 
 const path = (caseId: string, rest = "") => `/v1/cases/${encodeURIComponent(caseId)}/acquisitions${rest}`;
