@@ -97,6 +97,9 @@ from .investigations import list_investigations as _investigations  # noqa: F401
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 from .system_settings import settings_router  # Settings: effective settings, read-only
 
+# isort: split
+from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 

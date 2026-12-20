@@ -9,6 +9,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { api, errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
+import { Button } from "@/components/ui";
+import f from "./retentionAck.module.css";
 import e from "./evidence.module.css";
 
 type ExportItemIn = CaseExportRequest["items"][number];
@@ -142,24 +144,33 @@ export function ExportSelected({
           <p id="ev-export-note" className={e.utc}>
             No message text. Recorded in the case history.
           </p>
-          {error && (
+          {error && !needsAck && (
             <p className={e.warn} role="alert">
               {error}
             </p>
           )}
-          <div className={e.exportActions}>
-            <button type="button" className={e.action} onClick={() => void run()} disabled={busy || !chosen.length}>
-              {busy ? "Exporting…" : "Download"}
-            </button>
-            {needsAck && (
-              <button type="button" className={e.clear} onClick={() => void run(true)} disabled={busy || !chosen.length}>
-                Acknowledge the warning and download (recorded)
-              </button>
-            )}
-            <button type="button" className={e.clear} onClick={close}>
-              Cancel
-            </button>
-          </div>
+          {needsAck ? (
+            <div className={f.ack} role="alert">
+              <p>{error}</p>
+              <div className={f.actions}>
+                <Button variant="primary" onClick={() => void run(true)} disabled={busy || !chosen.length}>
+                  Acknowledge and download (recorded)
+                </Button>
+                <Button variant="ghost" onClick={close}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className={f.actions}>
+              <Button variant="primary" onClick={() => void run()} disabled={busy || !chosen.length}>
+                {busy ? "Exporting…" : "Download"}
+              </Button>
+              <Button variant="ghost" onClick={close}>
+                Cancel
+              </Button>
+            </div>
+          )}
         </fieldset>
       )}
     </div>

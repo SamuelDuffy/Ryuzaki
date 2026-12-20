@@ -2460,6 +2460,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's findings (investigator assertions, never computed) */
+        get: operations["list_findings_v1_cases__case_id__findings_get"];
+        put?: never;
+        /** Record a finding (recorded as counts and a hash, never its text) */
+        post: operations["create_finding_v1_cases__case_id__findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/findings/{finding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a finding's entries (refused if saved elsewhere since) */
+        put: operations["update_finding_v1_cases__case_id__findings__finding_id__put"];
+        post?: never;
+        /** Delete a finding (refused if saved elsewhere since) */
+        delete: operations["delete_finding_v1_cases__case_id__findings__finding_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/findings/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The selected findings as one canonical JSON report (recorded; never message text) */
+        post: operations["findings_report_v1_cases__case_id__findings_report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -4341,7 +4394,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "finding_saved" | "finding_deleted" | "findings_report_exported";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -4493,6 +4546,10 @@ export interface components {
             n_uncertainties?: number | null;
             /** N Sources */
             n_sources?: number | null;
+            /** Finding Id */
+            finding_id?: string | null;
+            /** Finding Revision */
+            finding_revision?: number | null;
             /** N Originals */
             n_originals?: number | null;
             /** N Previews */
@@ -4704,6 +4761,97 @@ export interface components {
         CaseFilesResponse: {
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
+        };
+        /** CaseFinding */
+        CaseFinding: {
+            /**
+             * Schema Version
+             * @default case-finding-v1
+             * @constant
+             */
+            schema_version: "case-finding-v1";
+            /** Case Id */
+            case_id: string;
+            /** Finding Id */
+            finding_id: string;
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Statement */
+            statement: string;
+            /** Rationale */
+            rationale: string;
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Open Questions
+             * @default
+             */
+            open_questions: string;
+            /** Refs */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** From Lead Review */
+            from_lead_review?: string | null;
+        };
+        /**
+         * CaseFindingIn
+         * @description The investigator's entries; the server adds the case and finding ids and validates the
+         *     whole `CaseFinding` before it is kept.
+         */
+        CaseFindingIn: {
+            /** Statement */
+            statement: string;
+            /** Rationale */
+            rationale: string;
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Open Questions
+             * @default
+             */
+            open_questions: string;
+            /** Refs */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** From Lead Review */
+            from_lead_review?: string | null;
+        };
+        /** CaseFindingOut */
+        CaseFindingOut: {
+            finding: components["schemas"]["CaseFinding"];
+            /** Revision */
+            revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Sources */
+            sources: components["schemas"]["HypothesisSourceStatus"][];
+        };
+        /** CaseFindingUpdate */
+        CaseFindingUpdate: {
+            /** Base Revision */
+            base_revision: number;
+            finding: components["schemas"]["CaseFindingIn"];
+        };
+        /** CaseFindingsResponse */
+        CaseFindingsResponse: {
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Findings */
+            findings: components["schemas"]["CaseFindingOut"][];
         };
         /**
          * CaseHeatmapResponse
@@ -8912,6 +9060,78 @@ export interface components {
              * @default []
              */
             ordinals: number[];
+        };
+        /**
+         * FindingsReportDocument
+         * @description The findings the examiner selected, as saved, with each reference's status now. A fixed
+         *     function of the case state and the selection: no export time, no examiner.
+         */
+        FindingsReportDocument: {
+            /**
+             * Schema Version
+             * @default findings-report-v1
+             * @constant
+             */
+            schema_version: "findings-report-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Findings */
+            findings: components["schemas"]["CaseFindingOut"][];
+            includes?: components["schemas"]["FindingsReportExclusions"];
+            /**
+             * Limits
+             * @default Investigator findings with their source references. The references identify records in the case; originals, message text, notes and redacted copies are not included and are shared only through the exhibit package or a redacted copy's export.
+             */
+            limits: string;
+        };
+        /**
+         * FindingsReportExclusions
+         * @description What a findings report never carries: it cites references, it does not copy them.
+         */
+        FindingsReportExclusions: {
+            /**
+             * Message Text
+             * @default false
+             * @constant
+             */
+            message_text: false;
+            /**
+             * Note Text
+             * @default false
+             * @constant
+             */
+            note_text: false;
+            /**
+             * Originals
+             * @default false
+             * @constant
+             */
+            originals: false;
+            /**
+             * Redacted Copies
+             * @default false
+             * @constant
+             */
+            redacted_copies: false;
+        };
+        /** FindingsReportRequest */
+        FindingsReportRequest: {
+            /** Finding Ids */
+            finding_ids: string[];
+        };
+        /** FindingsReportResponse */
+        FindingsReportResponse: {
+            document: components["schemas"]["FindingsReportDocument"];
+            /** Document Sha256 */
+            document_sha256: string;
+            audit: components["schemas"]["ExportAuditRef"];
         };
         /** FocusCounts */
         FocusCounts: {
@@ -27888,6 +28108,322 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_findings_v1_cases__case_id__findings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_finding_v1_cases__case_id__findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseFindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_finding_v1_cases__case_id__findings__finding_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseFindingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_finding_v1_cases__case_id__findings__finding_id__delete: {
+        parameters: {
+            query: {
+                base_revision: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    findings_report_v1_cases__case_id__findings_report_post: {
+        parameters: {
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingsReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsReportResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
