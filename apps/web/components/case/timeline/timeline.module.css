@@ -175,3 +175,9 @@
 .stack { display: grid; gap: 2px; }
 .summary { margin: 0; padding: var(--sp-3) var(--sp-4); font-size: var(--fs-md); color: var(--text); border-bottom: 1px solid var(--line); }
 .summary b { font-weight: var(--fw-semibold); }
+
+/* A small labelled table inside the inspector. */
+.mini { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.mini th { text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-3); padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line-strong); }
+.mini td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mini .end { text-align: right; font-variant-numeric: tabular-nums; }
