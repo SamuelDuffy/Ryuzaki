@@ -15,8 +15,8 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationBudget,
     InvestigationJob,
     InvestigationRun,
-    LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft
 
 from .transport import _In, _Out
 
@@ -62,4 +62,5 @@ class InvestigationLeadsResponse(_Out):
     job_id: str
     verification: Literal["Draft, not verified"] = VERIFICATION_LABEL
     """Every lead is an agent draft: never a finding until a reviewer verifies it."""
-    leads: list[LeadDraft]
+    leads: list[AnyLeadDraft]
+    """`investigation-lead-v2` from the current baseline; jobs run before it keep v1."""

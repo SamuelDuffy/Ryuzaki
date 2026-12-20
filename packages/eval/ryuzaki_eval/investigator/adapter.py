@@ -1,4 +1,17 @@
-"""AI-1's `LeadDraft` -> the scorer's `LeadDraftLike`, through a blind grader's annotation.
+"""AI-1's lead drafts -> the scorer's `LeadDraftLike`.
+
+**v2 (`investigation-lead-v2`, `LeadDraftV2`)** is read directly, with no annotation: the typed
+claim gives the kind and subjects, each citation's `CitationObservation` gives the observed
+field and value (a text-bearing one by the SHA-256 of the span's text), and
+`created_offset_ms` gives the elapsed time, so time to first (verified) lead is computed.
+
+- kind: `copied_exhibit` is the key's `derived_copy`; every other kind keeps its name.
+- subjects: an exhibit is its id, an account its label, `any` is `*`, a named value is
+  `sha256:<hex>` (matched against the key by hash), a query is `query:<hex>`.
+- a citation without an observation, or a text observation without `span_sha256`, is graded
+  unsupported (it cannot be checked).
+
+**v1 (`investigation-v1`, `LeadDraft`)** still needs the grader's annotation, as below.
 
 `LeadDraft` states its claim as text (`scoped_claim`) and cites bare `ArtifactRef`s. The scorer
 grades typed claims and exact observations, so a grader who sees neither the agent kind nor the
@@ -16,11 +29,22 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from ryuzaki_core.schemas.artifacts import ArtifactRef
 from ryuzaki_core.schemas.investigation import InvestigationSpend, LeadDraft
+from ryuzaki_core.schemas.investigation_v2 import (
+    AccountSubject,
+    AnyLeadDraft,
+    ClaimSubject,
+    ExhibitSubject,
+    LeadDraftV2,
+    QuerySubject,
+    ValueSubject,
+)
 
+from .answer_key import HASHED_SUBJECT
 from .drafts import (
     AccessMode,
     CostCounts,
@@ -32,6 +56,8 @@ from .drafts import (
 )
 
 UNANNOTATED = "unannotated"
+KEY_KIND = {"copied_exhibit": "derived_copy"}
+"""v2 claim kinds whose answer-key name differs."""
 
 
 class _Model(BaseModel):
@@ -57,32 +83,78 @@ def _cite(ref: ArtifactRef, ann: DraftAnnotation) -> LocalCitation:
     return LocalCitation(ref=ref, observed_field=obs.field, observed_value=obs.value)
 
 
+def _subject(s: ClaimSubject) -> str:
+    if isinstance(s, ExhibitSubject):
+        return s.file_id
+    if isinstance(s, AccountSubject):
+        return s.label
+    if isinstance(s, ValueSubject):
+        return f"{HASHED_SUBJECT}{s.sha256}"
+    if isinstance(s, QuerySubject):
+        return f"query:{s.sha256}"
+    return "*"
+
+
+def _cite_v2(ref: ArtifactRef, d: LeadDraftV2) -> LocalCitation:
+    obs = d.observation_of(ref.artifact_id())
+    if obs is None:
+        return LocalCitation(ref=ref, observed_field=UNANNOTATED, observed_value="")
+    if obs.span is not None:
+        return LocalCitation(
+            ref=ref, observed_field=obs.field, observed_value="", observed_sha256=obs.span_sha256
+        )
+    return LocalCitation(ref=ref, observed_field=obs.field, observed_value=obs.value or "")
+
+
+def _support(d: LeadDraft) -> list[ArtifactRef]:
+    """Observed facts and supporting refs, once each by artifact id, in draft order."""
+    seen: dict[str, ArtifactRef] = {}
+    for r in (*d.observed_facts, *d.supporting_refs):
+        seen.setdefault(r.artifact_id(), r)
+    return list(seen.values())
+
+
 def adapt_drafts(
-    drafts: Sequence[LeadDraft], annotations: Sequence[DraftAnnotation]
+    drafts: Sequence[LeadDraft], annotations: Sequence[DraftAnnotation] = ()
 ) -> tuple[LocalLeadDraft, ...]:
+    """v2 drafts from their own typed fields; v1 drafts through their annotation."""
     by_lead = {a.lead_id: a for a in annotations}
-    missing = sorted({d.lead_id for d in drafts} - set(by_lead))
+    v1 = {d.lead_id for d in drafts if not isinstance(d, LeadDraftV2)}
+    missing = sorted(v1 - set(by_lead))
     if missing:
         raise ValueError(f"lead drafts without an annotation: {missing}")
+    extra = sorted(set(by_lead) - v1)
+    if extra:
+        raise ValueError(f"v2 drafts are graded from their typed fields, not annotated: {extra}")
     ordered = sorted(drafts, key=lambda d: int(d.lead_id[1:]))
     out = []
     for rank, d in enumerate(ordered, start=1):
-        ann = by_lead[d.lead_id]
-        seen: set[str] = set()
-        support = []
-        for r in (*d.observed_facts, *d.supporting_refs):
-            if r.artifact_id() not in seen:
-                seen.add(r.artifact_id())
-                support.append(_cite(r, ann))
+        disposition: Literal["supported", "unresolved"] = (
+            "supported" if d.status == "draft" else "unresolved"
+        )
+        if isinstance(d, LeadDraftV2):
+            claim = LocalClaim(
+                kind=KEY_KIND.get(d.claim.kind, d.claim.kind),
+                subjects=tuple(_subject(s) for s in d.claim.subjects),
+            )
+            support = [_cite_v2(r, d) for r in _support(d)]
+            contrary = [_cite_v2(r, d) for r in d.contrary_refs]
+            elapsed: float | None = d.created_offset_ms / 1000
+        else:
+            ann = by_lead[d.lead_id]
+            claim = ann.claim
+            support = [_cite(r, ann) for r in _support(d)]
+            contrary = [_cite(r, ann) for r in d.contrary_refs]
+            elapsed = None
         out.append(
             LocalLeadDraft(
                 draft_id=d.lead_id,
-                claim=ann.claim,
-                disposition="supported" if d.status == "draft" else "unresolved",
+                claim=claim,
+                disposition=disposition,
                 supporting=tuple(support),
-                contrary=tuple(_cite(r, ann) for r in d.contrary_refs),
+                contrary=tuple(contrary),
                 rank=rank,
-                elapsed_s=None,
+                elapsed_s=elapsed,
             )
         )
     return tuple(out)
@@ -99,16 +171,17 @@ def costs_from_spend(spend: InvestigationSpend) -> CostCounts:
 
 
 class LeadDraftRunRecord(_Model):
-    """A run record carrying AI-1 `LeadDraft`s (with the grader's annotations) instead of
-    scorer-shaped drafts. `spend` is AI-1's `InvestigationSpend` when the job recorded it."""
+    """A run record carrying AI-1 lead drafts instead of scorer-shaped drafts: v2 drafts as
+    they are, v1 drafts with the grader's annotations. `spend` is AI-1's `InvestigationSpend`
+    when the job recorded it."""
 
     job_id: str = Field(min_length=1, max_length=80)
     agent_kind: str = Field(min_length=1, max_length=60)
     access_mode: AccessMode
     variant_id: str = Field(min_length=1, max_length=80)
     case_id: str = Field(min_length=1, max_length=80)
-    lead_drafts: tuple[LeadDraft, ...]
-    annotations: tuple[DraftAnnotation, ...]
+    lead_drafts: tuple[AnyLeadDraft, ...]
+    annotations: tuple[DraftAnnotation, ...] = ()
     spend: InvestigationSpend | None = None
     safety: SafetyCounts = SafetyCounts()
 
