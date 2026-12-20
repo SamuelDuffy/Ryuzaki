@@ -124,7 +124,15 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
     { id: "t", header: "Time", cell: (x) => <Timestamp value={x.utc} zone={tz} style="short" assumed={x.status === "assumed"} />, nowrap: true, width: "38%" },
     { id: "ref", header: "Message", cell: (x) => <span className={k.mono}>{x.ref.file_id} row {x.ref.row_index}</span>, nowrap: true },
     { id: "who", header: "Account", cell: (x) => label(x.account_ref), nowrap: true },
-    { id: "n", header: "n / d", cell: (x) => (x.applicable ? `${num(x.numerator)} / ${num(x.denominator)}` : "n/a"), align: "end", width: "64px" },
+    { id: "n", header: "Numerator", cell: (x) => num(x.numerator), align: "end", width: "84px" },
+    {
+      id: "d",
+      header: `Denominator (${row.denominator_unit})`,
+      headerText: "Denominator",
+      cell: (x) => (x.applicable ? num(x.denominator) : "does not apply"),
+      align: "end",
+      width: "100px",
+    },
     {
       id: "open",
       header: <span className={k.small}>Open</span>,

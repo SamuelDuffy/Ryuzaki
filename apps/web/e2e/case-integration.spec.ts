@@ -295,7 +295,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(sc.getByRole("list", { name: "What the scan used" })).toContainText(`${EXP.stream.n_account_messages}Account messages`);
   await g(page, 15, "style-change", "Style change", "scan abstained", "The experimental style-change scan abstains first and shows its candidate region as uncalibrated.");
   await sc.locator('[data-window="15"]').click();
-  const detail = sc.getByTestId("window-detail");
+  const detail = page.getByTestId("window-detail"); // in the shell's inspector
   await expect(detail).toContainText("15 · scan");
   await g(page, 16, "style-change-window", "Style change", "window detail", "A window shows its dates, counts and descriptive deviations, and opens its source rows.", outcome);
   await detail.getByRole("button", { name: /^first: E6 row \d+$/ }).click();
