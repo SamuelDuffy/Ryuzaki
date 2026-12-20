@@ -108,7 +108,7 @@ export function RunPanel({
       }
     >
       <div className={f.body}>
-        {run.experimental && <ExperimentalNotice gate={measureGate}>A rerun of an experimental measurement: fragility does not validate it.</ExperimentalNotice>}
+        {run.experimental && <ExperimentalNotice gate={measureGate}>A rerun of a method still under its gate: fragility does not validate it.</ExperimentalNotice>}
         {!out.current && <p className={x.error}>The case changed since this run: its inputs may differ now. Rerun to compare.</p>}
         <div className={f.cells}>
           <DataTable
