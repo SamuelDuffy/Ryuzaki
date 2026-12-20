@@ -30,11 +30,11 @@ test("custody: register, transfer, receipt and a correction that keeps the origi
   await expect(page.getByRole("navigation", { name: "Processing" }).getByRole("link", { name: "Custody" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Register item" }).first().click();
   const form = page.getByRole("form", { name: "Register an item into custody" });
-  await form.getByLabel("Case").selectOption(caseId);
-  await form.getByLabel("Description").fill("Synthetic handset A");
-  await form.getByLabel("Received from").fill("Synthetic Unit 4");
-  await form.getByLabel("Holder").fill("Evidence store");
-  await form.getByLabel("Location").fill("Shelf 2");
+  await form.getByRole("combobox", { name: "Case", exact: true }).selectOption(caseId);
+  await form.getByRole("textbox", { name: "Description", exact: true }).fill("Synthetic handset A");
+  await form.getByRole("textbox", { name: "Received from", exact: true }).fill("Synthetic Unit 4");
+  await form.getByRole("textbox", { name: "Holder", exact: true }).fill("Evidence store");
+  await form.getByRole("textbox", { name: "Location", exact: true }).fill("Shelf 2");
   await form.getByRole("checkbox", { name: "E1" }).check();
   await form.getByRole("button", { name: "Register item" }).click();
 
@@ -45,8 +45,8 @@ test("custody: register, transfer, receipt and a correction that keeps the origi
 
   await insp.getByRole("button", { name: "Record transfer" }).click();
   const tf = insp.getByRole("form", { name: "Record transfer" });
-  await tf.getByLabel("To").fill("Examiner Synth");
-  await tf.getByLabel("Location").fill("Bench 1");
+  await tf.getByRole("textbox", { name: "To", exact: true }).fill("Examiner Synth");
+  await tf.getByRole("textbox", { name: "Location", exact: true }).fill("Bench 1");
   await tf.getByRole("button", { name: "Record" }).click();
   await expect(row).toContainText("Awaiting receipt");
   await expect(insp.getByRole("status")).toContainText("Transfer K2 to Examiner Synth has no receipt yet");
@@ -58,8 +58,8 @@ test("custody: register, transfer, receipt and a correction that keeps the origi
 
   await insp.getByRole("button", { name: "Correct an entry" }).click();
   const cf = insp.getByRole("form", { name: "Correct an entry" });
-  await cf.getByLabel("Entry").selectOption("K3");
-  await cf.getByLabel("Condition").selectOption("seal_broken");
+  await cf.getByRole("combobox", { name: "Entry", exact: true }).selectOption("K3");
+  await cf.getByRole("combobox", { name: "Condition", exact: true }).selectOption("seal_broken");
   await cf.getByRole("button", { name: "Record" }).click();
   const log = insp.getByRole("table", { name: "Custody log of C1" });
   await expect(log.locator('tr[data-event="K3"]')).toContainText("(superseded)");
@@ -82,7 +82,7 @@ test("holds: a held exhibit is not deleted; release, purge after review, restore
   const insp = page.getByRole("complementary", { name: "Inspector" });
   await insp.getByRole("button", { name: "Place hold" }).click();
   const hf = insp.getByRole("form", { name: "Place a legal hold" });
-  await hf.getByLabel("Reference").fill("Synthetic order 12");
+  await hf.getByRole("textbox", { name: "Reference", exact: true }).fill("Synthetic order 12");
   await hf.getByRole("button", { name: "Place hold" }).click();
   await expect(insp.locator('tr[data-hold="H1"]')).toContainText("Active");
   await expect(page.locator(`tr[data-case="${caseId}"]`)).toContainText("1 active hold");
@@ -107,7 +107,7 @@ test("holds: a held exhibit is not deleted; release, purge after review, restore
   await expect(insp.getByRole("table", { name: "What a purge would remove" })).toContainText("Original exhibits");
   const pf = insp.getByRole("form", { name: "Purge the case" });
   await expect(pf.getByRole("button", { name: "Purge case" })).toBeDisabled();
-  await pf.getByLabel("Type the case name to confirm").fill(name);
+  await pf.getByRole("textbox", { name: "Type the case name to confirm", exact: true }).fill(name);
   await pf.getByRole("button", { name: "Purge case" }).click();
   await expect(page.getByText(/purged: \d+ files? moved out of the store/)).toBeVisible();
   const purged = page.locator(`tr[data-purged="${caseId}"]`);
@@ -116,7 +116,7 @@ test("holds: a held exhibit is not deleted; release, purge after review, restore
 
   await purged.getByRole("button", { name: "Restore" }).click();
   const rf = page.getByRole("form", { name: "Restore the case" });
-  await rf.getByLabel("Type the case name to confirm").fill(name);
+  await rf.getByRole("textbox", { name: "Type the case name to confirm", exact: true }).fill(name);
   await rf.getByRole("button", { name: "Restore case" }).click();
   await expect(page.getByText(/restored: every file matched its manifest/)).toBeVisible();
   await expect(purged).toHaveCount(0);
