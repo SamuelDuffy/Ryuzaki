@@ -195,8 +195,8 @@ export function RequestsPage() {
             onActiveChange={(k) => setActive(k)}
             onOpen={(r) => !r.blinded && router.push(href(r))}
             empty={
-              <AvailabilityState kind="empty" inline title={`No requests${closed ? "" : " open"}`} action={{ label: "New request", onClick: () => setCreating(true) }}>
-                Register one with New request.
+              <AvailabilityState kind="empty" inline title={`No requests${closed ? "" : " open"}`}>
+                Register one with New request (n).
               </AvailabilityState>
             }
           />
