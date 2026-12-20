@@ -93,27 +93,30 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
   await expect(panel.getByRole("status")).toContainText("Declared E11 derived from E7");
   await expect(counts).toHaveText("11 exhibits · 10 distinct sources from computed relations · 8 distinct sources with your 2 declared links");
 
-  const table = panel.getByRole("table", { name: "Exhibits and derivatives" });
+  const table = page.getByRole("table", { name: "Exhibits and derivatives" });
   const row = (id: string) => table.locator(`tr[data-node="${id}"]`);
   // Both derivatives and the duplicate count as E7; E9 is unrelated and stays its own source.
-  for (const id of ["E10", "E11", "E12"]) await expect(row(id).locator("td").nth(1)).toContainText("E7");
+  for (const id of ["E10", "E11", "E12"]) await expect(row(id).locator("td").nth(2)).toContainText("E7");
   await expect(row("E10")).toContainText("identical bytes to E7");
   await expect(row("E10")).toContainText("Computed · identical bytes · version sha256-v1");
   await expect(row("E11")).toContainText("preview of E7");
   await expect(row("E11")).toContainText("Declared by you · acquisition record");
-  await expect(row("E11").locator("td").nth(1)).toContainText("computed only: E11");
+  await expect(row("E11").locator("td").nth(2)).toContainText("computed only: E11");
   await expect(row("E12")).toContainText("redaction of E7");
-  await expect(row("E9").locator("td").nth(1)).toHaveText("E9");
+  await expect(row("E9").locator("td").nth(2)).toHaveText("E9");
   await expect(row("E9")).toContainText("own source");
   // Copied passages between message exhibits are listed with their basis, without merging.
-  const shared = panel.getByRole("table", { name: "Copied passages and comparison inputs" });
+  const shared = page.getByRole("table", { name: "Copied passages and comparison inputs" });
   await expect(shared.getByTestId("shared-row").first()).toContainText("Computed · text reuse");
-  await expect(row("E1").locator("td").nth(1)).toHaveText("E1");
+  await expect(row("E1").locator("td").nth(2)).toHaveText("E1");
 
   // Graph <-> table sync.
   const graph = panel.getByTestId("dependency-graph");
-  await row("E10").locator("td").first().hover();
+  // Selecting a row opens it in the inspector and marks its node in the graph.
+  await row("E10").locator("td").nth(1).click();
   await expect(graph.locator('a[data-node="E10"]')).toHaveAttribute("data-active", "true");
+  await expect(page.getByRole("complementary", { name: "Inspector" })).toContainText("Computed relations");
+  await page.getByRole("button", { name: "Close inspector" }).click();
   // E9 has no relation: it is listed under the graph, not drawn (full-site review leftovers).
   await expect(graph.locator('a[data-node="E9"]')).toHaveCount(0);
   await panel.getByTestId("dependency-unrelated").locator('a[data-node="E9"]').hover();
@@ -127,10 +130,15 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
     await panel.screenshot({ path: join(GALLERY, "ER09-sources-and-derivatives.png") });
   }
 
-  // Withdraw E11's link: it counts as its own source again.
-  await row("E11").getByRole("button", { name: "Withdraw" }).click();
+  // Withdraw E11's link from its inspector, where declared links are kept apart from computed
+  // ones: it counts as its own source again.
+  await page.mouse.move(0, 0);
+  await row("E11").locator("td").nth(1).click();
+  const declaredByYou = page.getByRole("complementary", { name: "Inspector" }).getByRole("region", { name: "Declared by you" });
+  await expect(declaredByYou).toContainText("preview of");
+  await declaredByYou.getByRole("button", { name: "Withdraw" }).click();
   await expect(counts).toHaveText("11 exhibits · 10 distinct sources from computed relations · 9 distinct sources with your 1 declared link");
-  await expect(row("E11").locator("td").nth(1)).toHaveText("E11");
+  await expect(row("E11").locator("td").nth(2)).toHaveText("E11");
 
   // Every node opens its exhibit: the image opens its detail in the Evidence tab.
   await graph.locator('a[data-node="E7"]').click();
@@ -141,6 +149,6 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
   await page.goBack();
   await expect(tab(page, "Sources and derivatives")).toHaveAttribute("aria-current", "page");
   // A message exhibit opens its rows, scoped to it.
-  await panel.getByRole("table", { name: "Exhibits and derivatives" }).locator('tr[data-node="E1"] th a').click();
+  await page.getByRole("table", { name: "Exhibits and derivatives" }).locator('tr[data-node="E1"] td a').first().click();
   await expect(page).toHaveURL(/#evidence\?f=E1/);
 });

@@ -311,12 +311,15 @@ function Exhibits() {
   // Message counts as the scope sidebar counts them (parsed records per exhibit).
   const records = useMemo(() => recordsByFile(w.accounts), [w.accounts]);
   const rows: ExhibitRow[] = useMemo(() => {
+    // Every exhibit's file name, message or not (exhibit-files-v1 beside manifest-v1). A media
+    // type is never shown in place of a name: an exhibit without one reads "Not recorded".
+    const names = new Map((w.manifest?.exhibit_files?.files ?? []).map((e) => [e.file_id, e.filename]));
     const fromManifest = (x: ManifestExhibit): ExhibitRow => {
       const f = files.get(x.source.file_id);
       return {
         id: x.source.file_id,
         kind: x.artifact_kind,
-        file: f?.filename ?? x.media_type ?? "",
+        file: f?.filename ?? names.get(x.source.file_id) ?? "",
         items: x.artifact_kind === "message" ? (records?.get(x.source.file_id) ?? f?.preview.n_messages ?? x.n_artifacts ?? null) : (x.n_artifacts ?? null),
         accounts: f ? f.preview.speakers.length : null,
         state: x.state,

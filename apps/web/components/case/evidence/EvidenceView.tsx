@@ -18,10 +18,10 @@ import type { ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
 import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { onHashSetsChanged } from "@/lib/api/fileChecks";
 import { fmtDay, scopeBounds, zoneName, type ArtifactKindParam, type CaseTab } from "@/lib/caseScope";
-import { messageParam, parseRef, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
+import { messageParam, parseRef, refKey, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
+import { compareDraftHref, draftProblem } from "@/lib/modules/compareDraft";
 import { AvailabilityState, Button, HelpTip, Inspector, Timestamp, useInspectorState, useShortcuts, type Shortcut } from "@/components/ui";
 import { useWorkspace } from "@/components/cases/workspace";
-import { useCaseShell } from "@/components/shell/caseShellContext";
 import { ArtifactDetail, type Pivot } from "@/components/cases/ArtifactDetail";
 import { ArtifactTable, compareValues, rowKey, type ArtifactColumn, type ArtifactSort, type RowGroup } from "@/components/cases/ArtifactTable";
 import type { Opened } from "@/components/cases/EvidenceDetail";
@@ -200,7 +200,6 @@ function conversationsOf(rows: ArtifactRow[]): Conversation[] {
 export default function EvidenceView() {
   const w = useWorkspace();
   const { caseData, loc, go, epoch, refresh: refreshCase, manifest, accounts } = w;
-  const shell = useCaseShell();
   const router = useRouter();
   const inspector = useInspectorState();
   const caseId = caseData.case_id;
@@ -440,11 +439,15 @@ export default function EvidenceView() {
     if (tickedRows.length !== 2) return { ok: false, why: "Both rows must be listed: show more rows, or tick them again." } as const;
     const [a, b] = tickedRows as [ArtifactRow, ArtifactRow];
     if (a.kind !== "message" || b.kind !== "message") return { ok: false, why: "Compare needs two messages; one of these is not a message." } as const;
-    if (!a.account_label || !b.account_label) return { ok: false, why: "Compare needs each message’s account; one has none." } as const;
-    if (a.ref.file_id === b.ref.file_id && a.account?.account_ref === b.account?.account_ref) return { ok: false, why: "Both messages are from the same account: tick messages from two accounts." } as const;
-    const q = `${a.ref.file_id}:${a.account_label}`;
-    const k = `${b.ref.file_id}:${b.account_label}`;
-    return { ok: true, href: `${shell.base}/compare?q=${encodeURIComponent(q)}&k=${encodeURIComponent(k)}`, a, b } as const;
+    const slot = (r: ArtifactRow) => (r.event && r.account?.account_ref ? { message: refKey(r.event.ref), account: r.account.account_ref } : null);
+    const qs = slot(a);
+    const ks = slot(b);
+    if (!qs || !ks) return { ok: false, why: "Compare needs each message’s account; one has none." } as const;
+    // The Compare draft contract (lib/modules/compareDraft.ts): refs only; Compare fills both
+    // slots (first ticked row questioned, second known) and asks the examiner to confirm roles.
+    const problem = draftProblem(qs, ks);
+    if (problem) return { ok: false, why: problem } as const;
+    return { ok: true, href: compareDraftHref(caseId, { source: "evidence", questioned: qs, known: ks }), a, b } as const;
   })();
 
   // ---- Pivots with the selected source and account ----

@@ -9,8 +9,9 @@
 // clocks disagree, and drill down to the source row in the inspector. Declarations can be saved
 // per device as numbered versions; the Timeline lane draws them only under the chosen policy.
 //
-// Mounted twice: as the Analysis module (default export of ClocksView) and inside the Timeline,
-// which passes `onResult` to draw its experimental lane (RP11) and gets the lane policy control.
+// The Analysis module view hands its lane to the Timeline through lib/clockLane.ts (in memory,
+// this page only): the Timeline draws it, experimental and never counted, under the policy chosen
+// here ("Timeline lane").
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
 import type {
@@ -22,7 +23,7 @@ import type {
   DeviceRecordsPage,
   SavedClockDeclaration,
 } from "@/lib/api/types";
-import type { ClockLane } from "@/components/cases/TimelineMixed";
+import { publishClockLane, type ClockLane } from "@/lib/clockLane";
 import { useWorkspace } from "@/components/cases/workspace";
 import { Button, DataTable, Facts, HelpTip, Inspector, InspectorSection, Panel, type Column } from "@/components/ui";
 import { DeclForm, ErrorLine, ExamPage, Field, FieldGroup, ModuleNotice, Tally, examClass as x } from "../examine/ExamParts";
@@ -496,7 +497,9 @@ export function ClocksPanel({ onResult }: { onResult?: (lane: ClockLane | null) 
   );
 }
 
-/** The Analysis module view. */
+/** The Analysis module view; its lane goes to the Timeline (lib/clockLane.ts). */
 export default function ClocksView() {
-  return <ClocksPanel />;
+  const id = useWorkspace().caseData.case_id;
+  const onResult = useCallback((lane: ClockLane | null) => publishClockLane(id, lane), [id]);
+  return <ClocksPanel onResult={onResult} />;
 }

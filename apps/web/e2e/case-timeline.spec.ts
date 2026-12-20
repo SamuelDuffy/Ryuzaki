@@ -29,7 +29,7 @@ test("timeline: bars, brush, heatmap and undated drill to records; a record open
   await expect(bars(page).nth(0)).toHaveAttribute("aria-pressed", "true");
   await expect(recordsCount(page)).toHaveText(plural(counts[0]!));
   await expect(page).toHaveURL(/b=2026-03-01T00:00:00Z~2026-03-02T00:00:00Z/);
-  await expect(page.locator("[data-record]")).toHaveCount(counts[0]!);
+  await expect(page.getByTestId("records").locator("[data-record]")).toHaveCount(counts[0]!);
   await shot(page, "timeline-bar-drilldown", page.getByTestId("timeline"));
 
   // Keyboard brush: Shift+ArrowRight extends the selection; Escape clears it.
@@ -62,10 +62,16 @@ test("timeline: bars, brush, heatmap and undated drill to records; a record open
   await expect(page.getByRole("table", { name: "Activity by weekday and hour" })).toContainText("not declared");
   await page.getByRole("group", { name: "Heatmap view" }).getByRole("button", { name: "Grid" }).click();
 
-  // The undated records are their own list, outside every range.
+  // The undated records are their own list below the dated one, outside every range; the
+  // status line jumps to it.
   await page.getByRole("button", { name: /undated records: list them/ }).click();
-  await expect(page.getByTestId("selection-label")).toHaveText("Undated records (outside every date range)");
-  await expect(recordsCount(page)).toHaveText(plural(2));
+  await expect(page.getByTestId("undated-count")).toHaveText(plural(2));
+  await expect(page.getByTestId("undated-records")).toContainText("cannot apply to these records");
+  // A row is the shared selection: it opens in the inspector (metadata only).
+  await page.getByTestId("undated-records").locator('[data-record="E2:5"]').click();
+  await expect(page).toHaveURL(/m=E2\.[0-9a-f]{32}\.5/);
+  await expect(page.getByTestId("timeline-selected")).toContainText(/no time in the source|time unreadable/);
+  await expect(page.getByTestId("evidence-text")).toHaveCount(0);
 
   // A record opens in Evidence (selected, text not fetched), then the audited view.
   await page.getByRole("button", { name: "Open E2 row 5 in Evidence" }).click();
@@ -82,7 +88,8 @@ test("timeline: bars, brush, heatmap and undated drill to records; a record open
   // Back returns to the Timeline with the same selection.
   await page.goBack();
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
-  await expect(page.getByTestId("selection-label")).toHaveText("Undated records (outside every date range)");
+  await expect(page.getByTestId("undated-count")).toHaveText(plural(2));
+  await expect(page.locator('[data-record="E2:5"]')).toHaveAttribute("aria-current", "true");
 });
 
 test("timeline: event comparison with an explicit offset, its windows drill to records; DST needs a choice; latency", async ({
@@ -122,8 +129,8 @@ test("timeline: event comparison with an explicit offset, its windows drill to r
   const lat = page.getByTestId("latency");
   await expect(lat.getByRole("table", { name: "Turn latency per conversation" })).toBeVisible();
   await expect(lat).toContainText("withheld");
-  await lat.getByRole("button", { name: "Transitions" }).first().click();
-  const t = lat.getByRole("table", { name: "Transitions" });
+  await lat.getByRole("button", { name: "Show transitions" }).first().click();
+  const t = page.getByRole("table", { name: "Transitions" });
   await expect(t).toBeVisible();
   await shot(page, "timeline-latency-transitions", page.getByTestId("latency"));
   await t.getByRole("button", { name: /^row \d+$/ }).first().click();
@@ -134,7 +141,7 @@ test("timeline: event comparison with an explicit offset, its windows drill to r
 test("timeline: stale snapshot, a late response is ignored, error and empty states", async ({ page, request }) => {
   const empty = await makeCase(request, [], "Empty (synthetic)");
   await page.goto(`/case/${empty}#timeline`);
-  await expect(page.locator('[data-state="empty"]')).toHaveText("No exhibits yet. Add one to see its timeline.");
+  await expect(page.locator('[data-state="empty"]')).toContainText("Add one to see its timeline.");
   await shot(page, "timeline-empty");
 
   const caseId = await makeCase(request, ["E1", "E2"]);

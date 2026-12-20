@@ -10,6 +10,7 @@ import type { ModuleDef } from "@/lib/modules/types";
 import { useModuleNavigation } from "@/components/shell/SectionNav";
 import { DataTable, ExperimentalNotice, Panel, StatusLabel, type Column } from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
+import { modelGate, useComparisonModel } from "./kit";
 import o from "../overview/overview.module.css";
 
 const ORDER = { validated: 0, descriptive: 1, experimental: 2 } as const;
@@ -26,6 +27,15 @@ const READS: Record<string, string> = {
 
 export default function AnalysisIndex() {
   const nav = useModuleNavigation();
+  // Model availability: methods that need the comparison model are gated without one; the rest
+  // (descriptive and rule-based methods) stay available in a model-free deployment.
+  const [model] = useComparisonModel();
+  const gate = modelGate(model);
+  const modelText = (m: ModuleDef) => {
+    if (!m.model) return "None needed";
+    if (model.state === "loading") return "Comparison model: checking";
+    return gate ? "Comparison model: unavailable" : "Comparison model: available";
+  };
   const rows = useMemo(
     () =>
       MODULES.filter((m) => m.section === "analysis" && m.id !== "analysis" && m.available === true).sort(
@@ -61,6 +71,7 @@ export default function AnalysisIndex() {
     { id: "status", header: "Status", cell: (m) => <StatusLabel status={m.status.kind} />, sortValue: (m) => ORDER[m.status.kind], width: "120px" },
     { id: "what", header: "What it does", cell: (m) => m.summary },
     { id: "reads", header: "Reads", cell: (m) => m.evidenceTypes.map((t) => READS[t] ?? t).join(", "), width: "130px" },
+    { id: "model", header: "Model", cell: (m) => <span title={m.model ? (gate ?? m.model.why) : "The method uses no model."}>{modelText(m)}</span>, width: "190px" },
     { id: "where", header: "Opens", cell: (m) => where(m) ?? (m.destination.kind === "route" ? "Full page" : "This section"), width: "22%" },
   ];
   const experimental = rows.filter((m) => m.status.kind === "experimental");

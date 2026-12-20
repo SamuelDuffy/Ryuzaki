@@ -129,8 +129,18 @@ test("facets above the list filter through the URL; selection actions sit beside
   for (const name of ["Reviewed", "Follow-up", "Not relevant", "Tag…", "Bookmark", "Export selected", "Build exhibit", "Compare selected", "Timeline"])
     await expect(selRow(page).getByRole("button", { name, exact: true })).toBeVisible();
   await shot(page, "06-selection-actions", "Evidence > selection", "Two messages ticked: review state, tag, bookmark, export, exhibit, Compare selected and the pivots beside the count.");
+  const qRef = (await msgs.nth(0).getAttribute("data-ref")) ?? "";
+  const kRef = (await msgs.nth(other).getAttribute("data-ref")) ?? "";
   await selRow(page).getByRole("button", { name: "Compare selected", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/case/${caseId}/compare\\?q=E\\d+%3A.+&k=E\\d+%3A.+`));
+  // The Compare draft contract: refs only (message refs and opaque account refs), never a label.
+  await expect(page).toHaveURL(new RegExp(`/case/${caseId}/compare\\?src=evidence&qm=E\\d+\\.[0-9a-f]{32}\\.\\d+&qa=[0-9a-f]{32}&km=E\\d+\\.[0-9a-f]{32}\\.\\d+&ka=[0-9a-f]{32}$`));
+  expect(decodeURIComponent(page.url())).not.toContain(firstAccount);
+  // Compare fills both slots and asks for the roles to be confirmed.
+  const draft = page.getByTestId("compare-draft");
+  await expect(draft).toBeVisible({ timeout: 30_000 });
+  await expect(draft).toContainText(`${qRef.split(":")[0]}.`);
+  await expect(draft).toContainText(`${kRef.split(":")[0]}.`);
+  await expect(draft.getByRole("checkbox")).toBeVisible({ timeout: 30_000 });
   await page.goBack();
   await expect(count(page)).toHaveText("2 selected", { timeout: 30_000 });
 

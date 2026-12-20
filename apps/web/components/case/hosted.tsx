@@ -4,24 +4,12 @@
 // module (the registry lazy-loads them). Each wrapper only adapts the shell's workspace context
 // to the panel's props. Module agents replace these with migrated views.
 import { useWorkspace } from "@/components/cases/workspace";
-import { TimelinePanel } from "@/components/cases/TimelinePanel";
-import { CommunicationsPanel } from "@/components/cases/CommunicationsPanel";
-import { ReusePanel } from "@/components/cases/ReusePanel";
-import { WritingFeaturesPanel } from "@/components/cases/WritingFeaturesPanel";
-import { StyleChangePanel } from "@/components/cases/StyleChangePanel";
 import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
 import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
 import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
-import { DependenciesPanel } from "@/components/cases/DependenciesPanel";
-import { CorrelationPoolPanel } from "@/components/cases/CorrelationPoolPanel";
 
-export const Timeline = () => <TimelinePanel />;
-export const Communications = () => <CommunicationsPanel />;
-export const Reuse = () => <ReusePanel />;
-export const Writing = () => <WritingFeaturesPanel />;
-export const Style = () => <StyleChangePanel />;
 
 export function Hypotheses() {
   const w = useWorkspace();
@@ -43,18 +31,4 @@ export function Leads() {
       <LeadReviewPanel caseId={w.caseData.case_id} loc={w.loc} go={w.go} />
     </>
   );
-}
-export function Dependencies() {
-  const w = useWorkspace();
-  return (
-    <DependenciesPanel
-      caseId={w.caseData.case_id}
-      reloadKey={`${w.epoch}:${w.caseData.files.length}:${w.manifest?.snapshot.snapshot_id ?? ""}`}
-      go={w.go}
-    />
-  );
-}
-export function Pool() {
-  const w = useWorkspace();
-  return <CorrelationPoolPanel caseId={w.caseData.case_id} />;
 }

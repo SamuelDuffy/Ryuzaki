@@ -31,8 +31,10 @@ import m from "./modules.module.css";
 import r from "./review.module.css";
 import a from "./artifacts.module.css";
 import x from "@/components/case/evidence/evidence.module.css";
-import { Button, uiClass } from "@/components/ui";
 import { useWorkspace } from "./workspace";
+import { Button, buttonClass } from "@/components/ui";
+import u from "@/components/ui/ui.module.css";
+import h from "./hashSetForm.module.css";
 
 /** The `fc` URL value as filters. */
 export function fileCheckFilters(fc: string | undefined): FileCheckFilter[] {
@@ -240,32 +242,40 @@ function ImportForm({ caseId, onDone }: { caseId: string; onDone: (note: string)
       setBusy(false);
     }
   };
+  // One column; every control full width at the design-system height; one primary action. The
+  // file input is hidden from layout and its button shows the chosen name.
   return (
-    <form className={x.fForm} onSubmit={(e) => void submit(e)} aria-label="Import a hash set" data-testid="hash-set-form">
-      <label className={uiClass.field}>
-        CSV file
-        <input className={x.fFile} type="file" accept=".csv,text/csv,text/plain" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-      </label>
-      <label className={uiClass.field}>
+    <form className={h.form} onSubmit={(e) => void submit(e)} aria-label="Import a hash set" data-testid="hash-set-form">
+      <div className={u.field}>
+        <span id="hash-set-file">CSV file</span>
+        <span className={h.fileRow}>
+          <label className={buttonClass("secondary", { small: true })}>
+            Choose file
+            <input type="file" hidden accept=".csv,text/csv,text/plain" aria-labelledby="hash-set-file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <span className={h.fileName} title={file?.name}>
+            {file ? file.name : "None chosen"}
+          </span>
+        </span>
+      </div>
+      <label className={u.field}>
         Set name
-        <input className={uiClass.input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
+        <input className={u.input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
       </label>
-      <label className={uiClass.field}>
+      <label className={u.field}>
         Version
-        <input className={uiClass.input} value={version} onChange={(e) => setVersion(e.target.value)} required maxLength={40} />
+        <input className={u.input} value={version} onChange={(e) => setVersion(e.target.value)} required maxLength={40} />
       </label>
-      <label className={uiClass.field}>
+      <label className={u.field}>
         Use
-        <select className={uiClass.input} value={disposition} onChange={(e) => setDisposition(e.target.value as HashSetDisposition)}>
+        <select className={u.input} value={disposition} onChange={(e) => setDisposition(e.target.value as HashSetDisposition)}>
           <option value="flag">Flag (files of interest)</option>
           <option value="known_good">Known good (can be hidden)</option>
         </select>
       </label>
-      <div>
-        <Button type="submit" variant="primary" small disabled={busy}>
-          {busy ? "Importing…" : "Import"}
-        </Button>
-      </div>
+      <Button type="submit" variant="primary" small disabled={busy}>
+        {busy ? "Importing…" : "Import"}
+      </Button>
       {error && (
         <p className={x.fWarn} role="alert">
           {error}
