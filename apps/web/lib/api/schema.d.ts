@@ -827,23 +827,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/evidence-channels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Which evidence channels each scoped message has (descriptive, no message text) */
-        get: operations["case_evidence_channels_v1_cases__case_id__evidence_channels_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -906,6 +889,23 @@ export interface paths {
         put?: never;
         /** Compare one account (or all accounts) of a file with every account of another file */
         post: operations["cross_compare_v1_cases__case_id__cross_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/evidence-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which evidence channels each scoped message has (descriptive, no message text) */
+        get: operations["case_evidence_channels_v1_cases__case_id__evidence_channels_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -21683,80 +21683,6 @@ export interface operations {
             };
         };
     };
-    case_evidence_channels_v1_cases__case_id__evidence_channels_get: {
-        parameters: {
-            query?: {
-                /** @description Exhibits to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                /** @description Account refs to include (repeat); omit for all. */
-                account_ref?: string[] | null;
-                /** @description Inclusive UTC start (needs an offset). */
-                start?: string | null;
-                /** @description Exclusive UTC end (needs an offset). */
-                end?: string | null;
-                /** @description List only messages that have or lack it. */
-                channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
-                /** @description `available` or `missing` (with `channel`). */
-                filter?: ("available" | "missing") | null;
-                offset?: number;
-                limit?: number;
-                snapshot_id?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseEvidenceChannelsResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     create_spec_v1_cases__case_id__specs_post: {
         parameters: {
             query?: never;
@@ -22023,6 +21949,80 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_evidence_channels_v1_cases__case_id__evidence_channels_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description List only messages that have or lack it. */
+                channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
+                /** @description `available` or `missing` (with `channel`). */
+                filter?: ("available" | "missing") | null;
+                offset?: number;
+                limit?: number;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEvidenceChannelsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
