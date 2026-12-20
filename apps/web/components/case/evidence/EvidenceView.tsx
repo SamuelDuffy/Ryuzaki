@@ -747,7 +747,7 @@ export default function EvidenceView() {
         <div key={scrollKey} {...scrollProps}>{table(sortedRows, fileColumns({ tz: sel.tz, sources, noteExtra, hits }), tableGroups(sortedRows, false), { label: "Files in this selection", withSort: sortable })}</div>
         {(data.dated.next || data.undated.next) && (
           <div className={x.more}>
-            <Button small onClick={() => void pages.more(data.dated.next ? "dated" : "undated")}>
+            <Button small disabled={pages.refreshing} onClick={() => void pages.more(data.dated.next ? "dated" : "undated")}>
               Show more ({(n - all.length).toLocaleString("en-GB")} left)
             </Button>
             <span className={x.selWhy}>&nbsp;Sorting is offered once every file is listed.</span>
@@ -769,7 +769,7 @@ export default function EvidenceView() {
           )}
           {data.dated.next && (
             <div className={x.more}>
-              <Button small onClick={() => void pages.more("dated")}>
+              <Button small disabled={pages.refreshing} onClick={() => void pages.more("dated")}>
                 Show more ({(data.dated.n - data.dated.rows.length).toLocaleString("en-GB")} left)
               </Button>
             </div>
@@ -792,7 +792,7 @@ export default function EvidenceView() {
               )}
               {data.undated.next && (
                 <div className={x.more}>
-                  <Button small onClick={() => void pages.more("undated")}>
+                  <Button small disabled={pages.refreshing} onClick={() => void pages.more("undated")}>
                     Show more undated ({(data.undated.n - data.undated.rows.length).toLocaleString("en-GB")} left)
                   </Button>
                 </div>
