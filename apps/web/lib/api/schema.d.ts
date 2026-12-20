@@ -20445,6 +20445,8 @@ export interface operations {
                 mention?: string | null;
                 /** @description file-triage: type mismatches, flag-set matches, hide known good. */
                 file_check?: ("type_mismatch" | "hash_flagged" | "hide_known_good")[] | null;
+                /** @description Only these artifacts, by their URL form `<file_id>.<parse_revision>.<locator key>` (repeat, up to 20). The inspector reads the selected row this way in any section. */
+                item?: string[] | null;
             };
             header?: never;
             path: {

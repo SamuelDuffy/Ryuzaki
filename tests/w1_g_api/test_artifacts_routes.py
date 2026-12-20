@@ -455,3 +455,39 @@ def test_rows_hold_no_content(cc: TestClient, case_id: str) -> None:
         for value in ln.split(",")[2:]:
             assert f'"{value}"' not in blob
     assert E8["filename"] not in blob
+
+
+# -- the inspector's one-row read (item filter) ----------------------------------------------
+
+
+def _key(row: dict[str, Any]) -> str:
+    ref = row["ref"]
+    loc = ref["locator"]
+    lk = {
+        "message": lambda: f"m{loc['row_index']}",
+        "record": lambda: f"r{loc['record_index']}",
+        "image": lambda: "i",
+        "whole": lambda: "w",
+    }[loc["kind"]]()
+    return f"{ref['file_id']}.{ref['parse_revision']}.{lk}"
+
+
+def test_item_filter_reads_exactly_the_named_rows(cc: TestClient, case_id: str) -> None:
+    rows = _all(cc, case_id)
+    picks = [r for r in rows if r["ref"]["locator"]["kind"] in {"message", "record", "image"}]
+    wanted = [picks[0], picks[-1]]
+    q = "&".join(f"item={_key(r)}" for r in wanted)
+    page = _page(cc, case_id, q)
+    assert {r["artifact_id"] for r in page["rows"]} == {r["artifact_id"] for r in wanted}
+    assert page["n_in_scope"] == 2
+    # Narrowed by the other filters as usual: a kind that leaves the row out lists nothing.
+    other = "record" if wanted[0]["kind"] != "record" else "image"
+    assert _page(cc, case_id, f"item={_key(wanted[0])}&kind={other}")["rows"] == []
+
+
+def test_item_filter_refuses_a_bad_key(cc: TestClient, case_id: str) -> None:
+    r = cc.get(f"/v1/cases/{case_id}/artifacts?item=E1.notarev.m1")
+    assert r.status_code == 400
+    assert r.json()["code"] == "invalid_item"
+    many = "&".join(f"item=E1.{'0' * 32}.m{i}" for i in range(21))
+    assert cc.get(f"/v1/cases/{case_id}/artifacts?{many}").status_code == 400
