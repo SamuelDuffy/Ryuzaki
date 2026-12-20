@@ -129,7 +129,7 @@ test("retention refusal: a declared policy refuses export in the case workspace,
   page.on("download", () => (downloaded = true));
   await box.getByRole("button", { name: "Download" }).click();
   await expect(box.getByRole("alert")).toContainText("refused by the case's retention policy");
-  await expect(box.getByRole("button", { name: /Acknowledge the warning/ })).toHaveCount(0);
+  await expect(box.getByRole("button", { name: /Acknowledge/ })).toHaveCount(0);
   expect(downloaded).toBe(false);
 
   let history = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json();
@@ -146,7 +146,7 @@ test("retention refusal: a declared policy refuses export in the case workspace,
   expect(warned.status()).toBe(200);
   await box.getByRole("button", { name: "Download" }).click();
   await expect(box.getByRole("alert")).toContainText("warns before export");
-  const [file] = await Promise.all([page.waitForEvent("download"), box.getByRole("button", { name: /Acknowledge the warning and download/ }).click()]);
+  const [file] = await Promise.all([page.waitForEvent("download"), box.getByRole("button", { name: "Acknowledge and download (recorded)" }).click()]);
   expect(file.suggestedFilename()).toMatch(/^ryuzaki-export-/);
   history = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json();
   events = history.events as typeof events;

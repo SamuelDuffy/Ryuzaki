@@ -10,6 +10,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import { exhibitApi, packageBlob, type ExhibitInclude, type ExhibitPlan, type ExhibitPlanItem, type ExhibitSelection } from "@/lib/api/exhibit";
+import { Button } from "@/components/ui";
+import f from "@/components/case/findings/findings.module.css";
 import x from "./exhibit.module.css";
 
 export type ExhibitResult = { label: string; item: Extract<CaseExportRequest["items"][number], { kind: "coverage" | "timeline" }> };
@@ -322,24 +324,33 @@ export function ExhibitBuilder({
           and the approval. The checks run again when the package is built; a failed check stops the build.
         </p>
       )}
-      {error && (
+      {error && !needsAck && (
         <p className={x.warn} role="alert">
           {error}
         </p>
       )}
-      <div className={x.actions}>
-        <button type="button" className={x.primary} onClick={() => void create()} disabled={busy || !plan || !items.length}>
-          {busy ? "Creating…" : "Create package"}
-        </button>
-        {needsAck && (
-          <button type="button" className={x.quiet} onClick={() => void create(true)} disabled={busy}>
-            Acknowledge the warning and create (recorded)
-          </button>
-        )}
-        <button type="button" className={x.quiet} onClick={onClose}>
-          Cancel
-        </button>
-      </div>
+      {needsAck ? (
+        <div className={f.ack} role="alert">
+          <p>{error}</p>
+          <div className={f.actions}>
+            <Button variant="primary" onClick={() => void create(true)} disabled={busy}>
+              Acknowledge and create (recorded)
+            </Button>
+            <Button variant="ghost" onClick={onClose}>
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className={f.actions}>
+          <Button variant="primary" onClick={() => void create()} disabled={busy || !plan || !items.length}>
+            {busy ? "Creating…" : "Create package"}
+          </Button>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
