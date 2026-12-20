@@ -11,7 +11,7 @@ import { entriesOf, hypothesesApi, type HypothesisMatrixOut } from "@/lib/api/hy
 import e from "./evidence.module.css";
 import h from "./hypotheses.module.css";
 import m from "./modules.module.css";
-import { refLabel } from "./HypothesesPanel";
+import { refLabel } from "@/components/case/findings/refs";
 import { buttonClass } from "@/components/ui/primitives";
 
 const region = (r: ArtifactRef) => JSON.stringify(("region" in r.locator && r.locator.region) || null);

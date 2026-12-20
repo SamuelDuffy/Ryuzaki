@@ -485,6 +485,8 @@ def _probes(
                 ("GET", "/investigations/{job_id}", snap),
                 ("POST", "/investigations/{job_id}/run", snap),
                 ("GET", "/investigations/{job_id}/leads", snap),
+                ("GET", "/investigations/{job_id}/lead-summaries", snap),
+                ("POST", "/investigations/{job_id}/leads/{lead_id}/review", snap),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),

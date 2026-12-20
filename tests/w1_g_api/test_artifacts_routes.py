@@ -463,12 +463,13 @@ def test_rows_hold_no_content(cc: TestClient, case_id: str) -> None:
 def _key(row: dict[str, Any]) -> str:
     ref = row["ref"]
     loc = ref["locator"]
-    lk = {
+    keys: dict[str, Callable[[], str]] = {
         "message": lambda: f"m{loc['row_index']}",
         "record": lambda: f"r{loc['record_index']}",
         "image": lambda: "i",
         "whole": lambda: "w",
-    }[loc["kind"]]()
+    }
+    lk = keys[loc["kind"]]()
     return f"{ref['file_id']}.{ref['parse_revision']}.{lk}"
 
 

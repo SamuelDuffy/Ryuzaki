@@ -11,6 +11,9 @@ export type InvestigationCreateRequest = S["InvestigationCreateRequest"];
 export type InvestigationLeadsResponse = S["InvestigationLeadsResponse"];
 /** v1 (`investigation-v1`) or v2 (`investigation-lead-v2`: typed claim, observed detail, offset). */
 export type LeadDraft = S["LeadDraft"] | S["LeadDraftV2"];
+/** A lead without its interpretation (ids, status, claim kind, cited count, review state). */
+export type LeadSummary = S["LeadSummary"];
+export type LeadSummariesResponse = S["LeadSummariesResponse"];
 
 const path = (caseId: string) => `/v1/cases/${encodeURIComponent(caseId)}/investigations`;
 
@@ -24,7 +27,12 @@ export const investigationsApi = {
   run(caseId: string, jobId: string): Promise<InvestigationOut> {
     return request("POST", `${path(caseId)}/${encodeURIComponent(jobId)}/run`);
   },
+  /** @deprecated Returns every draft's prose to the browser. Use `leadSummaries`. Kept for one release. */
   leads(caseId: string, jobId: string): Promise<InvestigationLeadsResponse> {
     return request("GET", `${path(caseId)}/${encodeURIComponent(jobId)}/leads`);
+  },
+  /** The job's leads with no interpretation (originals first outside the review pane). */
+  leadSummaries(caseId: string, jobId: string): Promise<LeadSummariesResponse> {
+    return request("GET", `${path(caseId)}/${encodeURIComponent(jobId)}/lead-summaries`);
   },
 };

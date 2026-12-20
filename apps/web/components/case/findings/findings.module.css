@@ -66,3 +66,25 @@
 
 .subsection { border-top: 1px solid var(--line); }
 .subhead { margin: 0; padding: 10px 16px 6px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+
+/* Hypotheses, Objections and Acquisition planning: a question block inside its panel (title,
+   meta, actions on one row), editable cells in the body font, an add row under each table. */
+.blockHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.blockTitle { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.blockMeta { color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
+.blockBody { display: grid; gap: 12px; padding: 0 16px 16px; min-width: 0; }
+.cellInput { width: 100%; min-width: 8ch; font: inherit; font-size: var(--fs-sm); line-height: var(--lh); padding: 4px 6px; resize: vertical; }
+textarea.cellInput { min-height: 52px; height: auto; padding: 6px 8px; }
+.numInput { width: 9ch; font: inherit; font-size: var(--fs-sm); padding: 4px 6px; text-align: end; }
+.cellSelect { font: inherit; font-size: var(--fs-sm); max-width: 100%; }
+.inline { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.addRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.cellList { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-sm); }
+.cellList li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.settings { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 12px; }
+@container findings (max-width: 640px) { .settings { grid-template-columns: minmax(0, 1fr); } }
+.question { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; max-width: 820px; }
+.assume { display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
+.assume h4 { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text); }
+.assume p, .assume ul { margin: 0; }
+.assume ul { padding-left: 18px; }

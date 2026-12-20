@@ -53,10 +53,10 @@ there, so the evidence for a gate is one click from where it applies.
 | Overview: Message files | Overview > Exhibits table (all exhibits from the manifest, inspector on select) | `#overview` | migrated |
 | Overview: retention line, detailed workspace link | Overview > Case brief (Kept until, Case record link) | `#overview` | migrated |
 | Overview: Comparison map, Questions, People | Analysis > Authorship (results) | `#authorship` | hosted (extracted unchanged) |
-| Overview: Hypotheses (ER04) | Findings > Hypotheses | `#hypotheses` | hosted |
-| Overview: Objections (ER02) | Findings > Objections | `#objections` | hosted |
+| Overview: Hypotheses (ER04) | Findings > Hypotheses | `#hypotheses` (`hq` question, `he` entry) | migrated |
+| Overview: Objections (ER02) | Findings > Objections | `#objections` (`ob` objection) | migrated |
 | Overview: Investigation (AI-1) + Lead review (AI-3) | Findings > Leads | `#leads` (keeps `ld`) | hosted |
-| Overview: Acquisitions (ER06) | Findings > Acquisition planning | `#acquisitions` | hosted |
+| Overview: Acquisitions (ER06) | Findings > Acquisition planning | `#acquisitions` (`hq` question, `ac` candidate) | migrated |
 | Overview: Fragility (ER03) | Analysis > Fragility | `#fragility` | hosted |
 | Overview: Sources and derivatives (ER09) | Connections > Sources and derivatives | `#dependencies` | hosted |
 | Overview: Correlation pool (XCASE) | Connections > Other cases | `#pool` | hosted |

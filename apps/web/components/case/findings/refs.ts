@@ -2,13 +2,31 @@
 // Evidence location of the record (scoped to its exhibit, the message `m` or artifact `x` key,
 // so the audited viewer opens on it), and the reference status text the API reports.
 import type { ArtifactRef } from "@/lib/api/artifacts";
-import { artifactParam } from "@/lib/api/artifacts";
+import { artifactParam, locatorKey } from "@/lib/api/artifacts";
 import type { MessageRef } from "@/lib/api/types";
 import { caseHash, EMPTY_SCOPE, type CaseParams } from "@/lib/caseScope";
 import { messageParam } from "@/lib/evidenceView";
-import { refLabel } from "@/components/cases/HypothesesPanel";
 
-export { refLabel };
+/** A reference as one line: exhibit and locator (`E8 · record 2`), never content. */
+export function refLabel(r: ArtifactRef): string {
+  const l = r.locator;
+  switch (l.kind) {
+    case "message":
+      return `${r.file_id} · message ${l.row_index}`;
+    case "record":
+      return `${r.file_id} · record ${l.record_index}`;
+    case "image":
+      return `${r.file_id} · ${l.region ? "image region" : "image"}`;
+    case "page":
+      return `${r.file_id} · page ${l.page_index + 1}`;
+    case "whole":
+      return `${r.file_id} · whole exhibit`;
+    case "video_frame":
+      return `${r.file_id} · video frame ${locatorKey(r).slice(1)}`;
+    case "audio_range":
+      return `${r.file_id} · audio ${locatorKey(r).slice(1)}`;
+  }
+}
 
 /** The Evidence keys that select this record. */
 export function refParams(r: ArtifactRef): CaseParams {

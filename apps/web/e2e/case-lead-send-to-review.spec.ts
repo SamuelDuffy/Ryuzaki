@@ -85,6 +85,13 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("send a drafted lead to review, open the originals, reveal the typed detail, verify", async ({ page }) => {
+  // Originals first: the browser reads lead summaries and queues by id, never the deprecated
+  // routes that carry a draft's prose (GET .../leads, POST .../lead-reviews {draft}).
+  const deprecated: string[] = [];
+  page.on("request", (r) => {
+    const p = new URL(r.url()).pathname;
+    if (/\/investigations\/[0-9a-f]{32}\/leads$/.test(p) || (r.method() === "POST" && /\/lead-reviews$/.test(p))) deprecated.push(`${r.method()} ${p}`);
+  });
   await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByTestId("investigation");
   await expect(panel.getByRole("heading", { name: "Investigation" })).toBeVisible({ timeout: 30_000 });
@@ -140,6 +147,7 @@ test("send a drafted lead to review, open the originals, reveal the typed detail
 
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(wide).toBe(false);
+  expect(deprecated).toEqual([]);
 });
 
 test("a lead from a stale snapshot is refused and offers no send", async ({ page, request }) => {
