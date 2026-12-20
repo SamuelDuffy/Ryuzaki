@@ -12,8 +12,9 @@ sessions bind decisions to what was released:
 - `POST .../reveal` answers 409 `originals_not_opened` until every cited original (observed
   facts, supporting and contrary refs alike) is opened in this round; then it records
   `lead_interpretation_revealed`. Only then do the reads carry the claim, uncertainty,
-  alternative, discriminator and the role of each citation. Before it, a review shows the
-  question and the originals in exhibit order without their roles.
+  alternative, discriminator and the role of each citation, and, for a v2 draft
+  (`investigation-lead-v2`), the typed claim and each citation's observed detail. Before it, a
+  review shows the question and the originals in exhibit order without their roles.
 - `POST .../decision {round, decision, rationale}` needs the reveal of this round:
   `verified`, `rejected` or `unresolved`, with the reviewer's rationale. When a cited original
   no longer resolves, it cannot be opened: the reviewer may still reject or mark the lead
@@ -56,6 +57,7 @@ from ryuzaki_core.schemas.artifacts import (
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, exhibit_number
 from ryuzaki_core.schemas.investigation import LeadDraft
+from ryuzaki_core.schemas.investigation_v2 import LeadDraftV2, load_lead_draft
 
 from .audit import sha256_hex
 from .case_manifest import resolve_ref
@@ -272,7 +274,7 @@ def _sync(
     case_id = case["case_id"]
     snap = case_snapshot(case).snapshot_id
     for i, rec in enumerate(records):
-        draft = LeadDraft.model_validate(rec["draft"])
+        draft = load_lead_draft(rec["draft"])
         broken = sorted(
             r.artifact_id() for r in _originals(draft) if _status(svc, store, case, r) != "ok"
         )
@@ -346,7 +348,7 @@ def _out(
     rec: dict[str, Any],
     history: list[dict[str, Any]],
 ) -> LeadReviewOut:
-    draft = LeadDraft.model_validate(rec["draft"])
+    draft = load_lead_draft(rec["draft"])
     start, revealed, after = _round_events(history, rec)
     originals = []
     for r in _originals(draft):
@@ -361,15 +363,22 @@ def _out(
         )
     decisions = [LeadDecisionOut.model_validate(d) for d in rec["decisions"]]
     current = next((d for d in reversed(rec["decisions"]) if d["round"] == rec["round"]), None)
+    v2 = draft if isinstance(draft, LeadDraftV2) else None
     interpretation = (
         LeadInterpretation(
             draft_status=draft.status,
+            schema_version=draft.schema_version,
+            claim=v2.claim if v2 else None,
             scoped_claim=draft.scoped_claim,
             uncertainty=draft.uncertainty,
             alternative_explanation=draft.alternative_explanation,
             discriminator=draft.discriminator,
             citations=[
-                LeadCitation(artifact_id=r.artifact_id(), role=role)
+                LeadCitation(
+                    artifact_id=r.artifact_id(),
+                    role=role,
+                    observed=v2.observation_of(r.artifact_id()) if v2 else None,
+                )
                 for role, r in _citations(draft)
             ],
         )
@@ -573,7 +582,7 @@ def start_lead_review(
         _check_round(rec, body.round)
         start, _, _ = _round_events(store.history(case_id), rec)
         if start is None:
-            draft = LeadDraft.model_validate(rec["draft"])
+            draft = load_lead_draft(rec["draft"])
             _record_only(
                 store, case_id, "lead_review_started", **_ids(rec), n_cited=len(_originals(draft))
             )

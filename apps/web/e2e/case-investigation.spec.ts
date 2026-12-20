@@ -84,7 +84,7 @@ test("a job runs from the Overview, its leads are drafts, and a supporting ref o
   const jobs = panel.getByRole("table", { name: "Investigation jobs" });
   const row = jobs.getByRole("row").nth(1);
   await expect(row.getByRole("cell", { name: /^Completed/ })).toBeVisible({ timeout: 60_000 });
-  await expect(row.getByRole("cell", { name: "Search and rules baseline search-rules-v1" })).toBeVisible();
+  await expect(row.getByRole("cell", { name: "Search and rules baseline search-rules-v2" })).toBeVisible();
   await expect(row.getByRole("cell", { name: "E1, E2, E3, E4, E5, E6" })).toBeVisible();
 
   const leads = panel.getByRole("table", { name: /^Leads of job / });

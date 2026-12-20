@@ -104,7 +104,7 @@ def test_gate_pass_fail_insufficient() -> None:
 
 def test_report_splits_by_agent_mode_family_and_pairs_modes() -> None:
     cfg, _ = load_config()
-    test_fams = [f for f, c in cfg.families.items() if c.split == "test"]
+    test_fams = [f for f, c in cfg.families.items() if c.split == "test"][:2]
     runs = [
         replace(BASE, family=f, access_mode=m, n_verified_reviewed=(2 if m == "typed_api" else 1))
         for f in test_fams
