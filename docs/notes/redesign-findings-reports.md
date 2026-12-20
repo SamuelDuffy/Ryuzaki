@@ -64,7 +64,7 @@ Hypotheses (ER04), Objections (ER02) and Acquisition planning (ER06) are still h
 
 ## Shared files touched (additive)
 
-- `components/ui/DataTable.tsx`: `rowAttrs` (data-* per row) so specs keep `tr[data-lead]`.
+- `components/ui/DataTable.tsx`: none in the end (the `rowAttrs` prop this lane needed arrived from another lane in `redesign`; Leads uses it for `tr[data-lead]`, `tr[data-job]`).
 - `lib/caseScope.ts`: tab `findings`; keys `fd`, `lj` (digests).
 - `lib/modules/registry.ts`: Findings entry and landing; Leads and Reports views.
 - `lib/caseHistory.ts`, `components/case/reports/ReportsList.tsx` (export record lists the
