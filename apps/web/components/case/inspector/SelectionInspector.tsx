@@ -6,14 +6,25 @@
 // (GET /artifacts?item=…), and shows the same ItemInspector as Evidence. It is the inspector's
 // fallback content: a module that puts its own content in the inspector (Evidence, Overview)
 // always wins. Closing it clears the selection and returns focus; collapsing keeps it.
+//
+// A module may also render it as its own content with an `extra` section of facts only it knows
+// (the Timeline's placement of the record). It then wins over the shell's copy, which stays
+// unmounted (no second read of the row, no second set of shortcuts).
 import { useCallback, type ReactNode } from "react";
+import { useInspectorState } from "@/components/ui";
 import { parseRef } from "@/lib/evidenceView";
 import { useWorkspace } from "@/components/cases/workspace";
 import { ItemInspector } from "./ItemInspector";
 import { itemKeyOfMessage, useItemPivot, useOpenedMessage, useSelectedRow } from "./useItem";
 import s from "./item.module.css";
 
-export function SelectionInspector() {
+export function SelectionInspector({ own, extra }: { own?: boolean; extra?: ReactNode } = {}) {
+  const covered = useInspectorState().covered;
+  if (!own && covered) return null;
+  return <Selected own={!!own} extra={extra} />;
+}
+
+function Selected({ own, extra }: { own: boolean; extra?: ReactNode }) {
   const w = useWorkspace();
   const caseId = w.caseData.case_id;
   const message = parseRef(w.loc.params.m);
@@ -47,7 +58,8 @@ export function SelectionInspector() {
     );
   return (
     <ItemInspector
-      fallback
+      fallback={!own}
+      extra={extra}
       caseId={caseId}
       files={w.caseData.files}
       sources={ready?.sources ?? []}

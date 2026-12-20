@@ -1,0 +1,18 @@
+/* The evidence checks of a pair on the design system (Compare's Run panel and its specification
+   panel). Same class names as workspace.module.css, which the older /workspace pages keep. */
+.linkPool { display: grid; gap: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); }
+.linkPoolNote { margin: 0; font-size: var(--fs-sm); color: var(--text-3); line-height: var(--lh); }
+.linkPoolProblem { margin: 0; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--warn-line); border-radius: var(--r-md); background: var(--warn-weak); color: var(--warn); font-size: var(--fs-sm); }
+.linkPoolLabel { display: flex; gap: var(--sp-2); align-items: center; min-height: var(--control-h); font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text); cursor: pointer; }
+.linkPoolLabel input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+.checks { margin: 0; padding: 0; list-style: none; display: grid; }
+.check { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--sp-2); align-items: start; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text); line-height: var(--lh); }
+.check:last-child { border-bottom: 0; }
+.checkMuted { color: var(--text-2); }
+.icon { margin-top: 2px; }
+.icon[data-tone="review"] { color: var(--warn); }
+.icon[data-tone="note"] { color: var(--text-3); }
+.more > summary { cursor: pointer; color: var(--text-3); font-size: var(--fs-xs); margin-top: 2px; }
+.more > summary:hover { color: var(--text-2); }
+.more p { margin: 4px 0 0; color: var(--text-2); font-size: var(--fs-sm); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

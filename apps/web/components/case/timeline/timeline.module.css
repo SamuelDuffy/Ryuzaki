@@ -2,8 +2,10 @@
    (app/tokens.css). The views size themselves to their own width with container queries: the
    workspace narrows when the inspector opens, not only with the window. */
 .view { container-type: inline-size; container-name: tl; display: grid; gap: var(--sp-4); min-width: 0; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
-@container tl (max-width: 980px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+/* Weekday x hour beside Event comparison only when the grid fits its column whole (24 hour cells
+   and the day labels, about 600 px with the panel padding); otherwise they stack. A fixed
+   breakpoint left the grid scrolling sideways at 1280 px with the scope and inspector open. */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr)); gap: var(--sp-4); align-items: start; }
 
 .note { margin: 0; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-3); }
 .noteInline { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }

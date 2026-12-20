@@ -74,6 +74,8 @@ export function useInspectorState() {
   const c = useContext(InspectorContext);
   return {
     open: !!c && c.mounted + c.fallbacks > 0,
+    /** A module's own content is mounted, so fallback content is not shown. */
+    covered: !!c && c.mounted > 0,
     collapsed: c?.collapsed ?? false,
     wide: c?.wide ?? false,
     toggle: () => c?.setCollapsed((x) => !x),

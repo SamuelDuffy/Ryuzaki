@@ -15,11 +15,13 @@
 .facts { margin: 0; font-size: 12.5px; color: var(--muted); }
 .scroll { overflow: auto; max-height: 18rem; min-width: 0; max-width: 100%; }
 .form, .facts, .note { min-width: 0; overflow-wrap: anywhere; }
-.table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.table caption { text-align: left; font-size: 12.5px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
-.table th, .table td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; overflow-wrap: anywhere; }
-.table thead th { font-weight: 600; color: var(--muted); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
-.table tr[aria-current="true"] td { background: var(--blue-tint); }
+/* Redesign QA: the inner tables of the examination tools, the inspector sections and the hosted
+   panels take the design system's table type (13 px cells, 12 px semibold headers, token rules). */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.table caption { text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-3); padding-bottom: 6px; }
+.table th, .table td { text-align: left; padding: 5px var(--cell-px) 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; color: var(--text); }
+.table thead th { font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); white-space: nowrap; position: sticky; top: 0; background: var(--surface); border-bottom-color: var(--line-strong); }
+.table tr[aria-current="true"] td { background: var(--surface-selected); }
 .mono { font-family: var(--mono, ui-monospace, monospace); font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .sub { display: block; font-size: 12px; color: var(--muted); }

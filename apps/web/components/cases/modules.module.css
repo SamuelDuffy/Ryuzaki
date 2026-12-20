@@ -38,12 +38,14 @@ main.wide { max-width: 1640px; }
 .link { border: 0; background: none; padding: 0; color: var(--blue) !important; text-decoration: underline; text-underline-offset: 3px; font-size: 13.5px; }
 .link[aria-pressed="true"] { font-weight: 700; text-decoration: none; }
 .tableWrap { overflow-x: auto; min-width: 0; }
-.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.table th, .table td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: middle; }
-.table thead th { font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom-color: var(--rule); white-space: nowrap; }
-.table tbody th { font-weight: 600; }
+/* Redesign QA: the inner tables of the examination tools, the inspector sections and the hosted
+   panels take the design system's table type (13 px cells, 12 px semibold headers, token rules). */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th, .table td { text-align: left; padding: 5px var(--cell-px) 5px 0; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--text); }
+.table thead th { height: 30px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); border-bottom-color: var(--line-strong); white-space: nowrap; }
+.table tbody th { font-weight: var(--fw-semibold); }
 .table tr:last-child td { border-bottom: 0; }
-.rowSel td, .rowSel th { background: var(--blue-tint); }
+.rowSel td, .rowSel th { background: var(--surface-selected); }
 .subRow > td { background: var(--surface-2); padding: 8px 12px; }
 .num { text-align: right !important; white-space: nowrap; }
 .right { text-align: right !important; }

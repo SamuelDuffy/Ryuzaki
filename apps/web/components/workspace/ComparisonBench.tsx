@@ -589,7 +589,7 @@ export function ComparisonBench({
           {specMode && spec.state && (
             <SpecPanel state={spec.state} edited={edited} confirmed={confirmed} saving={saving} onConfirm={setConfirmed} onSaveNew={() => void saveNewSpec()} />
           )}
-          {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} />}
+          {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} look="ds" />}
           <p className={s.srOnly} role="status">
             {status}
           </p>
