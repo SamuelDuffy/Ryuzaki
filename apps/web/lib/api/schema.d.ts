@@ -827,6 +827,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/evidence-channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which evidence channels each scoped message has (descriptive, no message text) */
+        get: operations["case_evidence_channels_v1_cases__case_id__evidence_channels_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -2919,6 +2936,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/research/fusion-benchmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phase 07 evidence-channel fusion benchmark (aggregate research results, read-only) */
+        get: operations["fusion_benchmark_v1_research_fusion_benchmark_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/explain/messages": {
         parameters: {
             query?: never;
@@ -4729,6 +4763,16 @@ export interface components {
             result: components["schemas"]["EventWindowsResult"];
         };
         /**
+         * CaseEvidenceChannelsResponse
+         * @description Channel availability of the scoped messages (metadata only, never message text).
+         */
+        CaseEvidenceChannelsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["EvidenceChannelsResult"];
+        };
+        /**
          * CaseExportDocument
          * @description The exported content: a fixed function of the case state and the selection (no export
          *     time, no examiner), so the same selection on the same snapshot gives the same bytes.
@@ -5310,6 +5354,78 @@ export interface components {
             cell_offset: number;
             /** File Offset */
             file_offset: number;
+        };
+        /**
+         * ChannelCoverage
+         * @description How many messages in the scope have one channel, and the state of the others.
+         */
+        ChannelCoverage: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "lexical_text" | "timing" | "reply_structure" | "media_attachments";
+            /** N Available */
+            n_available: number;
+            /** N Messages */
+            n_messages: number;
+            /** States */
+            states: components["schemas"]["StateCount"][];
+        };
+        /**
+         * ChannelItem
+         * @description One message's channels, with the facts they come from (metadata only, never text).
+         */
+        ChannelItem: {
+            ref: components["schemas"]["MessageRef"];
+            account: components["schemas"]["AccountRef"];
+            /** Account Label */
+            account_label: string;
+            conversation?: components["schemas"]["ConversationRef"] | null;
+            timestamp: components["schemas"]["Timestamp"];
+            text: components["schemas"]["TextEligibility"];
+            reply?: components["schemas"]["ReplyLink"] | null;
+            /** N Replies Received */
+            n_replies_received: number;
+            /**
+             * Attachment Support
+             * @enum {string}
+             */
+            attachment_support: "available" | "unsupported_by_reader" | "context_unreadable";
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: components["schemas"]["AttachmentEntry"][];
+            states: components["schemas"]["ChannelStates"];
+            /** Available */
+            available: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
+        };
+        /**
+         * ChannelStates
+         * @description One message's state in each channel.
+         */
+        ChannelStates: {
+            /**
+             * Lexical Text
+             * @enum {string}
+             */
+            lexical_text: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Timing
+             * @enum {string}
+             */
+            timing: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Reply Structure
+             * @enum {string}
+             */
+            reply_structure: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /**
+             * Media Attachments
+             * @enum {string}
+             */
+            media_attachments: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
         };
         /**
          * CheckLengthDeclaration
@@ -7846,6 +7962,82 @@ export interface components {
             evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
             evidence_review?: components["schemas"]["EvidenceReview"] | null;
         };
+        /** EvidenceChannelsPayload */
+        EvidenceChannelsPayload: {
+            /**
+             * Payload Version
+             * @default evidence-channels-v1
+             * @constant
+             */
+            payload_version: "evidence-channels-v1";
+            /** N Messages */
+            n_messages: number;
+            /** Channels */
+            channels: components["schemas"]["ChannelCoverage"][];
+            /** Patterns */
+            patterns: components["schemas"]["PatternCount"][];
+            /** Filter Channel */
+            filter_channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
+            /** Filter */
+            filter?: ("available" | "missing") | null;
+            /** N Items */
+            n_items: number;
+            /** Offset */
+            offset: number;
+            /** Items */
+            items: components["schemas"]["ChannelItem"][];
+        };
+        /**
+         * EvidenceChannelsResult
+         * @description `AnalysisResult` with the channel payload typed (same JSON and `result_id`).
+         */
+        EvidenceChannelsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["EvidenceChannelsPayload"];
+        };
         /**
          * EvidenceEvent
          * @description One imported message as metadata: no text. Labels are case-sensitive data; they are
@@ -9399,6 +9591,120 @@ export interface components {
              * @constant
              */
             status: "possible_remnants";
+        };
+        /** FusionArm */
+        FusionArm: {
+            /** Arm Id */
+            arm_id: string;
+            /** Label */
+            label: string;
+            /** Channels */
+            channels: string[];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "baseline" | "candidate" | "ablation" | "control";
+            /** Note */
+            note: string;
+            /** In File */
+            in_file: boolean;
+            /** Cllr */
+            cllr?: number | null;
+            /** Auc */
+            auc?: number | null;
+            /** Coverage */
+            coverage?: number | null;
+            /** False Supports */
+            false_supports?: number | null;
+            /** False Inconsistent */
+            false_inconsistent?: number | null;
+            /** Delta Cllr */
+            delta_cllr?: number | null;
+            /** Delta Cllr Interval */
+            delta_cllr_interval?: number[] | null;
+        };
+        /** FusionBenchmark */
+        FusionBenchmark: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Source File
+             * @default experiments/forensic_research/fusion_wiki/results.json
+             */
+            source_file: string;
+            /** Source Sha256 */
+            source_sha256?: string | null;
+            /** Study Status */
+            study_status?: string | null;
+            /** Archive Sha256 */
+            archive_sha256?: string | null;
+            /** Archive Rows */
+            archive_rows?: number | null;
+            /** Eligible Threads */
+            eligible_threads?: number | null;
+            /** Matched Blocks */
+            matched_blocks?: number | null;
+            /**
+             * Partitions
+             * @default []
+             */
+            partitions: components["schemas"]["FusionPartition"][];
+            /**
+             * Arms
+             * @default []
+             */
+            arms: components["schemas"]["FusionArm"][];
+            /**
+             * Primary Baseline
+             * @default lexical
+             */
+            primary_baseline: string;
+            /**
+             * Primary Candidate
+             * @default lexical_fusion
+             */
+            primary_candidate: string;
+            /** Channel Availability */
+            channel_availability?: string | null;
+            gate: components["schemas"]["FusionGate"];
+        };
+        /** FusionGate */
+        FusionGate: {
+            /** Text */
+            text: string;
+            /** Met */
+            met: boolean;
+            /** Checks */
+            checks: components["schemas"]["GateCheck"][];
+        };
+        /** FusionPartition */
+        FusionPartition: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "train" | "calibration" | "evaluation";
+            /** Blocks */
+            blocks?: number | null;
+            /** Distinct Accounts */
+            distinct_accounts?: number | null;
+        };
+        /** GateCheck */
+        GateCheck: {
+            /** Check Id */
+            check_id: string;
+            /** Requirement */
+            requirement: string;
+            /** Met */
+            met: boolean | null;
+            /** Basis */
+            basis: string;
         };
         /**
          * GenreCheck
@@ -12646,6 +12952,16 @@ export interface components {
             locator: string;
             /** Text */
             text: string;
+        };
+        /**
+         * PatternCount
+         * @description Messages with exactly this set of available channels.
+         */
+        PatternCount: {
+            /** Channels */
+            channels: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
+            /** Count */
+            count: number;
         };
         /** PerturbationOutcome */
         PerturbationOutcome: {
@@ -16403,6 +16719,16 @@ export interface components {
              * @description Closing only.
              */
             reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
+        };
+        /** StateCount */
+        StateCount: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "text_eligible" | "text_excluded" | "time_explicit" | "time_assumed" | "time_unknown" | "reply_resolved" | "replied_to_only" | "reply_ambiguous" | "reply_target_missing" | "reply_not_stated" | "attachments_linked" | "attachments_none_linked" | "attachments_unsupported_by_reader" | "attachments_context_unreadable";
+            /** Count */
+            count: number;
         };
         /** StorageOut */
         StorageOut: {
@@ -21317,6 +21643,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseContactsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_evidence_channels_v1_cases__case_id__evidence_channels_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description List only messages that have or lack it. */
+                channel?: ("lexical_text" | "timing" | "reply_structure" | "media_attachments") | null;
+                /** @description `available` or `missing` (with `channel`). */
+                filter?: ("available" | "missing") | null;
+                offset?: number;
+                limit?: number;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEvidenceChannelsResponse"];
                 };
             };
             /** @description malformed_request */
@@ -29438,6 +29838,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    fusion_benchmark_v1_research_fusion_benchmark_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FusionBenchmark"];
                 };
             };
         };

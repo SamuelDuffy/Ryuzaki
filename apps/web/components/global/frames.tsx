@@ -44,6 +44,7 @@ export const SETTINGS_NAV: GlobalNavItem[] = [
       { href: "/research/errors", label: "Error explorer", summary: "Where the model went wrong on validation pairs", match: exact("/research/errors") },
       { href: "/research/failures", label: "Method failures", summary: "Documented failures and null results (experimental)", match: exact("/research/failures") },
       { href: "/research/precedents", label: "Precedents", summary: "Published decisions held locally", match: under("/research/precedents") },
+      { href: "/research/fusion", label: "Evidence-channel fusion", summary: "Lexical against lexical + timing + reply (experimental, gate not met)", match: exact("/research/fusion") },
     ],
   },
   { href: "/about", label: "About", icon: "info", summary: "What Ryuzaki does and does not conclude", match: exact("/about") },

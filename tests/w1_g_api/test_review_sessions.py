@@ -502,6 +502,8 @@ def _probes(
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # P07 evidence channels: reads every scoped exhibit's context (refused).
+                ("GET", "/evidence-channels", snap),
                 # XCASE: pool membership and cross-case correlation.
                 ("GET", "/correlation-pool", snap),
                 ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),

@@ -1,0 +1,45 @@
+{
+  "status": "synthetic_fixture_seen_archive",
+  "archive_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "archive_rows": 1200,
+  "eligible_threads": 300,
+  "matched_blocks": 160,
+  "train_cal_eval_blocks": [80, 40, 40],
+  "train_cal_eval_distinct_accounts": [160, 80, 80],
+  "results": {
+    "lexical": {
+      "cllr": 0.91,
+      "auc": 0.67,
+      "coverage": 0.8,
+      "false_supports": 0.25,
+      "false_inconsistent": 0.3
+    },
+    "lexical_time": {
+      "cllr": 0.93,
+      "auc": 0.66,
+      "coverage": 0.775,
+      "false_supports": 0.275,
+      "false_inconsistent": 0.3,
+      "delta_cllr": 0.02,
+      "paired_95_interval": [-0.01, 0.05]
+    },
+    "lexical_fusion": {
+      "cllr": 0.89,
+      "auc": 0.69,
+      "coverage": 0.725,
+      "false_supports": 0.2,
+      "false_inconsistent": 0.275,
+      "delta_cllr": -0.02,
+      "paired_95_interval": [-0.045, 0.005]
+    },
+    "metadata_only": {
+      "cllr": 0.99,
+      "auc": 0.52,
+      "coverage": 0.8,
+      "false_supports": 0.4,
+      "false_inconsistent": 0.4,
+      "delta_cllr": 0.08,
+      "paired_95_interval": [0.01, 0.15]
+    }
+  }
+}

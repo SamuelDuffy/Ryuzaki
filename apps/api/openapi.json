@@ -5195,6 +5195,246 @@
         }
       }
     },
+    "/v1/cases/{case_id}/evidence-channels": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Which evidence channels each scoped message has (descriptive, no message text)",
+        "operationId": "case_evidence_channels_v1_cases__case_id__evidence_channels_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "lexical_text",
+                    "timing",
+                    "reply_structure",
+                    "media_attachments"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "List only messages that have or lack it.",
+              "title": "Channel"
+            },
+            "description": "List only messages that have or lack it."
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "available",
+                    "missing"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`available` or `missing` (with `channel`).",
+              "title": "Filter"
+            },
+            "description": "`available` or `missing` (with `channel`)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEvidenceChannelsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/specs": {
       "post": {
         "tags": [
@@ -17816,6 +18056,27 @@
         }
       }
     },
+    "/v1/research/fusion-benchmark": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Phase 07 evidence-channel fusion benchmark (aggregate research results, read-only)",
+        "operationId": "fusion_benchmark_v1_research_fusion_benchmark_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FusionBenchmark"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/explain/messages": {
       "post": {
         "tags": [
@@ -23696,6 +23957,32 @@
         "title": "CaseEventWindowsResponse",
         "description": "Counts before and after an examiner-annotated event time (Phase 02, handoff 3)."
       },
+      "CaseEvidenceChannelsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/EvidenceChannelsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseEvidenceChannelsResponse",
+        "description": "Channel availability of the scoped messages (metadata only, never message text)."
+      },
       "CaseExportDocument": {
         "properties": {
           "export_version": {
@@ -25202,6 +25489,235 @@
           "file_offset"
         ],
         "title": "CellLocation"
+      },
+      "ChannelCoverage": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "lexical_text",
+              "timing",
+              "reply_structure",
+              "media_attachments"
+            ],
+            "title": "Channel"
+          },
+          "n_available": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Available"
+          },
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "states": {
+            "items": {
+              "$ref": "#/components/schemas/StateCount"
+            },
+            "type": "array",
+            "title": "States"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "n_available",
+          "n_messages",
+          "states"
+        ],
+        "title": "ChannelCoverage",
+        "description": "How many messages in the scope have one channel, and the state of the others."
+      },
+      "ChannelItem": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "account_label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Account Label"
+          },
+          "conversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextEligibility"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplyLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_replies_received": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Replies Received"
+          },
+          "attachment_support": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unsupported_by_reader",
+              "context_unreadable"
+            ],
+            "title": "Attachment Support"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentEntry"
+            },
+            "type": "array",
+            "title": "Attachments",
+            "default": []
+          },
+          "states": {
+            "$ref": "#/components/schemas/ChannelStates"
+          },
+          "available": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lexical_text",
+                "timing",
+                "reply_structure",
+                "media_attachments"
+              ]
+            },
+            "type": "array",
+            "title": "Available"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "account",
+          "account_label",
+          "timestamp",
+          "text",
+          "n_replies_received",
+          "attachment_support",
+          "states",
+          "available"
+        ],
+        "title": "ChannelItem",
+        "description": "One message's channels, with the facts they come from (metadata only, never text)."
+      },
+      "ChannelStates": {
+        "properties": {
+          "lexical_text": {
+            "type": "string",
+            "enum": [
+              "text_eligible",
+              "text_excluded",
+              "time_explicit",
+              "time_assumed",
+              "time_unknown",
+              "reply_resolved",
+              "replied_to_only",
+              "reply_ambiguous",
+              "reply_target_missing",
+              "reply_not_stated",
+              "attachments_linked",
+              "attachments_none_linked",
+              "attachments_unsupported_by_reader",
+              "attachments_context_unreadable"
+            ],
+            "title": "Lexical Text"
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "text_eligible",
+              "text_excluded",
+              "time_explicit",
+              "time_assumed",
+              "time_unknown",
+              "reply_resolved",
+              "replied_to_only",
+              "reply_ambiguous",
+              "reply_target_missing",
+              "reply_not_stated",
+              "attachments_linked",
+              "attachments_none_linked",
+              "attachments_unsupported_by_reader",
+              "attachments_context_unreadable"
+            ],
+            "title": "Timing"
+          },
+          "reply_structure": {
+            "type": "string",
+            "enum": [
+              "text_eligible",
+              "text_excluded",
+              "time_explicit",
+              "time_assumed",
+              "time_unknown",
+              "reply_resolved",
+              "replied_to_only",
+              "reply_ambiguous",
+              "reply_target_missing",
+              "reply_not_stated",
+              "attachments_linked",
+              "attachments_none_linked",
+              "attachments_unsupported_by_reader",
+              "attachments_context_unreadable"
+            ],
+            "title": "Reply Structure"
+          },
+          "media_attachments": {
+            "type": "string",
+            "enum": [
+              "text_eligible",
+              "text_excluded",
+              "time_explicit",
+              "time_assumed",
+              "time_unknown",
+              "reply_resolved",
+              "replied_to_only",
+              "reply_ambiguous",
+              "reply_target_missing",
+              "reply_not_stated",
+              "attachments_linked",
+              "attachments_none_linked",
+              "attachments_unsupported_by_reader",
+              "attachments_context_unreadable"
+            ],
+            "title": "Media Attachments"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lexical_text",
+          "timing",
+          "reply_structure",
+          "media_attachments"
+        ],
+        "title": "ChannelStates",
+        "description": "One message's state in each channel."
       },
       "CheckLengthDeclaration": {
         "properties": {
@@ -31931,6 +32447,203 @@
         ],
         "title": "Evidence"
       },
+      "EvidenceChannelsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "evidence-channels-v1",
+            "title": "Payload Version",
+            "default": "evidence-channels-v1"
+          },
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelCoverage"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "patterns": {
+            "items": {
+              "$ref": "#/components/schemas/PatternCount"
+            },
+            "type": "array",
+            "title": "Patterns"
+          },
+          "filter_channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lexical_text",
+                  "timing",
+                  "reply_structure",
+                  "media_attachments"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Channel"
+          },
+          "filter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "missing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter"
+          },
+          "n_items": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Items"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "channels",
+          "patterns",
+          "n_items",
+          "offset",
+          "items"
+        ],
+        "title": "EvidenceChannelsPayload"
+      },
+      "EvidenceChannelsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EvidenceChannelsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "EvidenceChannelsResult",
+        "description": "`AnalysisResult` with the channel payload typed (same JSON and `result_id`)."
+      },
       "EvidenceEvent": {
         "properties": {
           "ref": {
@@ -36121,6 +36834,374 @@
           "nonzero_bytes"
         ],
         "title": "FreelistPage"
+      },
+      "FusionArm": {
+        "properties": {
+          "arm_id": {
+            "type": "string",
+            "title": "Arm Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "candidate",
+              "ablation",
+              "control"
+            ],
+            "title": "Role"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "in_file": {
+            "type": "boolean",
+            "title": "In File"
+          },
+          "cllr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cllr"
+          },
+          "auc": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auc"
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage"
+          },
+          "false_supports": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "False Supports"
+          },
+          "false_inconsistent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "False Inconsistent"
+          },
+          "delta_cllr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Cllr"
+          },
+          "delta_cllr_interval": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delta Cllr Interval"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arm_id",
+          "label",
+          "channels",
+          "role",
+          "note",
+          "in_file"
+        ],
+        "title": "FusionArm"
+      },
+      "FusionBenchmark": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File",
+            "default": "experiments/forensic_research/fusion_wiki/results.json"
+          },
+          "source_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256"
+          },
+          "study_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Study Status"
+          },
+          "archive_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Sha256"
+          },
+          "archive_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Rows"
+          },
+          "eligible_threads": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Threads"
+          },
+          "matched_blocks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matched Blocks"
+          },
+          "partitions": {
+            "items": {
+              "$ref": "#/components/schemas/FusionPartition"
+            },
+            "type": "array",
+            "title": "Partitions",
+            "default": []
+          },
+          "arms": {
+            "items": {
+              "$ref": "#/components/schemas/FusionArm"
+            },
+            "type": "array",
+            "title": "Arms",
+            "default": []
+          },
+          "primary_baseline": {
+            "type": "string",
+            "title": "Primary Baseline",
+            "default": "lexical"
+          },
+          "primary_candidate": {
+            "type": "string",
+            "title": "Primary Candidate",
+            "default": "lexical_fusion"
+          },
+          "channel_availability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Availability"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/FusionGate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "gate"
+        ],
+        "title": "FusionBenchmark"
+      },
+      "FusionGate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "met": {
+            "type": "boolean",
+            "title": "Met"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/GateCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "met",
+          "checks"
+        ],
+        "title": "FusionGate"
+      },
+      "FusionPartition": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "train",
+              "calibration",
+              "evaluation"
+            ],
+            "title": "Name"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocks"
+          },
+          "distinct_accounts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distinct Accounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "FusionPartition"
+      },
+      "GateCheck": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "title": "Check Id"
+          },
+          "requirement": {
+            "type": "string",
+            "title": "Requirement"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "type": "object",
+        "required": [
+          "check_id",
+          "requirement",
+          "met",
+          "basis"
+        ],
+        "title": "GateCheck"
       },
       "GenreCheck": {
         "properties": {
@@ -44816,6 +45897,36 @@
           "text"
         ],
         "title": "Passage"
+      },
+      "PatternCount": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "lexical_text",
+                "timing",
+                "reply_structure",
+                "media_attachments"
+              ]
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channels",
+          "count"
+        ],
+        "title": "PatternCount",
+        "description": "Messages with exactly this set of available channels."
       },
       "PerturbationOutcome": {
         "properties": {
@@ -54905,6 +56016,42 @@
         ],
         "title": "StateChange",
         "description": "One step of a request's state history (also in the audit trail)."
+      },
+      "StateCount": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "text_eligible",
+              "text_excluded",
+              "time_explicit",
+              "time_assumed",
+              "time_unknown",
+              "reply_resolved",
+              "replied_to_only",
+              "reply_ambiguous",
+              "reply_target_missing",
+              "reply_not_stated",
+              "attachments_linked",
+              "attachments_none_linked",
+              "attachments_unsupported_by_reader",
+              "attachments_context_unreadable"
+            ],
+            "title": "State"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "count"
+        ],
+        "title": "StateCount"
       },
       "StorageOut": {
         "properties": {
