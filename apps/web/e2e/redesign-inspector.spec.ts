@@ -1,7 +1,7 @@
 // redesign-inspector: one evidence inspector beside every section, against the REAL API on the
 // synthetic Harbour Dispatch exhibits. Covers the fixed section order, collapsible sections that
 // remember the viewer's choice, collapse without losing the selection, close returning focus to
-// the row, the same item beside Timeline (audited open there too), and the wide mode.
+// the row, the same item beside an Analysis view (audited open there too), and the wide mode.
 // With RP_GALLERY=<dir> it writes screenshots at 1920x1080 and 1440x900.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +19,7 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: join(GALLERY, `${name}.png`), fullPage: false });
 }
 
-test("the inspector: identity first, sections in order, collapse, close, beside Timeline, wide", async ({ page, request }) => {
+test("the inspector: identity first, sections in order, collapse, close, beside another section, wide", async ({ page, request }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   const caseId = await makeCase(request, ["E1", "E2"], "Inspector (synthetic)");
   await page.goto(`/case/${caseId}#evidence`);
@@ -63,13 +63,13 @@ test("the inspector: identity first, sections in order, collapse, close, beside 
   expect(page.url()).not.toMatch(/[?&]m=/);
   await expect(row).toBeFocused();
 
-  // The same item beside Timeline: the shell's selection inspector reads the one row and opens
+  // The same item beside an Analysis view (Content reuse): the shell's selection inspector reads the one row and opens
   // the message through the same audited view.
   await row.click();
   const m = new URL(page.url()).hash.match(/m=([^&]+)/)?.[1];
   expect(m).toBeTruthy();
-  await page.goto(`/case/${caseId}#timeline?m=${m}`);
-  await expect(page.locator('main#main[data-module="timeline"]')).toBeVisible({ timeout: 30_000 });
+  await page.goto(`/case/${caseId}#reuse?m=${m}`);
+  await expect(page.locator('main#main[data-module="reuse"]')).toBeVisible({ timeout: 30_000 });
   await expect(pane(page).getByRole("heading", { level: 2 })).toHaveText("Message · E2 row 1", { timeout: 30_000 });
   await expect(detail.getByTestId("inspector-identity")).toContainText("harbour-desk");
   await expect(detail.getByRole("link", { name: "Open in Evidence" })).toBeVisible();
@@ -77,7 +77,7 @@ test("the inspector: identity first, sections in order, collapse, close, beside 
   await expect(page.getByTestId("evidence-text")).toBeVisible();
   const history = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json();
   expect((history.events as { event: string; kind?: string }[]).filter((x) => x.event === "content_viewed" && x.kind === "evidence_message")).toHaveLength(1);
-  await shot(page, "inspector-beside-timeline-1920");
+  await shot(page, "inspector-beside-reuse-1920");
 
   // Wide mode gives wide content most of the workspace, and is remembered.
   await pane(page).getByRole("button", { name: "Widen the inspector (w)" }).click();
