@@ -333,7 +333,7 @@
 .convTable td, .convTable th { white-space: nowrap; }
 .cConvName { width: auto; }
 .cCount { width: 88px; }
-.cWhen { width: 120px; }
+.cWhen { width: 136px; }
 /* First and Accounts give way only where the conversations share the width with the messages
    (side by side, 900-1180 px) or on a very narrow list; stacked, the table has the full width. */
 @container evidence (min-width: 900px) and (max-width: 1180px) {

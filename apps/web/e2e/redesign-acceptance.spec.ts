@@ -83,14 +83,17 @@ test("walkthrough: sample case, search, inspect, Timeline and back, bookmark, Co
   await list(page).getByRole("button", { name: "Clear search" }).click();
   await expect(list(page).getByRole("heading", { name: "Search results" })).toHaveCount(0);
   const msgs = list(page).locator("[data-ref]");
-  await expect(msgs.first()).toBeVisible({ timeout: 30_000 });
+  await expect(page).not.toHaveURL(/[?&]s=/);
+  // The whole scope again (a page of 50), not the search hits still shown while it is read.
+  await expect.poll(() => msgs.count(), { timeout: 30_000 }).toBeGreaterThan(20);
   await msgs.nth(0).locator('input[type="checkbox"]').check();
   const heads = await msgs.first().locator("xpath=ancestor::table[1]").locator("thead th").allTextContents();
   const acc = heads.findIndex((h) => /^\s*Account/.test(h));
   expect(acc).toBeGreaterThan(0);
   const first = (await msgs.nth(0).locator("td").nth(acc).textContent()) ?? "";
   let other = 1;
-  while ((await msgs.nth(other).locator("td").nth(acc).textContent()) === first) other += 1;
+  const n = await msgs.count();
+  while (other < n - 1 && (await msgs.nth(other).locator("td").nth(acc).textContent()) === first) other += 1;
   await msgs.nth(other).locator('input[type="checkbox"]').check();
   await selRow(page).getByRole("button", { name: "Compare selected", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/case/${caseId}/compare\\?src=evidence&qm=`));
