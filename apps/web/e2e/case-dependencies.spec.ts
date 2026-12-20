@@ -76,7 +76,7 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
   expect(refused.status()).toBe(422);
   expect((await refused.json()).code).toBe("ref_other_case");
 
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#dependencies`);
   const panel = page.getByTestId("dependencies");
   await expect(panel.getByRole("heading", { name: "Sources and derivatives" })).toBeVisible();
   const counts = panel.getByTestId("dependency-counts");
@@ -134,12 +134,12 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
 
   // Every node opens its exhibit: the image opens its detail in the Evidence tab.
   await graph.locator('a[data-node="E7"]').click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/#evidence\?.*x=E7\.[0-9a-f]{32}\.i/);
   await expect(page.getByTestId("evidence-detail")).toBeVisible();
   if (GALLERY) await page.screenshot({ path: join(GALLERY, "ER09-node-opens-exhibit.png") });
   await page.goBack();
-  await expect(tab(page, "Overview")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Sources and derivatives")).toHaveAttribute("aria-current", "page");
   // A message exhibit opens its rows, scoped to it.
   await panel.getByRole("table", { name: "Exhibits and derivatives" }).locator('tr[data-node="E1"] th a').click();
   await expect(page).toHaveURL(/#evidence\?f=E1/);

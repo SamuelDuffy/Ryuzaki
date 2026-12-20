@@ -69,7 +69,7 @@ test("timeline: bars, brush, heatmap and undated drill to records; a record open
 
   // A record opens in Evidence (selected, text not fetched), then the audited view.
   await page.getByRole("button", { name: "Open E2 row 5 in Evidence" }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref="E2:5"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await expect(page.getByTestId("evidence-text")).toHaveCount(0);
   await page.getByTestId("evidence-detail").getByRole("button", { name: "Open message" }).click();
@@ -81,7 +81,7 @@ test("timeline: bars, brush, heatmap and undated drill to records; a record open
 
   // Back returns to the Timeline with the same selection.
   await page.goBack();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("selection-label")).toHaveText("Undated records (outside every date range)");
 });
 
@@ -127,7 +127,7 @@ test("timeline: event comparison with an explicit offset, its windows drill to r
   await expect(t).toBeVisible();
   await shot(page, "timeline-latency-transitions", page.getByTestId("latency"));
   await t.getByRole("button", { name: /^row \d+$/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref][aria-selected="true"]')).toHaveCount(1, { timeout: 30_000 });
 });
 

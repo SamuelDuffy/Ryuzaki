@@ -162,8 +162,8 @@ export function CrossCompare({ caseId: shellCase }: { caseId?: string } = {}) {
   // service), the legacy preselection by exhibit and account. A link names the result's own case.
   const benchFor = (r: NonNullable<typeof result>) => (p: CrossPair) =>
     p.pair_ref
-      ? `/?case=${r.caseId}&pair=${encodeURIComponent(p.pair_ref)}`
-      : `/?case=${r.caseId}&q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
+      ? `/case/${r.caseId}/compare?pair=${encodeURIComponent(p.pair_ref)}`
+      : `/case/${r.caseId}/compare?q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
 
   return (
     <div className={s.root}>
@@ -182,7 +182,7 @@ export function CrossCompare({ caseId: shellCase }: { caseId?: string } = {}) {
                 value={caseId ?? ""}
                 onChange={(e) => {
                   setCaseId(e.target.value);
-                  router.replace(shellCase ? `/case/${e.target.value}/cross-compare` : `/search?case=${e.target.value}`);
+                  router.replace(`/case/${e.target.value}/cross-compare`);
                 }}
               >
                 {cases.map((c) => (

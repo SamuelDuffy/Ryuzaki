@@ -16,16 +16,17 @@ import s from "./settings.module.css";
 export function PreferencesPage() {
   const [p, setP] = useState<Prefs>(DEFAULT_PREFS);
   const [zones, setZones] = useState<string[]>(["UTC"]);
+  const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
     setP(readPrefs());
     setZones(zoneList());
+    setNow(Date.now());
   }, []);
   const change = (next: Partial<Prefs>) => {
     const v = { ...p, ...next };
     setP(v);
     writePrefs(v);
   };
-  const now = Date.now();
   return (
     <main id="main" className={s.main}>
       <ViewHeader title="Preferences" description="Kept in this browser only. They change how things are shown, never what is recorded." />
@@ -74,7 +75,7 @@ export function PreferencesPage() {
               ))}
             </select>
             <span className={s.rowHint}>
-              Now: <Timestamp value={now} zone={p.zone} />
+              Now: {now !== null && <Timestamp value={now} zone={p.zone} />}
             </span>
           </div>
         </div>

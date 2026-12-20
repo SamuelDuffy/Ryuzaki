@@ -28,7 +28,8 @@ test("request lifecycle: register, assign, process with a retry, return and clos
   const caseId = await makeCase(request, ["E1"], "Lab lifecycle (synthetic)");
 
   await page.goto("/lab");
-  await expect(page.getByRole("link", { name: "Lab", exact: true })).toHaveAttribute("aria-current", "page");
+  // The lab queue is the Processing destination of the global navigation.
+  await expect(page.getByRole("navigation", { name: "Global" }).getByRole("link", { name: "Processing", exact: true })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "New request" }).click();
   const form = page.getByRole("form", { name: "New examination request" });
   await form.getByLabel("Case").selectOption(caseId);

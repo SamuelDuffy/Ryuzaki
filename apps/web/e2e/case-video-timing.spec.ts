@@ -52,7 +52,7 @@ async function open(page: Page, caseId: string, fileId: string, go = true) {
 test("original: streams, frames in display order with native PTS, gaps, and a frame locator", async ({ page, request }) => {
   const caseId = await seed(request, ["E1", "E2", "E3"]);
   const section = await open(page, caseId, "E1");
-  await expect(page.getByRole("tab", { name: /timing/i })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name: /timing/i })).toHaveCount(0);
 
   const want = EXP.streams.E1!;
   const streams = section.getByRole("table", { name: "Streams" });

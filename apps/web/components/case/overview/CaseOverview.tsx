@@ -16,6 +16,7 @@ import { useModuleNavigation } from "@/components/shell/SectionNav";
 import { describeEvent } from "@/lib/caseHistory";
 import { moduleById, moduleForLocation } from "@/lib/modules/registry";
 import { useWorkspace } from "@/components/cases/workspace";
+import { recordsByFile } from "@/components/cases/useScopeAccounts";
 import { useCaseShell } from "@/components/shell/caseShellContext";
 import { lastLocation } from "@/components/shell/lastLocation";
 import {
@@ -307,6 +308,8 @@ function Exhibits() {
   const k = w.caseData;
   const [active, setActive] = useState<string | null>(null);
   const files = new Map(k.files.map((f) => [f.file_id, f]));
+  // Message counts as the scope sidebar counts them (parsed records per exhibit).
+  const records = useMemo(() => recordsByFile(w.accounts), [w.accounts]);
   const rows: ExhibitRow[] = useMemo(() => {
     const fromManifest = (x: ManifestExhibit): ExhibitRow => {
       const f = files.get(x.source.file_id);
@@ -314,7 +317,7 @@ function Exhibits() {
         id: x.source.file_id,
         kind: x.artifact_kind,
         file: f?.filename ?? x.media_type ?? "",
-        items: x.artifact_kind === "message" ? (f?.preview.n_messages ?? x.n_artifacts ?? null) : (x.n_artifacts ?? null),
+        items: x.artifact_kind === "message" ? (records?.get(x.source.file_id) ?? f?.preview.n_messages ?? x.n_artifacts ?? null) : (x.n_artifacts ?? null),
         accounts: f ? f.preview.speakers.length : null,
         state: x.state,
         sha: x.source.file_sha256,
@@ -328,7 +331,7 @@ function Exhibits() {
       id: f.file_id,
       kind: "message",
       file: f.filename,
-      items: f.preview.n_messages,
+      items: records?.get(f.file_id) ?? f.preview.n_messages,
       accounts: f.preview.speakers.length,
       state: "readable",
       sha: "",
@@ -337,7 +340,7 @@ function Exhibits() {
       importer: f.preview.format,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [w.manifest, k.files]);
+  }, [w.manifest, k.files, records]);
   const num = (id: string) => Number(id.slice(1));
   const cols: Column<ExhibitRow>[] = [
     { id: "id", header: "Exhibit", cell: (r) => r.id, sortValue: (r) => num(r.id), width: "76px", mono: true },

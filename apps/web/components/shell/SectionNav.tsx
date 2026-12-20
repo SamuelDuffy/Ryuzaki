@@ -111,7 +111,7 @@ export function SectionNav() {
         <span className={a.navLabel}>{label}</span>
         {def.status.kind === "experimental" && child && (
           <span className={a.navExp} title="Experimental">
-            <Icon name="experimental" size={12} label="Experimental" />
+            <Icon name="experimental" size={12} />
           </span>
         )}
       </Link>
@@ -131,8 +131,23 @@ export function SectionNav() {
         );
       });
 
+  // Up/Down move between the links, Home/End to the first and last; Enter opens (a link).
+  const onKey = (e: React.KeyboardEvent<HTMLElement>) => {
+    const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    const links = [...e.currentTarget.querySelectorAll<HTMLAnchorElement>("a[data-module]")].filter((x) => x.offsetParent !== null);
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0) return;
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: links.length - 1 }[e.key] ?? i;
+    const next = links[Math.max(0, Math.min(links.length - 1, to))];
+    if (next) {
+      e.preventDefault();
+      next.focus();
+    }
+  };
+
   return (
-    <nav className={a.nav} aria-label="Case sections" data-collapsed={collapsed || undefined}>
+    <nav className={a.nav} aria-label="Case sections" data-collapsed={collapsed || undefined} onKeyDown={onKey}>
       <div className={a.navScroll}>
         <ul className={a.navList}>
           {SECTIONS.map((s) => {

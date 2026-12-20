@@ -66,8 +66,9 @@ async function mockApi(
 test("bench: questioned on the left, a linked known person on the right, summary with charts", async ({ page }) => {
   const sent: string[] = [];
   await mockApi(page, sent);
-  await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.goto("/compare");
+  // The stand-alone bench sits under Cases (Compare left the global navigation).
+  await expect(page.getByRole("navigation", { name: "Global" }).getByRole("link", { name: "Cases" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Load demo case" }).click();
   await expect(page.getByText("6 accounts in 3 files").first()).toBeVisible();
 
@@ -110,7 +111,7 @@ async function pickPair(page: Page) {
 test("bench: nicknames label the question and result, the full report link opens the job", async ({ page }) => {
   const sent: string[] = [];
   await mockApi(page, sent);
-  await page.goto("/");
+  await page.goto("/compare");
   const { q, k } = await pickPair(page);
   await q.getByLabel("Nickname").fill("Anon");
   await k.getByLabel("Nickname").fill("Bobby");
@@ -131,7 +132,7 @@ test("bench: nicknames label the question and result, the full report link opens
 
 test("bench: an inconclusive result gives its reason, not a direction", async ({ page }) => {
   await mockApi(page, [], "INCONCLUSIVE");
-  await page.goto("/");
+  await page.goto("/compare");
   await pickPair(page);
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByText("Inconclusive", { exact: true }).first()).toBeVisible();
@@ -140,7 +141,7 @@ test("bench: an inconclusive result gives its reason, not a direction", async ({
 
 test("bench: an unreadable file says so in the pool and offers no accounts", async ({ page }) => {
   await mockApi(page, []);
-  await page.goto("/");
+  await page.goto("/compare");
   await page.locator('input[type="file"]').setInputFiles({ name: "broken.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Couldn’t read this file. Is the Ryuzaki service running?")).toBeVisible();
   await expect(page.getByText("Add files to the evidence pool below, then pick an account here.").first()).toBeVisible();
@@ -159,7 +160,7 @@ test("bench: strength is stated at the supported bound, and an unvalidated condi
         status: "validated", same_author: null, different_author: null },
     ],
   });
-  await page.goto("/");
+  await page.goto("/compare");
   await pickPair(page);
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByTestId("bench-bound")).toHaveText("log10 LR −1.50 to 1.20 (strength stated at the bound)");
@@ -175,7 +176,7 @@ test("bench: the summary words its facts exactly as the full and printable repor
   const body = JSON.parse(readFileSync(join(dir, "t04_report.json"), "utf-8")) as { report: Record<string, unknown> };
   const expected = new Map(JSON.parse(readFileSync(join(dir, "t04_facts.json"), "utf-8")) as [string, string][]);
   await mockApi(page, [], "INCONCLUSIVE", body.report);
-  await page.goto("/");
+  await page.goto("/compare");
   await pickPair(page);
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByTestId("bench-bound")).toBeVisible();
@@ -278,7 +279,7 @@ test("T02 bench: a Cross-compare pair is pinned as a spec, confirmed, then score
   await expect(spec).toContainText("luar · luar-v7");
   expect(JSON.parse(sent[0]!.body)).toEqual({ screening_pair: `${SCREEN}.0.1` });
   // The URL now names the pinned spec, not the screen pair and never an account.
-  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(page).toHaveURL(`/case/${CASE_ID}/compare?spec=${SPEC_A}`);
   await expect(page.getByRole("region", { name: "Questioned writing" })).toContainText("Anon Q");
   await expect(page.getByRole("region", { name: "Known writer" })).toContainText("Cand B");
   const compare = page.getByRole("button", { name: "Compare", exact: true });
@@ -304,7 +305,7 @@ test("T02 bench: editing the pair needs a new spec, which keeps the screen and o
   const compare = page.getByRole("button", { name: "Compare", exact: true });
   await expect(compare).toBeDisabled();
   await spec.getByRole("button", { name: "Save as a new specification" }).click();
-  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_B}`);
+  await expect(page).toHaveURL(`/case/${CASE_ID}/compare?spec=${SPEC_B}`);
   const made = JSON.parse(sent.find((s) => s.path.endsWith("/specs"))!.body);
   expect(made).toEqual({
     questioned: { file_id: "E1", account: "Anon Q" }, known: [{ file_id: "E2", account: "Cand A" }],
@@ -423,7 +424,7 @@ test("G4 bench: a direct comparison waits for the evidence review of exactly wha
   const sent: string[] = [];
   await mockApi(page, sent);
   const asked = await mockEvidence(page, evChecks([evIssue("copied_text", "may_inflate_similarity", "3 questioned messages of 6 or more words repeat a known message word for word.")]));
-  await page.goto("/");
+  await page.goto("/compare");
   const { k } = await pickPair(page);
   await k.getByRole("button", { name: "Add another account of the same person" }).click();
   await k.getByRole("button", { name: "E2 · texts-bob25.txt" }).click();
@@ -451,7 +452,7 @@ test("G4 bench: identical evidence turns direct Compare off", async ({ page }) =
   const sent: string[] = [];
   await mockApi(page, sent);
   await mockEvidence(page, evChecks([evIssue("identical_evidence", "not_comparable", "30 of 30 questioned messages of 3 or more words also appear on the known side.")]));
-  await page.goto("/");
+  await page.goto("/compare");
   await pickPair(page);
   await expect(page.getByTestId("evidence-checks").getByRole("alert")).toHaveText(
     "The two sides are largely the same text, so Compare is off for this pair.",
@@ -522,7 +523,7 @@ test("G4 bench: client navigation to another spec reference in the same case loa
 
   // From the direct Bench of the case to a spec of the same case.
   await page.goto(`/?case=${CASE_ID}`);
-  await expect(page.getByText("Synthetic inquiry")).toBeVisible();
+  await expect(page.locator("#main").getByText("Synthetic inquiry")).toBeVisible();
   await expect(spec).toHaveCount(0);
   await push(`/?case=${CASE_ID}&spec=${SPEC_A}`);
   await expect(known).toContainText("Cand B");
@@ -544,7 +545,7 @@ test("G4 bench: client navigation to another spec reference in the same case loa
 
 test("G4 bench: an LR names its reference population even when validation results are unavailable", async ({ page }) => {
   await mockApi(page, [], "SUPPORTS", { case_validation: null, calibration_population: "synthetic forum writers" });
-  await page.goto("/");
+  await page.goto("/compare");
   await pickPair(page);
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.locator('[data-fact="lr"]')).toBeVisible();
@@ -592,7 +593,7 @@ test("G4 bench: evidence checks and results follow the case, not only the exhibi
   const compare = page.getByRole("button", { name: "Compare", exact: true });
 
   await page.goto(`/?case=${CASE_ID}${preset}`);
-  await expect(page.getByText("Synthetic one")).toBeVisible();
+  await expect(page.locator("#main").getByText("Synthetic one")).toBeVisible();
   await reviewed.check();
   await compare.click();
   await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
@@ -601,8 +602,8 @@ test("G4 bench: evidence checks and results follow the case, not only the exhibi
 
   // The same E1/E2 names in another case: its own files are checked afresh, the earlier review and
   // result are gone, and Compare waits for the new review.
-  await pushUrl(page, `/?case=${CASE_2}${preset}`);
-  await expect(page.getByText("Synthetic two")).toBeVisible();
+  await pushUrl(page, `/case/${CASE_2}/compare?${preset.slice(1)}`);
+  await expect(page.locator("#main").getByText("Synthetic two")).toBeVisible();
   await expect.poll(() => asked).toEqual(["one", "two"]);
   await expect(page.getByText("Supports", { exact: true })).toHaveCount(0);
   await expect(reviewed).not.toBeChecked();
@@ -643,7 +644,7 @@ test("G4 bench: a save still pending when the examiner opens another spec does n
   await spec.getByRole("button", { name: "Save as a new specification" }).click();
   await expect(spec.getByRole("button", { name: "Saving…" })).toBeVisible();
 
-  await pushUrl(page, `/?case=${CASE_ID}&spec=${SPEC_C}`);
+  await pushUrl(page, `/case/${CASE_ID}/compare?spec=${SPEC_C}`);
   await expect(spec).toContainText(SPEC_C.slice(0, 8));
   await expect(known).toContainText("Cand B");
   const saved = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/specs` && r.request().method() === "POST");
@@ -651,7 +652,7 @@ test("G4 bench: a save still pending when the examiner opens another spec does n
   await saved;
   // Let the late response land, then check it changed nothing.
   await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
-  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_C}`);
+  await expect(page).toHaveURL(`/case/${CASE_ID}/compare?spec=${SPEC_C}`);
   await expect(spec).toContainText(SPEC_C.slice(0, 8));
   await expect(spec).not.toContainText(SPEC_B.slice(0, 8));
   await expect(known).toContainText("Cand B");
@@ -689,13 +690,13 @@ test("G4 bench: an upload still pending when the case changes does not land in t
   const pool = page.getByRole("region", { name: "Evidence pool" });
 
   await page.goto(`/?case=${CASE_ID}`);
-  await expect(page.getByText("Synthetic inquiry")).toBeVisible();
+  await expect(page.locator("#main").getByText("Synthetic inquiry")).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "texts-bob25.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(pool.getByText("texts-bob25.txt")).toBeVisible();
   await expect.poll(() => uploads).toEqual([CASE_ID]);
 
-  await pushUrl(page, `/?case=${CASE_2}`);
-  await expect(page.getByText("Synthetic two")).toBeVisible();
+  await pushUrl(page, `/case/${CASE_2}/compare`);
+  await expect(page.locator("#main").getByText("Synthetic two")).toBeVisible();
   await expect(pool.getByText("case-two-e3.txt")).toBeVisible();
   const upload = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/files`);
   release();
@@ -711,7 +712,7 @@ test("G4 bench: a finite likelihood ratio beyond float range is never shown as i
   for (const [lr, side] of [[400, "for the same writer"], [-400, "for different writers"]] as const) {
     await page.unrouteAll({ behavior: "ignoreErrors" });
     await mockApi(page, [], "SUPPORTS", { log10_likelihood_ratio: lr });
-    await page.goto("/");
+    await page.goto("/compare");
     await pickPair(page);
     await page.getByRole("button", { name: "Compare", exact: true }).click();
     const scale = page.getByRole("img", { name: /^Likelihood ratio about/ });

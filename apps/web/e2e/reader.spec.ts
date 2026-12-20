@@ -92,7 +92,7 @@ const EXPLANATION = {
 };
 
 async function pickPair(page: Page) {
-  await page.goto("/");
+  await page.goto("/compare");
   await page.getByRole("button", { name: "Load demo case" }).click();
   await expect(page.getByText("6 accounts in 3 files").first()).toBeVisible();
   const q = page.getByRole("region", { name: "Questioned writing" });
@@ -157,11 +157,13 @@ test("reader: both sides open as tabs, search, whole chat in place, follows acro
   // Asked without a speaker, starting where the account view was.
   expect(sent.some((f) => f.speaker === undefined && f.start_at !== undefined)).toBe(true);
 
-  // Research hides it; coming back shows the same tabs.
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Research" }).click();
+  // Settings (and its Methods and validation pages) hide it; coming back shows the same tabs.
+  await page.getByRole("navigation", { name: "Global" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Methods and validation" }).click();
   await expect(page).toHaveURL(/\/research/);
   await expect(reader).toHaveCount(0);
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Compare", exact: true }).click();
+  await page.getByRole("navigation", { name: "Global" }).getByRole("link", { name: "Cases" }).click();
+  await page.getByRole("link", { name: "Compare outside a case" }).click();
   await expect(reader.getByRole("tab")).toHaveText(["bobby_tides", "bob25"]);
 
   // Escape closes it; closing the last tab removes it.

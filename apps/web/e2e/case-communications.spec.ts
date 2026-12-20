@@ -52,7 +52,7 @@ test("communications: focus, edge table and one-hop view in sync, evidence drawe
 
   // A record opens in Evidence; Back returns with the drawer open.
   await drawer.getByRole("button", { name: "Open E1 row 1 in Evidence" }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref="E1:1"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("edge-drawer")).toBeVisible();

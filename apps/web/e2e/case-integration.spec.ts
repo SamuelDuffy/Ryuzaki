@@ -143,9 +143,11 @@ test("import: six exhibits through + Add exhibit, the CSV through its field mapp
     ["E5", "mapped"],
     ["E6", "discord"],
   ]);
-  // The Overview counts the same records as the sidebar.
+  // The Overview counts the same records as the sidebar (its exhibits table: items, accounts).
   await tab(page, "Overview").click();
-  await expect(page.getByRole("tabpanel")).toContainText(`2 accounts · ${RECORDS.E6} messages`);
+  const e6 = page.getByTestId("overview-exhibits").locator("tbody tr", { hasText: "E6-" });
+  await expect(e6.locator("td").nth(3)).toHaveText(String(RECORDS.E6));
+  await expect(e6.locator("td").nth(4)).toHaveText("2");
 });
 
 test("walkthrough: scope across modules, drilldowns to the audited view, export, keyboard", async ({ page }) => {
@@ -161,17 +163,17 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await g(page, 2, "evidence", "Evidence", "loaded", "Evidence lists every message in time order as metadata, with the undated ones apart.");
   await side(page).getByLabel("Display time zone").selectOption(NY);
   await expect(page).toHaveURL(/#evidence\?tz=America\/New_York/);
-  for (const name of ["Timeline", "Communications", "Reuse", "Writing features", "Style change"]) {
+  for (const name of ["Timeline", "Communications", "Content reuse", "Writing characteristics", "Style change"]) {
     await tab(page, name).click();
     await expect(page).toHaveURL(/tz=America\/New_York/);
     await expect(side(page).getByLabel("Display time zone")).toHaveValue(NY);
   }
   await page.goBack();
-  await expect(tab(page, "Writing features")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Writing characteristics")).toHaveAttribute("aria-current", "page");
   await page.goForward();
-  await expect(tab(page, "Style change")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Style change")).toHaveAttribute("aria-current", "page");
   await page.reload();
-  await expect(tab(page, "Style change")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Style change")).toHaveAttribute("aria-current", "page");
   await expect(side(page).getByLabel("Display time zone")).toHaveValue(NY);
 
   // ---- Timeline: the 23-hour day of the US clock change, its records, the audited view ----
@@ -190,7 +192,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   const last = page.locator("[data-record]").last();
   const ref = (await last.getAttribute("data-record"))!;
   await last.getByRole("button", { name: /^Open E\d row \d+ in Evidence$/ }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   const row = page.locator(`[data-ref="${ref}"]`);
   await expect(row).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await inView(row);
@@ -200,7 +202,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   expect(await views(page, caseId)).toBe(1);
   await g(page, 7, "evidence-message-open", "Evidence", "audited message view", "A record opened from the timeline shows its text only through the audited message view.");
   await page.goBack();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("records-count")).toHaveText(`${n} records`);
 
   // ---- Communications: focus, co-posting, the edge drawer, a record in Evidence ----
@@ -226,7 +228,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(table.getByRole("button", { name: "Evidence for Reply focus → account with pilot-line" })).toBeFocused();
 
   // ---- Reuse: the planted passage P1, side by side through the audited view ----
-  await tab(page, "Reuse").click();
+  await tab(page, "Content reuse").click();
   const reuse = page.getByTestId("reuse");
   await reuse.getByRole("button", { name: "Find repeats" }).click();
   const pairs = reuse.getByRole("table", { name: "Reuse pairs" });
@@ -258,7 +260,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(compare).toBeFocused();
 
   // ---- Writing features: a feature's records, one opened in Evidence ----
-  await tab(page, "Writing features").click();
+  await tab(page, "Writing characteristics").click();
   const wf = page.getByTestId("writing-features");
   await expect(wf.getByRole("table", { name: "Writing features in registry order" })).toBeVisible({ timeout: 60_000 });
   await g(page, 13, "writing-features", "Writing features", "loaded", "Writing features describe the scope feature by feature, labelled descriptive only.");
@@ -270,7 +272,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(records.getByRole("columnheader", { name: "Numerator" })).toBeVisible();
   await g(page, 14, "writing-feature-records", "Writing features", "feature records", "The records behind the uppercase ratio show each message's numerator and denominator.", records);
   await records.getByRole("button", { name: /^Open E\d row \d+ in Evidence$/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref][aria-selected="true"]')).toHaveCount(1, { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("feature-records")).toBeVisible({ timeout: 30_000 });
@@ -296,7 +298,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(detail).toContainText("15 · scan");
   await g(page, 16, "style-change-window", "Style change", "window detail", "A window shows its dates, counts and descriptive deviations, and opens its source rows.", outcome);
   await detail.getByRole("button", { name: /^first: E6 row \d+$/ }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref][aria-selected="true"]')).toHaveCount(1, { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("window-detail")).toContainText("15 · scan");
@@ -332,11 +334,19 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   // ---- Keyboard only: tabs, a scope tick, the message list, the edge table ----
   await page.goto(`/case/${caseId}#evidence?tz=${NY}`);
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
-  await page.keyboard.press("ArrowLeft");
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
+  await tab(page, "Timeline").focus();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await expect(tab(page, "Evidence")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   const e2 = side(page).getByLabel("E2 E2-pilot-dm-telegram.json");
   await e2.focus();
   await page.keyboard.press("Space"); // untick E2: the others stay
@@ -377,7 +387,7 @@ test("states and layout: stale snapshot, API error, collapsed scope, 1280 and 19
   await page.route(wf, (route) =>
     route.fulfill({ status: 500, json: { code: "internal_error", message: "Synthetic failure.", request_id: "req-test" } }),
   );
-  await tab(page, "Writing features").click();
+  await tab(page, "Writing characteristics").click();
   const err = page.getByTestId("writing-features").locator('[data-state="error"]');
   await expect(err).toBeVisible({ timeout: 30_000 });
   await g(page, 20, "writing-features-error", "Writing features", "API error", "An API failure shows an error with its request id and a retry, never an empty result.");
@@ -411,12 +421,12 @@ test("states and layout: stale snapshot, API error, collapsed scope, 1280 and 19
     await page.setViewportSize({ width, height: 900 });
     for (const v of views) {
       await page.goto(`/case/${caseId}#${v}`);
-      await expect(page.getByRole("tabpanel")).not.toContainText("Reading", { timeout: 60_000 });
+      await expect(page.locator("main#main")).not.toContainText("Reading", { timeout: 60_000 });
       await page.waitForTimeout(300);
       const over = await page.evaluate(() => {
         const out: string[] = [];
         if (document.documentElement.scrollWidth > window.innerWidth) out.push("page");
-        for (const el of document.querySelectorAll<HTMLElement>("[role=tabpanel] div")) {
+        for (const el of document.querySelectorAll<HTMLElement>("main#main div")) {
           const s = getComputedStyle(el);
           if ((s.overflowX === "auto" || s.overflowX === "scroll") && el.scrollWidth > el.clientWidth + 1) out.push(`${el.className} ${el.scrollWidth}>${el.clientWidth}`);
         }

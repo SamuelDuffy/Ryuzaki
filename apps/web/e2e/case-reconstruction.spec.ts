@@ -134,7 +134,7 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   // An occurrence opens its message through the audited Evidence view.
   await rows.first().getByRole("button", { name: /Details of record/ }).click();
   await panel.getByRole("button", { name: /^Open E\d+ row \d+ in Evidence$/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/#evidence\?.*m=E\d+\.[0-9a-f]{32}\.\d+/);
 });
 

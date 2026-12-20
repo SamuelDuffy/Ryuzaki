@@ -5,7 +5,7 @@
 // sidebar for modules that read the shared scope, and the module's view (lazy). A module whose
 // evidence the type filter excludes shows that state and the recovery action instead.
 import { lazy, Suspense, useMemo, type ComponentType, type LazyExoticComponent } from "react";
-import { moduleById, moduleForLocation, sectionOf } from "@/lib/modules/registry";
+import { MODULES, moduleById, moduleForLocation, sectionOf } from "@/lib/modules/registry";
 import { excludedByTypes, scopeCheck, SCOPE_FIELD_TEXT, type ModuleDef } from "@/lib/modules/types";
 import { useWorkspace } from "@/components/cases/workspace";
 import { ScopeSidebar } from "@/components/cases/ScopeSidebar";
@@ -19,6 +19,21 @@ import { StatusLabel } from "@/components/ui/primitives";
 import { AvailabilityState } from "@/components/ui/States";
 import { useCaseShell } from "./caseShellContext";
 import a from "./shell.module.css";
+
+const KIND_PLURAL: Record<string, string> = {
+  message: "messages",
+  record: "records",
+  image: "images",
+  document: "documents",
+  video: "videos",
+  audio: "audio",
+  unsupported: "unsupported files",
+};
+const readsText = (def: ModuleDef) =>
+  def.evidenceTypes
+    .filter((t) => t !== "case")
+    .map((t) => KIND_PLURAL[t] ?? t)
+    .join(", ");
 
 const views = new Map<string, LazyExoticComponent<ComponentType>>();
 function viewOf(def: ModuleDef) {
@@ -68,17 +83,19 @@ export function ModuleHost() {
   const w = useWorkspace();
   const shell = useCaseShell();
   const def = moduleForLocation(w.loc);
-  const View = useMemo(() => viewOf(def), [def]);
-  const excluded = excludedByTypes(def, w.loc.scope);
+  // A view of another module (Evidence > Media is Evidence with vw=gallery) renders its host.
+  const host = def.view ? def : (MODULES.find((m) => m.view && m.destination.kind === "hash" && m.destination.tab === w.loc.tab) ?? def);
+  const View = useMemo(() => viewOf(host), [host]);
+  const excluded = excludedByTypes(host, w.loc.scope);
 
   let body = (
     <AvailabilityState
       kind="insufficient"
-      title="Nothing to read in this scope"
+      title={`This view reads ${readsText(host)}; the type filter excludes them.`}
       action={{ label: "Show every type", onClick: () => w.go({ scope: { kinds: [] } }) }}
       data-state="messages-excluded"
     >
-      {def.label} reads {def.evidenceTypes.filter((t) => t !== "case").join(", ")}; the evidence-type filter excludes them.
+      Clear the evidence-type filter to see {host.label} again.
     </AvailabilityState>
   );
   if (!excluded)
@@ -93,7 +110,7 @@ export function ModuleHost() {
   return (
     <main id="main" className={a.workspaceInner} data-module={def.id} aria-label={def.label}>
       <ModuleCrumbs def={def} />
-      {def.scopeSidebar ? (
+      {host.scopeSidebar ? (
         <div className={shell.sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
           <ScopeSidebar
             add={shell.review.active ? undefined : shell.adder.control}

@@ -83,7 +83,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("record the two-hypothesis matrix, link sources, reload and export as distinct entries", async ({ page, request }) => {
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#hypotheses`);
   const panel = page.getByRole("region", { name: "Hypotheses" });
   await expect(panel.getByText("No hypotheses recorded for this case.")).toBeVisible({ timeout: 30_000 });
 
@@ -136,8 +136,8 @@ test("record the two-hypothesis matrix, link sources, reload and export as disti
   await linkFrom(page, caseId, "E8:r2", "E8", "T1");
 
   // Reopen: the Overview shows the entries as distinct rows with their sources.
-  await page.goto(`/case/${caseId}`);
-  await tab(page, "Overview").click();
+  await page.goto(`/case/${caseId}#hypotheses`);
+  await tab(page, "Hypotheses").click();
   await page.reload();
   const obs = page.getByRole("table", { name: "Observations" });
   await expect(obs.locator('[data-observation="O1"]')).toHaveAttribute("data-role", "shared", { timeout: 30_000 });

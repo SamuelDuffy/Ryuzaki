@@ -201,9 +201,11 @@ test("the case workspace is the main screen and old links still work", async ({ 
   await expect(page).toHaveURL(/\/workspace$/);
   await page.goto("/mock/workspace/report/job-1?known=E1&questioned=E2");
   await expect(page).toHaveURL(/\/report\/job-1\?known=E1&questioned=E2$/);
-  // One site bar on every page: a named navigation landmark (review 2026-12-01).
+  // One global bar on every page: a named navigation landmark (review 2026-12-01; case-first
+  // redesign: Cases, Processing, Settings).
   await page.goto("/about");
-  const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
-  await expect(nav.getByRole("link")).toHaveText(["Compare", "Cross-compare", "Cases", "Lab", "Research", "About"]);
-  await expect(nav.getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("href", "/");
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Global" });
+  await expect(nav.getByRole("link")).toHaveText(["Cases", "Processing", "Settings"]);
+  await expect(nav.getByRole("link", { name: "Cases", exact: true })).toHaveAttribute("href", "/");
+  await expect(nav.getByRole("link", { name: "Settings", exact: true })).toHaveAttribute("aria-current", "page");
 });

@@ -85,9 +85,11 @@ export function Inspector({
 }) {
   const c = useContext(InspectorContext);
   const opener = useRef<HTMLElement | null>(null);
+  // The control that showed this content (re-read when the content changes, e.g. the next row).
   useLayoutEffect(() => {
-    opener.current = document.activeElement as HTMLElement | null;
-  }, []);
+    const el = document.activeElement as HTMLElement | null;
+    if (el && el !== document.body && !c?.target?.contains(el)) opener.current = el;
+  }, [title, c?.target]);
   useEffect(() => {
     c?.setMounted((n) => n + 1);
     return () => c?.setMounted((n) => n - 1);

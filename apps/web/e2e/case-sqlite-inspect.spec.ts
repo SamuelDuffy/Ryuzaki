@@ -42,7 +42,7 @@ test("rows, WAL frames and unallocated space carry exact offsets; Hex highlights
   const caseId = await seed(request);
   await page.goto(`/case/${caseId}#evidence`);
   await expect(tab(page, "Evidence")).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole("tab", { name: /inspect|sqlite/i })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name: /inspect|sqlite/i })).toHaveCount(0);
 
   await page.locator('[data-artifact^="E1:"]').first().click({ timeout: 30_000 });
   const section = page.getByTestId("sqlite-inspect");

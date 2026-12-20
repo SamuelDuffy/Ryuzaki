@@ -69,7 +69,7 @@ test("a pool member sees identical identifiers in other pool cases, same-name ac
   expect(await history(request, b)).toHaveLength(1); // B's own join only
 
   // Join the pool in Overview: the other member is listed, the case in another pool is not.
-  await tab(page, "Overview").click();
+  await tab(page, "Other cases").click();
   const panel = page.getByTestId("correlation-pool");
   await panel.getByLabel("Pool name").fill(pool);
   await panel.getByRole("button", { name: "Join pool" }).click();

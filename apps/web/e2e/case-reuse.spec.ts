@@ -49,7 +49,7 @@ test("reuse: find repeats with progress, compare a pair through the audited view
 
   // Source context opens in Evidence; Back returns to the pair (its text is not kept).
   await drawer.getByRole("button", { name: "Open in Evidence" }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-ref="E1:4"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("reuse-pair")).toBeVisible({ timeout: 30_000 });

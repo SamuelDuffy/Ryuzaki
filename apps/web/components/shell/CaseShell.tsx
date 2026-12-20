@@ -182,10 +182,9 @@ export function CaseShell({ caseId, children }: { caseId: string; children: Reac
             kind={error === GONE ? "unavailable" : "error"}
             title={error === GONE ? "Case not available" : "Case could not be opened"}
             data-testid="case-error"
+            role="alert"
           >
-            <p style={{ margin: 0 }} role="alert">
-              {error}
-            </p>
+            <p style={{ margin: 0 }}>{error}</p>
             <p style={{ margin: "10px 0 0", display: "flex", gap: 8 }}>
               {error !== GONE && (
                 <button

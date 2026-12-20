@@ -96,7 +96,7 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
       ),
       sortValue: (c) => c.name,
     },
-    { id: "files", header: "Exhibits", cell: (c) => c.n_files, sortValue: (c) => c.n_files, align: "end", width: "88px" },
+    { id: "files", header: "Message files", cell: (c) => c.n_files, sortValue: (c) => c.n_files, align: "end", width: "116px" },
     { id: "cmp", header: "Comparisons", cell: (c) => c.n_comparisons, sortValue: (c) => c.n_comparisons, align: "end", width: "128px" },
     {
       id: "updated",

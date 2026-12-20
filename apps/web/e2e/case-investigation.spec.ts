@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 180_000 });
@@ -68,7 +68,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("a job runs from the Overview, its leads are drafts, and a supporting ref opens in Evidence", async ({ page }) => {
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByTestId("investigation");
   await expect(panel.getByRole("heading", { name: "Investigation" })).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByText("Experimental")).toBeVisible();
@@ -103,11 +103,11 @@ test("a job runs from the Overview, its leads are drafts, and a supporting ref o
   const label = (await first.textContent()) ?? "";
   const fileId = label.split(" · ")[0];
   await first.click();
-  await expect(page.getByRole("tab", { name: "Evidence", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(new RegExp(`[#&?]m=${fileId}\\.`));
 
   // Reopening keeps the job and its run.
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   await expect(page.getByTestId("investigation").getByRole("table", { name: "Investigation jobs" }).getByRole("row")).toHaveCount(2, {
     timeout: 30_000,
   });

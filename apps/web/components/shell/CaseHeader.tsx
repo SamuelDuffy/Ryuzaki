@@ -146,7 +146,7 @@ export function CaseHeader({ planning, onPlan }: { planning: boolean; onPlan: ()
   useShortcuts(shortcuts);
 
   return (
-    <header className={a.header} aria-label="Case">
+    <section className={a.header} aria-label="Case header">
       <CaseSwitcher />
       <div className={a.search}>
         <CaseSearchBar />
@@ -179,6 +179,6 @@ export function CaseHeader({ planning, onPlan }: { planning: boolean; onPlan: ()
           />
         )}
       </div>
-    </header>
+    </section>
   );
 }
