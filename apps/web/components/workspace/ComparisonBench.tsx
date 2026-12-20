@@ -508,6 +508,7 @@ export function ComparisonBench({
   return (
     <div className={caseId ? b.main : `${b.main} ${b.standalone}`}>
       <ViewHeader
+        level={caseId ? 2 : 1}
         title={
           <span className={b.question}>
             Is the writing of <Token text={qLabel} tone={b.tokenQ} empty="questioned account" /> consistent with{" "}

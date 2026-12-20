@@ -147,6 +147,7 @@ export function CrossCompare({ caseId }: { caseId?: string }) {
   return (
     <div className={k.view}>
       <ViewHeader
+        level={caseId ? 2 : 1}
         title="Cross-compare"
         description="Every account in one file against every account in another: exploratory screening, never a finding."
         status={<StatusLabel status="experimental" />}
