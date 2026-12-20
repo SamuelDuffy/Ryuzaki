@@ -494,6 +494,13 @@ def _probes(
                 ("POST", "/dependencies/declarations", {"json": {}}),
                 ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
                 ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                # BT03 audio review: the overview reduces original samples; the records are
+                # the examiner's own storage.
+                ("POST", "/exhibits/{file_id}/audio-overview", {"json": {}}),
+                ("GET", "/exhibits/{file_id}/audio-records", snap),
+                ("POST", "/exhibits/{file_id}/audio-marks", {"json": {}}),
+                ("DELETE", "/exhibits/{file_id}/audio-marks/{mark_id}", snap),
+                ("PUT", "/exhibits/{file_id}/audio-conditions", {"json": {}}),
                 # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
                 ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
                 ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),

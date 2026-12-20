@@ -4821,7 +4821,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "An image's original bytes by its ref (recorded as viewed before they are returned)",
+        "summary": "An image's or a WAV recording's original bytes by its ref (recorded as viewed before they are returned)",
         "operationId": "artifact_content_v1_cases__case_id__artifacts_content_post",
         "parameters": [
           {
@@ -4847,10 +4847,11 @@
         },
         "responses": {
           "200": {
-            "description": "The image bytes",
+            "description": "The image bytes, or the WAV recording's original bytes",
             "content": {
               "image/png": {},
-              "image/jpeg": {}
+              "image/jpeg": {},
+              "audio/wav": {}
             }
           },
           "400": {
@@ -15422,6 +15423,484 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-overview": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Format facts and a deterministic waveform overview of one WAV recording's sample range (descriptive; recorded as viewed)",
+        "operationId": "audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioOverviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAudioOverviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The examiner's records for one WAV recording: declared conditions, possible-discontinuity marks and reviewed ranges",
+        "operationId": "audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Mark a sample range as a possible discontinuity, with a reason from a closed list (examiner observation)",
+        "operationId": "create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioMarkIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioMarkOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks/{mark_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Remove a possible-discontinuity mark",
+        "operationId": "delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          },
+          {
+            "name": "mark_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Mark Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-conditions": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare the recording conditions of a WAV recording (device, app, codec chain, acquisition notes)",
+        "operationId": "put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioConditionsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingConditions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exhibits/{file_id}/sqlite-inspect": {
       "post": {
         "tags": [
@@ -20127,6 +20606,607 @@
         ],
         "title": "AttachmentEntry"
       },
+      "AudioChunk": {
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Chunk Id"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "offset",
+          "size"
+        ],
+        "title": "AudioChunk",
+        "description": "One RIFF chunk: its id (printable ASCII, else hex), offset and declared size. Ids only:\na chunk's content (an INFO title, a broadcast description) is never read out."
+      },
+      "AudioConditionsUpdate": {
+        "properties": {
+          "conditions": {
+            "$ref": "#/components/schemas/RecordingConditionsIn"
+          },
+          "base_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conditions"
+        ],
+        "title": "AudioConditionsUpdate"
+      },
+      "AudioFormat": {
+        "properties": {
+          "container": {
+            "type": "string",
+            "const": "wav",
+            "title": "Container",
+            "default": "wav"
+          },
+          "stream_index": {
+            "type": "integer",
+            "title": "Stream Index",
+            "default": 0
+          },
+          "format_tag": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Format Tag"
+          },
+          "subformat_tag": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 65535.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subformat Tag"
+          },
+          "codec": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Codec"
+          },
+          "sample_rate": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Sample Rate"
+          },
+          "channels": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Channels"
+          },
+          "bits_per_sample": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Bits Per Sample"
+          },
+          "valid_bits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Bits"
+          },
+          "block_align": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Block Align"
+          },
+          "byte_rate": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Byte Rate"
+          },
+          "channel_mask": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel Mask"
+          },
+          "data_offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Data Offset"
+          },
+          "data_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Data Bytes"
+          },
+          "n_frames": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Frames"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+/\\d+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "waveform": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Waveform"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "codec_not_decoded",
+                "block_align_mismatch",
+                "too_many_channels",
+                "no_frames"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "notes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "data_truncated",
+                "partial_frame_ignored",
+                "valid_bits_below_container"
+              ]
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          },
+          "chunks": {
+            "items": {
+              "$ref": "#/components/schemas/AudioChunk"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Chunks",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format_tag",
+          "codec",
+          "sample_rate",
+          "channels",
+          "bits_per_sample",
+          "block_align",
+          "byte_rate",
+          "data_offset",
+          "data_bytes",
+          "waveform"
+        ],
+        "title": "AudioFormat"
+      },
+      "AudioMarkIn": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "dropout",
+              "possible_splice",
+              "codec_artifact",
+              "other"
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "reason"
+        ],
+        "title": "AudioMarkIn"
+      },
+      "AudioMarkOut": {
+        "properties": {
+          "mark": {
+            "$ref": "#/components/schemas/DiscontinuityMark"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mark",
+          "artifact_id",
+          "stale"
+        ],
+        "title": "AudioMarkOut"
+      },
+      "AudioOverview": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "1"
+          },
+          "sample_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Start"
+          },
+          "sample_end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Sample End"
+          },
+          "edges": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 4001,
+            "minItems": 2,
+            "title": "Edges"
+          },
+          "sample_format": {
+            "type": "string",
+            "enum": [
+              "int",
+              "float"
+            ],
+            "title": "Sample Format"
+          },
+          "full_scale": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Full Scale"
+          },
+          "min": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Min"
+          },
+          "max": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Max"
+          },
+          "rms": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sample_start",
+          "sample_end",
+          "edges",
+          "sample_format",
+          "full_scale",
+          "min",
+          "max",
+          "rms"
+        ],
+        "title": "AudioOverview"
+      },
+      "AudioOverviewPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "audio-overview-v1",
+            "title": "Version",
+            "default": "audio-overview-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "descriptive",
+            "title": "Status",
+            "default": "descriptive"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Read from the file's own chunks and samples as stored; nothing is detected or flagged. The overview is a deterministic reduction of the original samples (minimum, maximum and RMS per bucket), not a finding."
+          },
+          "reader": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Reader"
+          },
+          "reader_version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Reader Version"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "format": {
+            "$ref": "#/components/schemas/AudioFormat"
+          },
+          "overview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioOverview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reader",
+          "reader_version",
+          "file_sha256",
+          "n_bytes",
+          "format"
+        ],
+        "title": "AudioOverviewPayload"
+      },
+      "AudioOverviewRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "sample_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Start"
+          },
+          "sample_end": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample End"
+          },
+          "buckets": {
+            "type": "integer",
+            "maximum": 4000.0,
+            "minimum": 1.0,
+            "title": "Buckets",
+            "default": 1000
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AudioOverviewRequest"
+      },
+      "AudioOverviewResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/AudioOverviewPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "AudioOverviewResult",
+        "description": "`AnalysisResult` with the audio payload typed (same JSON and `result_id`)."
+      },
       "AudioRangeLocator": {
         "properties": {
           "kind": {
@@ -20166,6 +21246,82 @@
         ],
         "title": "AudioRangeLocator",
         "description": "A half-open sample range `[sample_start, sample_end)` of one stream."
+      },
+      "AudioRecords": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "title": "Parse Revision"
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingConditions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conditions_stale": {
+            "type": "boolean",
+            "title": "Conditions Stale",
+            "default": false
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/AudioMarkOut"
+            },
+            "type": "array",
+            "title": "Marks",
+            "default": []
+          },
+          "review_ranges": {
+            "items": {
+              "$ref": "#/components/schemas/AudioReviewRange"
+            },
+            "type": "array",
+            "title": "Review Ranges",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision"
+        ],
+        "title": "AudioRecords"
+      },
+      "AudioReviewRange": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ReviewItemState"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "item",
+          "stale"
+        ],
+        "title": "AudioReviewRange",
+        "description": "A sample range with an RP05 review record (state, bookmark, tags or notes)."
       },
       "Body_account_messages_v1_account_messages_post": {
         "properties": {
@@ -20371,6 +21527,7 @@
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
+                  "audio_wav",
                   "unsupported"
                 ]
               },
@@ -21705,6 +22862,23 @@
         ],
         "title": "CandidateScore"
       },
+      "CaseAudioOverviewResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AudioOverviewResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseAudioOverviewResponse"
+      },
       "CaseChoice": {
         "properties": {
           "file_id": {
@@ -22102,6 +23276,9 @@
               "hash_set_imported",
               "hash_set_removed",
               "case_clock_declaration_saved",
+              "audio_mark_saved",
+              "audio_mark_deleted",
+              "audio_conditions_saved",
               "investigation_job_created",
               "investigation_job_run",
               "correlation_pool_joined",
@@ -22343,6 +23520,8 @@
                   "evidence_message",
                   "artifact_image",
                   "artifact_record",
+                  "artifact_audio",
+                  "artifact_audio_overview",
                   "artifact_locations",
                   "search_context"
                 ]
@@ -30691,6 +31870,50 @@
         ],
         "title": "Disagreement"
       },
+      "DiscontinuityMark": {
+        "properties": {
+          "mark_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Mark Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "dropout",
+              "possible_splice",
+              "codec_artifact",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "created_at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mark_id",
+          "ref",
+          "reason",
+          "created_at"
+        ],
+        "title": "DiscontinuityMark",
+        "description": "An examiner observation: this range may hold a discontinuity, for this reason."
+      },
       "DiscoveryBreadcrumb": {
         "properties": {
           "search_id": {
@@ -37756,6 +38979,7 @@
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
+                  "audio_wav",
                   "unsupported"
                 ]
               },
@@ -37999,6 +39223,7 @@
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
+                  "audio_wav",
                   "unsupported"
                 ]
               },
@@ -47715,6 +48940,107 @@
         ],
         "title": "RecordTime",
         "description": "When a record happened, and how that is known. `earliest`/`latest` are the observed\ntimes (equal for a point; apart for `conflicting`), or the inferred bounds (`bounded`:\nafter `earliest`, before `latest`; either may be open). `cited` are the occurrences a bound\nrests on."
+      },
+      "RecordingConditions": {
+        "properties": {
+          "device": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Device",
+            "default": ""
+          },
+          "app": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "App",
+            "default": ""
+          },
+          "codec_chain": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Codec Chain",
+            "default": ""
+          },
+          "acquisition_notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Acquisition Notes",
+            "default": ""
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "basis": {
+            "type": "string",
+            "const": "examiner_declared",
+            "title": "Basis",
+            "default": "examiner_declared"
+          },
+          "saved_at": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Saved At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "revision",
+          "saved_at"
+        ],
+        "title": "RecordingConditions"
+      },
+      "RecordingConditionsIn": {
+        "properties": {
+          "device": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Device",
+            "default": ""
+          },
+          "app": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "App",
+            "default": ""
+          },
+          "codec_chain": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Codec Chain",
+            "default": ""
+          },
+          "acquisition_notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Acquisition Notes",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RecordingConditionsIn",
+        "description": "What the examiner declares about the recording: every field optional, free text."
       },
       "RedactedCell": {
         "properties": {

@@ -433,7 +433,7 @@ def create_audio_mark(
             mark_id=mark.mark_id,
             file_id=file_id,
             artifact_id=ref.artifact_id(),
-            reason=mark.reason,
+            reason_code=mark.reason,
         )
     return AudioMarkOut(mark=mark, artifact_id=ref.artifact_id(), stale=False)
 
@@ -511,7 +511,7 @@ def put_audio_conditions(
             data,
             "audio_conditions_saved",
             file_id=file_id,
-            revision=out.revision,
+            declaration_version=out.revision,
             conditions_sha256=sha256_hex(canonical(c.model_dump(mode="json"))),
             n_chars=sum(len(v) for v in c.model_dump().values()),
         )

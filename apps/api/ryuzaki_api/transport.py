@@ -739,6 +739,9 @@ CaseEventName = Literal[
     "hash_set_imported",
     "hash_set_removed",
     "case_clock_declaration_saved",
+    "audio_mark_saved",
+    "audio_mark_deleted",
+    "audio_conditions_saved",
     "investigation_job_created",
     "investigation_job_run",
     # XCASE: cross-case correlation pool membership and queries.
@@ -797,6 +800,8 @@ class CaseEvent(_Out):
             "evidence_message",
             "artifact_image",
             "artifact_record",
+            "artifact_audio",
+            "artifact_audio_overview",
             "artifact_locations",
             "search_context",
         ]
