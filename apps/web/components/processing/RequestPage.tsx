@@ -245,8 +245,9 @@ function TrailPanel({ out, zone }: { out: LabRequestOut; zone: string }) {
     { id: "detail", header: "Detail", cell: trailDetail },
   ];
   return (
-    <Panel title="Request trail" titleId="trail-h" meta="From the case audit trail: roles, states and ids only." flush>
+    <Panel title="Request trail" titleId="trail-h" meta={`${out.trail.length}`} flush>
       <DataTable caption="Request trail" hideCaption columns={cols} rows={out.trail} rowKey={(e) => String(e.seq)} defaultSort={{ column: "seq", dir: "asc" }} />
+      <p className={g.panelNote}>From the case audit trail: roles, states and ids only.</p>
     </Panel>
   );
 }

@@ -27,9 +27,7 @@ from .precedents import PRECEDENTS_DIR_ENV
 from .research import ARTIFACTS_DIR_ENV
 from .routes import Services, services
 from .scoring_wiring import PROFILE_ENV
-from .settings import API_VERSION, CASES_DIR_ENV, build_is_pinned
-
-SCHEMA_VERSION = "effective-settings-v1"
+from .settings import API_VERSION, CASES_DIR_ENV, build_is_pinned, default_cases_dir
 
 
 class _Out(BaseModel):
@@ -39,8 +37,9 @@ class _Out(BaseModel):
 class StorageOut(_Out):
     cases_dir: str
     """Where saved cases (metadata and exhibit bytes) are kept on this computer."""
-    cases_dir_source: Literal["environment", "default"]
-    """`environment` = RYUZAKI_CASES_DIR; `default` = data/cases in the checkout (gitignored)."""
+    cases_dir_source: Literal["environment", "default", "service"]
+    """`environment` = RYUZAKI_CASES_DIR; `default` = data/cases in the checkout (gitignored);
+    `service` = set by the program that started the service (a test or demo harness)."""
     n_cases: int
     stored_bytes: int
     """Bytes under the cases folder now (every case, its exhibits, review and lab files)."""
@@ -90,7 +89,7 @@ class DeploymentOut(_Out):
 
 
 class EffectiveSettings(_Out):
-    schema_version: Literal["effective-settings-v1"] = SCHEMA_VERSION
+    schema_version: Literal["effective-settings-v1"] = "effective-settings-v1"
     storage: StorageOut
     retention: RetentionDefaultsOut
     limits: LimitsOut
@@ -114,6 +113,13 @@ def _dir_bytes(root: Path) -> tuple[int, int]:
             except OSError:
                 continue
     return n_cases, total
+
+
+def _cases_dir_source(d: Path) -> Literal["environment", "default", "service"]:
+    env = os.environ.get(CASES_DIR_ENV)
+    if env and Path(env) == d:
+        return "environment"
+    return "default" if d == default_cases_dir() else "service"
 
 
 def _is_dir(p: object) -> bool:
@@ -188,7 +194,7 @@ def effective_settings(
     return EffectiveSettings(
         storage=StorageOut(
             cases_dir=str(st.cases_dir),
-            cases_dir_source="environment" if os.environ.get(CASES_DIR_ENV) else "default",
+            cases_dir_source=_cases_dir_source(st.cases_dir),
             n_cases=n_cases,
             stored_bytes=stored,
         ),

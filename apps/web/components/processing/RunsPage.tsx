@@ -159,7 +159,7 @@ export function RunsPage() {
       {rows && (
         <Panel flush aria-label="Runs">
           <FilterBar count={shown.length === rows.length ? plural(rows.length, "run") : `${shown.length} of ${plural(rows.length, "run")}`} active={!!status} onReset={() => setStatus("")}>
-            <select className={u.input} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as RunStatus | "attention" | "")}>
+            <select className={u.input} style={{ width: "auto" }} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as RunStatus | "attention" | "")}>
               <option value="">Every status</option>
               <option value="attention">Needs attention (failed items)</option>
               {(Object.keys(RUN_LABEL) as RunStatus[]).map((s) => (

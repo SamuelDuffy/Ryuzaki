@@ -18,6 +18,11 @@ import { Crumbs } from "@/components/global/frames";
 import g from "@/components/global/global.module.css";
 
 const DAY = 86_400_000;
+const SOURCE: Record<EffectiveSettings["storage"]["cases_dir_source"], ReactNode> = {
+  environment: <code>RYUZAKI_CASES_DIR</code>,
+  default: "the default (data/cases in this installation)",
+  service: "the program that started the service (a demo or test harness)",
+};
 
 function Page({ title, description, help, children, wide }: { title: string; description: string; help?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
@@ -202,7 +207,7 @@ export function StoragePage() {
                 <code className={g.mono} data-testid="cases-dir">
                   {s.storage.cases_dir}
                 </code>
-                <From>{s.storage.cases_dir_source === "environment" ? <code>RYUZAKI_CASES_DIR</code> : "the default (data/cases in this installation)"}</From>
+                <From>{SOURCE[s.storage.cases_dir_source]}</From>
               </Row>
               <Row label="Cases kept">{s.storage.n_cases.toLocaleString("en-GB")}</Row>
               <Row label="Space used" hint="Everything under the cases folder now, including review and lab records.">

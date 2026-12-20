@@ -53769,7 +53769,8 @@
             "type": "string",
             "enum": [
               "environment",
-              "default"
+              "default",
+              "service"
             ],
             "title": "Cases Dir Source"
           },

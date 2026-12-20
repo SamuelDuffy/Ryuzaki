@@ -16091,7 +16091,7 @@ export interface components {
              * Cases Dir Source
              * @enum {string}
              */
-            cases_dir_source: "environment" | "default";
+            cases_dir_source: "environment" | "default" | "service";
             /** N Cases */
             n_cases: number;
             /** Stored Bytes */

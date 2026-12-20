@@ -170,7 +170,7 @@ export function RequestsPage() {
               setState("");
             }}
           >
-            <select className={u.input} aria-label="State" value={state} onChange={(e) => setState(e.target.value as RequestState | "")}>
+            <select className={u.input} style={{ width: "auto" }} aria-label="State" value={state} onChange={(e) => setState(e.target.value as RequestState | "")}>
               <option value="">Every state</option>
               {STATES.filter((s) => closed || s !== "closed").map((s) => (
                 <option key={s} value={s}>

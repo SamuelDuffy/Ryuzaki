@@ -227,7 +227,7 @@ export function IntakePage() {
               setView("open");
             }}
           >
-            <select className={u.input} aria-label="Show" value={view} onChange={(e) => setView(e.target.value as typeof view)}>
+            <select className={u.input} style={{ width: "auto" }} aria-label="Show" value={view} onChange={(e) => setView(e.target.value as typeof view)}>
               <option value="open">Open batches</option>
               <option value="attention">Needs attention</option>
               <option value="all">Every batch</option>
