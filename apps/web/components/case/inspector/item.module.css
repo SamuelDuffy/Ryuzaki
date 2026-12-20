@@ -1,0 +1,36 @@
+/* The evidence inspector's content (redesign-inspector): one layout for every item kind. Tokens
+   only (app/tokens.css); 1px rules, no stripes, no chips, labelled tables. The wrapper is a size
+   container so the content reflows with the pane (narrow, resized, wide mode), not the viewport. */
+.root { container: inspector / inline-size; display: grid; min-width: 0; }
+
+/* Identity and provenance, first under the header */
+.ident { display: grid; gap: var(--sp-2); padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.kind { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px var(--sp-4); margin: 0; font-size: var(--fs-sm); }
+.facts dt { color: var(--text-3); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
+.sub { display: block; color: var(--text-3); font-size: var(--fs-xs); font-weight: 400; }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.exhibit { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-semibold); margin-right: 6px; }
+.goto { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-left: -8px; }
+.outside { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 10px; border: 1px solid var(--warn-line); border-radius: var(--r-md); color: var(--text); font-size: var(--fs-sm); }
+
+/* Content */
+.open { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.audit { color: var(--text-3); font-size: var(--fs-xs); }
+.text { display: grid; gap: 6px; min-width: 0; }
+.text p { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-md); line-height: 1.55; user-select: text; }
+.warn { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+.hint { margin: 0; color: var(--text-3); font-size: var(--fs-sm); }
+
+/* Tables inside sections: labelled, one item per row, full width, no inner scroll box. */
+.root table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.root table caption { text-align: left; color: var(--text-3); font-size: var(--fs-xs); padding-bottom: 4px; }
+.root th, .root td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+.root thead th { color: var(--text-3); font-weight: var(--fw-semibold); border-bottom-color: var(--line-strong); }
+.root tr:last-child td { border-bottom: 0; }
+
+@container inspector (min-width: 640px) {
+  .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
+  .root table { font-size: var(--fs-sm); }
+}

@@ -52,15 +52,13 @@ import a from "./artifacts.module.css";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
-import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
-import { RedactPanel } from "./RedactPanel";
+import { ItemInspector, type Opened, type Pivot } from "@/components/case/inspector/ItemInspector";
 import {
   ArtifactTable,
   rowKey,
   type ArtifactColumn,
   type RowGroup,
 } from "./ArtifactTable";
-import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
 import { ExhibitBuilder, type ExhibitResult } from "./ExhibitBuilder";
 import { LocationView } from "./LocationView";
@@ -74,23 +72,19 @@ import type {
   ReviewRangeScope,
   ReviewStateFilter,
 } from "@/lib/api/review";
-import { ReviewDetail } from "./ReviewDetail";
 import { useReview } from "./ReviewToolbar";
 import rv from "./review.module.css";
 import xb from "./exhibit.module.css";
 import type { ExhibitSelection } from "@/lib/api/exhibit";
 import {
   boundingRegion,
-  SearchHitDetail,
   searchColumns,
   SearchUnavailable,
   withRegion,
 } from "./searchColumns";
 import type { RowHits } from "@/lib/api/search";
-import sr from "./search.module.css";
 import { onHashSetsChanged } from "@/lib/api/fileChecks";
 import {
-  FileCheckDetail,
   fileCheckColumn,
   fileCheckNotes,
   fileCheckFilters,
@@ -1330,23 +1324,10 @@ export function EvidencePanel() {
                   )}
                 </div>
               )}
-              <div
-                className={searchId ? sr.side : undefined}
-                style={searchId ? undefined : { display: "contents" }}
-              >
-                {searchId && selected && (
-                  <SearchHitDetail
-                    key={selected.artifact_id}
-                    row={selected}
-                    region={
-                      ocrPick.key === selected.artifact_id ? ocrPick.i : 0
-                    }
-                    onRegion={(i) =>
-                      setOcrPick({ key: selected.artifact_id, i })
-                    }
-                  />
-                )}
-                <ArtifactDetail
+              {/* redesign-inspector: the selected item opens in the shell's inspector, beside
+                  the list (components/case/inspector). */}
+              {(sel.message || wantedX) && (
+                <ItemInspector
                   caseId={caseId}
                   files={caseData.files}
                   sources={data.sources}
@@ -1366,8 +1347,22 @@ export function EvidencePanel() {
                       : 0
                   }
                   onOpen={() => sel.message && void open(sel.message)}
-                  onPivot={pivot}
+                  onPivot={(p) => (p === "evidence" ? undefined : pivot(p))}
                   onClear={clearFilters}
+                  onClose={() => go({ merge: { m: undefined, x: undefined } })}
+                  searchId={searchId}
+                  ocr={
+                    selected
+                      ? {
+                          index:
+                            ocrPick.key === selected.artifact_id
+                              ? ocrPick.i
+                              : 0,
+                          onPick: (i) =>
+                            setOcrPick({ key: selected.artifact_id, i }),
+                        }
+                      : undefined
+                  }
                   onFindMatches={
                     sel.message
                       ? () =>
@@ -1385,34 +1380,8 @@ export function EvidencePanel() {
                           )
                       : undefined
                   }
-                  messagesOnly={!mixed}
-                  review={
-                    selected && (
-                      <>
-                        <ReviewDetail
-                          key={selected.artifact_id}
-                          caseId={caseId}
-                          row={selected}
-                          searchId={searchId}
-                          viewed={
-                            opened?.status === "shown" &&
-                            sel.message &&
-                            opened.key === keyOf(sel.message)
-                              ? opened.view
-                              : null
-                          }
-                        />
-                        <RedactPanel
-                          key={`redact:${selected.artifact_id}`}
-                          caseId={caseId}
-                          row={selected}
-                        />
-                        <FileCheckDetail row={selected} />
-                      </>
-                    )
-                  }
                 />
-              </div>
+              )}
             </div>
           ) : (
             <p className={e.state} data-state="empty">

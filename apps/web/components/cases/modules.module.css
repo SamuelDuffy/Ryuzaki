@@ -218,7 +218,7 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .cWho { font-weight: 600; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
 .cConv { color: var(--muted); max-width: 8rem; overflow: hidden; text-overflow: ellipsis; }
 .cNotes { white-space: normal !important; }
-.evBody { display: grid; grid-template-columns: minmax(0, 1fr) 19rem; gap: 16px; align-items: start; }
+.evBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .evList { display: grid; gap: 12px; min-width: 0; }
 .undatedHead { display: grid; gap: 2px; }
 
@@ -251,7 +251,7 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 /* At 1280-1360 px the message table and the detail pane share about 800 px: narrow both so the
    Notes column stays in view without a sideways scroll. */
 @media (min-width: 1301px) and (max-width: 1560px) {
-  .evBody { grid-template-columns: minmax(0, 1fr) 16rem; }
+  .evBody { grid-template-columns: minmax(0, 1fr); }
   .cWho { max-width: 8rem; }
   .cConv { max-width: 6rem; }
 }
