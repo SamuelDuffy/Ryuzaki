@@ -135,8 +135,8 @@ function EdgeEvidence({ edge, focus, snapshot, onFocus }: { edge: CommunicationE
   const x = info?.edge ?? edge;
   const open = (r: TimelineRecord) => go({ tab: "evidence", merge: { ...r.params } }, true);
   const cols: Column<EdgeRecord>[] = [
-    { id: "t", header: "Time", cell: (r) => <Timestamp value={r.utc} zone={tz} style="short" assumed={r.status === "assumed"} />, nowrap: true },
-    { id: "r", header: "Record", cell: (r) => <span className={s.mono}>{r.label}</span>, nowrap: true },
+    { id: "t", header: "Time", cell: (r) => <Timestamp value={r.utc} zone={tz} style="short" assumed={r.status === "assumed"} /> },
+    { id: "r", header: "Record", cell: (r) => <span className={s.mono}>{r.label}</span>, nowrap: true, width: "84px" },
     {
       id: "role",
       header: "Role",
@@ -151,7 +151,7 @@ function EdgeEvidence({ edge, focus, snapshot, onFocus }: { edge: CommunicationE
       id: "o",
       header: <span className={u.srOnly}>Open</span>,
       headerText: "Open",
-      width: "40px",
+      width: "36px",
       align: "end",
       cell: (r) => (
         <Button
@@ -349,7 +349,7 @@ function Relationships({
       id: "n",
       header: "Count",
       align: "end",
-      width: "140px",
+      width: "120px",
       cell: (x) => (
         <>
           {x.count} <span className={s.muted}>{unit(x)}</span>
