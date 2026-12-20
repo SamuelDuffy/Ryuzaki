@@ -10,6 +10,7 @@ import type { ArtifactRow } from "@/lib/api/artifacts";
 import { errorText } from "@/lib/api/client";
 import { identifiersApi, type ArtifactIdentifiersResponse, type IdentifierColumnKind, type IdentifierColumnsState, type ParsedIdentifier } from "@/lib/api/identifiers";
 import { buttonClass } from "@/components/ui/primitives";
+import { useWorkspace } from "@/components/cases/workspace";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import s from "./sectors.module.css";
@@ -64,7 +65,11 @@ function describe(i: ParsedIdentifier): Described {
 }
 
 export function ParsedIdentifiers({ caseId, row }: { caseId: string; row: ArtifactRow }) {
-  const record = row.kind === "record";
+  // Only a device log (reader `device_log_csv`) takes an identifier-column declaration; other
+  // record exhibits (location CSVs) have none to ask for, and the API answers 404 for them.
+  const { manifest } = useWorkspace();
+  const record =
+    row.kind === "record" && !!manifest?.exhibits.some((x) => x.source.file_id === row.ref.file_id && x.source.importer === "device_log_csv");
   const [load, setLoad] = useState<Load>({ kind: "idle" });
   const [columns, setColumns] = useState<IdentifierColumnsState | null>(null);
 

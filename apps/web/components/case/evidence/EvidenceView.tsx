@@ -334,7 +334,11 @@ export default function EvidenceView() {
   };
 
   // ---- Conversations ----
-  const conversations = useMemo(() => (view === "conv" ? conversationsOf(all) : []), [view, all]);
+  // Listed only once every message of the scope is read (or the cap is reached): a conversation's
+  // key is its lowest row, which a later page can still lower, so a key picked from a partial
+  // list would stop matching and the chosen conversation would never open.
+  const convReading = convNeedsMore && !convCapped;
+  const conversations = useMemo(() => (view === "conv" && !convReading ? conversationsOf(all) : []), [view, all, convReading]);
   const cv = loc.params.cv ?? null;
   const convSelected = conversations.find((c) => c.key === cv) ?? (selected?.event ? conversations.find((c) => c.rows.includes(selected)) : null) ?? null;
   const convRows = useMemo(() => {
@@ -729,7 +733,7 @@ export default function EvidenceView() {
         current={convSelected}
         tz={sel.tz}
         capped={convCapped}
-        reading={convNeedsMore && !convCapped}
+        reading={convReading}
         loaded={convLoaded}
         total={n}
         sort={sort}
@@ -810,7 +814,8 @@ export default function EvidenceView() {
   const run = searchRun.kind === "ready" ? searchRun.run : null;
   let titleMeta = "";
   if (data && (view === "gallery" || view === "map")) titleMeta = `${plural(data.facets.n_exhibits, "exhibit")} in scope · times in ${zoneName(sel.tz)}`;
-  else if (data && view === "conv") titleMeta = `${plural(conversations.length, "conversation")} · ${plural(n, "message")} · times in ${zoneName(sel.tz)}`;
+  else if (data && view === "conv")
+    titleMeta = `${convReading ? "reading conversations" : plural(conversations.length, "conversation")} · ${plural(n, "message")} · times in ${zoneName(sel.tz)}`;
   else if (data)
     titleMeta = `${plural(n, noun.replace(/s$/, ""), noun)} · ${data.dated.n.toLocaleString("en-GB")} dated · ${data.undated.n.toLocaleString("en-GB")} undated (shown separately) · times in ${zoneName(sel.tz)}`;
 
