@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "@fontsource-variable/schibsted-grotesk";
+import "./research.css";
 import { AppShell } from "@/components/shell/AppShell";
 import { SettingsFrame } from "@/components/global/frames";
 import { MethodsCrumbs } from "@/components/global/MethodsCrumbs";
