@@ -451,6 +451,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/accommodation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Experimental: dyads with explicit reply links and their matched-window status (no claim, no message text) */
+        get: operations["case_accommodation_v1_cases__case_id__accommodation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/accommodation/dyad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Experimental: one dyad's rule trace, matched replies and windows with Phase 09 values (no claim, no message text) */
+        get: operations["case_accommodation_dyad_v1_cases__case_id__accommodation_dyad_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/timeline": {
         parameters: {
             query?: never;
@@ -2831,6 +2865,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/research/accommodation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ER08 accommodation pilot results (Codex), read-only research diagnostic */
+        get: operations["accommodation_research_v1_research_accommodation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/research/precedents/collection": {
         parameters: {
             query?: never;
@@ -3042,6 +3093,323 @@ export interface components {
             context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[];
             /** N Withheld Exhibits */
             n_withheld_exhibits: number;
+        };
+        /**
+         * AccommodationCoverage
+         * @description What the selection considered and why things were left out.
+         */
+        AccommodationCoverage: {
+            /** N Messages */
+            n_messages: number;
+            /** N Messages Eligible */
+            n_messages_eligible: number;
+            /**
+             * Messages Excluded
+             * @default []
+             */
+            messages_excluded: components["schemas"]["ReasonCount"][];
+            /** N Explicit Replies */
+            n_explicit_replies: number;
+            /** N Dyads Considered */
+            n_dyads_considered: number;
+            /** N Dyads Windows Built */
+            n_dyads_windows_built: number;
+            /**
+             * Dyads Excluded
+             * @default []
+             */
+            dyads_excluded: components["schemas"]["ReasonCount"][];
+        };
+        /**
+         * AccommodationDyadPayload
+         * @description One dyad: the rule trace, every matched or excluded reply, and the two windows.
+         */
+        AccommodationDyadPayload: {
+            /**
+             * Scope Of Claim
+             * @default descriptive_only
+             * @constant
+             */
+            scope_of_claim: "descriptive_only";
+            /**
+             * Statement
+             * @default Descriptive selection of matched conversation windows. It makes no causal, influence, identity, authorship or accommodation claim and no significance verdict.
+             */
+            statement: string;
+            /**
+             * Not Claimed
+             * @default [
+             *       "causal influence",
+             *       "accommodation",
+             *       "identity",
+             *       "authorship",
+             *       "significance"
+             *     ]
+             */
+            not_claimed: string[];
+            /**
+             * Alternatives
+             * @default [
+             *       "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+             *       "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+             *       "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+             *       "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+             *     ]
+             */
+            alternatives: string[];
+            /**
+             * Gate
+             * @default Not validated: Codex's exploratory pilot found no clear partner-specific change and left topic and exposure unresolved; a larger fresh set with explicit conversation links, matching and lead/lag placebo tests is required before any claim.
+             */
+            gate: string;
+            /**
+             * Payload Version
+             * @default accommodation-windows-v1
+             * @constant
+             */
+            payload_version: "accommodation-windows-v1";
+            rules: components["schemas"]["SelectionRules"];
+            dyad: components["schemas"]["DyadSummary"];
+            /** Trace */
+            trace: components["schemas"]["RuleCheck"][];
+            /** Replies */
+            replies: components["schemas"]["MatchedReplyRow"][];
+            /** Excluded Replies */
+            excluded_replies: components["schemas"]["ExcludedReply"][];
+            /** Windows */
+            windows: components["schemas"]["AccommodationWindow"][];
+            /** Features */
+            features: components["schemas"]["FeatureValue"][];
+            /** Language */
+            language?: string | null;
+        };
+        /**
+         * AccommodationDyadResult
+         * @description `AnalysisResult` with the one-dyad payload typed.
+         */
+        AccommodationDyadResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["AccommodationDyadPayload"];
+        };
+        /**
+         * AccommodationPayload
+         * @description The dyads in scope with their status and the coverage of the selection.
+         */
+        AccommodationPayload: {
+            /**
+             * Scope Of Claim
+             * @default descriptive_only
+             * @constant
+             */
+            scope_of_claim: "descriptive_only";
+            /**
+             * Statement
+             * @default Descriptive selection of matched conversation windows. It makes no causal, influence, identity, authorship or accommodation claim and no significance verdict.
+             */
+            statement: string;
+            /**
+             * Not Claimed
+             * @default [
+             *       "causal influence",
+             *       "accommodation",
+             *       "identity",
+             *       "authorship",
+             *       "significance"
+             *     ]
+             */
+            not_claimed: string[];
+            /**
+             * Alternatives
+             * @default [
+             *       "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+             *       "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+             *       "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+             *       "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+             *     ]
+             */
+            alternatives: string[];
+            /**
+             * Gate
+             * @default Not validated: Codex's exploratory pilot found no clear partner-specific change and left topic and exposure unresolved; a larger fresh set with explicit conversation links, matching and lead/lag placebo tests is required before any claim.
+             */
+            gate: string;
+            /**
+             * Payload Version
+             * @default accommodation-windows-v1
+             * @constant
+             */
+            payload_version: "accommodation-windows-v1";
+            rules: components["schemas"]["SelectionRules"];
+            coverage: components["schemas"]["AccommodationCoverage"];
+            /** Dyads */
+            dyads: components["schemas"]["DyadSummary"][];
+        };
+        /** AccommodationResearchResponse */
+        AccommodationResearchResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /** Source */
+            source: string;
+            /** Source Sha256 */
+            source_sha256?: string | null;
+            results?: components["schemas"]["PilotResults"] | null;
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["MeasureRow"][];
+            /**
+             * Quantity
+             * @default Change from the early to the late window in the focal account's profile match to the partner minus its match to the matched third-party control, averaged over dyads.
+             */
+            quantity: string;
+            /**
+             * Population
+             * @default Cornell Wiki Talk public archive (seen), recurring account pairs with explicit replies; account identifiers are observations, not verified people.
+             */
+            population: string;
+            /**
+             * Gate
+             * @default Withhold causal influence, identity and general accommodation claims. Collect a larger, fresh independently verified set with explicit conversation links, matching and lead/lag placebo tests. Make the dyad and thread dependence part of the frozen inference plan.
+             */
+            gate: string;
+            /**
+             * Build Now
+             * @default Matched-window selection, source review and coverage accounting.
+             */
+            build_now: string;
+            /**
+             * Alternatives
+             * @default [
+             *       "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+             *       "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+             *       "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+             *       "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+             *     ]
+             */
+            alternatives: string[];
+            /**
+             * Not Claimed
+             * @default [
+             *       "causal influence",
+             *       "accommodation",
+             *       "identity",
+             *       "authorship",
+             *       "significance"
+             *     ]
+             */
+            not_claimed: string[];
+        };
+        /**
+         * AccommodationResult
+         * @description `AnalysisResult` with the dyad-list payload typed.
+         */
+        AccommodationResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["AccommodationPayload"];
+        };
+        /** AccommodationWindow */
+        AccommodationWindow: {
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "early" | "late";
+            /** Messages */
+            messages: components["schemas"]["WindowMessage"][];
+            /** N Conversations */
+            n_conversations: number;
         };
         /** AccountMessagesResponse */
         AccountMessagesResponse: {
@@ -4353,6 +4721,26 @@ export interface components {
             scenarios_changed: number;
             /** First Change */
             first_change?: string | null;
+        };
+        /**
+         * CaseAccommodationDyadResponse
+         * @description One ER08 dyad: rule trace, matched replies and windows (EXPERIMENTAL).
+         */
+        CaseAccommodationDyadResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["AccommodationDyadResult"];
+        };
+        /**
+         * CaseAccommodationResponse
+         * @description ER08 dyads with explicit reply links and their selection status (EXPERIMENTAL).
+         */
+        CaseAccommodationResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["AccommodationResult"];
         };
         /** CaseChoice */
         CaseChoice: {
@@ -7571,6 +7959,39 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** DyadSummary */
+        DyadSummary: {
+            /** Dyad Id */
+            dyad_id: string;
+            /** File Id */
+            file_id: string;
+            /** Focal Account Ref */
+            focal_account_ref: string;
+            /** Focal Label */
+            focal_label: string;
+            /** Partner Account Ref */
+            partner_account_ref: string;
+            /** Partner Label */
+            partner_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "windows_built" | "excluded";
+            /** Excluded By */
+            excluded_by?: ("no_explicit_replies" | "no_matched_reply" | "fewer_than_four_matched_replies" | "gap_below_minimum" | "repeated_text") | null;
+            /** N Explicit Replies */
+            n_explicit_replies: number;
+            /** N Matched Replies */
+            n_matched_replies: number;
+            /**
+             * Replies Excluded
+             * @default []
+             */
+            replies_excluded: components["schemas"]["ReasonCount"][];
+            /** Gap Days */
+            gap_days?: number | null;
+        };
         /** EdgeSupport */
         EdgeSupport: {
             /**
@@ -8397,6 +8818,16 @@ export interface components {
             /** File Id */
             file_id: string;
         };
+        /** ExcludedReply */
+        ExcludedReply: {
+            focal: components["schemas"]["MessageRef"];
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "focal_message_excluded" | "partner_message_excluded" | "partner_in_other_conversation" | "conversation_too_small" | "parent_not_earlier" | "dyad_already_matched_in_conversation" | "no_matched_control";
+            timestamp: components["schemas"]["Timestamp"];
+        };
         /** ExclusionCount */
         ExclusionCount: {
             /** Reason */
@@ -9002,6 +9433,34 @@ export interface components {
             n_not_applicable: number;
             /** Thin */
             thin: boolean;
+        };
+        /**
+         * FeatureValue
+         * @description One Phase 09 row pooled over one role's messages in one window.
+         */
+        FeatureValue: {
+            /** Feature */
+            feature: string;
+            /** Units */
+            units: string;
+            /**
+             * Window
+             * @enum {string}
+             */
+            window: "early" | "late";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "focal" | "partner" | "control";
+            /** Numerator */
+            numerator: number | null;
+            /** Denominator */
+            denominator: number | null;
+            /** Value */
+            value: number | null;
+            /** Unavailable */
+            unavailable?: ("not_applicable" | "language_not_declared" | "language_not_supported") | null;
         };
         /** FieldCapability */
         FieldCapability: {
@@ -11849,6 +12308,37 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
+        /** MatchedReplyRow */
+        MatchedReplyRow: {
+            /** Reply Index */
+            reply_index: number;
+            /** Window */
+            window: ("early" | "late") | null;
+            /** Conversation Ref */
+            conversation_ref: string;
+            focal: components["schemas"]["MessageRef"];
+            partner: components["schemas"]["MessageRef"];
+            control: components["schemas"]["MessageRef"];
+            /** Control Account Ref */
+            control_account_ref: string;
+            focal_time: components["schemas"]["Timestamp"];
+        };
+        /** MeasureRow */
+        MeasureRow: {
+            /** View */
+            view: string;
+            /** Definition */
+            definition: string;
+            /** Mean Contrast */
+            mean_contrast: number;
+            /** Bootstrap Ci95 */
+            bootstrap_ci95: [
+                number,
+                number
+            ];
+            /** Two Sided Time Shuffle Tail */
+            two_sided_time_shuffle_tail: number;
+        };
         /** MeasurementDeclaration */
         MeasurementDeclaration: {
             start: components["schemas"]["Point"];
@@ -12984,6 +13474,40 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PilotMeasure */
+        PilotMeasure: {
+            /** Mean Contrast */
+            mean_contrast: number;
+            /** Bootstrap Ci95 */
+            bootstrap_ci95: [
+                number,
+                number
+            ];
+            /** Two Sided Time Shuffle Tail */
+            two_sided_time_shuffle_tail: number;
+        };
+        /**
+         * PilotResults
+         * @description The shape of Codex's results.json (extra keys are refused, so a changed file is noticed).
+         */
+        PilotResults: {
+            /** Archive Rows */
+            archive_rows: number;
+            /** Candidate Dyads */
+            candidate_dyads: number;
+            /** Four Replies And Minimum Gap */
+            four_replies_and_minimum_gap: number;
+            /** Disjoint Dyads */
+            disjoint_dyads: number;
+            /** Status */
+            status: string;
+            /** Median Gap Days */
+            median_gap_days?: number | null;
+            /** Measures */
+            measures?: {
+                [key: string]: components["schemas"]["PilotMeasure"];
+            } | null;
+        };
         /**
          * PlanApprovalRequest
          * @description The examiner approved the assistant's proposal (possibly after editing it).
@@ -13722,6 +14246,13 @@ export interface components {
             text: string;
             /** Truncated */
             truncated: boolean;
+        };
+        /** ReasonCount */
+        ReasonCount: {
+            /** Reason */
+            reason: string;
+            /** Count */
+            count: number;
         };
         /**
          * RecipientCounts
@@ -15472,6 +16003,23 @@ export interface components {
             /** N Spans */
             n_spans: number;
         };
+        /** RuleCheck */
+        RuleCheck: {
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "explicit_replies" | "matched_replies" | "four_matched_replies" | "minimum_gap" | "distinct_texts";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "passed" | "failed" | "not_reached";
+            /** Observed */
+            observed?: number | null;
+            /** Required */
+            required?: number | null;
+        };
         /** RunAttempt */
         RunAttempt: {
             /** Attempt */
@@ -16109,6 +16657,49 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["SectorsPayload"];
+        };
+        /**
+         * SelectionRules
+         * @description The ported rules, echoed with every result (and in its config digest).
+         */
+        SelectionRules: {
+            /**
+             * Source
+             * @default experiments/forensic_research/accommodation (Codex ER08 protocol)
+             * @constant
+             */
+            source: "experiments/forensic_research/accommodation (Codex ER08 protocol)";
+            /** Revision */
+            revision: string;
+            /** Quote Prefixes */
+            quote_prefixes: string[];
+            /** Min Words */
+            min_words: number;
+            /** Max Words */
+            max_words: number;
+            /** Min Conversation Messages */
+            min_conversation_messages: number;
+            /** Control Length Ratio */
+            control_length_ratio: [
+                number,
+                number
+            ];
+            /** Min Matched Replies */
+            min_matched_replies: number;
+            /** Replies Per Window */
+            replies_per_window: number;
+            /** Min Gap Days */
+            min_gap_days: number;
+            /** Include Assumed */
+            include_assumed: boolean;
+            /**
+             * Not Applied
+             * @default [
+             *       "One dyad per account and conversation across a pooled sample (a research-sample rule).",
+             *       "Profile distances, the partner-minus-control contrast, intervals and shuffle tests."
+             *     ]
+             */
+            not_applied: string[];
         };
         /** SensitivityExclusion */
         SensitivityExclusion: {
@@ -18400,6 +18991,22 @@ export interface components {
              */
             kind: "whole";
         };
+        /** WindowMessage */
+        WindowMessage: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "focal" | "partner" | "control";
+            ref: components["schemas"]["MessageRef"];
+            /** Account Ref */
+            account_ref: string;
+            /** Conversation Ref */
+            conversation_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            /** Reply Index */
+            reply_index: number;
+        };
         /**
          * WritingFeatureRecord
          * @description One message's measurement for one feature: metadata and numbers, never text.
@@ -20087,6 +20694,140 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_accommodation_v1_cases__case_id__accommodation_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Also use times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseAccommodationResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_accommodation_dyad_v1_cases__case_id__accommodation_dyad_get: {
+        parameters: {
+            query: {
+                snapshot_id: string;
+                /** @description The account that replies. */
+                focal_account_ref: string;
+                /** @description The account replied to. */
+                partner_account_ref: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Also use times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                /** @description Declared language (ISO 639 code) for the word-list feature; nothing is detected. */
+                language?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseAccommodationDyadResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -29624,6 +30365,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accommodation_research_v1_research_accommodation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccommodationResearchResponse"];
                 };
             };
         };

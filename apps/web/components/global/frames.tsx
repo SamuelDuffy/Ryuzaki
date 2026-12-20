@@ -47,6 +47,7 @@ export const SETTINGS_NAV: GlobalNavItem[] = [
       { href: "/research/errors", label: "Error explorer", summary: "Where the model went wrong on validation pairs", match: exact("/research/errors") },
       { href: "/research/failures", label: "Method failures", summary: "Documented failures and null results (experimental)", match: exact("/research/failures") },
       { href: "/research/multiple-authors", label: "Multiple authors", summary: "Phase 06 boundary research results and their release gate (experimental)", match: exact("/research/multiple-authors") },
+      { href: "/research/accommodation", label: "Accommodation (ER08)", summary: "Exploratory accommodation pilot results (experimental)", match: exact("/research/accommodation") },
       { href: "/research/precedents", label: "Precedents", summary: "Published decisions held locally", match: under("/research/precedents") },
       { href: "/research/fusion", label: "Evidence-channel fusion", summary: "Lexical against lexical + timing + reply (experimental, gate not met)", match: exact("/research/fusion") },
     ],

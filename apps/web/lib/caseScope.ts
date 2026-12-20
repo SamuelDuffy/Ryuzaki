@@ -19,6 +19,7 @@ export const CASE_TABS = [
   "writing",
   "style",
   "boundaries",
+  "accommodation",
   "analysis",
   "authorship",
   "cross-platform",
@@ -114,6 +115,10 @@ const PARAMS: [string, RegExp][] = [
   // Author boundaries (Phase 06): the account, the open segment (s<n>), mark (b<id>) or group (g<id>).
   ["ba", DIGEST],
   ["bi", /^(s\d{1,4}|b[0-9a-f]{32}|g[0-9a-f]{32})$/],
+  // Accommodation (ER08): focal and partner accounts of the chosen dyad, declared language.
+  ["af", DIGEST],
+  ["ap", DIGEST],
+  ["al", /^[a-z]{2,3}$/],
   // Search (RP04, reserved here): a run id and a saved query id (never the query text).
   ["s", DIGEST],
   ["sq", DIGEST],
