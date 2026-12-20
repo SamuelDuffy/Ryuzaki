@@ -305,3 +305,12 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .evTable td.cItem > span { white-space: nowrap; }
   .evTable td.cNotes { min-width: 7.5rem; }
 }
+/* file-triage: at 1101-1360 px with the detail pane open, the "File checks" column sat past the
+   table's right edge. There the column is hidden and the Notes cell carries the same labels
+   (owner decision: nothing may hide evidence). Wider, the column shows and Notes does not
+   repeat them. `display: none` also hides the unused copy from screen readers. */
+.fcInNotes { display: none; }
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .evTable .cFileChecks { display: none; }
+  .fcInNotes { display: inline; }
+}
