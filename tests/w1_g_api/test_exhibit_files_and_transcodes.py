@@ -168,3 +168,11 @@ def test_a_transcode_link_cannot_be_declared_again_or_reversed(
         json={"derived": ref(other), "source": ref(d), **body},
     )
     assert r.status_code == 422 and r.json()["code"] == "dependency_cycle"
+
+
+def test_case_list_counts_every_exhibit_not_only_message_files(
+    cc: TestClient, case_id: str
+) -> None:
+    [summary] = [c for c in cc.get("/v1/cases").json()["cases"] if c["case_id"] == case_id]
+    assert summary["n_exhibits"] == len(EXHIBITS)
+    assert summary["n_files"] == 0  # no message file: every exhibit here is a video

@@ -947,6 +947,7 @@ def _summary(case: dict[str, Any]) -> CaseSummary:
         retention_days=case["retention_days"],
         delete_after=CaseStore.delete_after(case),
         n_files=len(case["files"]),
+        n_exhibits=len(exhibit_ids(case)),
         n_comparisons=len(case.get("comparisons", [])),
         n_links=len(case.get("links", [])),
     )

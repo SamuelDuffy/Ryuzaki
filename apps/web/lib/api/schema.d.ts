@@ -2868,6 +2868,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings/effective": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Effective Settings */
+        get: operations["effective_settings_v1_settings_effective_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4801,6 +4818,11 @@ export interface components {
             /** N Files */
             n_files: number;
             /**
+             * N Exhibits
+             * @default 0
+             */
+            n_exhibits: number;
+            /**
              * N Comparisons
              * @default 0
              */
@@ -4921,6 +4943,11 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Exhibits
+             * @default 0
+             */
+            n_exhibits: number;
             /**
              * N Comparisons
              * @default 0
@@ -6812,6 +6839,25 @@ export interface components {
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["DependencyPayload"];
         };
+        /** DeploymentOut */
+        DeploymentOut: {
+            /** Api Version */
+            api_version: string;
+            /** Build Id */
+            build_id: string;
+            /** Build Pinned */
+            build_pinned: boolean;
+            /** Audit Persistent */
+            audit_persistent: boolean;
+            /** Audit Controlled By */
+            audit_controlled_by: string;
+            /** Intake Worker */
+            intake_worker: boolean;
+            /** N Model Profiles */
+            n_model_profiles: number;
+            /** Validated Profile Loaded */
+            validated_profile_loaded: boolean;
+        };
         /** DerivativeList */
         DerivativeList: {
             /** Derivatives */
@@ -7220,6 +7266,21 @@ export interface components {
             rate_integer: number;
             /** Rate Fraction */
             rate_fraction: number;
+        };
+        /** EffectiveSettings */
+        EffectiveSettings: {
+            /**
+             * Schema Version
+             * @default effective-settings-v1
+             * @constant
+             */
+            schema_version: "effective-settings-v1";
+            storage: components["schemas"]["StorageOut"];
+            retention: components["schemas"]["RetentionDefaultsOut"];
+            limits: components["schemas"]["LimitsOut"];
+            /** Tools */
+            tools: components["schemas"]["ToolOut"][];
+            deployment: components["schemas"]["DeploymentOut"];
         };
         /**
          * Eligibility
@@ -10581,6 +10642,23 @@ export interface components {
              */
             basis: "calibration_report" | "lens_profile" | "examiner_estimate";
         };
+        /** LimitsOut */
+        LimitsOut: {
+            /** Max File Bytes */
+            max_file_bytes: number;
+            /** Max Artifact Bytes */
+            max_artifact_bytes: number;
+            /** Max Case Files */
+            max_case_files: number;
+            /** Intake Max Items */
+            intake_max_items: number;
+            /** Intake Max Open Batches */
+            intake_max_open_batches: number;
+            /** Intake Max Batch Bytes */
+            intake_max_batch_bytes: number;
+            /** Intake Idle Abandon Hours */
+            intake_idle_abandon_hours: number;
+        };
         /**
          * LocalCell
          * @description A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST
@@ -13682,6 +13760,15 @@ export interface components {
              */
             declared_by_role: "lab_manager" | "custodian";
         };
+        /** RetentionDefaultsOut */
+        RetentionDefaultsOut: {
+            /** Default Days */
+            default_days: number;
+            /** Max Days */
+            max_days: number;
+            /** Purge */
+            purge: string;
+        };
         /** RetentionOut */
         RetentionOut: {
             /** Case Id */
@@ -15870,6 +15957,20 @@ export interface components {
              */
             reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
         };
+        /** StorageOut */
+        StorageOut: {
+            /** Cases Dir */
+            cases_dir: string;
+            /**
+             * Cases Dir Source
+             * @enum {string}
+             */
+            cases_dir_source: "environment" | "default";
+            /** N Cases */
+            n_cases: number;
+            /** Stored Bytes */
+            stored_bytes: number;
+        };
         /** StreamTiming */
         StreamTiming: {
             /** Stream Index */
@@ -17030,6 +17131,19 @@ export interface components {
             absolute: number;
             /** Unit */
             unit: string;
+        };
+        /** ToolOut */
+        ToolOut: {
+            /** Tool Id */
+            tool_id: string;
+            /** Label */
+            label: string;
+            /** Available */
+            available: boolean;
+            /** Controlled By */
+            controlled_by: string;
+            /** When Absent */
+            when_absent: string;
         };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
@@ -28603,6 +28717,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabQueueResponse"];
+                };
+            };
+        };
+    };
+    effective_settings_v1_settings_effective_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EffectiveSettings"];
                 };
             };
         };
