@@ -370,20 +370,28 @@ def _request_out(
     runner: IntakeRunner,
     case: dict[str, Any],
     req: ExaminationRequest,
-    entries: list[dict[str, Any]],
+    entries: list[dict[str, Any]] | None = None,
 ) -> LabRequestOut:
+    """Under the store's lock, so each run's batch and its failure history (the audit trail) are
+    one snapshot: the intake worker writes a failure's audit entry and the batch under that same
+    lock. Read apart, a retry that fails again in between showed the new failure in the item's
+    state but not in its history (and the run was no longer running, so nothing re-read it).
+    `entries`, when given, must have been read under the lock the caller still holds."""
     today = _today(store)
     held = exhibit_ids(case)
-    return LabRequestOut(
-        request=req,
-        case_name=case["name"],
-        overdue=is_overdue(req, today),
-        days_until_due=_due(req, today),
-        missing_exhibits=[x for x in req.exhibit_ids if x not in held],
-        runs=[_run_out(runner, case["case_id"], r, entries) for r in req.runs],
-        retention=_retention_out(store, case),
-        trail=_trail(entries, case["case_id"], req.request_id),
-    )
+    with store._lock:
+        if entries is None:
+            entries = store._audit.entries()
+        return LabRequestOut(
+            request=req,
+            case_name=case["name"],
+            overdue=is_overdue(req, today),
+            days_until_due=_due(req, today),
+            missing_exhibits=[x for x in req.exhibit_ids if x not in held],
+            runs=[_run_out(runner, case["case_id"], r, entries) for r in req.runs],
+            retention=_retention_out(store, case),
+            trail=_trail(entries, case["case_id"], req.request_id),
+        )
 
 
 # -- request routes ---------------------------------------------------------------------------
@@ -442,7 +450,7 @@ def create_lab_request(
             question_sha256=sha256_hex(req.question),
         )
     log.info("lab request submitted case=%s request=%s", SafeStr(case_id), SafeStr(req.request_id))
-    return _request_out(store, runner, case, req, store._audit.entries())
+    return _request_out(store, runner, case, req)
 
 
 @cases_router.get(
@@ -459,10 +467,10 @@ def list_lab_requests(
     runner.access(case_id)
     with store._lock:
         rows = _requests(store, case_id)
-    entries = store._audit.entries()
-    return LabRequestListResponse(
-        requests=[_request_out(store, runner, case, r, entries) for r in rows]
-    )
+        entries = store._audit.entries()
+        return LabRequestListResponse(
+            requests=[_request_out(store, runner, case, r, entries) for r in rows]
+        )
 
 
 @cases_router.get(
@@ -480,7 +488,7 @@ def get_lab_request(
     with store._lock:
         rows = _requests(store, case_id)
     req = rows[_find(rows, request_id)]
-    return _request_out(store, runner, case, req, store._audit.entries())
+    return _request_out(store, runner, case, req)
 
 
 @cases_router.patch(
@@ -517,7 +525,7 @@ def update_lab_request(
             if ids != req.exhibit_ids:
                 changes["exhibit_ids"] = ids
         if not changes:
-            return _request_out(store, runner, case, req, store._audit.entries())
+            return _request_out(store, runner, case, req)
         new = req.model_copy(
             update={**changes, "revision": req.revision + 1, "updated_at": store.now()}
         )
@@ -535,7 +543,7 @@ def update_lab_request(
             due_date=new.due_date.isoformat() if new.due_date else None,
             n_exhibits=len(new.exhibit_ids),
         )
-    return _request_out(store, runner, case, new, store._audit.entries())
+    return _request_out(store, runner, case, new)
 
 
 @cases_router.post(
@@ -609,7 +617,7 @@ def transition_lab_request(
     log.info(
         "lab request transitioned request=%s to=%s", SafeStr(request_id), SafeStr(body.to_state)
     )
-    return _request_out(store, runner, case, new, store._audit.entries())
+    return _request_out(store, runner, case, new)
 
 
 # -- run routes -------------------------------------------------------------------------------
@@ -718,7 +726,7 @@ def create_lab_run(
             n_items=len(run.inputs),
             file_bytes=sum(x.size for x in run.inputs),
         )
-    return _request_out(store, runner, case, new, store._audit.entries())
+    return _request_out(store, runner, case, new)
 
 
 @cases_router.post(
@@ -774,7 +782,7 @@ def retry_lab_run(
             attempt=attempt.attempt,
             n_items=len(failed),
         )
-    return _request_out(store, runner, case, new, store._audit.entries())
+    return _request_out(store, runner, case, new)
 
 
 @cases_router.post(
@@ -809,7 +817,7 @@ def cancel_lab_run(
             intake_batch_id=run.intake_batch_id,
             actor_role=body.actor_role,
         )
-    return _request_out(store, runner, case, req, store._audit.entries())
+    return _request_out(store, runner, case, req)
 
 
 # -- retention routes -------------------------------------------------------------------------
@@ -890,7 +898,6 @@ def lab_queue(
 ) -> LabQueueResponse:
     response.headers["Cache-Control"] = "no-store"
     today = _today(store)
-    entries = store._audit.entries()
     found: list[tuple[dict[str, Any], ExaminationRequest]] = []
     blinded: dict[str, bool] = {}
     for view in store.list():  # the session view: a blinded case's name is withheld too
@@ -900,13 +907,17 @@ def lab_queue(
         with store._lock:
             found.extend((view, r) for r in _requests(store, case_id))
     found.sort(key=lambda cr: queue_key(cr[1], today))
+    with store._lock:  # one snapshot of the batches and the audit trail (see _request_out)
+        entries = store._audit.entries()
+        run_outs = [
+            [_run_out(runner, c["case_id"], r, entries) for r in req.runs] for c, req in found
+        ]
     rows: list[LabQueueRow] = []
     by_status: dict[str, int] = {}
     totals = {"committed": 0, "failed": 0, "bytes": 0, "retries": 0, "runs": 0}
     n_by_state: dict[str, int] = {}
-    for case, req in found:
+    for (case, req), runs in zip(found, run_outs, strict=True):
         n_by_state[req.state] = n_by_state.get(req.state, 0) + 1
-        runs = [_run_out(runner, case["case_id"], r, entries) for r in req.runs]
         for ro in runs:
             by_status[ro.status] = by_status.get(ro.status, 0) + 1
             totals["runs"] += 1
