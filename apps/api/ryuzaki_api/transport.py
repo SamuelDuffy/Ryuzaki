@@ -746,6 +746,9 @@ CaseEventName = Literal[
     "correlation_pool_left",
     "correlation_queried",
     "correlation_searched",
+    # XCASE-PHONE: the examiner's identifier-column declaration of a record exhibit.
+    "identifier_columns_declared",
+    "identifier_columns_cleared",
     # Case findings: ids, revisions, counts and hashes only.
     "finding_saved",
     "finding_deleted",
@@ -799,6 +802,7 @@ class CaseEvent(_Out):
             "artifact_record",
             "artifact_locations",
             "search_context",
+            "artifact_identifiers",
         ]
         | None
     ) = None
@@ -881,7 +885,8 @@ class CaseEvent(_Out):
     """review_stage_released / review_decision_recorded (ER07): the stage (0 = the first)."""
     n_stages: int | None = None
     declaration_sha256: str | None = None
-    """review_session_started (ER07): the declared stage plan's count and SHA-256."""
+    """review_session_started (ER07): the declared stage plan's count and SHA-256;
+    identifier_columns_declared (XCASE-PHONE): the declaration's SHA-256 (never column names)."""
     released_file_ids: list[str] | None = None
     released_context: list[str] | None = None
     """review_stage_released (ER07): what the stage released (exhibit labels and context item

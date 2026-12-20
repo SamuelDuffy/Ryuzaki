@@ -185,6 +185,9 @@ _CASE_EVENTS = frozenset(
         "correlation_pool_left",
         "correlation_queried",
         "correlation_searched",
+        # XCASE-PHONE: identifier columns of a record exhibit (identifiers.py), hash only.
+        "identifier_columns_declared",
+        "identifier_columns_cleared",
         # Case findings (findings.py): ids, revisions, counts and hashes only, never text.
         "finding_saved",
         "finding_deleted",
