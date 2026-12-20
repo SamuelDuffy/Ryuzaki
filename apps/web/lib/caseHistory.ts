@@ -250,6 +250,15 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
     case "dependency_withdrawn":
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
+    // Phase 10: ids, codes and directions stay in the trail; no account or key is named here.
+    case "cross_platform_spec_declared":
+      return `You declared a cross-platform specification (known ${e.file_id ?? "an exhibit"})`;
+    case "cross_platform_spec_withdrawn":
+      return "You withdrew a cross-platform specification";
+    case "cross_platform_enrollment_added":
+      return "You added an entry to the cross-platform enrollment record";
+    case "cross_platform_enrollment_withdrawn":
+      return "You withdrew an entry from the cross-platform enrollment record";
     case "reconstruction_decided":
       return "You made a conversation reconstruction decision";
     case "reconstruction_withdrawn":

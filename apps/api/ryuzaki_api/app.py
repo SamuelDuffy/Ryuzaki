@@ -101,6 +101,9 @@ from .system_settings import settings_router  # Settings: effective settings, re
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
 
+# isort: split
+from .cross_platform import cross_platform_overview as _xplat  # noqa: F401  (Phase 10)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 
