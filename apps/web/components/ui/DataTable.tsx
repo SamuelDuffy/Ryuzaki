@@ -49,6 +49,8 @@ export type DataTableProps<T> = {
   /** Fixed max height with a sticky header; otherwise the page scrolls. */
   maxHeight?: string;
   rowLabel?: (row: T) => string;
+  /** Extra data-* attributes per row (test hooks, styling by kind). Never text content. */
+  rowAttrs?: (row: T) => Record<`data-${string}`, string | undefined>;
   "data-testid"?: string;
 };
 
@@ -91,6 +93,7 @@ export function DataTable<T>({
   empty,
   maxHeight,
   rowLabel,
+  rowAttrs,
   ...rest
 }: DataTableProps<T>) {
   const [sortLocal, setSortLocal] = useState<SortState>(defaultSort);
@@ -254,6 +257,7 @@ export function DataTable<T>({
             const picked = selectable && sel.has(k);
             return (
               <tr
+                {...rowAttrs?.(row)}
                 key={k}
                 ref={(el) => {
                   if (el) rowRefs.current.set(k, el);
