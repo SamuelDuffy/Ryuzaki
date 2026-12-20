@@ -63,3 +63,6 @@
   .printable { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0 !important; }
   .noPrint { display: none !important; }
 }
+
+.subsection { border-top: 1px solid var(--line); }
+.subhead { margin: 0; padding: 10px 16px 6px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }

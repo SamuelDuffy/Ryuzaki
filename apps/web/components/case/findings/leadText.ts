@@ -29,11 +29,11 @@ function subject(x: TypedClaim["subjects"][number]): string {
 
 /** v2 drafts: the observed detail, never text (a text observation is a hash and a span). */
 export function observedText(o: CitationObservation): string {
-  if (o.span) return `${FIELD[o.field]}: characters ${o.span.start}–${o.span.end} of text ${o.span.view_sha256.slice(0, 8)}`;
+  if (o.span)
+    return `${FIELD[o.field]}: characters ${o.span.start}–${o.span.end} of text ${o.span.view_sha256.slice(0, 8)}`;
   return `${FIELD[o.field]}: ${o.value ?? ""}`;
 }
 
 export function claimText(c: TypedClaim): string {
   return `${CLAIM[c.kind]} (${c.subjects.map(subject).join(", ")})`;
 }
-

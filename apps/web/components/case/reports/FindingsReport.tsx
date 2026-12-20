@@ -13,12 +13,27 @@ import { reviewApi } from "@/lib/api/review";
 import { redactionApi } from "@/lib/api/redaction";
 import { useWorkspace } from "@/components/cases/workspace";
 import { useCaseShell } from "@/components/shell/caseShellContext";
-import { AvailabilityState, Button, ButtonLink, HelpTip, Panel, Timestamp } from "@/components/ui";
+import {
+  AvailabilityState,
+  Button,
+  HelpTip,
+  Panel,
+  Timestamp,
+} from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
-import { refHref, refId, refLabel, REF_STATUS, saveBlob } from "../findings/refs";
+import {
+  refHref,
+  refId,
+  refLabel,
+  REF_STATUS,
+  saveBlob,
+} from "../findings/refs";
 import f from "../findings/findings.module.css";
 
-type Extra = { notes: { id: string; body: string; stale: boolean }[]; redacted: number };
+type Extra = {
+  notes: { id: string; body: string; stale: boolean }[];
+  redacted: number;
+};
 
 function NotesCell({ ex, show }: { ex: Extra | undefined; show: boolean }) {
   if (!ex) return <>–</>;
@@ -55,16 +70,29 @@ export function FindingsReport() {
       .then((r) => {
         if (!live) return;
         setList(r.findings);
-        setPicked((p) => p ?? new Set(r.findings.map((x) => x.finding.finding_id)));
+        setPicked(
+          (p) => p ?? new Set(r.findings.map((x) => x.finding.finding_id)),
+        );
       })
-      .catch((e: unknown) => live && setError(errorText(e, "The findings could not be read.")));
+      .catch(
+        (e: unknown) =>
+          live && setError(errorText(e, "The findings could not be read.")),
+      );
     return () => {
       live = false;
     };
   }, [caseId, w.epoch, review.active]);
 
-  const chosen = useMemo(() => (list ?? []).filter((x) => picked?.has(x.finding.finding_id)), [list, picked]);
-  const cited = useMemo(() => [...new Set(chosen.flatMap((x) => x.sources.map((s) => s.artifact_id)))], [chosen]);
+  const chosen = useMemo(
+    () => (list ?? []).filter((x) => picked?.has(x.finding.finding_id)),
+    [list, picked],
+  );
+  const cited = useMemo(
+    () => [
+      ...new Set(chosen.flatMap((x) => x.sources.map((s) => s.artifact_id))),
+    ],
+    [chosen],
+  );
 
   // Notes and redacted copies on the cited records (read, never copied into the download).
   useEffect(() => {
@@ -73,12 +101,21 @@ export function FindingsReport() {
     if (!missing.length) return;
     void Promise.all(
       missing.map(async (a): Promise<[string, Extra]> => {
-        const [item, red] = await Promise.all([reviewApi.item(caseId, a).catch(() => null), redactionApi.list(caseId, a).catch(() => null)]);
+        const [item, red] = await Promise.all([
+          reviewApi.item(caseId, a).catch(() => null),
+          redactionApi.list(caseId, a).catch(() => null),
+        ]);
         return [
           a,
           {
-            notes: (item?.notes ?? []).map((n) => ({ id: n.note_id, body: n.body, stale: n.stale })),
-            redacted: (red?.redactions ?? []).filter((r) => r.derivative.status === "approved").length,
+            notes: (item?.notes ?? []).map((n) => ({
+              id: n.note_id,
+              body: n.body,
+              stale: n.stale,
+            })),
+            redacted: (red?.redactions ?? []).filter(
+              (r) => r.derivative.status === "approved",
+            ).length,
           },
         ];
       }),
@@ -93,7 +130,11 @@ export function FindingsReport() {
   if (review.active)
     return (
       <Panel title="Findings report" titleId="findings-report-h">
-        <AvailabilityState kind="unavailable" title="Withheld during the review session" inline />
+        <AvailabilityState
+          kind="unavailable"
+          title="Withheld during the review session"
+          inline
+        />
       </Panel>
     );
 
@@ -102,22 +143,47 @@ export function FindingsReport() {
     setError("");
     setDone("");
     try {
-      const blob = await findingsApi.report(caseId, chosen.map((x) => x.finding.finding_id), ack);
-      const sha = (JSON.parse(await blob.text()) as { document_sha256: string }).document_sha256;
-      saveBlob(`ryuzaki-findings-${caseId.slice(0, 8)}-${sha.slice(0, 12)}.json`, blob);
+      const blob = await findingsApi.report(
+        caseId,
+        chosen.map((x) => x.finding.finding_id),
+        ack,
+      );
+      const sha = (JSON.parse(await blob.text()) as { document_sha256: string })
+        .document_sha256;
+      saveBlob(
+        `ryuzaki-findings-${caseId.slice(0, 8)}-${sha.slice(0, 12)}.json`,
+        blob,
+      );
       setNeedsAck(null);
-      setDone(`Downloaded ${chosen.length} finding${chosen.length === 1 ? "" : "s"} (document ${sha.slice(0, 12)}). Recorded in the case history.`);
+      setDone(
+        `Downloaded ${chosen.length} finding${chosen.length === 1 ? "" : "s"} (document ${sha.slice(0, 12)}). Recorded in the case history.`,
+      );
     } catch (e) {
-      if (retentionWarns(e)) setNeedsAck(errorText(e, "The case's retention policy asks you to acknowledge a warning first."));
+      if (retentionWarns(e))
+        setNeedsAck(
+          errorText(
+            e,
+            "The case's retention policy asks you to acknowledge a warning first.",
+          ),
+        );
       else setError(errorText(e, "The report could not be made."));
     } finally {
       setBusy(false);
     }
   };
 
-  const nNotes = cited.reduce((n, a) => n + (extra.get(a)?.notes.length ?? 0), 0);
-  const nRedacted = cited.reduce((n, a) => n + (extra.get(a)?.redacted ?? 0), 0);
-  const nStale = chosen.reduce((n, x) => n + x.sources.filter((s) => s.status !== "ok").length, 0);
+  const nNotes = cited.reduce(
+    (n, a) => n + (extra.get(a)?.notes.length ?? 0),
+    0,
+  );
+  const nRedacted = cited.reduce(
+    (n, a) => n + (extra.get(a)?.redacted ?? 0),
+    0,
+  );
+  const nStale = chosen.reduce(
+    (n, x) => n + x.sources.filter((s) => s.status !== "ok").length,
+    0,
+  );
   const toggle = (id: string) =>
     setPicked((p) => {
       const next = new Set(p ?? []);
@@ -134,9 +200,11 @@ export function FindingsReport() {
         className={f.noPrint}
         help={
           <HelpTip title="Findings report">
-            Your findings with the references that support them. Print it for a human-readable copy, or download the structured report:
-            canonical JSON with a SHA-256, recorded in the case history. Neither copies message text, notes, originals or redacted copies;
-            evidence goes out only through the exhibit package.
+            Your findings with the references that support them. Print it for a
+            human-readable copy, or download the structured report: canonical
+            JSON with a SHA-256, recorded in the case history. Neither copies
+            message text, notes, originals or redacted copies; evidence goes out
+            only through the exhibit package.
           </HelpTip>
         }
       >
@@ -147,7 +215,15 @@ export function FindingsReport() {
         )}
         {!list && <p className={u.muted}>Reading the findings…</p>}
         {list && !list.length && (
-          <AvailabilityState kind="empty" title="No finding to report" inline action={{ label: "Record a finding", href: `${base}#findings` }}>
+          <AvailabilityState
+            kind="empty"
+            title="No finding to report"
+            inline
+            action={{
+              label: "Record a finding",
+              onClick: () => w.go({ tab: "findings", params: {} }, true),
+            }}
+          >
             The report lists findings you record in Findings.
           </AvailabilityState>
         )}
@@ -159,7 +235,11 @@ export function FindingsReport() {
                 {list.map((x, i) => (
                   <li key={x.finding.finding_id}>
                     <label>
-                      <input type="checkbox" checked={!!picked?.has(x.finding.finding_id)} onChange={() => toggle(x.finding.finding_id)} />
+                      <input
+                        type="checkbox"
+                        checked={!!picked?.has(x.finding.finding_id)}
+                        onChange={() => toggle(x.finding.finding_id)}
+                      />
                       <span>
                         {i + 1}. {x.finding.statement}
                       </span>
@@ -172,14 +252,21 @@ export function FindingsReport() {
               <p className={f.label}>What the report includes</p>
               <ul className={f.refList} aria-label="What the report includes">
                 <li>
-                  <span>Findings: statement, rationale, uncertainty, open questions</span>
+                  <span>
+                    Findings: statement, rationale, uncertainty, open questions
+                  </span>
                   <span className={u.num}>{chosen.length}</span>
                 </li>
                 <li>
                   <span>Source references (ids, each with its status now)</span>
                   <span className={u.num}>
                     {cited.length}
-                    {nStale > 0 && <span className={f.warnText}> · {nStale} not resolving</span>}
+                    {nStale > 0 && (
+                      <span className={f.warnText}>
+                        {" "}
+                        · {nStale} not resolving
+                      </span>
+                    )}
                   </span>
                 </li>
               </ul>
@@ -198,8 +285,15 @@ export function FindingsReport() {
                   <span className={u.num}>{cited.length}</span>
                 </li>
               </ul>
-              <label className={f.stepRow} style={{ marginTop: 8, fontSize: "var(--fs-sm)" }}>
-                <input type="checkbox" checked={noteText} onChange={(e) => setNoteText(e.target.checked)} />
+              <label
+                className={f.stepRow}
+                style={{ marginTop: 8, fontSize: "var(--fs-sm)" }}
+              >
+                <input
+                  type="checkbox"
+                  checked={noteText}
+                  onChange={(e) => setNoteText(e.target.checked)}
+                />
                 Show note text in the preview and print (not in the download)
               </label>
             </div>
@@ -207,7 +301,11 @@ export function FindingsReport() {
               <div className={f.ack} role="alert">
                 <p>{needsAck}</p>
                 <div className={f.actions}>
-                  <Button variant="primary" disabled={busy} onClick={() => void download(true)}>
+                  <Button
+                    variant="primary"
+                    disabled={busy}
+                    onClick={() => void download(true)}
+                  >
                     Acknowledge and download (recorded)
                   </Button>
                   <Button variant="ghost" onClick={() => setNeedsAck(null)}>
@@ -217,17 +315,31 @@ export function FindingsReport() {
               </div>
             )}
             <div className={f.actions}>
-              <Button icon="reports" disabled={!chosen.length} onClick={() => window.print()}>
+              <Button
+                icon="reports"
+                disabled={!chosen.length}
+                onClick={() => window.print()}
+              >
                 Print or save as PDF
               </Button>
               {!needsAck && (
-                <Button variant="primary" icon="arrow-down" disabled={busy || !chosen.length} onClick={() => void download()}>
+                <Button
+                  variant="primary"
+                  icon="arrow-down"
+                  disabled={busy || !chosen.length}
+                  onClick={() => void download()}
+                >
                   {busy ? "Preparing…" : "Download structured report"}
                 </Button>
               )}
-              <ButtonLink small variant="ghost" icon="evidence" href={`${base}#evidence`}>
+              <Button
+                small
+                variant="ghost"
+                icon="evidence"
+                onClick={() => w.go({ tab: "evidence", params: {} }, true)}
+              >
                 Build an exhibit package
-              </ButtonLink>
+              </Button>
             </div>
             {done && (
               <p className={f.note} role="status">
@@ -238,22 +350,35 @@ export function FindingsReport() {
         )}
       </Panel>
 
-      <Panel title="Report preview" titleId="report-preview-h" className={f.printable} flush data-testid="report-preview">
+      <Panel
+        title="Report preview"
+        titleId="report-preview-h"
+        className={f.printable}
+        flush
+        data-testid="report-preview"
+      >
         <article className={f.doc} aria-label="Findings report preview">
           <header className={f.docHead}>
             <h3>{w.caseData.name}: findings</h3>
             <p>
-              Case {caseId.slice(0, 8)} · {chosen.length} finding{chosen.length === 1 ? "" : "s"} · prepared <Timestamp value={new Date()} style="date" />
+              Case {caseId.slice(0, 8)} · {chosen.length} finding
+              {chosen.length === 1 ? "" : "s"} · prepared{" "}
+              <Timestamp value={new Date()} style="date" />
             </p>
             <p className={u.muted}>
-              Investigator findings with their source references. Originals, message text, notes and redacted copies are not included.
+              Investigator findings with their source references. Originals,
+              message text, notes and redacted copies are not included.
             </p>
           </header>
           {!chosen.length && <p className={u.muted}>No finding selected.</p>}
           {chosen.map((x) => {
             const n = (list ?? []).indexOf(x) + 1;
             return (
-              <section key={x.finding.finding_id} className={f.docFinding} aria-label={`Finding ${n}`}>
+              <section
+                key={x.finding.finding_id}
+                className={f.docFinding}
+                aria-label={`Finding ${n}`}
+              >
                 <h4>Finding {n}</h4>
                 <p className={f.prose}>{x.finding.statement}</p>
                 <p className={f.label}>Rationale</p>
@@ -267,7 +392,9 @@ export function FindingsReport() {
                   </>
                 )}
                 <table className={f.docTable}>
-                  <caption className={u.srOnly}>References of finding {n}</caption>
+                  <caption className={u.srOnly}>
+                    References of finding {n}
+                  </caption>
                   <thead>
                     <tr>
                       <th scope="col">Reference</th>
@@ -283,7 +410,11 @@ export function FindingsReport() {
                       return (
                         <tr key={refId(r)}>
                           <td>
-                            <a href={refHref(base, r)} className={u.link} title="Open the exact record in Evidence">
+                            <a
+                              href={refHref(base, r)}
+                              className={u.link}
+                              title="Open the exact record in Evidence"
+                            >
                               {refLabel(r)}
                             </a>
                           </td>

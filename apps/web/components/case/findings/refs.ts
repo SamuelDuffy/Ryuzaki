@@ -14,7 +14,13 @@ export { refLabel };
 export function refParams(r: ArtifactRef): CaseParams {
   const l = r.locator;
   if (l.kind === "message")
-    return messageParam({ case_id: r.case_id, file_id: r.file_id, file_sha256: r.file_sha256, parse_revision: r.parse_revision, row_index: l.row_index } as MessageRef);
+    return messageParam({
+      case_id: r.case_id,
+      file_id: r.file_id,
+      file_sha256: r.file_sha256,
+      parse_revision: r.parse_revision,
+      row_index: l.row_index,
+    } as MessageRef);
   return { x: artifactParam(r) };
 }
 
@@ -27,7 +33,8 @@ export function refHref(base: string, r: ArtifactRef): string {
 export const refId = (r: ArtifactRef) => artifactParam(r);
 
 /** Stable identity of a reference (exhibit, bytes, revision and locator). */
-export const refKey = (r: ArtifactRef) => JSON.stringify([r.file_id, r.file_sha256, r.parse_revision, r.locator]);
+export const refKey = (r: ArtifactRef) =>
+  JSON.stringify([r.file_id, r.file_sha256, r.parse_revision, r.locator]);
 
 export const REF_STATUS: Record<string, string> = {
   ok: "Resolves",
