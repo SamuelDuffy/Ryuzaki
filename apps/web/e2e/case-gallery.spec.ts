@@ -98,9 +98,9 @@ test("gallery: thumbnails, the unavailable reason, the audit and the EXIF time",
   expect(await previewViews(request, caseId)).toHaveLength(0);
 
   // The toggle is in the table's header and goes into the URL; no new tab.
-  const view = page.getByRole("group", { name: "Evidence view" });
-  await expect(view.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "true");
-  await view.getByRole("button", { name: "Gallery" }).click();
+  // The views are the section nav's Evidence rows (All artifacts is the section itself).
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
+  await tab(page, "Media").click();
   await expect(page).toHaveURL(/vw=gallery/);
   // The gallery is the Evidence > Media view of the same scoped evidence.
   await expect(tab(page, "Media")).toHaveAttribute("aria-current", "page");
@@ -161,12 +161,11 @@ test("gallery selection is the shared selection: detail pane, table, reload and 
   await shot(page, "RP07-gallery-selected");
 
   // The table shows the same selection, and back.
-  const view = page.getByRole("group", { name: "Evidence view" });
-  await view.getByRole("button", { name: "Table" }).click();
+  await tab(page, "Evidence").click();
   await expect(page).not.toHaveURL(/vw=gallery/);
   await expect(page.locator('[data-artifact="E7:i"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.locator('[data-artifact="E11:i"]').click();
-  await view.getByRole("button", { name: "Gallery" }).click();
+  await tab(page, "Media").click();
   await expect(e11).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await expect(e7).toHaveAttribute("aria-selected", "false");
   await expect(detail.getByTestId("preview-unavailable")).toContainText("too large to preview safely");

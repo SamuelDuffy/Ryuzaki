@@ -9,6 +9,7 @@ import { locatorKey } from "@/lib/api/artifacts";
 import type { ArtifactColumn } from "./ArtifactTable";
 import type { RangeSelection } from "./useRangeSelection";
 import r from "./review.module.css";
+import x from "@/components/case/evidence/evidence.module.css";
 
 export function reviewText(it: ReviewItemState | undefined): string {
   if (!it) return "";
@@ -25,7 +26,7 @@ export function selectColumn(sel: RangeSelection): ArtifactColumn {
   return {
     key: "select",
     head: <span className={r.srOnly}>Selected for review</span>,
-    className: r.cSelect,
+    className: x.cSelect,
     cell: (row: ArtifactRow) => (
       <input
         type="checkbox"

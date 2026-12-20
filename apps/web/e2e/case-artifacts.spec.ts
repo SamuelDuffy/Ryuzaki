@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX, tab } from "./caseWorkspace";
+import { FIX, tab, facet } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -122,7 +122,7 @@ test("evidence types, paging and reload, undated group, field counts, keyboard",
   await expect(undated.locator("[data-artifact]")).toHaveCount(UNTIMED.length);
 
   // 4. Field counts: has + missing + not read = items, for every field.
-  await page.getByText("Fields in this selection").click();
+  await facet(page, "fields");
   const fields = page.getByRole("table", { name: "Fields in this selection" });
   const n = Number(await tile(page, "Items").textContent());
   for (const row of await fields.locator("tbody tr").all()) {

@@ -4,14 +4,12 @@
 // module (the registry lazy-loads them). Each wrapper only adapts the shell's workspace context
 // to the panel's props. Module agents replace these with migrated views.
 import { useWorkspace } from "@/components/cases/workspace";
-import { EvidencePanel } from "@/components/cases/EvidencePanel";
 import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
 import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
 import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
 
-export const Evidence = () => <EvidencePanel />;
 
 export function Hypotheses() {
   const w = useWorkspace();

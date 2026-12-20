@@ -9,10 +9,6 @@ import { MODULES, moduleById, moduleForLocation, sectionOf } from "@/lib/modules
 import { excludedByTypes, scopeCheck, SCOPE_FIELD_TEXT, type ModuleDef } from "@/lib/modules/types";
 import { useWorkspace } from "@/components/cases/workspace";
 import { ScopeSidebar } from "@/components/cases/ScopeSidebar";
-import { SearchFacets } from "@/components/cases/SearchFacets";
-import { ReviewFacets } from "@/components/cases/ReviewFacets";
-import { MentionFacets } from "@/components/cases/MentionFacets";
-import { FileCheckFacets } from "@/components/cases/FileChecks";
 import m from "@/components/cases/modules.module.css";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { StatusLabel } from "@/components/ui/primitives";
@@ -114,14 +110,6 @@ export function ModuleHost() {
         <div className={shell.sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
           <ScopeSidebar
             add={shell.review.active ? undefined : shell.adder.control}
-            sections={
-              <>
-                <SearchFacets />
-                <ReviewFacets />
-                <MentionFacets />
-                <FileCheckFacets />
-              </>
-            }
             open={shell.sideOpen}
             onToggle={() => shell.setSideOpen((x) => !x)}
           />

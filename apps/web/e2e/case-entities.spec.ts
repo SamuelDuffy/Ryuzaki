@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, facet } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 1000 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -118,6 +118,7 @@ test("mentions are marked next to emoji and combining marks; confirm, link, undo
 
   // The other @tide_crew is not linked by the shared string: the sidebar shows it needs attention.
   const side = page.getByTestId("mention-facets");
+  await facet(page, "mentions");
   await expect(side.getByRole("list", { name: "Strings that need attention" })).toContainText("1 not linked");
   // No value reaches the URL or the case history.
   expect(page.url()).not.toContain("tide");
@@ -156,14 +157,17 @@ test("adjust a span and mark a name from a text selection; reopen keeps them", a
 test("the sidebar filters the table by type and entity; cases are isolated; deletion removes mentions", async ({ page, request }) => {
   await page.goto(`/case/${caseId}#evidence`);
   const side = page.getByTestId("mention-facets");
+  await facet(page, "mentions");
   await side.getByRole("radio", { name: "Email address" }).check();
   await expect(page).toHaveURL(/mn=email/);
   const withEmail = DEV.filter((m) => m.mentions.some((g) => g.type === "email")).length;
   await expect(page.locator("tr[data-ref]")).toHaveCount(withEmail);
+  await facet(page, "mentions");
   await side.getByRole("radio", { name: "Tide crew lead" }).check();
   await expect(page.locator("tr[data-ref]")).toHaveCount(1);
   await expect(page.locator(`[data-ref="E1:${rowOf(E1, "Ask @tide_crew")}"]`)).toBeVisible();
   if (GALLERY) await page.screenshot({ path: join(GALLERY, "P11-sidebar-filter.png") });
+  await facet(page, "mentions");
   await side.getByRole("radio", { name: "Any or none" }).check();
   await expect(page.locator("tr[data-ref]")).toHaveCount(DEV.length);
 
