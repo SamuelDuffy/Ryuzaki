@@ -71,35 +71,62 @@ function rowLabels(c: RowChecks): string[] {
   return out;
 }
 
-/** The table's "File checks" column. A message row shows its exhibit's and its attachments'. */
+/** The labels as muted dot-separated text, the full note as its title. A screen reader hears
+ *  a hidden semicolon between labels. */
+function Labels({ c }: { c: RowChecks }) {
+  const all = [c.exhibit, ...c.attachments].filter((x): x is FileCheckItem => !!x);
+  const notes = rowLabels(c);
+  const marks = [all.some(isMismatch) && "mismatch", all.some(isFlagged) && "flagged", c.exhibit && isKnownGood(c.exhibit) && "known_good"].filter(Boolean).join(" ");
+  return (
+    <span data-file-check={marks} title={rowNotes(c).join("; ") || undefined}>
+      {notes.map((n, i) => (
+        <Fragment key={n}>
+          {i > 0 && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span className={m.srOnly}>; </span>
+            </>
+          )}
+          <span>{n}</span>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/** The table's "File checks" column. A message row shows its exhibit's and its attachments'.
+ *  Between 1101 and 1360 px it is hidden and the Notes cell carries the same labels
+ *  (`fileCheckNotes`), so nothing sits past the table's right edge. */
 export function fileCheckColumn(lookup: (row: ArtifactRow) => RowChecks): ArtifactColumn {
   return {
     key: "file-checks",
     head: "File checks",
-    className: m.cNotes,
+    className: `${m.cNotes} ${m.cFileChecks}`,
+    headClassName: m.cFileChecks,
     title: (row) => rowNotes(lookup(row)).join("; ") || undefined,
     cell: (row) => {
       const c = lookup(row);
-      const all = [c.exhibit, ...c.attachments].filter((x): x is FileCheckItem => !!x);
-      const notes = rowLabels(c);
-      const marks = [all.some(isMismatch) && "mismatch", all.some(isFlagged) && "flagged", c.exhibit && isKnownGood(c.exhibit) && "known_good"].filter(Boolean).join(" ");
-      if (!notes.length) return "–";
-      return (
-        <span data-file-check={marks}>
-          {notes.map((n, i) => (
-            <Fragment key={n}>
-              {i > 0 && (
-                <>
-                  <span aria-hidden="true"> · </span>
-                  <span className={m.srOnly}>; </span>
-                </>
-              )}
-              <span>{n}</span>
-            </Fragment>
-          ))}
-        </span>
-      );
+      return rowLabels(c).length ? <Labels c={c} /> : "–";
     },
+  };
+}
+
+/** The labels inside the Notes cell, shown only where the column is hidden (1101-1360 px). */
+export function fileCheckNotes(lookup: (row: ArtifactRow) => RowChecks) {
+  return function fileCheckNote(row: ArtifactRow, lead: boolean) {
+    const c = lookup(row);
+    if (!rowLabels(c).length) return null;
+    return (
+      <span className={m.fcInNotes}>
+        {lead && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <span className={m.srOnly}>; </span>
+          </>
+        )}
+        <Labels c={c} />
+      </span>
+    );
   };
 }
 
