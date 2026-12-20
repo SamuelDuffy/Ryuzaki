@@ -187,7 +187,7 @@ export default function FragilityView() {
           </InspectorSection>
           {p?.driver && (
             <InspectorSection title="Driving exhibit">
-              <EvidenceRef value={p.driver.file_id} onOpen={() => openExhibit(active.run, p.driver!.file_id)} openLabel="Open in Evidence" />
+              <EvidenceRef value={p.driver.file_id} onOpen={() => openExhibit(active.run, p.driver?.file_id ?? "")} openLabel="Open in Evidence" />
               <Facts
                 items={[
                   ["Basis", p.driver.basis === "largest_part_change" ? "largest part change" : p.driver.basis],

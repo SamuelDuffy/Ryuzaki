@@ -39,7 +39,10 @@ const TIME: Record<string, string> = {
   unreadable: "Unreadable",
   not_read: "Not read",
 };
-const bytes = (v: number | null | undefined) => (v == null ? "–" : v < 1048576 ? `${(v / 1024).toFixed(1)} KB` : `${(v / 1048576).toFixed(1)} MB`);
+function bytes(v: number | null | undefined): string {
+  if (v == null) return "–";
+  return v < 1048576 ? `${(v / 1024).toFixed(1)} KB` : `${(v / 1048576).toFixed(1)} MB`;
+}
 
 function ToolTabs({ tool, onPick }: { tool: Tool; onPick: (t: Tool) => void }) {
   const refs = useRef(new Map<string, HTMLButtonElement>());
@@ -117,7 +120,7 @@ export default function MediaExamView() {
   const row = tool.kind === "record" ? null : (rows.find((r) => artifactParam(r.ref) === selectedX) ?? null);
   const mx = tool.kind === "record" ? (recordExhibits.find((v) => v.file_id === w.loc.params.mx) ?? null) : null;
   const evidenceHref = (params: Record<string, string>) =>
-    `/case/${caseId}#${caseHash({ tab: "evidence", scope: { ...w.loc.scope, fileIds: [params.f ?? ""] }, params })}`;
+    `/case/${caseId}${caseHash({ tab: "evidence", scope: { ...w.loc.scope, fileIds: [params.f ?? ""] }, params })}`;
 
   const empty = (
     <AvailabilityState kind="empty" title={`No ${tool.kind === "record" ? "record exhibits" : `${tool.kind}s`} in the scope.`} inline>

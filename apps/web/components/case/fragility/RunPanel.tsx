@@ -4,10 +4,10 @@
 // method (plane measurement), the baseline and each perturbation against the declared tolerance,
 // and the baseline by exhibit. Selecting a row opens its driving exhibit in the inspector.
 import type { FragilityRun, FragilityRunOut, PerturbationOutcome } from "@/lib/api/fragility";
-import { moduleById } from "@/lib/modules/registry";
 import { Button, DataTable, ExperimentalNotice, HelpTip, Panel, Timestamp, type Column } from "@/components/ui";
 import { Provenance, examClass as x } from "../examine/ExamParts";
 import { ANALYSIS, VERDICT, eligibleText, num, outcomeText, perturbationText, signed } from "./fragilityText";
+import { toolById } from "../media/tools";
 import f from "./fragility.module.css";
 
 export type RunRow = { key: string; label: string; p: PerturbationOutcome | null };
@@ -84,7 +84,7 @@ export function RunPanel({
     { id: "w", header: "Weight share", cell: (p) => (p.weight_share != null ? p.weight_share.toFixed(3) : "–"), align: "end", width: "120px" },
     { id: "c", header: "Part of result", cell: (p) => (p.status === "included" ? num(p.contribution, unit) : "–"), align: "end", width: "120px" },
   ];
-  const measureGate = moduleById("media")?.status.gate ?? "Measurements on a declared plane; uncalibrated without a declared reference.";
+  const measureGate = toolById("plane").gate ?? "";
 
   return (
     <Panel
