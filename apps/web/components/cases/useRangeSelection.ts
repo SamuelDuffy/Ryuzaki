@@ -10,7 +10,7 @@
 // A view whose list is complete (Conversations) passes `listed`: a range there is resolved at
 // once into listed items, since the server's order is not the view's. `memo` keeps the selection
 // in memory across sections and Back (ids and refs only; never storage).
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import type { ArtifactRef, ArtifactRow } from "@/lib/api/artifacts";
 
@@ -47,8 +47,13 @@ export function useRangeSelection(
   { memo, listed }: { memo?: string; listed?: ArtifactRow[] | null } = {},
 ): RangeSelection {
   const [sel, setSelState] = useState<Selection>(() => (memo && kept.get(memo)) || NONE);
+  // The latest selection, read by the handlers: a Shift-click that lands before React has
+  // rendered the previous click (the anchor) must still see that anchor.
+  const latest = useRef(sel);
+  latest.current = sel;
   const setSel = useCallback(
     (next: Selection) => {
+      latest.current = next;
       setSelState(next);
       if (memo) kept.set(memo, next);
     },
@@ -86,6 +91,7 @@ export function useRangeSelection(
 
   return useMemo<RangeSelection>(() => {
     const toggle = (row: ArtifactRow) => {
+      const sel = latest.current;
       const items = new Map(sel.mode === "items" ? sel.items : []);
       if (sel.mode === "range") {
         // A checkbox or Space inside a range starts a new list from that row.
@@ -96,6 +102,7 @@ export function useRangeSelection(
       change(items.size ? { mode: "items", items, anchor: row.artifact_id, anchorPos: posOf(row) } : { mode: "none", anchor: row.artifact_id, anchorPos: posOf(row) });
     };
     const extend = (row: ArtifactRow) => {
+      const sel = latest.current;
       const { anchor, anchorPos } = sel;
       const p = posOf(row);
       if (!anchor || anchorPos === null || p === null) return toggle(row);
@@ -111,6 +118,7 @@ export function useRangeSelection(
       change({ mode: "range", anchor, anchorPos, focus: row.artifact_id, focusPos: p });
     };
     const setAnchor = (row: ArtifactRow) => {
+      const sel = latest.current;
       if (sel.mode === "range") return;
       setSel({ ...sel, anchor: row.artifact_id, anchorPos: posOf(row) });
     };
@@ -125,6 +133,7 @@ export function useRangeSelection(
       setItems: (list) =>
         setSel(list.length ? { mode: "items", items: new Map(list.map((x) => [x.artifact_id, x.ref])), anchor: null, anchorPos: null } : NONE),
       onRowKey: (k, i, rows, move) => {
+        const sel = latest.current;
         const here = rows[i];
         if (!here) return false;
         if (k.key === " " && !k.shiftKey) {

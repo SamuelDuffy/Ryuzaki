@@ -130,10 +130,16 @@ export function useEvidencePages(
     };
   }, []);
 
+  // A filter edit keeps the rows on screen while the next read runs; a view with other kinds
+  // (All, Files, Conversations) never shows the previous view's rows.
+  const kindsKey = JSON.stringify([kinds, has, pageSize]);
+  const shownKinds = useRef(kindsKey);
   useEffect(() => {
     if (badDates || skip) return;
     const run = { live: true };
-    setState((st) => (st.kind === "ready" ? st : { kind: "loading" }));
+    const sameKinds = shownKinds.current === kindsKey;
+    shownKinds.current = kindsKey;
+    setState((st) => (st.kind === "ready" && sameKinds ? st : { kind: "loading" }));
     Promise.all([artifactsApi.page(caseId, query("dated")), artifactsApi.page(caseId, query("undated"))])
       .then(([dated, undated]) => {
         if (!run.live) return;

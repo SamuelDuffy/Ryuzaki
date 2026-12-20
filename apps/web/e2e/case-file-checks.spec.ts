@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, facet } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 180_000 });
@@ -52,6 +52,7 @@ const count = (page: Page, key: string) => facets(page).locator(`[data-file-chec
 async function importSet(page: Page, csv: string) {
   const meta = EXP.hash_sets[csv]!;
   const form = page.getByTestId("hash-set-form");
+  await facet(page, "file-checks");
   await form.locator('input[type="file"]').setInputFiles(join(DIR, csv));
   await form.getByLabel("Set name").fill(meta.name);
   await form.getByLabel("Version").fill(meta.version);
@@ -84,6 +85,7 @@ test("type mismatches show as a column, a filter and in the detail pane", async 
   await expect(page.locator('[data-artifact="E5:w"] [data-file-check]')).toHaveCount(0);
 
   // The filter narrows the table (server side) and is kept in the URL.
+  await facet(page, "file-checks");
   await facets(page).getByLabel("Type mismatch").check();
   await expect.poll(() => listed(page)).toEqual(EXP.filters.type_mismatch);
   expect(page.url()).toContain("fc=type_mismatch");
@@ -113,6 +115,7 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   page.on("request", (r) => hosts.add(new URL(r.url()).host));
   await page.goto(`/case/${caseId}#evidence`);
   await expect(page.locator('[data-ref="E1:0"]')).toBeVisible({ timeout: 30_000 });
+  await facet(page, "file-checks");
   await facets(page).getByTestId("hash-sets").locator("summary").click();
   await importSet(page, "flag.csv");
   await importSet(page, "known-good.csv");
@@ -121,15 +124,19 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   await expect(count(page, "hide_known_good")).toHaveText("1");
   await shot(page, "hash-sets");
 
+  await facet(page, "file-checks");
   await facets(page).getByLabel("Flag-set match").check();
   await expect.poll(() => listed(page)).toEqual(EXP.filters.hash_flagged);
   await page.locator('[data-ref="E1:1"]').click();
   const att = page.getByTestId("file-check-detail").locator('[data-testid="file-check"][data-target="attachment"]');
   await expect(att.locator('[data-cell="hash-sets"]')).toHaveText("Flag: Synthetic watch list v3 (as berth-map.png)");
 
+  await facet(page, "file-checks");
   await facets(page).getByLabel("Flag-set match").uncheck();
+  await facet(page, "file-checks");
   await facets(page).getByLabel("Hide known good").check();
   await expect.poll(() => listed(page)).toEqual(EXP.filters.hide_known_good);
+  await facet(page, "file-checks");
   await facets(page).getByLabel("Hide known good").uncheck();
   await expect(page.locator('[data-artifact="E4:w"] [data-file-check]:visible')).toHaveText("Known good");
   await page.locator('[data-artifact="E4:w"]').click();
@@ -137,6 +144,7 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   await shot(page, "known-good");
 
   // Removing a set takes its matches away.
+  await facet(page, "file-checks");
   await facets(page).getByRole("list", { name: "Hash sets" }).locator("li").filter({ hasText: "Synthetic watch list" }).getByRole("button", { name: "Remove" }).click();
   await expect(count(page, "hash_flagged")).toHaveText("0");
 

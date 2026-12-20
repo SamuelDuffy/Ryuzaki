@@ -50,6 +50,9 @@ const VIEW_KEYS: [string, ViewKey][] = [
   ["v f", "files"],
   ["v l", "map"],
 ];
+/** Row keys are handled by the list itself; these entries only list them in the "?" overlay, so
+ *  their `keys` never equal a key event (Enter carries a no-break space). */
+const ROW_ENTER = "Enter\u00a0";
 const FILE_KINDS: ArtifactKindParam[] = ["document", "video", "audio", "unsupported"];
 const VIEW_OF: Partial<Record<string, ViewKey>> = { conv: "conv", gallery: "gallery", files: "files", map: "map" };
 /** The kinds a view narrows its own query to (the shared scope is never changed). */
@@ -116,6 +119,24 @@ function exportChoices(data: Loaded, selected: ArtifactRow | null, ticked: { cou
   else if (selected) out.push({ key: `open:${selected.artifact_id}`, label: `The open item, ${selected.ref.file_id} ${itemText(selected)}`, item: { kind: "selection", snapshot_id: snapshotId, items: [selected.ref] } });
   else out.push({ key: "ticked:none", label: "Ticked rows", item: null, disabledReason: "Nothing ticked: tick rows in the list, or open an item, to export it." });
   return out;
+}
+
+/** The coverage of the list, as the tiles before (numbers with their names, no decoration). */
+function coverageCounts(data: Loaded, mixed: boolean): [number, string][] {
+  const cov = (name: string) => data.coverage.coverage.find((c) => c.name === name)?.count ?? 0;
+  if (mixed)
+    return [
+      [data.facets.n_exhibits, "Exhibits"],
+      [data.facets.n_rows, "Items"],
+      [data.dated.n, "Dated"],
+      [data.undated.n, "Undated"],
+    ];
+  return [
+    [data.dated.n, "Dated"],
+    [data.undated.n, "Undated"],
+    [cov("timestamp_assumed"), "Time assumed"],
+    [cov("source_rows_not_imported"), "Rows not read"],
+  ];
 }
 
 function StateNote({ state, onRefresh }: { state: PagesState; onRefresh: () => void }) {
@@ -187,7 +208,13 @@ export default function EvidenceView() {
   // ---- View ----
   const others = (manifest?.exhibits ?? []).filter((e) => e.artifact_kind !== "message");
   const vwParam = loc.params.vw;
-  const view: ViewKey = VIEW_OF[vwParam ?? ""] ?? "all";
+  // Media and Locations are offered when the case has evidence for them (an image exhibit; a
+  // reader that provides location). Otherwise the view falls back to All artifacts, as before.
+  const hasImages = others.some((e) => e.artifact_kind === "image");
+  const hasLocations = others.some((e) => e.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
+  const asked: ViewKey = VIEW_OF[vwParam ?? ""] ?? "all";
+  const missing = !!manifest && ((asked === "gallery" && !hasImages) || (asked === "map" && !hasLocations));
+  const view: ViewKey = missing ? "all" : asked;
   const setView = useCallback((v: ViewKey, push = true) => go({ merge: { vw: VIEW_PARAM[v], es: undefined, cv: undefined } }, push), [go]);
   // Entering Evidence from another section (not Back, not a link with a view) restores the last view.
   useEffect(() => {
@@ -433,14 +460,30 @@ export default function EvidenceView() {
     go({ tab: "communications", scope: { fileIds: files }, merge: { focus: connAccount, edge: undefined } }, true);
   };
 
+  // Export and the exhibit package act on the ticked rows, else on the open item (and the
+  // coverage of the selection), so they stay in the row while nothing is ticked.
+  const exportActions = (
+    <>
+      <Button
+        small
+        icon="download"
+        id="ev-export-btn"
+        aria-expanded={exportOpen}
+        aria-controls="ev-export"
+        onClick={() => {
+          setExhibit(null);
+          setExportOpen((o) => !o);
+        }}
+      >
+        Export selected
+      </Button>
+      <Button small icon="package" onClick={buildExhibit} aria-expanded={!!exhibit} aria-controls="exhibit-builder">
+        Build exhibit
+      </Button>
+    </>
+  );
   const selectionActions = (
       <>
-        <Button small icon="download" onClick={() => (setExhibit(null), setExportOpen(true))} aria-controls="ev-export">
-          Export selected
-        </Button>
-        <Button small icon="package" onClick={buildExhibit} aria-expanded={!!exhibit} aria-controls="exhibit-builder">
-          Build exhibit
-        </Button>
         {compare &&
           (compare.ok ? (
             <Button
@@ -582,11 +625,11 @@ export default function EvidenceView() {
   const shortcuts = useMemo<Shortcut[]>(
     () => [
       ...VIEW_KEYS.map(([keys, v]) => ({ keys, label: `Evidence view: ${VIEW_TITLE[v]}`, group: "Evidence", run: () => viewRef.current(v) })),
-      { keys: "Enter", label: "Open the focused row in the inspector", group: "Evidence", run: () => undefined },
+      { keys: ROW_ENTER, label: "Open the focused row in the inspector", group: "Evidence", run: () => undefined },
       { keys: "Space", label: "Tick or untick the focused row", group: "Evidence", run: () => undefined },
-      { keys: "Shift+↑↓", label: "Extend the ticked range (Shift-click across “Show more”)", group: "Evidence", run: () => undefined },
-      { keys: "PageUp", label: "Up/Down, Home/End, PageUp/PageDown move between rows", group: "Evidence", run: () => undefined },
-      { keys: "Escape", label: "Clear the ticked rows (in the list), or close the inspector", group: "Evidence", run: () => undefined },
+      { keys: "Shift+Up/Down", label: "Extend the ticked range (Shift-click across “Show more”)", group: "Evidence", run: () => undefined },
+      { keys: "PgUp/PgDn", label: "Up/Down, Home/End, PageUp/PageDown move between rows", group: "Evidence", run: () => undefined },
+      { keys: "Esc", label: "Clear the ticked rows (in the list), or close the inspector", group: "Evidence", run: () => undefined },
     ],
     [],
   );
@@ -662,9 +705,7 @@ export default function EvidenceView() {
     );
   else if (!all.length && !wanted)
     body = (
-      <AvailabilityState kind="empty" title={hasExhibits ? `No ${noun} in this selection.` : "No exhibits yet."} data-state="empty" inline>
-        {hasExhibits ? "Clear a filter or widen the scope." : "Add an exhibit from the filters column to list its messages."}
-      </AvailabilityState>
+      <AvailabilityState kind="empty" title={hasExhibits ? "Nothing in this selection." : "No exhibits yet. Add one to list its messages."} data-state="empty" inline />
     );
   else if (view === "conv")
     body = (
@@ -774,16 +815,22 @@ export default function EvidenceView() {
           <HelpTip title={VIEW_TITLE[view]}>
             {VIEW_HELP[view]}
           </HelpTip>
-          <span className={x.titleMeta} data-testid="evidence-counts">
-            {titleMeta}
-          </span>
-          <span className={x.titleActions}>
-            {data && (
-              <Button small variant="ghost" icon="download" aria-expanded={exportOpen} aria-controls="ev-export" onClick={() => (setExhibit(null), setExportOpen((o) => !o))}>
-                Export
-              </Button>
-            )}
-          </span>
+          {data && (view === "all" || view === "files") ? (
+            <ul className={x.counts} aria-label="Coverage of this selection" data-testid="evidence-counts">
+              {coverageCounts(data, mixed).map(([num, name]) => (
+                <li key={name}>
+                  <b>{num.toLocaleString("en-GB")}</b>
+                  <span>{name}</span>
+                </li>
+              ))}
+              <li className={x.muted}>times in {zoneName(sel.tz)}</li>
+            </ul>
+          ) : (
+            <span className={x.titleMeta} data-testid="evidence-counts">
+              {titleMeta}
+            </span>
+          )}
+          {missing && <span className={x.selWhy}>This case has no {asked === "map" ? "location" : "image"} exhibit, so All artifacts is shown.</span>}
         </div>
         {run && (
           <div className={x.searchHead} data-testid="search-results-head">
@@ -817,7 +864,7 @@ export default function EvidenceView() {
             {unavailable.map((s) => `${s.file_id} ${SOURCE_PROBLEM[s.reason ?? ""] ?? "can’t be read"}`).join("; ")}. Showing the other exhibits only.
           </p>
         )}
-        {listView && data && review.render(selectionActions)}
+        {listView && data && review.render(selectionActions, exportActions)}
         {exportOpen && data && (
           <div className={x.drawer}>
             <ExportSelected
@@ -829,12 +876,11 @@ export default function EvidenceView() {
                 setExportOpen(false);
               }}
               open
-              onClose={() => setExportOpen(false)}
-            >
-              <Button small onClick={buildExhibit} aria-controls="exhibit-builder">
-                Build exhibit
-              </Button>
-            </ExportSelected>
+              onClose={() => {
+                setExportOpen(false);
+                document.getElementById("ev-export-btn")?.focus();
+              }}
+            />
           </div>
         )}
         {exhibit && data && (

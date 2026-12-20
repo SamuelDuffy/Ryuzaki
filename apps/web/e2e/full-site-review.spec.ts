@@ -210,7 +210,7 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   expect(Math.abs((await tagLeft("E1")) - (await tagLeft("E10")))).toBeLessThan(1);
 
   // Map view at 1280: the point table keeps its tags and items whole.
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const points = page.getByRole("table", { name: "Location points" });
   await expect(points).toBeVisible({ timeout: 30_000 });
   const first = points.locator("tbody tr").first().locator("td").first();
@@ -218,10 +218,10 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   for (const span of await first.locator("span").all()) expect((await span.boundingBox())!.height).toBeLessThan(24);
   expect(await points.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true);
   await g(page, "map-1280", "Case · Evidence · Map", "1280 px", "The location point table at 1280 px with whole exhibit tags and coordinates wrapped at the comma.", points);
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
+  await tab(page, "Media").click();
   await expect(page.getByText(/^3 images/)).toBeVisible({ timeout: 30_000 });
   await g(page, "gallery", "Case · Evidence · Gallery", "loaded", "The media gallery with the three images of the review case.");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
 
   // Timeline at 1280: heatmap digits at their authored size; the event form inside its card.
   await tab(page, "Timeline").click();
@@ -273,12 +273,12 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(dated.locator('[data-artifact="E11:r6"]')).toHaveCount(0);
   await dated.locator('[data-artifact="E11:r3"]').click();
   await expect(page.getByTestId("evidence-detail")).toContainText("read as UTC (assumed)");
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const mapRows = page.getByRole("table", { name: "Location points" });
   await expect(mapRows.locator('tr[data-point="E11:r0"]')).toContainText("13 Mar, 01:36:05", { timeout: 30_000 });
   await expect(mapRows.locator('tr[data-point="E11:r3"]')).toContainText("12 Mar, 21:47:10 (assumed)");
   await expect(mapRows.locator('tr[data-point="E11:r6"]')).toContainText("no UTC time");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
   expect(errors).toEqual([]);
 });
 
@@ -482,7 +482,7 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   const notesW = await ev.locator("thead th").last().evaluate((el) => el.getBoundingClientRect().width);
   expect(notesW).toBeGreaterThanOrEqual(120);
   for (const s of await page.locator("[data-scroll]").all()) expect(await s.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const pts = page.getByRole("table", { name: "Location points" });
   await expect(pts.locator("tbody tr").first()).toBeVisible({ timeout: 30_000 });
   const tallest = await pts.evaluate((el) =>

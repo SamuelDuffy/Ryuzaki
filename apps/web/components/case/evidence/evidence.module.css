@@ -342,5 +342,11 @@
 .fFile { font: inherit; font-size: var(--fs-xs); color: var(--text-2); max-width: 100%; }
 .fForm input:not([type="file"]), .fForm select { width: 100%; }
 
+/* The coverage counts in the title row: numbers with their names, separated by dots. */
+.counts { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; padding: 0; list-style: none; color: var(--text-3); font-size: var(--fs-xs); }
+.counts li { display: inline-flex; gap: 4px; align-items: baseline; }
+.counts li + li::before { content: "·"; margin: 0 6px 0 2px; color: var(--text-3); }
+.counts b { color: var(--text-2); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+
 /* ---------- Media and Locations hosts ---------- */
 .pad { padding: var(--sp-3) var(--sp-4); }

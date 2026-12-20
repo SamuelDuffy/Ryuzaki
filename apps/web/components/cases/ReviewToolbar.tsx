@@ -72,7 +72,7 @@ export type ReviewTable = {
   onPick: (row: ArtifactRow, ev: MouseEvent) => void;
   toolbar: ReactNode;
   /** The row with other selection actions (built after the caller knows the selection). */
-  render: (actions?: ReactNode) => ReactNode;
+  render: (actions?: ReactNode, persistent?: ReactNode) => ReactNode;
   /** RP09: the selection as listed refs or a server-resolved range (null: nothing selected). */
   picked: () => { items: ArtifactRef[] } | { range: ReviewBulkRequest["range"] & object } | null;
 };
@@ -295,7 +295,7 @@ export function useReview({
   );
   useShortcuts(shortcuts);
 
-  const render = (actions?: ReactNode) => (
+  const render = (actions?: ReactNode, persistent?: ReactNode) => (
     <div>
       <div className={x.selRow} data-active={sel.count > 0 || undefined} data-testid="review-toolbar" role="group" aria-label="Review selection">
         <span className={x.selCount} data-testid="review-count">
@@ -325,6 +325,8 @@ export function useReview({
             </Button>
           </>
         )}
+        {persistent && <span className={x.selSep} aria-hidden="true" />}
+        {persistent}
         <span className={x.selSpacer} />
         {!sel.count && idle}
         <Button variant="ghost" small onClick={() => step(-1)} title="Previous unreviewed item (k)">
