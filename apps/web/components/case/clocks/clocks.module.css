@@ -1,0 +1,7 @@
+/* Clock reconciliation: a padded form area inside a flush panel, result tables stacked with
+   their captions, notes under a table. */
+.formBox { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); border-top: 1px solid var(--line); }
+.formBox:first-child { border-top: 0; }
+.gapTop { margin-top: var(--sp-4); }
+.results { display: grid; gap: var(--sp-4); min-width: 0; }
+.caption { margin: -8px 0 0; font-size: var(--fs-xs); color: var(--text-3); }

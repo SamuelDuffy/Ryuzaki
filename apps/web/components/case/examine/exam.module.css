@@ -1,0 +1,95 @@
+/* The analysis-media lane's shared layout: a stack of panels, one declaration form, quiet status
+   lines. Container queries key off .page (the workspace narrows when the inspector opens).
+   Containment stays on this wrapper only (it would trap fixed overlays). */
+.page { container-type: inline-size; container-name: exam; display: grid; gap: var(--sp-4); min-width: 0; }
+
+/* ---------- Declaration form ---------- */
+.form { display: grid; gap: var(--sp-3); min-width: 0; }
+.group { margin: 0; padding: 0; border: 0; min-width: 0; }
+.legend {
+  padding: 0;
+  margin: 0 0 6px;
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--sp-3) var(--sp-4); align-items: start; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.wide { grid-column: 1 / -1; }
+.fieldLabel { font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-2); }
+.hint { font-size: var(--fs-2xs); color: var(--text-3); line-height: var(--lh-tight); }
+.input,
+.field select,
+.field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 8px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.field input[type="file"] { font-size: var(--fs-sm); color: var(--text-2); max-width: 100%; }
+.input:focus-visible,
+.field select:focus-visible,
+.field input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; border-color: var(--focus-ring); }
+.formNote { margin: 0; font-size: var(--fs-xs); color: var(--text-3); max-width: 90ch; line-height: var(--lh); }
+.formActions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.tally { font-size: var(--fs-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- Status lines ---------- */
+.note { margin: 0; font-size: var(--fs-sm); color: var(--text-2); min-height: 0; }
+.note:empty { display: none; }
+.error { margin: 0; font-size: var(--fs-sm); color: var(--danger); }
+.inconclusive {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.inconclusive b { color: var(--text); font-size: var(--fs-2xs); letter-spacing: 0.06em; text-transform: uppercase; }
+.prov { display: flex; flex-wrap: wrap; gap: 4px var(--sp-4); margin: 0; font-size: var(--fs-xs); color: var(--text-2); }
+.provKey { color: var(--text-3); }
+
+/* ---------- Inline controls inside table cells (never clipped) ---------- */
+.cellControls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+.cellInput {
+  height: 24px;
+  width: 100%;
+  min-width: 0;
+  max-width: 140px;
+  padding: 0 6px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+.cellInput:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; }
+select.cellInput { width: auto; max-width: 100%; }
+.cellCheck { margin: 0; accent-color: var(--accent); }
+.sub { display: block; font-size: var(--fs-2xs); color: var(--text-3); line-height: var(--lh-tight); white-space: normal; }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.muted { color: var(--text-3); }
+.nowrap { white-space: nowrap; }
+.list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-2); line-height: var(--lh); }
+.pad { padding: 12px 16px; margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.spacer { flex: 1; }
+
+/* Tables with wrapped two-line cells (value + sub line): rows grow, nothing is cut. */
+.wrapCells td { white-space: normal; overflow: visible; text-overflow: clip; height: auto; }
+
+/* ---------- Two columns of panels (wide workspace only) ---------- */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+@container exam (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+@container exam (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
