@@ -331,3 +331,15 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .evTable .cFileChecks { display: none; }
   .fcInNotes { display: inline; }
 }
+
+/* A laptop with the scope column and the inspector open leaves the list about 420 px: every
+   column stays (nothing hides evidence), names cut shorter and the heads and times wrap. */
+@container evlist (max-width: 560px) {
+  .evTable th, .evTable td { padding-left: 3px; padding-right: 3px; }
+  .evTable thead th { font-size: 11px; letter-spacing: -0.01em; }
+  .evTable td { white-space: normal; }
+  .evTable td.cItem > span { white-space: normal; }
+  .cWho { max-width: 4.5rem; overflow-wrap: anywhere; }
+  .cConv { max-width: 3.5rem; overflow-wrap: anywhere; }
+  .evTable td.cNotes { min-width: 5rem; }
+}

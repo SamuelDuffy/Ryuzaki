@@ -57,7 +57,7 @@ test("sector check: date-specific matches, explicit ambiguity and abstention, ch
   await row("C07").click();
 
   const box = page.getByTestId("sector-check");
-  await expect(box.getByText("Experimental", { exact: true })).toBeVisible();
+  await expect(box.locator("summary").getByText("Experimental", { exact: true })).toBeVisible();
   await box.locator("summary").click();
   await expect(page.getByTestId("sector-note")).toContainText("not a handset location");
   await expect(page.getByTestId("sector-note")).toContainText("does not attribute anything to a person");
