@@ -2065,6 +2065,288 @@
         }
       }
     },
+    "/v1/cases/{case_id}/accommodation": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Experimental: dyads with explicit reply links and their matched-window status (no claim, no message text)",
+        "operationId": "case_accommodation_v1_cases__case_id__accommodation_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also use times read as UTC from a zoneless source.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also use times read as UTC from a zoneless source."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAccommodationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/accommodation/dyad": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Experimental: one dyad's rule trace, matched replies and windows with Phase 09 values (no claim, no message text)",
+        "operationId": "case_accommodation_dyad_v1_cases__case_id__accommodation_dyad_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "focal_account_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The account that replies.",
+              "title": "Focal Account Ref"
+            },
+            "description": "The account that replies."
+          },
+          {
+            "name": "partner_account_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The account replied to.",
+              "title": "Partner Account Ref"
+            },
+            "description": "The account replied to."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also use times read as UTC from a zoneless source.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also use times read as UTC from a zoneless source."
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z]{2,3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared language (ISO 639 code) for the word-list feature; nothing is detected.",
+              "title": "Language"
+            },
+            "description": "Declared language (ISO 639 code) for the word-list feature; nothing is detected."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAccommodationDyadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/timeline": {
       "get": {
         "tags": [
@@ -17503,6 +17785,27 @@
         }
       }
     },
+    "/v1/research/accommodation": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "ER08 accommodation pilot results (Codex), read-only research diagnostic",
+        "operationId": "accommodation_research_v1_research_accommodation_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccommodationResearchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/research/precedents/collection": {
       "get": {
         "tags": [
@@ -18111,6 +18414,613 @@
         ],
         "title": "AccessRecord",
         "description": "What the reviewer could read when a decision was recorded: the released exhibits as a\nsnapshot (ids, hashes, readers and parse revisions) and the released context items."
+      },
+      "AccommodationCoverage": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "n_messages_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages Eligible"
+          },
+          "messages_excluded": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonCount"
+            },
+            "type": "array",
+            "title": "Messages Excluded",
+            "default": []
+          },
+          "n_explicit_replies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit Replies"
+          },
+          "n_dyads_considered": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Dyads Considered"
+          },
+          "n_dyads_windows_built": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Dyads Windows Built"
+          },
+          "dyads_excluded": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonCount"
+            },
+            "type": "array",
+            "title": "Dyads Excluded",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "n_messages_eligible",
+          "n_explicit_replies",
+          "n_dyads_considered",
+          "n_dyads_windows_built"
+        ],
+        "title": "AccommodationCoverage",
+        "description": "What the selection considered and why things were left out."
+      },
+      "AccommodationDyadPayload": {
+        "properties": {
+          "scope_of_claim": {
+            "type": "string",
+            "const": "descriptive_only",
+            "title": "Scope Of Claim",
+            "default": "descriptive_only"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "Descriptive selection of matched conversation windows. It makes no causal, influence, identity, authorship or accommodation claim and no significance verdict."
+          },
+          "not_claimed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Claimed",
+            "default": [
+              "causal influence",
+              "accommodation",
+              "identity",
+              "authorship",
+              "significance"
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives",
+            "default": [
+              "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+              "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+              "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+              "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+            ]
+          },
+          "gate": {
+            "type": "string",
+            "title": "Gate",
+            "default": "Not validated: Codex's exploratory pilot found no clear partner-specific change and left topic and exposure unresolved; a larger fresh set with explicit conversation links, matching and lead/lag placebo tests is required before any claim."
+          },
+          "payload_version": {
+            "type": "string",
+            "const": "accommodation-windows-v1",
+            "title": "Payload Version",
+            "default": "accommodation-windows-v1"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SelectionRules"
+          },
+          "dyad": {
+            "$ref": "#/components/schemas/DyadSummary"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/RuleCheck"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "replies": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedReplyRow"
+            },
+            "type": "array",
+            "title": "Replies"
+          },
+          "excluded_replies": {
+            "items": {
+              "$ref": "#/components/schemas/ExcludedReply"
+            },
+            "type": "array",
+            "title": "Excluded Replies"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/AccommodationWindow"
+            },
+            "type": "array",
+            "title": "Windows"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureValue"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rules",
+          "dyad",
+          "trace",
+          "replies",
+          "excluded_replies",
+          "windows",
+          "features"
+        ],
+        "title": "AccommodationDyadPayload",
+        "description": "One dyad: the rule trace, every matched or excluded reply, and the two windows."
+      },
+      "AccommodationDyadResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/AccommodationDyadPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "AccommodationDyadResult",
+        "description": "`AnalysisResult` with the one-dyad payload typed."
+      },
+      "AccommodationPayload": {
+        "properties": {
+          "scope_of_claim": {
+            "type": "string",
+            "const": "descriptive_only",
+            "title": "Scope Of Claim",
+            "default": "descriptive_only"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "Descriptive selection of matched conversation windows. It makes no causal, influence, identity, authorship or accommodation claim and no significance verdict."
+          },
+          "not_claimed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Claimed",
+            "default": [
+              "causal influence",
+              "accommodation",
+              "identity",
+              "authorship",
+              "significance"
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives",
+            "default": [
+              "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+              "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+              "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+              "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+            ]
+          },
+          "gate": {
+            "type": "string",
+            "title": "Gate",
+            "default": "Not validated: Codex's exploratory pilot found no clear partner-specific change and left topic and exposure unresolved; a larger fresh set with explicit conversation links, matching and lead/lag placebo tests is required before any claim."
+          },
+          "payload_version": {
+            "type": "string",
+            "const": "accommodation-windows-v1",
+            "title": "Payload Version",
+            "default": "accommodation-windows-v1"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SelectionRules"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/AccommodationCoverage"
+          },
+          "dyads": {
+            "items": {
+              "$ref": "#/components/schemas/DyadSummary"
+            },
+            "type": "array",
+            "title": "Dyads"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rules",
+          "coverage",
+          "dyads"
+        ],
+        "title": "AccommodationPayload",
+        "description": "The dyads in scope with their status and the coverage of the selection."
+      },
+      "AccommodationResearchResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256"
+          },
+          "results": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PilotResults"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity",
+            "default": "Change from the early to the late window in the focal account's profile match to the partner minus its match to the matched third-party control, averaged over dyads."
+          },
+          "population": {
+            "type": "string",
+            "title": "Population",
+            "default": "Cornell Wiki Talk public archive (seen), recurring account pairs with explicit replies; account identifiers are observations, not verified people."
+          },
+          "gate": {
+            "type": "string",
+            "title": "Gate",
+            "default": "Withhold causal influence, identity and general accommodation claims. Collect a larger, fresh independently verified set with explicit conversation links, matching and lead/lag placebo tests. Make the dyad and thread dependence part of the frozen inference plan."
+          },
+          "build_now": {
+            "type": "string",
+            "title": "Build Now",
+            "default": "Matched-window selection, source review and coverage accounting."
+          },
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Alternatives",
+            "default": [
+              "Topic: the conversations in the early and late windows can differ in subject, and subject moves these features for every writer in a conversation.",
+              "Exposure: replies quote, echo or answer the partner's wording, and how much the focal account saw of the partner's writing between the windows is not measured.",
+              "Time and platform: conversation phase, interface changes and the partner's own changes between the windows move the same features.",
+              "Selection: these windows are a selected subset of the dyad's replies; other replies were excluded by the rules listed with them."
+            ]
+          },
+          "not_claimed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Claimed",
+            "default": [
+              "causal influence",
+              "accommodation",
+              "identity",
+              "authorship",
+              "significance"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "source"
+        ],
+        "title": "AccommodationResearchResponse"
+      },
+      "AccommodationResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/AccommodationPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "AccommodationResult",
+        "description": "`AnalysisResult` with the dyad-list payload typed."
+      },
+      "AccommodationWindow": {
+        "properties": {
+          "window": {
+            "type": "string",
+            "enum": [
+              "early",
+              "late"
+            ],
+            "title": "Window"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/WindowMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "n_conversations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Conversations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "window",
+          "messages",
+          "n_conversations"
+        ],
+        "title": "AccommodationWindow"
       },
       "AccountMessagesResponse": {
         "properties": {
@@ -21704,6 +22614,58 @@
           "cost"
         ],
         "title": "CandidateScore"
+      },
+      "CaseAccommodationDyadResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AccommodationDyadResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseAccommodationDyadResponse",
+        "description": "One ER08 dyad: rule trace, matched replies and windows (EXPERIMENTAL)."
+      },
+      "CaseAccommodationResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AccommodationResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseAccommodationResponse",
+        "description": "ER08 dyads with explicit reply links and their selection status (EXPERIMENTAL)."
       },
       "CaseChoice": {
         "properties": {
@@ -30900,6 +31862,109 @@
         ],
         "title": "DurationCount"
       },
+      "DyadSummary": {
+        "properties": {
+          "dyad_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Dyad Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "focal_account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Focal Account Ref"
+          },
+          "focal_label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Focal Label"
+          },
+          "partner_account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Partner Account Ref"
+          },
+          "partner_label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Partner Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "windows_built",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "excluded_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_explicit_replies",
+                  "no_matched_reply",
+                  "fewer_than_four_matched_replies",
+                  "gap_below_minimum",
+                  "repeated_text"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded By"
+          },
+          "n_explicit_replies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit Replies"
+          },
+          "n_matched_replies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Matched Replies"
+          },
+          "replies_excluded": {
+            "items": {
+              "$ref": "#/components/schemas/ReasonCount"
+            },
+            "type": "array",
+            "title": "Replies Excluded",
+            "default": []
+          },
+          "gap_days": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dyad_id",
+          "file_id",
+          "focal_account_ref",
+          "focal_label",
+          "partner_account_ref",
+          "partner_label",
+          "status",
+          "n_explicit_replies",
+          "n_matched_replies"
+        ],
+        "title": "DyadSummary"
+      },
       "EdgeSupport": {
         "properties": {
           "edge_type": {
@@ -32846,6 +33911,37 @@
         "title": "ExcludeExhibit",
         "description": "Re-run without one exhibit (a view for `plane_measurement`, a source for\n`timeline_counts`)."
       },
+      "ExcludedReply": {
+        "properties": {
+          "focal": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "focal_message_excluded",
+              "partner_message_excluded",
+              "partner_in_other_conversation",
+              "conversation_too_small",
+              "parent_not_earlier",
+              "dyad_already_matched_in_conversation",
+              "no_matched_control"
+            ],
+            "title": "Reason"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "focal",
+          "reason",
+          "timestamp"
+        ],
+        "title": "ExcludedReply"
+      },
       "ExclusionCount": {
         "properties": {
           "reason": {
@@ -34494,6 +35590,100 @@
         ],
         "title": "FeatureRow",
         "description": "One registry feature over the eligible messages."
+      },
+      "FeatureValue": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "units": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Units"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "early",
+              "late"
+            ],
+            "title": "Window"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "focal",
+              "partner",
+              "control"
+            ],
+            "title": "Role"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unavailable": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_applicable",
+                  "language_not_declared",
+                  "language_not_supported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unavailable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "units",
+          "window",
+          "role",
+          "numerator",
+          "denominator",
+          "value"
+        ],
+        "title": "FeatureValue",
+        "description": "One Phase 09 row pooled over one role's messages in one window."
       },
       "FieldCapability": {
         "properties": {
@@ -41843,6 +43033,109 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
+      "MatchedReplyRow": {
+        "properties": {
+          "reply_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reply Index"
+          },
+          "window": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "early",
+                  "late"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window"
+          },
+          "conversation_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Conversation Ref"
+          },
+          "focal": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "partner": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "control": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "control_account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Control Account Ref"
+          },
+          "focal_time": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reply_index",
+          "window",
+          "conversation_ref",
+          "focal",
+          "partner",
+          "control",
+          "control_account_ref",
+          "focal_time"
+        ],
+        "title": "MatchedReplyRow"
+      },
+      "MeasureRow": {
+        "properties": {
+          "view": {
+            "type": "string",
+            "title": "View"
+          },
+          "definition": {
+            "type": "string",
+            "title": "Definition"
+          },
+          "mean_contrast": {
+            "type": "number",
+            "title": "Mean Contrast"
+          },
+          "bootstrap_ci95": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Bootstrap Ci95"
+          },
+          "two_sided_time_shuffle_tail": {
+            "type": "number",
+            "title": "Two Sided Time Shuffle Tail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "view",
+          "definition",
+          "mean_contrast",
+          "bootstrap_ci95",
+          "two_sided_time_shuffle_tail"
+        ],
+        "title": "MeasureRow"
+      },
       "MeasurementDeclaration": {
         "properties": {
           "start": {
@@ -44912,6 +46205,107 @@
         ],
         "title": "PhrasedLine"
       },
+      "PilotMeasure": {
+        "properties": {
+          "mean_contrast": {
+            "type": "number",
+            "title": "Mean Contrast"
+          },
+          "bootstrap_ci95": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Bootstrap Ci95"
+          },
+          "two_sided_time_shuffle_tail": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Two Sided Time Shuffle Tail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mean_contrast",
+          "bootstrap_ci95",
+          "two_sided_time_shuffle_tail"
+        ],
+        "title": "PilotMeasure"
+      },
+      "PilotResults": {
+        "properties": {
+          "archive_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Archive Rows"
+          },
+          "candidate_dyads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Candidate Dyads"
+          },
+          "four_replies_and_minimum_gap": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Four Replies And Minimum Gap"
+          },
+          "disjoint_dyads": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Disjoint Dyads"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Status"
+          },
+          "median_gap_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Gap Days"
+          },
+          "measures": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/PilotMeasure"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measures"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "archive_rows",
+          "candidate_dyads",
+          "four_replies_and_minimum_gap",
+          "disjoint_dyads",
+          "status"
+        ],
+        "title": "PilotResults",
+        "description": "The shape of Codex's results.json (extra keys are refused, so a changed file is noticed)."
+      },
       "PlanApprovalRequest": {
         "properties": {
           "tool": {
@@ -46813,6 +48207,28 @@
           "truncated"
         ],
         "title": "ReaderMessage"
+      },
+      "ReasonCount": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "ReasonCount"
       },
       "RecipientCounts": {
         "properties": {
@@ -51668,6 +53084,59 @@
         "title": "RowHits",
         "description": "What matched in one row: its fields and match sources, and how many spans."
       },
+      "RuleCheck": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "enum": [
+              "explicit_replies",
+              "matched_replies",
+              "four_matched_replies",
+              "minimum_gap",
+              "distinct_texts"
+            ],
+            "title": "Rule"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "not_reached"
+            ],
+            "title": "State"
+          },
+          "observed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed"
+          },
+          "required": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule",
+          "state"
+        ],
+        "title": "RuleCheck"
+      },
       "RunAttempt": {
         "properties": {
           "attempt": {
@@ -53387,6 +54856,104 @@
         ],
         "title": "SectorsResult",
         "description": "`AnalysisResult` with the sectors payload typed (same JSON and `result_id`)."
+      },
+      "SelectionRules": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "const": "experiments/forensic_research/accommodation (Codex ER08 protocol)",
+            "title": "Source",
+            "default": "experiments/forensic_research/accommodation (Codex ER08 protocol)"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Revision"
+          },
+          "quote_prefixes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quote Prefixes"
+          },
+          "min_words": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Words"
+          },
+          "max_words": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Words"
+          },
+          "min_conversation_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Conversation Messages"
+          },
+          "control_length_ratio": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Control Length Ratio"
+          },
+          "min_matched_replies": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Matched Replies"
+          },
+          "replies_per_window": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Replies Per Window"
+          },
+          "min_gap_days": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Min Gap Days"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed"
+          },
+          "not_applied": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Not Applied",
+            "default": [
+              "One dyad per account and conversation across a pooled sample (a research-sample rule).",
+              "Profile distances, the partner-minus-control contrast, intervals and shuffle tests."
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "quote_prefixes",
+          "min_words",
+          "max_words",
+          "min_conversation_messages",
+          "control_length_ratio",
+          "min_matched_replies",
+          "replies_per_window",
+          "min_gap_days",
+          "include_assumed"
+        ],
+        "title": "SelectionRules",
+        "description": "The ported rules, echoed with every result (and in its config digest)."
       },
       "SensitivityExclusion": {
         "properties": {
@@ -59049,6 +60616,51 @@
         "type": "object",
         "title": "WholeLocator",
         "description": "The exhibit itself (an unsupported file, a file-level note)."
+      },
+      "WindowMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "focal",
+              "partner",
+              "control"
+            ],
+            "title": "Role"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "conversation_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Conversation Ref"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reply_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Reply Index"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "ref",
+          "account_ref",
+          "conversation_ref",
+          "timestamp",
+          "reply_index"
+        ],
+        "title": "WindowMessage"
       },
       "WritingFeatureRecord": {
         "properties": {

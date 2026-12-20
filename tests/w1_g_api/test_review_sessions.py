@@ -317,6 +317,25 @@ def _probes(
             [("GET", f"{c}/style-change?file_id=E3", snap)],
             [("GET", f"{c}/style-change?account_ref={prior.focus}&{window}", snap)],
         ),
+        # ER08: refused during a session (default; its reads are not limited to released files).
+        ("GET", "/v1/cases/{case_id}/accommodation"): (
+            [
+                ("GET", f"{c}/accommodation", snap),
+                ("GET", f"{c}/accommodation?file_id=E1", snap),
+            ],
+            [],
+        ),
+        ("GET", "/v1/cases/{case_id}/accommodation/dyad"): (
+            [
+                (
+                    "GET",
+                    f"{c}/accommodation/dyad?{sid}&focal_account_ref={prior.focus}"
+                    f"&partner_account_ref={'a' * 32}",
+                    snap,
+                )
+            ],
+            [],
+        ),
         ("GET", "/v1/cases/{case_id}/writing-features"): (
             [("GET", f"{c}/writing-features?file_id=E3", snap)],
             [("GET", f"{c}/writing-features", snap)],

@@ -16,7 +16,7 @@ explicit reply chain (In-Reply-To / References), so conversations and reply link
   have no earlier third-party control: no_matched_reply / no_matched_control.
 - One short note (length_out_of_range) and one undated note.
 
-`python -m tests.er08_accommodation.mailbox` rewrites the fixture; a test checks it is current.
+`python -m tests.w1_g_api.accommodation_mailbox` rewrites the fixture; a test checks it is current.
 """
 
 from __future__ import annotations
