@@ -7,8 +7,9 @@ Lane `inspector`, branch `redesign-inspector`, into `redesign`.
 - The selected item's detail no longer sits in Evidence's own 19rem / 16rem column (the cramped
   ~265 px pane of brief item 2). It renders into the shell's right-hand Inspector through
   `components/case/inspector/ItemInspector.tsx`, which replaces `ArtifactDetail.tsx` and
-  `EvidenceDetail.tsx` (deleted). Evidence's list now takes the full workspace width
-  (`.evBody` is one column).
+  `EvidenceDetail.tsx` (deleted). The Evidence lane's `EvidenceView` (#95) renders
+  `ItemInspector` in place of its `<Inspector>` + `ArtifactDetail` block; its own state (opened
+  message, Enter-to-open, pivots, OCR pick) is passed in unchanged.
 - One layout for every kind (message, record, image, video, document, unsupported file):
   1. Header: kind and reference ("Message · E2 row 1", "Record 4 · E8"), exhibit and file name;
      Widen, Collapse, Close.
@@ -23,7 +24,8 @@ Lane `inspector`, branch `redesign-inspector`, into `redesign`.
 - Sections collapse (heading toggle) and the choice is remembered per viewer in local storage
   (`ryuzaki.inspector.section.<id>`: ids only, never content). Review is not collapsible: the
   review toolbar's `t` and `n` keys put focus in it.
-- **Every section** (Timeline, Connections, Analysis, Findings): the shell mounts
+- **Every section** (Connections, Analysis, Findings and any view without its own record
+  inspector): the shell mounts
   `SelectionInspector` in `ModuleHost`. When the location carries a selection (`m` or `x`) it
   reads that one row (`GET /artifacts?item=…`, metadata only) and shows the same ItemInspector
   beside the module's view; "Open message" there is the same audited view. A module that puts
@@ -65,8 +67,7 @@ Lane `inspector`, branch `redesign-inspector`, into `redesign`.
 - `components/ui/Icon.tsx`: `widen`, `narrow`, `video`, `record`, `bookmark`.
 - `components/shell/ModuleHost.tsx`: one line mounting `SelectionInspector`.
 - `lib/modules/types.ts` (`ownInspector?`), `registry.ts` (set on `evidence`).
-- `components/cases/EvidencePanel.tsx`: only the detail call site and its imports.
-- `components/cases/modules.module.css`: `.evBody` single column.
+- `components/case/evidence/EvidenceView.tsx`: only the inspector call site and its imports.
 
 ## Audited viewing, ER07, redaction
 
@@ -75,6 +76,13 @@ for the current selection; nothing text-derived reaches the URL or storage. Reda
 its editor, leakage checks, approve/export/revoke; it is listed only for kinds it supports.
 
 ## Known gaps
+
+- Timeline (#92) renders its own record inspector (placement, bucket, Open in Evidence), which
+  wins over the shell's selection inspector there. Folding its placement facts into ItemInspector
+  (an extra section) would give Timeline the same audited open, review and sections; left to the
+  Timeline lane to avoid editing its merged view.
+- `e2e/case-lead-send-to-review.spec.ts` (from main) expects Investigation on Overview; it now
+  lives in Findings > Leads. Not this lane's spec.
 
 - Evidence still owns the opened-message state and Enter-to-open; `useOpenedMessage` in
   `components/case/inspector/useItem.ts` is ready for the Evidence lane to adopt.
