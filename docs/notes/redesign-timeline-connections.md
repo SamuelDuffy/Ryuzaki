@@ -54,7 +54,9 @@ and `pool` load the new views, and their wrappers are gone from `components/case
 
 - The Clocks lane: the Timeline no longer mounts `ClocksPanel`, so its lane is handed over by a
   small in-memory store, `lib/clockLane.ts` (per case, this page only, never stored; a reload
-  starts with no lane, as before). The hosted `Clocks` wrapper publishes into it. Policy
+  starts with no lane, as before). The Analysis module view (`components/case/clocks/ClocksPanel`
+  default export, from the analysis-media lane) passes `onResult` into it, so the "Timeline lane"
+  policy control is shown there. Policy
   ("this visit" / "saved declarations") is still chosen in Clock reconciliation; going back to
   that module starts a new visit (its state is per mount, as it was).
 - The brush commits to the shared scope only on an explicit action. The scope's range is whole
@@ -65,9 +67,10 @@ and `pool` load the new views, and their wrappers are gone from `components/case
 ## Shared files touched (additive)
 
 - `components/ui/DataTable.tsx`: optional `rowAttrs` (data-* attributes per row) for test hooks.
-- `components/case/hosted.tsx`: removed this lane's wrappers; `Clocks` passes `onResult` to the
-  lane store.
-- `components/cases/ClocksPanel.tsx`: the `ClockLane` type import now comes from `lib/clockLane`.
+- `components/case/hosted.tsx`: removed this lane's wrappers.
+- `components/case/clocks/ClocksPanel.tsx` (analysis-media lane): `ClockLane` now comes from
+  `lib/clockLane`, and `ClocksView` publishes its lane there. The re-export
+  `components/cases/ClocksPanel.tsx` is removed (its only importer, the old TimelinePanel, is gone).
 - `lib/modules/registry.ts`: this lane's entries (views, summaries).
 - Specs whose UI moved: case-timeline, case-timeline-mixed, case-clocks, case-clocks-followups,
   case-reconstruction, case-communications, case-dependencies, case-correlation,
@@ -76,7 +79,7 @@ and `pool` load the new views, and their wrappers are gone from `components/case
 ## Known gaps
 
 - Contact rows have no inspector: Enter or the row action opens the source in Evidence.
-- The Reconstruction module still says "Mark in Timeline": it sets the shared selection, which
+- The Event reconstruction module still says "Mark in Timeline": it sets the shared selection, which
   the Timeline shows when opened (the Analysis lane may want to rename it).
 - `ScopeSidebar` and `CoverageDeclarations` are shell-owned and unchanged.
 - `harbour-review-demo` 6-8 failed once at its reload step (Evidence review state), after the
