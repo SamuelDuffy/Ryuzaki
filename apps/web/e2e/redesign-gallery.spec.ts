@@ -117,12 +117,10 @@ test("final redesign gallery", async ({ page, request }) => {
   const job = await request.post(`${LIVE_API}/v1/cases/${harbour}/investigations`, { data: { question: "Do the exhibits describe the same handover?", queries: ["handover"], exhibits: [] } });
   const jobId = (await job.json()).job.job_id as string;
   await request.post(`${LIVE_API}/v1/cases/${harbour}/investigations/${jobId}/run`);
-  const evs = (await (await request.get(`${LIVE_API}/v1/cases/${sample}/evidence/events?limit=200`)).json()).events as {
-    ref: { file_id: string; parse_revision: string; row_index: number };
-    account: { account_ref: string };
-  }[];
-  const qa = evs.find((e) => e.ref.file_id === "E2")!;
-  const kn = evs.find((e) => e.ref.file_id === "E1" && e.account.account_ref !== qa.account.account_ref)!;
+  type Ev = { ref: { file_id: string; parse_revision: string; row_index: number }; account: { account_ref: string } };
+  const evsOf = async (f: string) => (await (await request.get(`${LIVE_API}/v1/cases/${sample}/evidence/events?limit=50&file_id=${f}`)).json()).events as Ev[];
+  const qa = (await evsOf("E2"))[0]!;
+  const kn = (await evsOf("E1")).find((e) => e.account.account_ref !== qa.account.account_ref)!;
   const mref = (e: typeof qa) => `${e.ref.file_id}.${e.ref.parse_revision}.${e.ref.row_index}`;
   const draft = `/case/${sample}/compare?src=evidence&qm=${mref(qa)}&qa=${qa.account.account_ref}&km=${mref(kn)}&ka=${kn.account.account_ref}`;
   const H = `/case/${harbour}`;
