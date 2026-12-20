@@ -171,7 +171,7 @@ export function RunsPanel({
           columns={cols}
           rows={out.runs}
           rowKey={(r) => r.run.run_id}
-          rowData={(r) => ({ "data-run": r.run.run_id })}
+          rowAttrs={(r) => ({ "data-run": r.run.run_id })}
           activeKey={active?.run.run_id ?? null}
           onActiveChange={(k) => setPicked(k)}
         />
@@ -181,7 +181,7 @@ export function RunsPanel({
           <p className={g.panelNote} style={{ borderTop: 0, fontWeight: 600, color: "var(--text-2)" }}>
             Items of run {active.run.run_id}
           </p>
-          <DataTable caption={`Run ${active.run.run_id} items`} hideCaption columns={icols} rows={active.items} rowKey={(i) => i.item_id} rowData={(i) => ({ "data-item": i.item_id })} />
+          <DataTable caption={`Run ${active.run.run_id} items`} hideCaption columns={icols} rows={active.items} rowKey={(i) => i.item_id} rowAttrs={(i) => ({ "data-item": i.item_id })} />
         </div>
       )}
     </Panel>

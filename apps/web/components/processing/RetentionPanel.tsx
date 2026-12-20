@@ -135,7 +135,7 @@ export function RetentionPanel({ caseId, retention, onSaved, zone }: { caseId: s
           </p>
         )}
       </div>
-      <DataTable caption="What the retention policy does now" hideCaption columns={ncols} rows={now} rowKey={(r) => r.action} rowData={(r) => ({ "data-action": r.action })} />
+      <DataTable caption="What the retention policy does now" hideCaption columns={ncols} rows={now} rowKey={(r) => r.action} rowAttrs={(r) => ({ "data-action": r.action })} />
       {editing && (
         <form
           className={g.form}

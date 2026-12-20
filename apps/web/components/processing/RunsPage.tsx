@@ -179,7 +179,7 @@ export function RunsPage() {
             columns={cols}
             rows={shown}
             rowKey={(r) => r.key}
-            rowData={(r) => ({ "data-run": r.key })}
+            rowAttrs={(r) => ({ "data-run": r.key })}
             activeKey={active}
             onActiveChange={(k) => setActive(k)}
             onOpen={(r) => router.push(`/lab/${r.caseId}/${r.requestId}`)}

@@ -1,7 +1,0 @@
-/* ER03 Fragility (Overview tab): one block per run, a labelled table each. */
-.run { display: grid; gap: 8px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
-.title { margin: 0; font-size: 14px; font-weight: 600; }
-.base th, .base td { font-weight: 600; }
-.what { font-weight: 400 !important; }
-.moved { color: var(--orange); font-weight: 600; }
-.run tr:last-child th { border-bottom: 0; }

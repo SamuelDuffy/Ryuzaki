@@ -189,7 +189,7 @@ export function RequestsPage() {
             columns={cols}
             rows={rows}
             rowKey={key}
-            rowData={(r) => ({ "data-request": key(r) })}
+            rowAttrs={(r) => ({ "data-request": key(r) })}
             rowLabel={(r) => `${r.request_id}, ${r.case_name}`}
             activeKey={active}
             onActiveChange={(k) => setActive(k)}

@@ -237,7 +237,7 @@ export function IntakePage() {
             columns={cols}
             rows={shown}
             rowKey={(r) => r.key}
-            rowData={(r) => ({ "data-item": r.key })}
+            rowAttrs={(r) => ({ "data-item": r.key })}
             activeKey={active}
             onActiveChange={(k) => setActive(k)}
             empty={
