@@ -100,6 +100,10 @@ from .system_settings import settings_router  # Settings: effective settings, re
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
 
+# isort: split
+from .boundary_review import get_boundary_review as _boundaries  # noqa: F401  (Phase 06)
+from .research_phase06 import research_phase06_router  # Phase 06 research view, read-only
+
 log = logging.getLogger("ryuzaki_api.access")
 
 
@@ -212,6 +216,7 @@ def create_app(
     app.include_router(research_router)
     app.include_router(precedents_router)
     app.include_router(failures_router)
+    app.include_router(research_phase06_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     app.include_router(lab_router)

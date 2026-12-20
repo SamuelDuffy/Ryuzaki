@@ -534,6 +534,10 @@ def _probes(
                 ("GET", "/hash-sets", snap),
                 ("POST", "/hash-sets", {"json": {}}),
                 ("DELETE", "/hash-sets/{set_id}", snap),
+                # P06 boundary review: the examiner's marks and groups in their own storage.
+                ("GET", "/boundary-review", snap),
+                ("PUT", "/boundary-review/marks", {"json": {}}),
+                ("PUT", "/boundary-review/groups", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
