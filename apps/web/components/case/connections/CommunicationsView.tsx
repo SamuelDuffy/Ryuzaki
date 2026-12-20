@@ -683,6 +683,7 @@ export default function CommunicationsView() {
           title="One-hop diagram"
           titleId="ego-h"
           flush
+          data-testid="ego"
           help={
             <HelpTip title="One-hop diagram">
               The same edges as the table, drawn around the focus account (at most 50 neighbours; the rest are in the table). Line pattern is the type, the
