@@ -8,11 +8,10 @@ import { useState } from "react";
 import { errorText } from "@/lib/api/client";
 import { intakeApi } from "@/lib/api/intake";
 import { labApi, type LabRequestOut, type ProcessingRunOut } from "@/lib/api/lab";
-import { bytesText } from "@/lib/api/settings";
 import { Button, DataTable, HelpTip, Panel, Timestamp, type Column } from "@/components/ui";
 import g from "@/components/global/global.module.css";
 import type { Act } from "./RequestPage";
-import { ExhibitLink, Progress, RunState } from "./parts";
+import { ExhibitLink, RunState } from "./parts";
 
 type Item = ProcessingRunOut["items"][number];
 const words = (s: string) => s.replaceAll("_", " ");
@@ -62,20 +61,14 @@ export function RunsPanel({
   const cancel = (r: ProcessingRunOut) => void onAct(labApi.cancelRun(caseId, req.request_id, r.run.run_id), `Run ${r.run.run_id} cancelled.`);
 
   const cols: Column<ProcessingRunOut>[] = [
-    { id: "run", header: "Run", cell: (r) => <span className={g.mono}>{r.run.run_id}</span>, width: "64px" },
-    { id: "status", header: "Status", cell: (r) => <RunState status={r.status} testId={`run-status-${r.run.run_id}`} />, width: "190px" },
-    { id: "ok", header: "Committed", cell: (r) => r.throughput.n_committed, align: "end", width: "96px" },
+    { id: "run", header: "Run", cell: (r) => <span className={g.mono}>{r.run.run_id}</span>, width: "56px" },
+    { id: "status", header: "Status", cell: (r) => <RunState status={r.status} testId={`run-status-${r.run.run_id}`} />, width: "180px" },
+    { id: "ok", header: "Committed", cell: (r) => r.throughput.n_committed, align: "end", width: "92px" },
     { id: "bad", header: "Failed", cell: (r) => r.throughput.n_failed, align: "end", width: "72px" },
     { id: "in", header: "Inputs", cell: (r) => r.throughput.n_inputs, align: "end", width: "72px" },
     { id: "dup", header: "Duplicate", cell: (r) => r.throughput.n_duplicate, align: "end", width: "88px" },
     { id: "att", header: "Attempts", cell: (r) => r.throughput.n_attempts, align: "end", width: "84px" },
-    {
-      id: "progress",
-      header: "Progress",
-      cell: (r) => <Progress done={r.throughput.n_committed} failed={r.throughput.n_failed} total={r.throughput.n_inputs} label={`${bytesText(r.throughput.bytes_committed)} committed`} />,
-      width: "180px",
-    },
-    { id: "start", header: "Started", cell: (r) => <Timestamp value={r.run.created_at} zone={zone} />, width: "200px" },
+    { id: "start", header: "Started", cell: (r) => <Timestamp value={r.run.created_at} zone={zone} />, width: "190px" },
     {
       id: "took",
       header: "Took",

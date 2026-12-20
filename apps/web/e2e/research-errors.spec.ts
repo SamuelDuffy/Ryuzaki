@@ -108,7 +108,7 @@ test("API down shows an error, not numbers", async ({ page }) => {
 test("linked from the research workbench, not from the case workspace", async ({ page }) => {
   await stubResearch(page);
   await page.goto("/research");
-  await page.getByRole("link", { name: "Error explorer" }).click();
+  await page.locator("#main").getByRole("link", { name: "Error explorer" }).click();
   await expect(page).toHaveURL(/\/research\/errors/);
   await page.goto("/workspace");
   await expect(page.locator('a[href="/research/errors"]')).toHaveCount(0);

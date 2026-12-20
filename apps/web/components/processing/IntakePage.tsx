@@ -142,14 +142,12 @@ export function IntakePage() {
   const cancel = (r: Row) => act(intakeApi.cancelItem(r.c.case_id, r.batch.batch_id, r.item.item_id), `${r.item.item_id} in ${r.c.name}: cancelled.`);
 
   const cols: Column<Row>[] = [
-    { id: "case", header: "Case", cell: (r) => <CaseLink caseId={r.c.case_id} name={r.c.name} />, sortValue: (r) => r.c.name, width: "18%", nowrap: true },
-    { id: "batch", header: "Batch", cell: (r) => <span className={g.mono}>{r.batch.batch_id.slice(0, 8)}</span>, width: "84px" },
+    { id: "case", header: "Case", cell: (r) => <CaseLink caseId={r.c.case_id} name={r.c.name} />, sortValue: (r) => r.c.name, width: "16%", nowrap: true },
     { id: "file", header: "File", cell: (r) => r.item.client_name, sortValue: (r) => r.item.client_name, nowrap: true },
-    { id: "size", header: "Size", cell: (r) => bytesText(r.item.size), sortValue: (r) => r.item.size, align: "end", width: "84px" },
-    { id: "type", header: "Type", cell: (r) => typeOf(r.item), width: "120px", nowrap: true },
-    { id: "stage", header: "Stage", cell: (r) => <Stage i={r.item} />, sortValue: (r) => r.item.state, width: "200px" },
+    { id: "type", header: "Type", cell: (r) => typeOf(r.item), width: "110px", nowrap: true },
+    { id: "stage", header: "Stage", cell: (r) => <Stage i={r.item} />, sortValue: (r) => r.item.state, width: "190px" },
     { id: "ex", header: "Exhibit", cell: (r) => (r.item.file_id ? <ExhibitLink caseId={r.c.case_id} fileId={r.item.file_id} /> : <span className={g.muted}>None</span>), width: "80px" },
-    { id: "when", header: "Updated", cell: (r) => <Timestamp value={r.batch.updated_at} zone={zone} />, sortValue: (r) => r.batch.updated_at, width: "200px" },
+    { id: "when", header: "Updated", cell: (r) => <Timestamp value={r.batch.updated_at} zone={zone} />, sortValue: (r) => r.batch.updated_at, width: "180px" },
     {
       id: "act",
       header: <span className={g.muted}>Actions</span>,
@@ -168,7 +166,7 @@ export function IntakePage() {
           )}
         </span>
       ),
-      width: "150px",
+      width: "140px",
     },
   ];
 

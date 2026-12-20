@@ -113,7 +113,7 @@ test("Processing: a failed stage shows on Requests, Runs and Intake, is retried,
   // Intake: every file of every case, its stage and why it stopped; the failed one can be retried.
   await processing(page).getByRole("link", { name: "Intake" }).click();
   await page.getByLabel("Show").selectOption("all");
-  await page.getByLabel("Filter intake").fill("Processing walkthrough");
+  await page.getByRole("searchbox", { name: "Filter intake" }).fill("Processing walkthrough");
   const bad = page.locator("tr", { hasText: "broken.json" });
   await expect(bad).toContainText("Failed: invalid JSON", { timeout: 30_000 });
   await expect(bad.getByRole("button", { name: "Retry" })).toBeVisible();

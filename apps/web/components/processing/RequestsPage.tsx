@@ -85,14 +85,14 @@ export function RequestsPage() {
       sortValue: (r) => Number(r.request_id.slice(1)),
       width: "84px",
     },
-    { id: "case", header: "Case", cell: (r) => <CaseLink caseId={r.case_id} name={r.case_name} />, sortValue: (r) => r.case_name, width: "18%", nowrap: true },
+    { id: "case", header: "Case", cell: (r) => <CaseLink caseId={r.case_id} name={r.case_name} />, sortValue: (r) => r.case_name, width: "15%", nowrap: true },
     {
       id: "q",
       header: "Question",
       cell: (r) => (r.blinded ? <span className={g.muted}>Withheld during a review session</span> : r.question),
       nowrap: true,
     },
-    { id: "prio", header: "Priority", cell: (r) => PRIORITY_LABEL[r.priority], sortValue: (r) => ["urgent", "high", "normal", "low"].indexOf(r.priority), width: "88px" },
+    { id: "prio", header: "Priority", cell: (r) => PRIORITY_LABEL[r.priority], sortValue: (r) => ["urgent", "high", "normal", "low"].indexOf(r.priority), width: "76px" },
     {
       id: "due",
       header: "Due",
@@ -105,11 +105,11 @@ export function RequestsPage() {
           <span className={g.muted}>None</span>
         ),
       sortValue: (r) => r.due_date ?? "9999",
-      width: "200px",
+      width: "170px",
     },
-    { id: "state", header: "State", cell: (r) => <RequestStateText state={r.state} />, sortValue: (r) => STATES.indexOf(r.state), width: "104px" },
-    { id: "who", header: "Assignee", cell: (r) => r.assignee ?? <span className={g.muted}>Unassigned</span>, sortValue: (r) => r.assignee ?? "", width: "130px", nowrap: true },
-    { id: "run", header: "Last run", cell: (r) => (r.last_run_status ? <RunState status={r.last_run_status} /> : <span className={g.muted}>None</span>), width: "170px" },
+    { id: "state", header: "State", cell: (r) => <RequestStateText state={r.state} />, sortValue: (r) => STATES.indexOf(r.state), width: "96px" },
+    { id: "who", header: "Assignee", cell: (r) => r.assignee ?? <span className={g.muted}>Unassigned</span>, sortValue: (r) => r.assignee ?? "", width: "120px", nowrap: true },
+    { id: "run", header: "Last run", cell: (r) => (r.last_run_status ? <RunState status={r.last_run_status} /> : <span className={g.muted}>None</span>), width: "160px" },
   ];
 
   return (
