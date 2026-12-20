@@ -140,6 +140,8 @@ const PARAMS: [string, RegExp][] = [
   // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
   ["fd", DIGEST],
   ["lj", DIGEST],
+  // Leads: the selected row of a job's reconciliation with notes (its row id, never text).
+  ["nr", /^R[1-9][0-9]{0,3}$/],
   // Findings: the open hypothesis question (shared by Hypotheses and Acquisition planning), its
   // open entry (H1, O2, T1, U1), the open objection and the open acquisition candidate (ids only).
   ["hq", DIGEST],

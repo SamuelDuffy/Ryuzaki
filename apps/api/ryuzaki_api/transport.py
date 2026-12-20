@@ -741,6 +741,8 @@ CaseEventName = Literal[
     "case_clock_declaration_saved",
     "investigation_job_created",
     "investigation_job_run",
+    "investigation_notes_authorized",
+    "investigation_notes_reconciled",
     # XCASE: cross-case correlation pool membership and queries.
     "correlation_pool_joined",
     "correlation_pool_left",

@@ -100,6 +100,9 @@ from .system_settings import settings_router  # Settings: effective settings, re
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
 
+# isort: split
+from .investigation_notes import get_notes_review as _notes_review  # noqa: F401  (after findings)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 
