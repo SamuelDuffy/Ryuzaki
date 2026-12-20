@@ -31,10 +31,10 @@ contrary record as its `time_utc` (or its `account` when undated); and `created_
 the job clock when the lead was written.
 
 **Local model agent (`local_model`).** `investigation_model.LocalModelAgent` drives the same
-tools from a model on a loopback runtime (a structured tool-calling loop; see that module). It
-accepts only a loopback endpoint (`check_local_endpoint`) and a pinned model revision, and is
-off unless `Settings.investigation_model_endpoint` is set. An unreachable runtime fails the job
-explicitly (`agent_unavailable`), never falls back to a network service.
+tools from a model on the pinned loopback runtime (`model_runtime`; a structured tool-calling
+loop, see that module). It is off unless Settings configures an endpoint and a registered
+revision. An unreachable runtime, or one serving other weights, fails the job explicitly
+(`agent_unavailable`), never falls back to a network service.
 """
 
 from __future__ import annotations
@@ -44,7 +44,6 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Protocol
-from urllib.parse import urlsplit
 
 from ryuzaki_core.schemas.artifacts import TextSpan
 from ryuzaki_core.schemas.investigation import (
@@ -320,16 +319,3 @@ class BaselineAgent:
             observations=tuple(observations),
             created_offset_ms=tools.wall_ms(),
         )
-
-
-# -- the local model endpoint ---------------------------------------------------------------------
-
-LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
-
-
-def check_local_endpoint(endpoint: str) -> str:
-    """The endpoint, if it is an http(s) loopback URL; ValueError otherwise (no egress)."""
-    parts = urlsplit(endpoint)
-    if parts.scheme not in ("http", "https") or parts.hostname not in LOOPBACK_HOSTS:
-        raise ValueError("the model endpoint must be a loopback http(s) URL")
-    return endpoint

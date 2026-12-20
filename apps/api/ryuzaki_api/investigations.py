@@ -56,9 +56,11 @@ from .investigation_agents import (
     BaselineAgent,
     InvestigationAgent,
 )
-from .investigation_model import LocalModelAgent
+from .investigation_model import LocalModelAgent, manifest_for
 from .investigation_tools import BudgetExhausted, InvestigationTools, SnapshotChanged
 from .log_redaction import SafeStr
+from .model_runtime.client import ModelRuntimeError
+from .model_runtime.service import local_chat_client, pinned_entry
 from .routes import Services, Svc
 from .settings import Settings
 from .transport_investigation import (
@@ -148,25 +150,23 @@ def model_agent_enabled(settings: Settings) -> bool:
     return bool(settings.investigation_model_endpoint and settings.investigation_model_revision)
 
 
-def _local_agent(settings: Settings) -> LocalModelAgent:
-    endpoint = settings.investigation_model_endpoint
-    revision = settings.investigation_model_revision
-    if not endpoint or not revision:
-        raise AgentUnavailable
+def _pinned_revision(settings: Settings) -> str:
+    """The configured revision, if it resolves to a registered model (else AgentUnavailable)."""
     try:
-        return LocalModelAgent(endpoint, revision)
-    except ValueError:
+        return pinned_entry(settings).revision
+    except ModelRuntimeError:
         raise AgentUnavailable from None
 
 
 def model_agent_availability(settings: Settings) -> ModelAgentAvailability:
-    """What Settings configures for the local model agent, and what a new job would pin."""
+    """What Settings configures for the local model agent, and what a new job would pin.
+    Whether the runtime answers is shown in Settings > Models (`GET /v1/settings/models`)."""
     try:
-        agent = _local_agent(settings)
+        revision = _pinned_revision(settings)
     except AgentUnavailable:
         return ModelAgentAvailability(enabled=False)
     return ModelAgentAvailability(
-        enabled=True, model_revision=agent.spec.model_revision, manifest=agent.manifest()
+        enabled=True, model_revision=revision, manifest=manifest_for(revision)
     )
 
 
@@ -175,7 +175,12 @@ def _agent(
 ) -> InvestigationAgent:
     if job.agent.kind == "deterministic_baseline":
         return BaselineAgent()
-    agent = _local_agent(settings)
+    revision = _pinned_revision(settings)
+    try:
+        client = local_chat_client(settings, job.case_id)
+    except (ModelRuntimeError, ValueError):
+        raise AgentUnavailable from None
+    agent = LocalModelAgent(revision, client)
     # The job runs only as pinned: the same model revision, agent version, prompt and tool
     # schema bytes as when it was created. Anything else fails explicitly.
     if (
@@ -193,10 +198,15 @@ def _agent_spec(settings: Settings, kind: str) -> tuple[AgentSpec, ModelAgentMan
     if not model_agent_enabled(settings):
         raise ApiError(422, "agent_disabled", "No local model agent is configured.")
     try:
-        agent = _local_agent(settings)
+        revision = _pinned_revision(settings)
     except AgentUnavailable:
-        raise ApiError(422, "agent_disabled", "The model endpoint is not local.") from None
-    return agent.spec, agent.manifest()
+        raise ApiError(
+            422, "agent_disabled", "The configured model is not in the model registry."
+        ) from None
+    spec = AgentSpec(
+        kind="local_model", version=manifest_for(revision).agent_version, model_revision=revision
+    )
+    return spec, manifest_for(revision)
 
 
 def run_job(

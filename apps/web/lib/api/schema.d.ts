@@ -2991,6 +2991,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/settings/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Models Status */
+        get: operations["get_models_status_v1_settings_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12087,6 +12104,15 @@ export interface components {
             /** Model Revision */
             model_revision: string;
         };
+        /** ModelFile */
+        ModelFile: {
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -12141,10 +12167,79 @@ export interface components {
             /** N Citations Dropped */
             n_citations_dropped: number;
         };
+        /** ModelStatusOut */
+        ModelStatusOut: {
+            /** Model Id */
+            model_id: string;
+            /** Revision */
+            revision: string;
+            /** Served Name */
+            served_name: string;
+            /** Licence */
+            licence: string;
+            /** Purpose */
+            purpose: string;
+            /** Context Tokens */
+            context_tokens: number;
+            /** Files */
+            files: components["schemas"]["ModelFile"][];
+            /** Weights File */
+            weights_file: string;
+            /**
+             * Evaluation Status
+             * @enum {string}
+             */
+            evaluation_status: "unevaluated" | "dev_only" | "passed_release_gate" | "failed_release_gate";
+            /** Evaluation Run Id */
+            evaluation_run_id: string | null;
+            /**
+             * Install State
+             * @enum {string}
+             */
+            install_state: "installed" | "missing" | "incomplete" | "unverified";
+            /** Selected */
+            selected: boolean;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "available" | "not_selected" | "no_runtime" | "runtime_unavailable" | "pin_mismatch";
+            /** Availability Detail */
+            availability_detail: string;
+            /** Turn On */
+            turn_on: string[];
+        };
         /** ModelsResponse */
         ModelsResponse: {
             /** Models */
             models: components["schemas"]["ModelProfileOut"][];
+        };
+        /** ModelsStatusOut */
+        ModelsStatusOut: {
+            /**
+             * Schema Version
+             * @default model-status-v1
+             * @constant
+             */
+            schema_version: "model-status-v1";
+            /** Registry Valid */
+            registry_valid: boolean;
+            /**
+             * Registry Source
+             * @enum {string}
+             */
+            registry_source: "environment" | "default" | "service";
+            /** Registry Controlled By */
+            registry_controlled_by: string;
+            /** Models Dir */
+            models_dir: string;
+            /** Models Dir Controlled By */
+            models_dir_controlled_by: string;
+            runtime: components["schemas"]["RuntimeStatusOut"];
+            /** Models */
+            models: components["schemas"]["ModelStatusOut"][];
+            /** Request Log */
+            request_log: string;
         };
         /**
          * NamedCaseManifest
@@ -15312,6 +15407,26 @@ export interface components {
             n_attempts: number;
             /** Elapsed Seconds */
             elapsed_seconds?: number | null;
+        };
+        /** RuntimeStatusOut */
+        RuntimeStatusOut: {
+            /** Configured */
+            configured: boolean;
+            /** Endpoint Loopback */
+            endpoint_loopback: boolean | null;
+            /** Kind */
+            kind: ("llama_cpp" | "ollama") | null;
+            /** Version */
+            version: string | null;
+            /** Healthy */
+            healthy: boolean | null;
+            /**
+             * Deployment
+             * @enum {string}
+             */
+            deployment: "workstation" | "agency_server";
+            /** Prompt Cache Shared */
+            prompt_cache_shared: boolean;
         };
         /** SampleMessage */
         SampleMessage: {
@@ -29715,6 +29830,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EffectiveSettings"];
+                };
+            };
+        };
+    };
+    get_models_status_v1_settings_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelsStatusOut"];
                 };
             };
         };

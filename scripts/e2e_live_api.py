@@ -16,6 +16,7 @@ download or network is used. Not for real casework.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import shutil
 import sys
@@ -57,6 +58,47 @@ def _demo() -> ModuleType:
     return mod
 
 
+SYNTHETIC_ID = "synthetic-org/E2E-Investigator-GGUF"
+SYNTHETIC_DIR = SYNTHETIC_ID.replace("/", "--")
+SYNTHETIC_SERVED = "synthetic-e2e-investigator"
+SYNTHETIC_WEIGHTS = b"GGUF synthetic e2e weights (not a model)"
+
+
+def _synthetic_model(tmp: Path, revision: str) -> tuple[Path, Path]:
+    """Register and install synthetic weights pinned at `revision`: (registry, models dir)."""
+    from ryuzaki_api.model_runtime.install import fetch
+    from ryuzaki_core.schemas.local_model import ModelRegistry, ModelRegistryEntry
+
+    entry = ModelRegistryEntry(
+        model_id=SYNTHETIC_ID,
+        revision=revision,
+        files=(
+            {
+                "path": "model.gguf",
+                "sha256": hashlib.sha256(SYNTHETIC_WEIGHTS).hexdigest(),
+                "size_bytes": len(SYNTHETIC_WEIGHTS),
+            },
+        ),
+        weights_file="model.gguf",
+        licence="synthetic",
+        purpose="e2e only",
+        context_tokens=4096,
+        served_name=SYNTHETIC_SERVED,
+    )
+
+    def download(_repo: str, _rev: str, filename: str, dest: Path) -> Path:
+        out = dest / filename
+        out.write_bytes(SYNTHETIC_WEIGHTS)
+        return out
+
+    models = tmp / "models"
+    if not (models / SYNTHETIC_DIR / revision).exists():
+        fetch(entry, models, download)
+    registry = tmp / "registry.json"
+    registry.write_text(ModelRegistry(models=(entry,)).model_dump_json(), encoding="utf-8")
+    return registry, models
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", type=int, default=3511)
@@ -67,10 +109,25 @@ def main() -> int:
         "--investigation-model-endpoint",
         help="loopback model runtime for the local model investigator (a test fake in e2e)",
     )
-    ap.add_argument("--investigation-model-revision", help="the model revision it pins")
+    ap.add_argument(
+        "--investigation-model-revision",
+        help="install a few synthetic weight bytes as this (40-hex) registered revision under "
+        "--dir and pin it; the fake runtime must report <dir>/models/"
+        + SYNTHETIC_DIR
+        + "/<revision>/model.gguf as loaded",
+    )
     args = ap.parse_args()
     demo = _demo()
     tmp = _fresh(args.dir, args.keep)
+    model_settings: dict[str, object] = {}
+    if args.investigation_model_endpoint and args.investigation_model_revision:
+        registry, models = _synthetic_model(tmp, args.investigation_model_revision)
+        model_settings = {
+            "investigation_model_endpoint": args.investigation_model_endpoint,
+            "investigation_model_revision": args.investigation_model_revision,
+            "model_registry_path": registry,
+            "models_dir": models,
+        }
     with demo.offline(allow_loopback=bool(args.investigation_model_endpoint)):
         smoke = demo.FixtureSmokeProfile()
         # Only the smoke profile is served, so the pages (which take the first profile listed when
@@ -89,8 +146,7 @@ def main() -> int:
             settings=Settings(
                 cases_dir=tmp / "cases",
                 cors_origins=tuple(args.origin),
-                investigation_model_endpoint=args.investigation_model_endpoint,
-                investigation_model_revision=args.investigation_model_revision,
+                **model_settings,  # type: ignore[arg-type]
             ),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),

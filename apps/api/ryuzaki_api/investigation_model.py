@@ -80,12 +80,18 @@ from ryuzaki_core.schemas.investigation_v2 import (
     QuerySubject,
     TypedClaim,
 )
+from ryuzaki_core.schemas.local_model import (
+    ChatBudget,
+    ChatMessage,
+    ChatResponse,
+    ToolCall,
+    ToolSpec,
+)
 
 from .audit import sha256_hex
 from .investigation_agents import (
     AgentOutput,
     AgentUnavailable,
-    check_local_endpoint,
     objective_queries,
 )
 from .investigation_tools import (
@@ -96,18 +102,8 @@ from .investigation_tools import (
     ToolSearchHit,
     ToolSearchResult,
 )
-from .model_chat import (
-    ChatBudget,
-    ChatClient,
-    ChatMessage,
-    ChatResponse,
-    InputTooLarge,
-    LoopbackChatClient,
-    ModelUnavailable,
-    ToolCall,
-    ToolSpec,
-    input_chars,
-)
+from .model_runtime.client import ChatClient, InputOverBudget, ModelRuntimeError
+from .model_runtime.runtime import input_chars
 from .transport_artifacts import ArtifactRow
 
 MODEL_AGENT_VERSION = "local-model-agent-v1"
@@ -409,7 +405,10 @@ class ModelInvestigator:
         )
         try:
             resp = self._client.chat(messages, tools, budget)
-        except ModelUnavailable:
+        except InputOverBudget:
+            raise
+        except ModelRuntimeError:
+            # Unreachable, unhealthy, a pin mismatch or a malformed reply: fail explicitly.
             raise AgentUnavailable from None
         self._n.turns += 1
         self._n.malformed += resp.malformed_tool_calls
@@ -426,7 +425,7 @@ class ModelInvestigator:
                 return self._final(messages, "context_limit")
             try:
                 resp = self._chat(messages, self._assets.tools)
-            except InputTooLarge:
+            except InputOverBudget:
                 return self._final(messages, "context_limit")
             if resp is None:
                 return None, "budget"
@@ -469,7 +468,7 @@ class ModelInvestigator:
         submit_only = [t for t in self._assets.tools if t.name == "submit_leads"]
         try:
             resp = self._chat(messages, submit_only)
-        except InputTooLarge:
+        except InputOverBudget:
             return None, why
         if resp is None:
             return None, why
@@ -780,28 +779,30 @@ class ModelInvestigator:
 
 
 class LocalModelAgent:
-    """The model investigator over a loopback runtime, pinned to a model revision.
+    """The model investigator over the pinned local runtime client.
 
-    `client` is the runtime binding (default: `LoopbackChatClient` on the endpoint). The
-    endpoint must be loopback (no egress); an unreachable runtime fails the job explicitly
-    (`AgentUnavailable`), never falls back."""
+    `client` comes from `model_runtime.service.local_chat_client(settings, case_id)`: a
+    loopback runtime verified, on every request, to serve exactly the pinned weights. Any
+    runtime error fails the job explicitly (`AgentUnavailable`), never falls back."""
 
     def __init__(
         self,
-        endpoint: str,
         model_revision: str,
+        client: ChatClient,
         version: str = MODEL_AGENT_VERSION,
-        client: ChatClient | None = None,
         assets: PromptAssets | None = None,
     ) -> None:
-        self.endpoint = check_local_endpoint(endpoint)
         self.spec = AgentSpec(kind="local_model", version=version, model_revision=model_revision)
-        self._client = client or LoopbackChatClient(self.endpoint, model_revision)
+        self._client = client
         self._assets = assets or installed_assets()
 
     def manifest(self) -> ModelAgentManifest:
-        assert self.spec.model_revision is not None
-        return self._assets.manifest(self.spec.model_revision)
+        return manifest_for(self.spec.model_revision or "", self._assets)
 
     def run(self, job: InvestigationJob, tools: InvestigationTools) -> AgentOutput:
         return ModelInvestigator(self._client, self._assets).run(job, tools)
+
+
+def manifest_for(model_revision: str, assets: PromptAssets | None = None) -> ModelAgentManifest:
+    """What a local model job pins: agent version, prompt and tool schema hashes, revision."""
+    return (assets or installed_assets()).manifest(model_revision)

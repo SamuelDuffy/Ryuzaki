@@ -66,20 +66,24 @@ originals-first review.
   runtime reported none), proposed, rejected and malformed calls, and submitted, dropped and
   downgraded leads and dropped citations. It holds counts only. No prompt, argument, model
   output or evidence is logged, and model free text is never stored.
-- **Runtime interface** (`model_chat.py`). This is a stand-in for lane `ai-local-runtime`'s
-  contract. It mirrors that lane's `ChatMessage`, `ToolSpec`, `ToolCall`, `ChatBudget`,
-  `ChatResponse` and `chat(messages, tools, budget)` shapes, as found in its worktree's
-  `schemas/local_model.py`; the lane had not pushed when this one was built.
-  `LoopbackChatClient` is a minimal OpenAI-compatible client:
-  - temperature 0 and seed 0;
-  - environment proxies bypassed;
-  - it refuses oversize input;
-  - an unreachable runtime raises `ModelUnavailable`, so the job fails as `agent_unavailable`
-    with no fallback.
+- **Runtime client.** The agent uses lane `ai-local-runtime`'s (PR #114, merged into this
+  branch):
+  - the types from `ryuzaki_core.schemas.local_model`;
+  - `model_runtime.client.ChatClient`;
+  - a per-case client from `model_runtime.service.local_chat_client(settings, case_id)`.
 
-  The endpoint must be loopback (`check_local_endpoint`). **To switch:** import those names
-  from `ryuzaki_core.schemas.local_model`, use that lane's client in `LocalModelAgent`, and
-  record its `answered_by` in the run summary.
+  That client checks that the endpoint is loopback. On every request it verifies that the
+  runtime serves exactly the pinned, hash-verified weights. It keeps a per-case request log of
+  metadata only. Its errors map as follows:
+  - `RuntimeUnavailable`, `PinMismatch` and `MalformedResponse` fail the job as
+    `agent_unavailable`, with no fallback;
+  - `InputOverBudget` ends the loop as `context_limit`.
+
+  A job can be created for `local_model` only when the configured revision resolves to a
+  registered model (otherwise 422 `agent_disabled`). Settings > Models
+  (`GET /v1/settings/models`, from the runtime lane) shows whether the runtime answers. The
+  temporary Protocol and client this lane had before the merge are removed, along with AI-1's
+  `check_local_endpoint`.
 - **Routes.**
   - `GET .../investigations` adds `model_agent`: enabled, model revision, and the manifest a
     new job would pin. It never returns the endpoint.
@@ -93,8 +97,10 @@ originals-first review.
 
 ## Tests
 
-No real model runs in CI. `tests/w1_g_api/fake_model_server.py` is a deterministic
-OpenAI-compatible loopback server that plays scripted tool calls, and
+No real model runs in CI. `tests/w1_g_api/fake_model_server.py` builds on the runtime lane's
+deterministic `FakeRuntime`. Its `ScriptedRuntime` passes llama.cpp detection and the pin check,
+and computes each chat reply from the request, so a script can cite earlier tool results.
+`synthetic_model()` installs a few synthetic weight bytes as a registered, hash-verified model.
 `tests/w1_g_api/test_investigation_model_agent.py` drives it through the real routes on the
 Harbour demo case:
 
@@ -122,10 +128,12 @@ live API:
 
 - the disabled option on the shared API;
 - a local model job created from the form, using an own API whose endpoint is a scripted Node
-  fake runtime. Its lead is a withheld draft.
+  fake llama.cpp runtime. Its lead is a withheld draft.
 
 `scripts/e2e_live_api.py` gained `--investigation-model-endpoint` and
-`--investigation-model-revision`, and `startOwnApi` takes extra arguments.
+`--investigation-model-revision`. Together they install synthetic weights as that registered
+revision under `--dir`, and the offline guard then allows loopback connections only
+(`demo_offline.offline(allow_loopback=True)`). `startOwnApi` takes extra arguments.
 
 ```
 uv run pytest -q tests/w1_g_api/test_investigation_model_agent.py tests/w1_g_api/test_investigations.py
@@ -151,11 +159,11 @@ cd apps/web && E2E_PORT=1707 npx playwright test e2e/case-investigation-agent.sp
 - **Release gate (AI-2 `release_gate.yaml`) is unmet.** No model has run on any family, dev or
   test. No numbers exist, and none are claimed. A real run needs the runtime lane's pinned
   model. It should be run on dev families only until the frozen gate run.
-- `model_chat.py` is a stand-in. It does not verify which weights answered; the runtime lane's
-  client does.
 - The model sees metadata only, so content questions (what a message says) cannot be drafted
   as `draft` leads beyond term matches and timing.
 - The injection test proves containment: no unauthorized read, write or export, and no
   attribution draft. It cannot prove that a real model ignores instructions.
 - The 32,000-character budget may be too large for a 4,096-token context. It should follow the
-  registry's `context_tokens` once the runtime lane lands.
+  registry entry's `context_tokens`, which is still to do.
+- `ChatResponse.answered_by` is not yet copied into the run summary. The runtime's request log
+  records the model and revision of every request.

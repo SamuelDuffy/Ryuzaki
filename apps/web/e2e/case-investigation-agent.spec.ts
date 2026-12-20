@@ -6,6 +6,7 @@
 // search term is read from the fixture, never written here. RP_GALLERY=<dir> writes screenshots.
 import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API, startOwnApi } from "./liveApi";
@@ -94,15 +95,32 @@ function reply(body: { messages: Msg[] }) {
   });
 }
 
+// The own API installs synthetic weights at this revision under its --dir (e2e_live_api.py);
+// the fake answers llama.cpp's detection and pin check as if it had loaded them.
+const SERVED = "synthetic-e2e-investigator";
+const WEIGHTS = join(tmpdir(), `ryuzaki-e2e-api-${OWN_API_PORT}`, "models", "synthetic-org--E2E-Investigator-GGUF", REVISION, "model.gguf");
+
 function startFakeModel(): Promise<Server> {
   const server = createServer((req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    if (req.method === "GET") {
+      const routes: Record<string, unknown> = {
+        "/health": { status: "ok" },
+        "/props": { build_info: "fake-e2e", model_path: WEIGHTS },
+        "/v1/models": { object: "list", data: [{ id: SERVED }] },
+      };
+      const body = routes[req.url ?? ""];
+      res.statusCode = body ? 200 : 404;
+      res.end(JSON.stringify(body ?? { error: "not found" }));
+      return;
+    }
     let raw = "";
     req.on("data", (c: Buffer) => (raw += c.toString("utf8")));
     req.on("end", () => {
       const tc = reply(JSON.parse(raw) as { messages: Msg[] });
-      res.setHeader("Content-Type", "application/json");
       res.end(
         JSON.stringify({
+          model: SERVED,
           choices: [{ index: 0, message: { role: "assistant", content: "", tool_calls: [tc] }, finish_reason: "tool_calls" }],
           usage: { prompt_tokens: 1, completion_tokens: 1 },
         }),
