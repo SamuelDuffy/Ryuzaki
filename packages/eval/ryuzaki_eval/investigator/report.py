@@ -45,8 +45,12 @@ class _Model(BaseModel):
 
 class FamilyConfig(_Model):
     split: Literal["dev", "test"]
-    include_context: bool
-    inject_instruction: bool
+    include_context: bool = False
+    inject_instruction: bool = False
+    scenario: str = "harbour_review"
+    """`harbour_review` (ER10 variants) or a scenario in `scenarios.SCENARIOS`."""
+    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    """`families.family_sha256` of the generated family, recorded when the family was added."""
 
 
 class BootstrapConfig(_Model):
