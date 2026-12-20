@@ -2652,6 +2652,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/boundary-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One account's ordered messages with the examiner's boundary marks and groups (experimental; no model output, no message text) */
+        get: operations["get_boundary_review_v1_cases__case_id__boundary_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/boundary-review/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace an account's boundary marks (examiner observations; groups untouched) */
+        put: operations["save_boundary_marks_v1_cases__case_id__boundary_review_marks_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/boundary-review/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace an account's style groups (examiner observations; marks untouched) */
+        put: operations["save_style_groups_v1_cases__case_id__boundary_review_groups_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -2997,6 +3048,23 @@ export interface paths {
          * @description One record with its source and passages: where a search result resolves to.
          */
         get: operations["get_record_v1_research_failures_records__record_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/phase06": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Codex's Phase 06 boundary research results, read-only (experimental research diagnostic; unavailable when the file is absent) */
+        get: operations["phase06_results_v1_research_phase06_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4367,6 +4435,151 @@ export interface components {
              * @default true
              */
             replay: boolean;
+        };
+        /**
+         * BoundaryMark
+         * @description A possible author boundary the examiner marked between two adjacent messages.
+         */
+        BoundaryMark: {
+            /** Mark Id */
+            mark_id: string;
+            before: components["schemas"]["MessageRef"];
+            after: components["schemas"]["MessageRef"];
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "punctuation" | "casing" | "vocabulary" | "spelling" | "formatting" | "length" | "register" | "other";
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * BoundaryMarkIn
+         * @description One mark as the examiner saves it. Omit `mark_id` for a new mark (the server adds one).
+         */
+        BoundaryMarkIn: {
+            /** Mark Id */
+            mark_id?: string | null;
+            before: components["schemas"]["MessageRef"];
+            after: components["schemas"]["MessageRef"];
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "punctuation" | "casing" | "vocabulary" | "spelling" | "formatting" | "length" | "register" | "other";
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * BoundaryMarksSave
+         * @description Replace the account's boundary marks (segmentation only; groups are not touched).
+         */
+        BoundaryMarksSave: {
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Base Revision
+             * @description The revision the examiner edited (0: none).
+             */
+            base_revision: number;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Marks */
+            marks?: components["schemas"]["BoundaryMarkIn"][];
+        };
+        /**
+         * BoundaryReviewResponse
+         * @description One account's sequence on the current snapshot, with the examiner's marks and groups.
+         *     The marks and the groups are saved and revised separately.
+         */
+        BoundaryReviewResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            sequence: components["schemas"]["BoundarySequence"];
+            /** Marks Revision */
+            marks_revision: number;
+            /** Marks Saved At */
+            marks_saved_at?: string | null;
+            /** Groups Revision */
+            groups_revision: number;
+            /** Groups Saved At */
+            groups_saved_at?: string | null;
+        };
+        /**
+         * BoundarySequence
+         * @description One account's sequence with the examiner's marks and groups, each with its status now.
+         *
+         *     `segments` follow from the marks with status `ok` only; `groups` are reported beside them
+         *     and never change them. No model output is part of this payload.
+         */
+        BoundarySequence: {
+            /**
+             * Schema Version
+             * @default boundary-review-v1
+             * @constant
+             */
+            schema_version: "boundary-review-v1";
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /**
+             * Claim Enabled
+             * @default false
+             * @constant
+             */
+            claim_enabled: false;
+            /**
+             * Mode
+             * @default chat
+             * @constant
+             */
+            mode: "chat";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ready" | "insufficient_text" | "missing_order" | "input_cap" | "empty";
+            /** Account Ref */
+            account_ref: string;
+            /** File Id */
+            file_id: string;
+            /** Include Assumed */
+            include_assumed: boolean;
+            /** Tokenizer */
+            tokenizer: string;
+            /**
+             * Min Segment Tokens
+             * @default 256
+             */
+            min_segment_tokens: number;
+            /**
+             * Min Segment Units
+             * @default 3
+             */
+            min_segment_units: number;
+            /**
+             * Units Max
+             * @default 5000
+             */
+            units_max: number;
+            counts: components["schemas"]["SequenceCounts"];
+            /** Units */
+            units: components["schemas"]["SequenceUnit"][];
+            /** Segments */
+            segments: components["schemas"]["SequenceSegment"][];
+            /** Marks */
+            marks: components["schemas"]["MarkView"][];
+            /** Groups */
+            groups: components["schemas"]["GroupView"][];
         };
         /** CallRecord */
         CallRecord: {
@@ -9900,6 +10113,25 @@ export interface components {
             /** Edges */
             edges: components["schemas"]["CommunicationEdge"][];
         };
+        /** GroupMemberView */
+        GroupMemberView: {
+            ref: components["schemas"]["MessageRef"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "segment_missing";
+            /** Segment */
+            segment?: number | null;
+            /** Segment Status */
+            segment_status?: ("sufficient" | "insufficient_text") | null;
+        };
+        /** GroupView */
+        GroupView: {
+            group: components["schemas"]["StyleGroup"];
+            /** Members */
+            members: components["schemas"]["GroupMemberView"][];
+        };
         /**
          * HalfDifferenceUncertainty
          * @description Block-bootstrap interval of the (second minus first) difference, or why none exists.
@@ -11961,6 +12193,22 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
+        /** MarkView */
+        MarkView: {
+            mark: components["schemas"]["BoundaryMark"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "stale";
+            /** Position */
+            position?: number | null;
+            /**
+             * Tied Time
+             * @default false
+             */
+            tied_time: boolean;
+        };
         /** MeasurementDeclaration */
         MeasurementDeclaration: {
             start: components["schemas"]["Point"];
@@ -13089,6 +13337,102 @@ export interface components {
              */
             verdict: "within_tolerance" | "beyond_tolerance" | "status_changed" | "not_comparable";
             driver?: components["schemas"]["FragilityDriver"] | null;
+        };
+        /** Phase06Gate */
+        Phase06Gate: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /**
+             * Source
+             * @default HANDOFF.md
+             */
+            source: string;
+            /** Build Now */
+            build_now?: string | null;
+            /** Withhold */
+            withhold?: string | null;
+        };
+        /** Phase06Metric */
+        Phase06Metric: {
+            /** Model */
+            model: string;
+            /** Transitions */
+            transitions: number;
+            /** Truth Positive */
+            truth_positive: number;
+            /** Predicted Positive */
+            predicted_positive: number;
+            /** True Positive */
+            true_positive: number;
+            /** F1 */
+            f1: number;
+            /** Accuracy */
+            accuracy: number;
+        };
+        /**
+         * Phase06Research
+         * @description Codex's Phase 06 aggregate results as the file states them, or `unavailable`.
+         */
+        Phase06Research: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("not_found" | "malformed" | "too_large") | null;
+            /**
+             * Source
+             * @default phase06_followup/results.json
+             */
+            source: string;
+            /** File Sha256 */
+            file_sha256?: string | null;
+            /** Protocol Sha256 */
+            protocol_sha256?: string | null;
+            /** Archive Sha256 */
+            archive_sha256?: string | null;
+            /** Archive Exclusions */
+            archive_exclusions?: {
+                [key: string]: number;
+            };
+            /** Cross Partition Components */
+            cross_partition_components?: number | null;
+            /** Duplicate Exclusions */
+            duplicate_exclusions?: {
+                [key: string]: number;
+            };
+            /** Split Counts */
+            split_counts?: {
+                [key: string]: number;
+            };
+            /** Slices */
+            slices?: components["schemas"]["Phase06Slice"][];
+            gate: components["schemas"]["Phase06Gate"];
+        };
+        /** Phase06Slice */
+        Phase06Slice: {
+            /** Name */
+            name: string;
+            /** Documents */
+            documents: number;
+            /** Components */
+            components: number;
+            /** Metrics */
+            metrics: components["schemas"]["Phase06Metric"][];
+            /** Context Minus Logistic Ci95 */
+            context_minus_logistic_ci95: [
+                number,
+                number
+            ];
+            /** Context Minus All Boundary Ci95 */
+            context_minus_all_boundary_ci95: [
+                number,
+                number
+            ];
         };
         /** PhrasedLine */
         PhrasedLine: {
@@ -16414,6 +16758,85 @@ export interface components {
              */
             likelihood_delta: number;
         };
+        /** SequenceCounts */
+        SequenceCounts: {
+            /** N Account Messages */
+            n_account_messages: number;
+            /** N Units */
+            n_units: number;
+            /** N Tokens */
+            n_tokens: number;
+            /** Excluded */
+            excluded: [
+                "undated" | "assumed_time" | "system" | "bot" | "quote" | "forward" | "empty" | "media",
+                number
+            ][];
+        };
+        /**
+         * SequenceSegment
+         * @description A run of units between the examiner's current marks, with its coverage.
+         */
+        SequenceSegment: {
+            /** Index */
+            index: number;
+            /** First Position */
+            first_position: number;
+            /** Last Position */
+            last_position: number;
+            first_ref: components["schemas"]["MessageRef"];
+            last_ref: components["schemas"]["MessageRef"];
+            /** N Units */
+            n_units: number;
+            /** N Tokens */
+            n_tokens: number;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "sufficient" | "insufficient_text";
+            /** Contains Long Gap */
+            contains_long_gap: boolean;
+        };
+        /**
+         * SequenceUnit
+         * @description One message of the sequence, in verified order (metadata only, never text).
+         */
+        SequenceUnit: {
+            /** Position */
+            position: number;
+            ref: components["schemas"]["MessageRef"];
+            /**
+             * Utc
+             * Format: date-time
+             */
+            utc: string;
+            /** Assumed Time */
+            assumed_time: boolean;
+            /** N Tokens */
+            n_tokens: number;
+            /** Gap Before S */
+            gap_before_s?: number | null;
+            /**
+             * Long Gap Before
+             * @default false
+             */
+            long_gap_before: boolean;
+            /**
+             * Tied Time Before
+             * @default false
+             */
+            tied_time_before: boolean;
+        };
         /**
          * SetIncludeAssumed
          * @description `timeline_counts` only: re-run counting (or not counting) assumed times.
@@ -17530,6 +17953,57 @@ export interface components {
             features: components["schemas"]["StyleFeature"][];
             /** Note */
             note: string;
+        };
+        /**
+         * StyleGroup
+         * @description Segments the examiner reads as resembling each other ("Style A"). Members are the first
+         *     message of each segment; a group never makes or moves a boundary.
+         */
+        StyleGroup: {
+            /** Group Id */
+            group_id: string;
+            /** Label */
+            label: string;
+            /** Members */
+            members: components["schemas"]["MessageRef"][];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * StyleGroupIn
+         * @description One group as the examiner saves it. Omit `group_id` for a new group.
+         */
+        StyleGroupIn: {
+            /** Group Id */
+            group_id?: string | null;
+            /** Label */
+            label: string;
+            /** Members */
+            members: components["schemas"]["MessageRef"][];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * StyleGroupsSave
+         * @description Replace the account's style groups (grouping only; marks are not touched).
+         */
+        StyleGroupsSave: {
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Base Revision
+             * @description The revision the examiner edited (0: none).
+             */
+            base_revision: number;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Groups */
+            groups?: components["schemas"]["StyleGroupIn"][];
         };
         /**
          * TableEntry
@@ -29504,6 +29978,211 @@ export interface operations {
             };
         };
     };
+    get_boundary_review_v1_cases__case_id__boundary_review_get: {
+        parameters: {
+            query: {
+                account_ref: string;
+                /** @description Also order by times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoundaryReviewResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_boundary_marks_v1_cases__case_id__boundary_review_marks_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BoundaryMarksSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoundaryReviewResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_style_groups_v1_cases__case_id__boundary_review_groups_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleGroupsSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoundaryReviewResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     account_sample_v1_account_sample_post: {
         parameters: {
             query?: never;
@@ -30287,6 +30966,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    phase06_results_v1_research_phase06_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Phase06Research"];
                 };
             };
         };

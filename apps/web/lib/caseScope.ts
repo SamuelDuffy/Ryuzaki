@@ -18,6 +18,7 @@ export const CASE_TABS = [
   "reuse",
   "writing",
   "style",
+  "boundaries",
   "analysis",
   "authorship",
   "cross-platform",
@@ -109,6 +110,9 @@ const PARAMS: [string, RegExp][] = [
   ["sr", UTC_INSTANT],
   ["se", UTC_INSTANT],
   ["sw", /^\d{1,3}$/],
+  // Author boundaries (Phase 06): the account, the open segment (s<n>), mark (b<id>) or group (g<id>).
+  ["ba", DIGEST],
+  ["bi", /^(s\d{1,4}|b[0-9a-f]{32}|g[0-9a-f]{32})$/],
   // Search (RP04, reserved here): a run id and a saved query id (never the query text).
   ["s", DIGEST],
   ["sq", DIGEST],

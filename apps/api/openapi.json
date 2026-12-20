@@ -17224,6 +17224,304 @@
         }
       }
     },
+    "/v1/cases/{case_id}/boundary-review": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One account's ordered messages with the examiner's boundary marks and groups (experimental; no model output, no message text)",
+        "operationId": "get_boundary_review_v1_cases__case_id__boundary_review_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Account Ref"
+            }
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also order by times read as UTC from a zoneless source.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also order by times read as UTC from a zoneless source."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/boundary-review/marks": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace an account's boundary marks (examiner observations; groups untouched)",
+        "operationId": "save_boundary_marks_v1_cases__case_id__boundary_review_marks_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoundaryMarksSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/boundary-review/groups": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace an account's style groups (examiner observations; marks untouched)",
+        "operationId": "save_style_groups_v1_cases__case_id__boundary_review_groups_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleGroupsSave"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -18261,6 +18559,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/phase06": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Codex's Phase 06 boundary research results, read-only (experimental research diagnostic; unavailable when the file is absent)",
+        "operationId": "phase06_results_v1_research_phase06_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Phase06Research"
                 }
               }
             }
@@ -21981,6 +22300,332 @@
           "manifest"
         ],
         "title": "Body_verify_manifest_route_v1_manifests_verify_post"
+      },
+      "BoundaryMark": {
+        "properties": {
+          "mark_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Mark Id"
+          },
+          "before": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "after": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "punctuation",
+              "casing",
+              "vocabulary",
+              "spelling",
+              "formatting",
+              "length",
+              "register",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mark_id",
+          "before",
+          "after",
+          "basis",
+          "reason"
+        ],
+        "title": "BoundaryMark",
+        "description": "A possible author boundary the examiner marked between two adjacent messages."
+      },
+      "BoundaryMarkIn": {
+        "properties": {
+          "mark_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mark Id"
+          },
+          "before": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "after": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "punctuation",
+              "casing",
+              "vocabulary",
+              "spelling",
+              "formatting",
+              "length",
+              "register",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "before",
+          "after",
+          "basis",
+          "reason"
+        ],
+        "title": "BoundaryMarkIn",
+        "description": "One mark as the examiner saves it. Omit `mark_id` for a new mark (the server adds one)."
+      },
+      "BoundaryMarksSave": {
+        "properties": {
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision",
+            "description": "The revision the examiner edited (0: none)."
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/BoundaryMarkIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Marks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account_ref",
+          "base_revision"
+        ],
+        "title": "BoundaryMarksSave",
+        "description": "Replace the account's boundary marks (segmentation only; groups are not touched)."
+      },
+      "BoundaryReviewResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "sequence": {
+            "$ref": "#/components/schemas/BoundarySequence"
+          },
+          "marks_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Marks Revision"
+          },
+          "marks_saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marks Saved At"
+          },
+          "groups_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Groups Revision"
+          },
+          "groups_saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups Saved At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "sequence",
+          "marks_revision",
+          "groups_revision"
+        ],
+        "title": "BoundaryReviewResponse",
+        "description": "One account's sequence on the current snapshot, with the examiner's marks and groups.\nThe marks and the groups are saved and revised separately."
+      },
+      "BoundarySequence": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "boundary-review-v1",
+            "title": "Schema Version",
+            "default": "boundary-review-v1"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "claim_enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Claim Enabled",
+            "default": false
+          },
+          "mode": {
+            "type": "string",
+            "const": "chat",
+            "title": "Mode",
+            "default": "chat"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "insufficient_text",
+              "missing_order",
+              "input_cap",
+              "empty"
+            ],
+            "title": "State"
+          },
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed"
+          },
+          "tokenizer": {
+            "type": "string",
+            "title": "Tokenizer"
+          },
+          "min_segment_tokens": {
+            "type": "integer",
+            "title": "Min Segment Tokens",
+            "default": 256
+          },
+          "min_segment_units": {
+            "type": "integer",
+            "title": "Min Segment Units",
+            "default": 3
+          },
+          "units_max": {
+            "type": "integer",
+            "title": "Units Max",
+            "default": 5000
+          },
+          "counts": {
+            "$ref": "#/components/schemas/SequenceCounts"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SequenceUnit"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SequenceSegment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/MarkView"
+            },
+            "type": "array",
+            "title": "Marks"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupView"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "account_ref",
+          "file_id",
+          "include_assumed",
+          "tokenizer",
+          "counts",
+          "units",
+          "segments",
+          "marks",
+          "groups"
+        ],
+        "title": "BoundarySequence",
+        "description": "One account's sequence with the examiner's marks and groups, each with its status now.\n\n`segments` follow from the marks with status `ok` only; `groups` are reported beside them\nand never change them. No model output is part of this payload."
       },
       "CallRecord": {
         "properties": {
@@ -37696,6 +38341,75 @@
         "title": "GraphNeighbor",
         "description": "One neighbour shown in the capped ego graph, with every edge it has to the focus."
       },
+      "GroupMemberView": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "segment_missing"
+            ],
+            "title": "Status"
+          },
+          "segment": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment"
+          },
+          "segment_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sufficient",
+                  "insufficient_text"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "status"
+        ],
+        "title": "GroupMemberView"
+      },
+      "GroupView": {
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/StyleGroup"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/GroupMemberView"
+            },
+            "type": "array",
+            "title": "Members"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "members"
+        ],
+        "title": "GroupView"
+      },
       "HalfDifferenceUncertainty": {
         "properties": {
           "state": {
@@ -43210,6 +43924,44 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
+      "MarkView": {
+        "properties": {
+          "mark": {
+            "$ref": "#/components/schemas/BoundaryMark"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "stale"
+            ],
+            "title": "Status"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "tied_time": {
+            "type": "boolean",
+            "title": "Tied Time",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mark",
+          "status"
+        ],
+        "title": "MarkView"
+      },
       "MeasurementDeclaration": {
         "properties": {
           "start": {
@@ -46288,6 +47040,269 @@
           "verdict"
         ],
         "title": "PerturbationOutcome"
+      },
+      "Phase06Gate": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "HANDOFF.md"
+          },
+          "build_now": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Build Now"
+          },
+          "withhold": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withhold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Phase06Gate"
+      },
+      "Phase06Metric": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "transitions": {
+            "type": "integer",
+            "title": "Transitions"
+          },
+          "truth_positive": {
+            "type": "integer",
+            "title": "Truth Positive"
+          },
+          "predicted_positive": {
+            "type": "integer",
+            "title": "Predicted Positive"
+          },
+          "true_positive": {
+            "type": "integer",
+            "title": "True Positive"
+          },
+          "f1": {
+            "type": "number",
+            "title": "F1"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "transitions",
+          "truth_positive",
+          "predicted_positive",
+          "true_positive",
+          "f1",
+          "accuracy"
+        ],
+        "title": "Phase06Metric"
+      },
+      "Phase06Research": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_found",
+                  "malformed",
+                  "too_large"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": "phase06_followup/results.json"
+          },
+          "file_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Sha256"
+          },
+          "protocol_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol Sha256"
+          },
+          "archive_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Sha256"
+          },
+          "archive_exclusions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Archive Exclusions"
+          },
+          "cross_partition_components": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cross Partition Components"
+          },
+          "duplicate_exclusions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Duplicate Exclusions"
+          },
+          "split_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Split Counts"
+          },
+          "slices": {
+            "items": {
+              "$ref": "#/components/schemas/Phase06Slice"
+            },
+            "type": "array",
+            "title": "Slices"
+          },
+          "gate": {
+            "$ref": "#/components/schemas/Phase06Gate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "gate"
+        ],
+        "title": "Phase06Research",
+        "description": "Codex's Phase 06 aggregate results as the file states them, or `unavailable`."
+      },
+      "Phase06Slice": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          },
+          "components": {
+            "type": "integer",
+            "title": "Components"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/Phase06Metric"
+            },
+            "type": "array",
+            "title": "Metrics"
+          },
+          "context_minus_logistic_ci95": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Context Minus Logistic Ci95"
+          },
+          "context_minus_all_boundary_ci95": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Context Minus All Boundary Ci95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "documents",
+          "components",
+          "metrics",
+          "context_minus_logistic_ci95",
+          "context_minus_all_boundary_ci95"
+        ],
+        "title": "Phase06Slice"
       },
       "PhrasedLine": {
         "properties": {
@@ -55234,6 +56249,194 @@
         "type": "object",
         "title": "SensitivitySweep"
       },
+      "SequenceCounts": {
+        "properties": {
+          "n_account_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Account Messages"
+          },
+          "n_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Units"
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tokens"
+          },
+          "excluded": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "undated",
+                    "assumed_time",
+                    "system",
+                    "bot",
+                    "quote",
+                    "forward",
+                    "empty",
+                    "media"
+                  ]
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Excluded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_account_messages",
+          "n_units",
+          "n_tokens",
+          "excluded"
+        ],
+        "title": "SequenceCounts"
+      },
+      "SequenceSegment": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Index"
+          },
+          "first_position": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "First Position"
+          },
+          "last_position": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Last Position"
+          },
+          "first_ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "last_ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "n_units": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Units"
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tokens"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sufficient",
+              "insufficient_text"
+            ],
+            "title": "Status"
+          },
+          "contains_long_gap": {
+            "type": "boolean",
+            "title": "Contains Long Gap"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "first_position",
+          "last_position",
+          "first_ref",
+          "last_ref",
+          "n_units",
+          "n_tokens",
+          "start_utc",
+          "end_utc",
+          "status",
+          "contains_long_gap"
+        ],
+        "title": "SequenceSegment",
+        "description": "A run of units between the examiner's current marks, with its coverage."
+      },
+      "SequenceUnit": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Position"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Utc"
+          },
+          "assumed_time": {
+            "type": "boolean",
+            "title": "Assumed Time"
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tokens"
+          },
+          "gap_before_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap Before S"
+          },
+          "long_gap_before": {
+            "type": "boolean",
+            "title": "Long Gap Before",
+            "default": false
+          },
+          "tied_time_before": {
+            "type": "boolean",
+            "title": "Tied Time Before",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "ref",
+          "utc",
+          "assumed_time",
+          "n_tokens"
+        ],
+        "title": "SequenceUnit",
+        "description": "One message of the sequence, in verified order (metadata only, never text)."
+      },
       "SetIncludeAssumed": {
         "properties": {
           "kind": {
@@ -58040,6 +59243,138 @@
         ],
         "title": "StyleFeatures",
         "description": "Readable features confirmed on held-out validation authors for this genre."
+      },
+      "StyleGroup": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Group Id"
+          },
+          "label": {
+            "type": "string",
+            "pattern": "^Style [A-Z]$",
+            "title": "Label"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Members"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_id",
+          "label",
+          "members",
+          "reason"
+        ],
+        "title": "StyleGroup",
+        "description": "Segments the examiner reads as resembling each other (\"Style A\"). Members are the first\nmessage of each segment; a group never makes or moves a boundary."
+      },
+      "StyleGroupIn": {
+        "properties": {
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "label": {
+            "type": "string",
+            "pattern": "^Style [A-Z]$",
+            "title": "Label"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Members"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "members",
+          "reason"
+        ],
+        "title": "StyleGroupIn",
+        "description": "One group as the examiner saves it. Omit `group_id` for a new group."
+      },
+      "StyleGroupsSave": {
+        "properties": {
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Base Revision",
+            "description": "The revision the examiner edited (0: none)."
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/StyleGroupIn"
+            },
+            "type": "array",
+            "maxItems": 26,
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account_ref",
+          "base_revision"
+        ],
+        "title": "StyleGroupsSave",
+        "description": "Replace the account's style groups (grouping only; marks are not touched)."
       },
       "TableEntry": {
         "properties": {

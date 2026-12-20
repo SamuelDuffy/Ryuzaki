@@ -569,6 +569,10 @@ def _probes(
                 ("POST", "/cross-platform/enrollment/specimens", {"json": {}}),
                 ("POST", "/cross-platform/enrollment/units", {"json": {}}),
                 ("DELETE", "/cross-platform/enrollment/{entry_id}", snap),
+                # P06 boundary review: the examiner's marks and groups in their own storage.
+                ("GET", "/boundary-review", snap),
+                ("PUT", "/boundary-review/marks", {"json": {}}),
+                ("PUT", "/boundary-review/groups", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
