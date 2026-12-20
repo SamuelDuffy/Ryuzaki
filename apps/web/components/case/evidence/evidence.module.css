@@ -332,9 +332,14 @@
 .convPaneHead h3 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .convTable td, .convTable th { white-space: nowrap; }
 .cConvName { width: auto; }
-.cCount { width: 72px; }
-.cWhen { width: 104px; }
-@container evidence (max-width: 1180px) {
+.cCount { width: 88px; }
+.cWhen { width: 120px; }
+/* First and Accounts give way only where the conversations share the width with the messages
+   (side by side, 900-1180 px) or on a very narrow list; stacked, the table has the full width. */
+@container evidence (min-width: 900px) and (max-width: 1180px) {
+  .convTable .cWhenFirst, .convTable .cAccounts { width: 0 !important; padding: 0 !important; visibility: hidden; font-size: 0; }
+}
+@container evidence (max-width: 560px) {
   .convTable .cWhenFirst, .convTable .cAccounts { width: 0 !important; padding: 0 !important; visibility: hidden; font-size: 0; }
 }
 

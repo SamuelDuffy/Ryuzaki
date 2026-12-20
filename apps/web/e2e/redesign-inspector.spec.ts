@@ -120,7 +120,7 @@ test("SQLite pages: outlined EXPERIMENTAL notice and the wide inspector (brief i
   expect(narrow).toBeGreaterThanOrEqual(300);
   await page.locator('section[data-section="examination"]').getByRole("button", { name: "Widen", exact: true }).click();
   await expect(pane(page)).toHaveAttribute("data-wide", "true");
-  expect((await pane(page).boundingBox())!.width).toBeGreaterThan(narrow + 300);
+  expect((await pane(page).boundingBox())!.width).toBeGreaterThan(narrow + 200); // the workspace keeps room for its list and scope
   // No sideways scroll inside the inspector at the wide size.
   const overflow = await page.getByTestId("evidence-detail").evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);

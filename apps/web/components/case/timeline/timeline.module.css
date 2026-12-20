@@ -185,3 +185,8 @@
 .mini .end { text-align: right; font-variant-numeric: tabular-nums; }
 .legend svg { width: 28px; height: 8px; flex: none; }
 .actions { margin-top: var(--sp-2); }
+
+/* A first-last pair in a table cell: one instant per line, never broken inside an instant. */
+.span2 { display: grid; gap: 1px; }
+.span2 > * { white-space: nowrap; }
+.span2 > * + * { color: var(--text-2); }
