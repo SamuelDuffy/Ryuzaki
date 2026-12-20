@@ -379,10 +379,9 @@ test("flows: search, review states and bookmarks, export, exhibit package, redac
   await g(page, "intake", "Case · intake queue", "duplicate", "The intake queue holding a duplicate upload with its digest and the way to add it anyway.", queue);
 
   // Keyboard only: section navigation by arrow keys (focus), Enter opens; Home and End.
+  // Evidence lists its views (Conversations, Media, Files, Locations) before Timeline.
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");

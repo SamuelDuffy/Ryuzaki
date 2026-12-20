@@ -150,7 +150,7 @@ test("facets above the list filter through the URL; selection actions sit beside
   await expect(count(page)).toHaveText("2 selected", { timeout: 30_000 });
 
   // A facet: Review > Bookmarked only is named on the button and kept in the URL.
-  await page.getByRole("button", { name: /^Review/ }).click();
+  await page.locator('[data-facet="review"]').click();
   await page.getByTestId("review-facets").getByRole("checkbox", { name: "Bookmarked only" }).check();
   await expect(page).toHaveURL(/bm=1/);
   await expect(page.locator('[data-facet="review"]')).toContainText("Bookmarked");
@@ -178,6 +178,7 @@ test("keyboard: rows, Enter opens the inspector, Shift-range, shortcuts in the o
   await page.keyboard.press("Shift+ArrowDown");
   await expect(count(page)).toHaveText("3 selected");
   // Shift-click across rows: a server-resolved range with an exact count.
+  await selRow(page).getByRole("button", { name: "Clear", exact: true }).click();
   await rows(page).nth(0).click();
   await rows(page).nth(9).click({ modifiers: ["Shift"] });
   await expect(count(page)).toHaveText("10 selected");

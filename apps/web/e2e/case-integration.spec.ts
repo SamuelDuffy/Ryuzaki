@@ -333,17 +333,14 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
 
   // ---- Keyboard only: tabs, a scope tick, the message list, the edge table ----
   await page.goto(`/case/${caseId}#evidence?tz=${NY}`);
+  // Evidence lists its views (Conversations, Media, Files, Locations) before Timeline.
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   await tab(page, "Timeline").focus();
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowUp");
-  await page.keyboard.press("ArrowUp");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowUp");
   await expect(tab(page, "Evidence")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");

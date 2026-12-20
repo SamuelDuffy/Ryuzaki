@@ -92,6 +92,7 @@ export function useEvidencePages(
     has = [],
     pageSize = 50,
     skip = false,
+    view = "",
   }: {
     epoch: number;
     filters: ListFilters;
@@ -102,6 +103,8 @@ export function useEvidencePages(
     pageSize?: number;
     /** Nothing to read (the view's kinds are excluded by the scope). */
     skip?: boolean;
+    /** The Evidence view reading (a new view starts from an empty list). */
+    view?: string;
   },
 ) {
   const [state, setState] = useState<PagesState>({ kind: "loading" });
@@ -130,9 +133,9 @@ export function useEvidencePages(
     };
   }, []);
 
-  // A filter edit keeps the rows on screen while the next read runs; a view with other kinds
-  // (All, Files, Conversations) never shows the previous view's rows.
-  const kindsKey = JSON.stringify([kinds, has, pageSize]);
+  // A filter edit keeps the rows on screen while the next read runs; another view (All, Files,
+  // Conversations: other kinds) never shows the previous view's rows.
+  const kindsKey = view;
   const shownKinds = useRef(kindsKey);
   useEffect(() => {
     if (badDates || skip) return;

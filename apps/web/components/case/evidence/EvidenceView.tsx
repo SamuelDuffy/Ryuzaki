@@ -117,7 +117,7 @@ function exportChoices(data: Loaded, selected: ArtifactRow | null, ticked: { cou
   const ref = selected?.event?.ref;
   if (ref) out.push({ key: `message:${ref.file_id}.${ref.parse_revision}.${ref.row_index}`, label: `The open message, ${ref.file_id} row ${ref.row_index}`, item: { kind: "message", ref } });
   else if (selected) out.push({ key: `open:${selected.artifact_id}`, label: `The open item, ${selected.ref.file_id} ${itemText(selected)}`, item: { kind: "selection", snapshot_id: snapshotId, items: [selected.ref] } });
-  else out.push({ key: "ticked:none", label: "Ticked rows", item: null, disabledReason: "Nothing ticked: tick rows in the list, or open an item, to export it." });
+  else out.push({ key: "ticked:none", label: "Ticked rows", item: null, disabledReason: "Nothing ticked: tick rows in the table, or open an item, to export it." });
   return out;
 }
 
@@ -253,7 +253,7 @@ export default function EvidenceView() {
   const searchId = loc.params.s ?? null;
   const own = OWN_KINDS[view] ?? null;
   const vk = viewKinds(sel.kinds, own);
-  const pages = useEvidencePages(caseId, sel, onSelect, { epoch, filters, searchId, kinds: vk.kinds, pageSize: view === "conv" ? 200 : 50, skip: vk.excluded });
+  const pages = useEvidencePages(caseId, sel, onSelect, { epoch, filters, searchId, kinds: vk.kinds, pageSize: view === "conv" ? 200 : 50, skip: vk.excluded, view });
   const { state, setNote } = pages;
   const data = state.kind === "ready" ? state.data : null;
   const resetPages = useRef(pages.reset);
@@ -310,6 +310,15 @@ export default function EvidenceView() {
     },
     [caseId, data],
   );
+
+  // A list read again unmounts the inspector: an open request must not replay on its remount
+  // (it would read the audited view a second time).
+  const hasData = !!data;
+  useEffect(() => {
+    if (hasData) return;
+    setOpened(null);
+    setOpenReq(null);
+  }, [hasData]);
 
   const choose = (r: ArtifactRow, focus = false): SelectedRef | null => {
     setOpened(null);
@@ -531,7 +540,7 @@ export default function EvidenceView() {
   }
   const paging = useRef(false);
   useEffect(() => {
-    if (!data || !wanted || selected || paging.current || !nextPart || view === "gallery" || view === "map") return;
+    if (!data || !wanted || selected || paging.current || !nextPart) return;
     if (!data.snapshot.sources.some((s) => s.file_id === wantedFile)) return;
     paging.current = true;
     void pages.more(nextPart).finally(() => {
@@ -539,7 +548,7 @@ export default function EvidenceView() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, wanted, selected]);
-  const outside = !!data && !!wanted && !selected && !nextPart && !convNeedsMore && view !== "gallery" && view !== "map";
+  const outside = !!data && !!wanted && !selected && !nextPart && !convNeedsMore;
 
   // ---- Scroll: kept per view and query, restored after the rows render; the open row is shown ----
   const scrollBox = useRef<HTMLDivElement | null>(null);
@@ -752,7 +761,7 @@ export default function EvidenceView() {
         </h3>
         <div {...scrollProps}>
           {data.dated.rows.length > 0 ? (
-            table(data.dated.rows, allColumns({ tz: sel.tz, mixed, undated: false, noteExtra, hits, sources }), tableGroups(data.dated.rows, true), { label: "Dated evidence", labelledBy: "ev-dated" })
+            table(all, allColumns({ tz: sel.tz, mixed, undated: false, noteExtra, hits, sources }), tableGroups(data.dated.rows, true), { label: "Dated evidence", labelledBy: "ev-dated" })
           ) : (
             <AvailabilityState kind="empty" title={`No dated ${mixed ? "items" : "messages"} in this selection.`} inline />
           )}
@@ -774,7 +783,7 @@ export default function EvidenceView() {
                 </p>
               </div>
               {table(
-                data.undated.rows,
+                all,
                 allColumns({ tz: sel.tz, mixed, undated: true, noteExtra, hits, sources }),
                 [{ ariaLabel: mixed ? "Undated evidence" : "Undated messages", items: data.undated.rows.map((row, j) => ({ row, i: data.dated.rows.length + j })) }],
                 { label: "Undated evidence", labelledBy: "ev-undated" },

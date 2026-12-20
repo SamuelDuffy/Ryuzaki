@@ -127,6 +127,7 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   await facet(page, "file-checks");
   await facets(page).getByLabel("Flag-set match").check();
   await expect.poll(() => listed(page)).toEqual(EXP.filters.hash_flagged);
+  await page.keyboard.press("Escape"); // close the File checks menu above the list
   await page.locator('[data-ref="E1:1"]').click();
   const att = page.getByTestId("file-check-detail").locator('[data-testid="file-check"][data-target="attachment"]');
   await expect(att.locator('[data-cell="hash-sets"]')).toHaveText("Flag: Synthetic watch list v3 (as berth-map.png)");
@@ -139,6 +140,7 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   await facet(page, "file-checks");
   await facets(page).getByLabel("Hide known good").uncheck();
   await expect(page.locator('[data-artifact="E4:w"] [data-file-check]:visible')).toHaveText("Known good");
+  await page.keyboard.press("Escape"); // close the File checks menu above the list
   await page.locator('[data-artifact="E4:w"]').click();
   await expect(page.getByTestId("file-check-detail").locator('[data-cell="hash-sets"]')).toHaveText("Known good: Synthetic reference set 2026.01 (as readme.txt)");
   await shot(page, "known-good");
