@@ -6,9 +6,8 @@
 import type { ReactNode } from "react";
 import type { DeclarationBasis, DependencyNode, DependencyRelation, DerivedKind } from "@/lib/api/dependencies";
 import { EMPTY_SCOPE, caseHash, type CaseLocation } from "@/lib/caseScope";
-import v from "./caseView.module.css";
-import d from "./dependencies.module.css";
-import type { Workspace } from "./workspace";
+import type { Workspace } from "@/components/cases/workspace";
+import s from "../timeline/timeline.module.css";
 
 export const DERIVED: Record<DerivedKind, string> = {
   preview: "preview",
@@ -187,7 +186,7 @@ function Loose({
 }) {
   if (!nodes.length) return null;
   return (
-    <p className={d.loose} data-testid="dependency-unrelated">
+    <p className={s.loose} data-testid="dependency-unrelated">
       {all ? "No exhibit has a recorded relation" : "No recorded relation"} ({nodes.length}):{" "}
       {nodes.map((n, i) => (
         <span key={n.node_id}>
@@ -226,9 +225,9 @@ export function DependencyGraph({
   const height = Math.max(nRows, 1) * ROW + 10;
   if (!drawn.length) return <Loose nodes={loose} all go={go} active={active} onActive={onActive} />;
   return (
-    <div className={d.graphWrap}>
+    <div className={s.graphWrap}>
       <svg
-        className={d.graph}
+        className={s.graph}
         viewBox={`0 0 ${VIEW_W} ${height}`}
         role="group"
         aria-label="Dependency graph: sources on the left, duplicates and derivatives in the middle, comparisons on the right"
@@ -237,7 +236,7 @@ export function DependencyGraph({
         {edges.map(({ r, path }) => (
           <path
             key={r.relation_id}
-            className={d.edge}
+            className={s.edge}
             d={path}
             data-kind={r.kind}
             data-basis={r.basis.kind}
@@ -247,27 +246,27 @@ export function DependencyGraph({
         {placed.map(({ n, p }) => {
           const label = nodeLabel(n, relations);
           return (
-            <NodeLink key={n.node_id} n={n} label={label} go={go} className={d.node} active={active === n.node_id} onActive={onActive}>
+            <NodeLink key={n.node_id} n={n} label={label} go={go} className={s.node} active={active === n.node_id} onActive={onActive}>
               <rect x={p.x} y={p.y} width={W} height={H} rx={5} />
               <text x={p.x + 8} y={p.y + 15}>
                 {label.length > 17 ? `${label.slice(0, 16)}…` : label}
-                {n.kind === "exhibit" && n.artifact_kind && <tspan className={d.sub}> {KIND[n.artifact_kind] ?? n.artifact_kind}</tspan>}
+                {n.kind === "exhibit" && n.artifact_kind && <tspan className={s.nodeSub}> {KIND[n.artifact_kind] ?? n.artifact_kind}</tspan>}
               </text>
             </NodeLink>
           );
         })}
       </svg>
       {drawn.length > GRAPH_MAX && (
-        <p className={v.panelNote}>
+        <p className={s.noteInline}>
           The graph shows the first {GRAPH_MAX} related nodes; the table lists all {nodes.length}.
         </p>
       )}
       <Loose nodes={loose} go={go} active={active} onActive={onActive} />
-      <ul className={d.legend} aria-label="Line styles">
+      <ul className={s.legend} aria-label="Line styles">
         {LEGEND.map(([text, attrs]) => (
           <li key={text}>
             <svg viewBox="0 0 28 8" aria-hidden="true">
-              <path className={d.edge} d="M 0 4 L 28 4" {...attrs} />
+              <path className={s.edge} d="M 0 4 L 28 4" {...attrs} />
             </svg>
             {text}
           </li>
