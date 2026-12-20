@@ -94,9 +94,9 @@ export function ExportSelected({
       }}
     >
       <div className={e.exportRow}>
-        <Button ref={toggle} icon="arrow-down" aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
+        <button ref={toggle} type="button" className={e.action} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
           Export selected
-        </Button>
+        </button>
         {children}
       </div>
       {open && (
