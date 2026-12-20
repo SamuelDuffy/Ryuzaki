@@ -365,13 +365,6 @@ export default function TimelineView() {
         titleId="tl-h"
         data-testid="timeline"
         flush
-        meta={
-          p && (
-            <>
-              {zoneName(p.timezone)} · range: {RANGE[p.range_source]}
-            </>
-          )
-        }
         help={
           <HelpTip title="Timeline">
             Counts of parsed records per bucket in the display zone, under the time policy shown. Undated and assumed-clock records are kept apart and named.
@@ -381,7 +374,6 @@ export default function TimelineView() {
         }
         actions={
           <>
-            {p && <PolicyLabel label={p.time_policy.label} />}
             <span className={s.seg} role="group" aria-label="Bucket size">
               {GRANULARITY.map(([k, name]) => (
                 <button key={k} type="button" aria-pressed={g === k} onClick={() => go({ merge: { g: k === "day" ? undefined : k, b: undefined } })}>
@@ -407,6 +399,12 @@ export default function TimelineView() {
                 reason: x.status === "unavailable" ? (x.reason as EvidenceSourceStatus["reason"]) : null,
               }))}
             />
+            <div className={s.toolbar}>
+              <span>
+                Shown in {zoneName(p.timezone)} · range: {RANGE[p.range_source]}
+              </span>
+              <PolicyLabel label={p.time_policy.label} />
+            </div>
             <ol className={s.status} aria-label="Time status in this scope">
               <li>
                 <b>{sc.n_counted}</b>
