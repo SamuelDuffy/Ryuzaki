@@ -12,7 +12,7 @@ test("communications: focus, edge table and one-hop view in sync, evidence drawe
   const caseId = await makeCase(request, ["E1", "E2"]);
   const refs = await accountRefs(request, caseId);
   await page.goto(`/case/${caseId}#communications`);
-  await expect(page.locator('[data-state="no-focus"]')).toHaveText("Choose a focus account to see the edges observed around it.");
+  await expect(page.locator('[data-state="no-focus"]')).toContainText("Choose a focus account to see the edges observed around it.");
   await shot(page, "communications-empty");
 
   // The picker keeps same-label accounts apart (one per exhibit).
@@ -37,11 +37,11 @@ test("communications: focus, edge table and one-hop view in sync, evidence drawe
   await expect(page.locator('[data-neighbor="tide-replies"]')).toHaveCount(1);
   await shot(page, "communications-loaded", page.getByTestId("communications"));
 
-  // Keyboard: the table's Evidence button opens the drawer; the view names the selection.
-  const evidence = table.getByRole("button", { name: /Evidence for Reply account → focus with tide-replies/ });
+  // Keyboard: moving to a relationship row opens it in the inspector; the view names the selection.
+  const evidence = table.getByRole("row", { name: /Evidence for Reply account → focus with tide-replies/ });
   await evidence.focus();
   await page.keyboard.press("Enter");
-  await expect(evidence).toHaveAttribute("aria-pressed", "true");
+  await expect(evidence).toHaveAttribute("aria-current", "true");
   await expect(page.getByTestId("ego-selected")).toContainText("Selected: Reply, account → focus, tide-replies (E1)");
   const drawer = page.getByTestId("edge-drawer");
   await expect(drawer.getByTestId("records-count")).toHaveText("2 records", { timeout: 30_000 });
@@ -71,7 +71,7 @@ test("communications: focus, edge table and one-hop view in sync, evidence drawe
   await expect(status.locator('[data-state="edge-unavailable"]').filter({ hasText: "Co-posting" })).toContainText("unavailable:");
 
   // Search in the complete table.
-  await page.getByLabel("Search the edge table").fill("zzz");
+  await page.getByRole("searchbox", { name: "Search the edge table" }).fill("zzz");
   await expect(page.getByTestId("edge-table").locator('[data-state="empty"]')).toHaveText("No edge matches this search.");
 });
 
@@ -84,7 +84,7 @@ test("communications: email recipients as an edge type with provenance, in the l
   // Filters and legend carry the new type.
   const types = page.getByRole("group", { name: "Edge types" });
   await expect(types.getByRole("button", { name: "Recipient" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("communications").getByText("recipient", { exact: true })).toHaveCount(1, { timeout: 30_000 });
+  await expect(page.getByTestId("ego").getByText("recipient", { exact: true })).toHaveCount(1, { timeout: 30_000 });
   const status = page.getByRole("list", { name: "Edge types in this scope" });
   await expect(status).toContainText("Recipient");
   await expect(status.locator('[data-state="edge-unavailable"]').filter({ hasText: "Recipient" })).toHaveCount(0);
@@ -101,7 +101,7 @@ test("communications: email recipients as an edge type with provenance, in the l
   await shot(page, "communications-recipients", page.getByTestId("communications"));
 
   // The drawer names the header field and each record's field.
-  await table.getByRole("button", { name: "Evidence for Recipient focus → account with pilots@harbour-demo.example" }).click();
+  await table.getByRole("row", { name: "Evidence for Recipient focus → account with pilots@harbour-demo.example" }).click();
   const drawer = page.getByTestId("edge-drawer");
   await expect(drawer).toContainText("Header field");
   await expect(drawer).toContainText("To, Cc");

@@ -1,14 +1,18 @@
 "use client";
 
-// The timeline histogram: one bar per local bucket, height = observed records counted under the
-// active policy (a zero-height bar is zero observed records, drawn as a baseline tick). Drag
-// across bars (the brush) or Shift+Arrow to select a run of buckets; click or Enter selects one;
-// Escape clears. The selection narrows the records table and can become the shared date range.
+// The timeline chart: one bar per local bucket, height = observed records counted under the
+// active policy (a zero-height bar is zero observed records, drawn as a baseline tick; assumed
+// times counted under the policy are hatched). Drag across bars (the brush) or Shift+Arrow to
+// select a run of buckets; click, Enter or Space selects one; Escape clears. The selection lists
+// its records below and can become the case's date range. Under the axis, in the same columns:
+// one strip per evidence type (RP11) and the experimental lane of reconciled device intervals.
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { TimelineBucket } from "@/lib/api/types";
+import type { TimelineKindLane } from "@/lib/api/timelineMixed";
+import { bucketAt, type Reconciled } from "@/lib/clockLane";
 import { fmtDay, fmtShort, zoneName } from "@/lib/caseScope";
-import m from "./modules.module.css";
-import t from "./timelineMixed.module.css";
+import { KIND_NAME } from "./records";
+import s from "./timeline.module.css";
 
 export type Span = { i0: number; i1: number };
 
@@ -34,9 +38,9 @@ export function Histogram({
   tz: string;
   selected: Span | null;
   onSelect: (span: Span | null) => void;
-  /** RP11: the bucket holding the item selected in another view (a marker under its bar). */
+  /** The bucket holding the item selected here or in another view (a marker under its bar). */
   marked?: number;
-  /** RP11: strips drawn under the axis in the same columns (type lanes, intervals). */
+  /** Strips drawn under the axis in the same columns (type lanes, intervals). */
   children?: ReactNode;
 }) {
   const [focus, setFocus] = useState(0);
@@ -101,6 +105,7 @@ export function Histogram({
       if (selected && selected.i0 === i && selected.i1 === i) onSelect(null);
       else onSelect({ i0: i, i1: i });
     } else if (ev.key === "Escape") {
+      ev.preventDefault();
       onSelect(null);
     }
   };
@@ -108,16 +113,17 @@ export function Histogram({
   const ticks = n <= 1 ? [0] : [...new Set([0, Math.round((n - 1) / 4), Math.round((n - 1) / 2), Math.round((3 * (n - 1)) / 4), n - 1])];
 
   return (
-    <div className={m.hist}>
-      <div className={m.histY} aria-hidden>
+    <div className={s.hist}>
+      <div className={s.histY} aria-hidden>
         <span>{max}</span>
         <span>0</span>
       </div>
       <div>
         <div
           ref={plot}
-          className={m.histPlot}
+          className={s.plot}
           role="group"
+          data-testid="timeline-chart"
           aria-label={`Records per ${granularity} (${zoneName(tz)}). Arrow keys move, Enter selects a bar, Shift+Arrow extends the selection, Escape clears.`}
           onPointerDown={down}
           onPointerMove={move}
@@ -133,7 +139,7 @@ export function Histogram({
                   bars.current[i] = el;
                 }}
                 type="button"
-                className={[m.bar, inSel(i) ? m.barSel : "", show && !inSel(i) ? m.barDim : ""].join(" ")}
+                className={[s.bar, inSel(i) ? s.barSel : "", show && !inSel(i) ? s.barDim : ""].join(" ")}
                 tabIndex={i === tab ? 0 : -1}
                 aria-pressed={inSel(i)}
                 aria-label={`${bucketText(b, granularity, tz)}: ${b.count} record${b.count === 1 ? "" : "s"}${
@@ -148,16 +154,16 @@ export function Histogram({
                 // Pointer selection is handled by the plot (the brush).
                 onClick={(ev) => ev.preventDefault()}
               >
-                <span className={m.barFill} style={{ height: `${(b.count / max) * 100}%` }}>
-                  {assumedCounted > 0 && <span className={m.barAssumed} style={{ height: `${(assumedCounted / b.count) * 100}%` }} />}
+                <span className={s.barFill} style={{ height: `${(b.count / max) * 100}%` }}>
+                  {assumedCounted > 0 && <span className={s.barAssumed} style={{ height: `${(assumedCounted / b.count) * 100}%` }} />}
                 </span>
-                {b.count === 0 && <span className={m.barZero} />}
-                {i === marked && <span className={t.mark} />}
+                {b.count === 0 && <span className={s.barZero} />}
+                {i === marked && <span className={s.mark} />}
               </button>
             );
           })}
         </div>
-        <div className={m.histX} aria-hidden>
+        <div className={s.histX} aria-hidden>
           {ticks.map((i) => {
             const b = buckets[i];
             return b ? (
@@ -168,6 +174,97 @@ export function Histogram({
           })}
         </div>
         {children}
+      </div>
+    </div>
+  );
+}
+
+/** One strip per evidence type, aligned with the bars (solid: explicit; hatched: assumed). The
+ *  same counts are in the "Counts by evidence type" table, which is the accessible form. */
+export function KindLanes({ lanes, selected, includeAssumed }: { lanes: TimelineKindLane[]; selected: Span | null; includeAssumed: boolean }) {
+  return (
+    <div className={s.lanes} aria-hidden data-testid="type-lanes">
+      {lanes.map((lane) => {
+        const explicit = lane.counts.map((n, i) => n - (includeAssumed ? (lane.n_assumed[i] ?? 0) : 0));
+        const max = Math.max(1, ...explicit.map((n, i) => n + (lane.n_assumed[i] ?? 0)));
+        const assumed = lane.status_counts.n_assumed_in_range;
+        return (
+          <div key={lane.kind} data-lane={lane.kind}>
+            <div className={s.laneHead}>
+              <b>{KIND_NAME[lane.kind]}</b>
+              <span>
+                {lane.status_counts.n_counted} counted
+                {assumed > 0 && !includeAssumed ? ` · ${assumed} assumed, not counted` : ""}
+              </span>
+            </div>
+            <div className={s.lane}>
+              {explicit.map((n, i) => {
+                const a = lane.n_assumed[i] ?? 0;
+                const h = ((n + a) / max) * 100;
+                return (
+                  <span key={i} className={[s.laneCell, selected && i >= selected.i0 && i <= selected.i1 ? s.laneSel : ""].join(" ")}>
+                    {n + a > 0 && (
+                      <span className={s.laneStack} style={{ height: `${Math.max(14, h)}%` }}>
+                        {a > 0 && <span className={s.laneAssumed} style={{ flex: a }} />}
+                        {n > 0 && <span className={s.laneFill} style={{ flex: n }} />}
+                      </span>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Fractional bucket position (0..n) of an instant, clamped to the plot. */
+function pos(buckets: TimelineBucket[], ms: number): number {
+  const n = buckets.length;
+  const first = buckets[0];
+  const last = buckets[n - 1];
+  if (!first || !last || ms <= Date.parse(first.start_utc)) return 0;
+  if (ms >= Date.parse(last.end_utc)) return n;
+  const i = bucketAt(buckets, ms);
+  const b = buckets[i];
+  if (!b) return 0;
+  const a = Date.parse(b.start_utc);
+  return i + (ms - a) / (Date.parse(b.end_utc) - a);
+}
+
+/** The experimental lane: each reconciled record an interval on the reference clock (read as
+ *  UTC, as a device-local time is). Never counted in the bars. */
+export function ReconciledStrip({ items, buckets, current, onPick }: { items: Reconciled[]; buckets: TimelineBucket[]; current: string | null; onPick: (item: string) => void }) {
+  const n = buckets.length;
+  if (!n || !items.length) return null;
+  return (
+    <div className={s.lanes}>
+      <div className={s.laneHead}>
+        <b>
+          Reconciled device times <span className={s.expTag}>Experimental</span>
+        </b>
+        <span>intervals, not counted</span>
+      </div>
+      <div className={s.intervals} data-testid="reconciled-lane">
+        {items.map((x) => {
+          const a = pos(buckets, x.lo);
+          const z = pos(buckets, x.hi);
+          return (
+            <button
+              key={x.key}
+              type="button"
+              className={s.interval}
+              style={{ left: `${(a / n) * 100}%`, width: `${((z - a) / n) * 100}%` }}
+              aria-pressed={current === x.item}
+              aria-label={`${x.fileId} row ${x.sourceRow}: reconciled between ${x.loText} and ${x.hiText} on the reference clock (experimental)`}
+              title={`${x.fileId} row ${x.sourceRow} · ${x.loText} – ${x.hiText}`}
+              onPointerDown={(ev) => ev.stopPropagation()}
+              onClick={() => onPick(x.item)}
+            />
+          );
+        })}
       </div>
     </div>
   );
