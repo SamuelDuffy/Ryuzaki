@@ -3,15 +3,16 @@
 // Analysis > Authorship: the comparisons run in this case. The comparison map (one grid per pair
 // of files, the latest answer per account pair; results never chained or combined), the questions
 // (each questioned account and its comparisons) and the people (accounts joined by your links or
-// pooled as known writing). The map is extracted unchanged from the pre-redesign Overview; the
-// Authorship module agent restyles it.
+// pooled as known writing). The modes (Compare, Cross-compare) sit above with their status and
+// model availability; a comparison opens in the inspector with its report and a Compare rerun.
 import { useMemo, useState } from "react";
 import type { CaseComparison, CaseResponse } from "@/lib/api/types";
 import { strength } from "@/components/workspace/WorkspaceReport";
 import { useWorkspace } from "@/components/cases/workspace";
-import v from "@/components/cases/caseView.module.css";
-import { ButtonLink, Panel, Timestamp } from "@/components/ui";
-import o from "../overview/overview.module.css";
+import v from "./authorship.module.css";
+import { moduleById } from "@/lib/modules/registry";
+import { ButtonLink, DataTable, Facts, HelpTip, Inspector, InspectorSection, Panel, StatusLabel, Timestamp, type Column } from "@/components/ui";
+import { RunFacts, kit as k, modelGate, useComparisonModel } from "../analysis/kit";
 
 type Acc = { file_id: string; account: string };
 type Person = { id: string; accounts: Acc[]; basis: string[] };
@@ -354,79 +355,215 @@ function CaseMap({ k, comps }: { k: CaseResponse; comps: CaseComparison[] }) {
   );
 }
 
+type Mode = { id: "compare" | "cross-compare"; href: string; action: string };
+type Row = { r: CaseComparison; times: number };
+
+const accText = (a: Acc) => `${a.account} (${a.file_id})`;
+
 export default function AuthorshipResults() {
+  const def = moduleById("authorship")!;
   const w = useWorkspace();
-  const k = w.caseData;
-  const people = useMemo(() => buildPeople(k), [k]);
-  const comps = k.comparisons;
-  const fileName = (id: string) => k.files.find((f) => f.file_id === id)?.filename ?? id;
-  const label = (a: Acc) => `${a.file_id} · ${fileName(a.file_id)}`;
-  const questions = useMemo(() => {
-    const m = new Map<string, { q: Acc; rows: CaseComparison[] }>();
-    for (const x of comps) {
-      const key = akey(x.questioned);
-      m.set(key, { q: x.questioned, rows: [...(m.get(key)?.rows ?? []), x] });
-    }
-    return [...m.values()];
+  const kase = w.caseData;
+  const [model, retryModel] = useComparisonModel();
+  const gate = modelGate(model);
+  const people = useMemo(() => buildPeople(kase), [kase]);
+  const comps = kase.comparisons;
+  const rows = useMemo(() => {
+    const byQ = new Map<string, CaseComparison[]>();
+    for (const x of comps) byQ.set(akey(x.questioned), [...(byQ.get(akey(x.questioned)) ?? []), x]);
+    return [...byQ.values()].flatMap((list) => collapse(list));
   }, [comps]);
-  const base = `/case/${k.case_id}`;
+  const [active, setActive] = useState<string | null>(null);
+  const sel = rows.find((x) => x.r.job_id === active) ?? null;
+  const fileName = (id: string) => kase.files.find((f) => f.file_id === id)?.filename ?? id;
+  const base = `/case/${kase.case_id}`;
+  const questioned = new Set(comps.map((x) => akey(x.questioned))).size;
+
+  const modes: Mode[] = [
+    { id: "compare", href: `${base}/compare`, action: "New comparison" },
+    { id: "cross-compare", href: `${base}/cross-compare`, action: "Open Cross-compare" },
+  ];
+  const modeCols: Column<Mode>[] = [
+    { id: "m", header: "Mode", cell: (m) => <b>{moduleById(m.id)?.label}</b>, width: "15%" },
+    { id: "s", header: "Status", cell: (m) => <StatusLabel status={moduleById(m.id)!.status.kind} />, width: "130px" },
+    { id: "w", header: "What it does", cell: (m) => <span className={v.sub} title={moduleById(m.id)?.summary}>{moduleById(m.id)?.summary}</span> },
+    {
+      id: "a",
+      header: <span className={k.small}>Open</span>,
+      headerText: "Open",
+      cell: (m) => (
+        <ButtonLink href={m.href} small variant={m.id === "compare" ? "primary" : "secondary"} icon={m.id === "compare" ? "compare" : "matrix"}>
+          {m.action}
+        </ButtonLink>
+      ),
+      width: "190px",
+    },
+  ];
+  const cols: Column<Row>[] = [
+    {
+      id: "q",
+      header: "Questioned",
+      cell: ({ r }) => (
+        <>
+          <b>{r.questioned.account}</b>
+          <span className={v.sub}>
+            {r.questioned.file_id} · {fileName(r.questioned.file_id)}
+          </span>
+        </>
+      ),
+      sortValue: ({ r }) => r.questioned.account,
+    },
+    {
+      id: "k",
+      header: "Known",
+      cell: ({ r }) => (
+        <>
+          {r.known.map((x) => x.account).join(" + ")}
+          <span className={v.sub}>{r.known.length > 1 ? "pooled: your assumption of one person" : `${r.known[0]?.file_id} · ${fileName(r.known[0]?.file_id ?? "")}`}</span>
+        </>
+      ),
+      sortValue: ({ r }) => r.known.map((x) => x.account).join(" "),
+    },
+    {
+      id: "d",
+      header: "Answer",
+      cell: ({ r }) => (
+        <span className={v.answer} data-decision={r.decision}>
+          {VERDICT[r.decision] ?? r.decision}
+        </span>
+      ),
+      sortValue: ({ r }) => r.decision,
+      width: "120px",
+    },
+    { id: "s", header: "Strength", cell: ({ r }) => (r.log10_likelihood_ratio != null ? strength(r.log10_likelihood_ratio) : "no strength"), width: "150px" },
+    { id: "n", header: "Runs", cell: ({ times }) => times, align: "end", width: "64px" },
+    { id: "t", header: "Latest", cell: ({ r }) => <Timestamp value={r.time} style="date" />, sortValue: ({ r }) => r.time, nowrap: true, width: "140px" },
+  ];
+  const personCols: Column<Person>[] = [
+    { id: "p", header: "Person", cell: (p) => <b>{p.accounts[0]?.account}</b>, width: "22%" },
+    { id: "a", header: "Accounts", cell: (p) => <span title={p.accounts.map(accText).join(", ")}>{p.accounts.map(accText).join(", ")}</span> },
+    { id: "b", header: "Basis", cell: (p) => (p.accounts.length > 1 ? `linked by you: ${p.basis.join(", ") || "basis not recorded"}` : "known writing in a comparison"), width: "34%" },
+  ];
 
   return (
-    <div className={`${o.container} ${o.stack}`}>
-      <div className={o.actionsRow}>
-        <ButtonLink href={`${base}/compare`} variant="primary" small icon="compare">
-          New comparison
-        </ButtonLink>
-        <ButtonLink href={`${base}/cross-compare`} small icon="matrix">
-          Cross-compare
-        </ButtonLink>
-      </div>
-      <Panel title="Comparison map" titleId="map-h">
-        <CaseMap k={k} comps={comps} />
+    <div className={k.view} data-testid="authorship">
+      <Panel
+        title="Setup"
+        titleId="au-setup-h"
+        help={
+          <HelpTip title="Authorship">
+            Compare asks whether one questioned sample’s writing is consistent with a known writer, inside the deployed model’s validation population
+            (outside it the answer is Inconclusive). Cross-compare is exploratory screening of many pairs; a screened pair goes to Compare as a draft for
+            you to confirm. Results are never chained or combined.
+          </HelpTip>
+        }
+        flush
+      >
+        <DataTable caption="Authorship modes" hideCaption columns={modeCols} rows={modes} rowKey={(m) => m.id} />
+        <div className={k.body}>
+          <RunFacts
+            def={def}
+            scope={
+              <>
+                Whole exhibits
+                <small>Each comparison names its accounts; the case filters are not applied</small>
+              </>
+            }
+            inputs={
+              <>
+                {comps.length} comparison{comps.length === 1 ? "" : "s"}
+                <small>
+                  {questioned} questioned account{questioned === 1 ? "" : "s"}
+                </small>
+              </>
+            }
+            run={comps.length ? { text: `${comps.length} run in this case`, tone: "ok" } : { text: "None run yet", tone: "muted" }}
+            model={model}
+            onModelRetry={retryModel}
+          />
+          {gate && model.state !== "loading" && <p className={v.gate}>New comparisons are unavailable: {gate}</p>}
+        </div>
       </Panel>
-      <div className={o.cols}>
-        <Panel title="Questions" titleId="q-h" meta={questions.length ? `${questions.length}` : undefined}>
-          {!questions.length && <p className={o.none}>No comparisons yet. Use New comparison to run one.</p>}
-          {questions.map(({ q, rows }) => (
-            <div key={akey(q)} className={v.question}>
-              <p className={v.qHead}>
-                <b>{q.account}</b> <span className={v.panelNote}>{label(q)}</span>
-              </p>
-              <ul className={v.rows}>
-                {collapse(rows).map(({ r, times }) => (
-                  <li key={r.job_id}>
-                    <span className={`${v.badge} ${v[`b${r.decision}`]}`}>{VERDICT[r.decision]}</span>
-                    <span>
-                      vs <b>{r.known.map((x) => x.account).join(" + ")}</b>
-                      {r.log10_likelihood_ratio != null && <span className={v.panelNote}> · {strength(r.log10_likelihood_ratio)}</span>}
-                    </span>
-                    <span className={v.when}>
-                      {times > 1 ? `run ${times} times · ` : ""}
-                      <Timestamp value={r.time} style="date" />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </Panel>
-        <Panel title="People" titleId="p-h" meta={people.length ? `${people.length}` : undefined}>
-          {!people.length && <p className={o.none}>No people yet. People appear when you link accounts or use one as known writing.</p>}
-          <ul className={v.people}>
-            {people.map((p) => (
-              <li key={p.id}>
-                <b>{p.accounts[0]?.account}</b>
-                <span className={v.panelNote}>{p.accounts.map(label).join(" · ")}</span>
-                {p.accounts.length > 1 && (
-                  <span className={v.panelNote}>
-                    {p.accounts.length} accounts linked by you ({p.basis.join(", ") || "basis not recorded"})
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
+
+      <Panel title="Comparisons" titleId="au-comp-h" meta={rows.length ? `${rows.length}` : undefined} flush>
+        <DataTable
+          caption="Comparisons run in this case"
+          hideCaption
+          columns={cols}
+          rows={rows}
+          rowKey={(x) => x.r.job_id}
+          activeKey={active}
+          onActiveChange={(id) => setActive(id)}
+          onOpen={(x) => setActive(x.r.job_id)}
+          rowLabel={(x) => `${x.r.questioned.account} against ${x.r.known.map((a) => a.account).join(" + ")}`}
+          empty="No comparisons yet. Use New comparison to run one."
+        />
+      </Panel>
+
+      <Panel title="Comparison map" titleId="map-h" flush>
+        <CaseMap k={kase} comps={comps} />
+      </Panel>
+
+      <Panel title="People" titleId="p-h" meta={people.length ? `${people.length}` : undefined} flush>
+        <DataTable
+          caption="People: accounts linked by you or used as known writing"
+          hideCaption
+          columns={personCols}
+          rows={people}
+          rowKey={(p) => p.id}
+          empty="No people yet. People appear when you link accounts or use one as known writing."
+        />
+      </Panel>
+
+      {sel && (
+        <Inspector title={`${sel.r.questioned.account} against ${sel.r.known.map((x) => x.account).join(" + ")}`} subtitle="Authorship · comparison" onClose={() => setActive(null)}>
+          <InspectorSection title="Answer">
+            <Facts
+              items={[
+                [
+                  "Answer",
+                  <span key="a" className={v.answer} data-decision={sel.r.decision}>
+                    {VERDICT[sel.r.decision] ?? sel.r.decision}
+                  </span>,
+                ],
+                ["Strength", sel.r.log10_likelihood_ratio != null ? strength(sel.r.log10_likelihood_ratio) : "no strength"],
+                ["Runs", `${sel.times}${sel.times > 1 ? " (same accounts, same answer)" : ""}`],
+                ["Latest", <Timestamp key="t" value={sel.r.time} />],
+              ]}
+            />
+            <p className={k.sub}>The answer holds only inside the model’s validation population; the report names it. Comparisons are never combined.</p>
+          </InspectorSection>
+          <InspectorSection title="Samples">
+            <Facts
+              items={[
+                ["Questioned", accText(sel.r.questioned)],
+                ["Known", sel.r.known.map(accText).join(" + ")],
+                ["Job", <span key="j" className={k.mono}>{sel.r.job_id}</span>],
+              ]}
+            />
+          </InspectorSection>
+          <div className={k.inspActions}>
+            <ButtonLink
+              small
+              variant="primary"
+              icon="reports"
+              href={`/report/${encodeURIComponent(sel.r.job_id)}?case=${kase.case_id}&questioned=${sel.r.questioned.file_id}&known=${sel.r.known[0]?.file_id ?? ""}`}
+            >
+              Open report
+            </ButtonLink>
+            {sel.r.known.length === 1 && (
+              <ButtonLink
+                small
+                icon="compare"
+                href={`${base}/compare?q=${encodeURIComponent(`${sel.r.questioned.file_id}:${sel.r.questioned.account}`)}&k=${encodeURIComponent(`${sel.r.known[0]?.file_id}:${sel.r.known[0]?.account}`)}`}
+              >
+                Compare again
+              </ButtonLink>
+            )}
+          </div>
+        </Inspector>
+      )}
     </div>
   );
 }
+
