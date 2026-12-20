@@ -189,7 +189,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await g(page, 5, "timeline-heatmap", "Timeline", "heatmap and event comparison", "The weekday by hour grid and the event comparison sit below the records.", heat);
   await g(page, 6, "timeline-latency", "Timeline", "turn latency", "Turn latency is measured per conversation and withheld where a time is missing or assumed.", page.getByTestId("latency"));
   // A record past the first page of Evidence: the list reads on and shows the selected row.
-  const last = page.locator("[data-record]").last();
+  const last = page.getByTestId("records").locator("[data-record]").last();
   const ref = (await last.getAttribute("data-record"))!;
   await last.getByRole("button", { name: /^Open E\d row \d+ in Evidence$/ }).click();
   await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
@@ -213,19 +213,19 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await expect(table.locator("[data-edge]")).toHaveCount(9, { timeout: 30_000 });
   await g(page, 8, "communications", "Communications", "focus harbour-desk", "Communications shows the one-hop view around harbour-desk with its reply and co-posting edges.");
   await g(page, 9, "communications-edge-table", "Communications", "edge table", "The complete edge table lists every observed edge with its count, records and time notes.", page.getByTestId("edge-table"));
-  const evidence = table.getByRole("button", { name: "Evidence for Reply focus → account with pilot-line" });
+  const evidence = table.getByRole("row", { name: "Evidence for Reply focus → account with pilot-line" });
   await evidence.click();
   const drawer = page.getByTestId("edge-drawer");
   await expect(drawer.getByTestId("records-count")).toHaveText("6 records", { timeout: 30_000 });
-  await inView(drawer.getByRole("heading", { name: "Edge evidence" })); // opened from the table, shown
+  await inView(drawer.getByRole("region", { name: "Observed relationship" })); // opened from the table, in the inspector
   await g(page, 10, "communications-edge-drawer", "Communications", "edge drawer", "The edge drawer lists the six records behind three replies, each with its role.", drawer);
   await drawer.getByRole("button", { name: "Open E1 row 21 in Evidence" }).click();
   await expect(page.locator('[data-ref="E1:21"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.goBack();
   await expect(page.getByTestId("edge-drawer")).toBeVisible({ timeout: 30_000 });
-  await page.getByTestId("edge-drawer").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Close inspector" }).click();
   await expect(page.getByTestId("edge-drawer")).toHaveCount(0);
-  await expect(table.getByRole("button", { name: "Evidence for Reply focus → account with pilot-line" })).toBeFocused();
+  await expect(table.getByRole("row", { name: "Evidence for Reply focus → account with pilot-line" })).toBeFocused();
 
   // ---- Reuse: the planted passage P1, side by side through the audited view ----
   await tab(page, "Content reuse").click();
@@ -405,7 +405,7 @@ test("states and layout: stale snapshot, API error, collapsed scope, 1280 and 19
   // Empty: a case with no exhibits.
   const empty = (await (await page.request.post(`${LIVE_API}/v1/cases`, { data: { name: "Empty (synthetic)" } })).json()).case_id as string;
   await page.goto(`/case/${empty}#timeline`);
-  await expect(page.locator('[data-state="empty"]')).toHaveText("No exhibits yet. Add one to see its timeline.");
+  await expect(page.locator('[data-state="empty"]')).toContainText("Add one to see its timeline.");
   await g(page, 22, "timeline-empty", "Timeline", "empty case", "A case without exhibits says so in each module and offers + Add exhibit in the sidebar.");
 
   // Layout: at 1280 and 1920 px nothing scrolls sideways, in the page or in a module table.

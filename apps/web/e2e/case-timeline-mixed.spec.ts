@@ -74,7 +74,7 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   // Device-local times are assumed: reported, not counted under "Explicit times only".
   await expect(lanes.locator('[data-lane="record"]')).toContainText(`0 counted · ${ASSUMED.length} assumed, not counted`);
   await expect(lanes.locator('[data-lane="image"]')).toContainText("1 counted");
-  await page.getByText("Counts by evidence type").click();
+  await page.getByTestId("timeline").locator("summary", { hasText: "Counts by evidence type" }).click();
   const byKind = page.getByRole("table", { name: "Counts by evidence type" });
   await expect(byKind.locator("tr", { hasText: "Unsupported files" })).toBeVisible();
   await shot(page, "timeline-mixed");
@@ -88,11 +88,12 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await page.keyboard.press("Escape");
 
   // The undated list: the E8 rows with no usable time, E9 (no time read) and the undated messages.
+  // It is its own table below the dated list; the status line jumps to it.
   await page.getByRole("button", { name: /undated records: list them/ }).click();
-  await expect(page.getByTestId("records-split")).toContainText(`${UNTIMED.length} device records`);
-  await expect(page.getByTestId("records-split")).toContainText("1 file");
-  for (const i of UNTIMED) await expect(page.locator(`[data-item$=".r${i}"]`)).toHaveCount(1);
-  await page.getByRole("button", { name: "Show all" }).click();
+  const undated = page.getByTestId("undated-records");
+  await expect(undated.getByTestId("undated-split")).toContainText(`${UNTIMED.length} device records`);
+  await expect(undated.getByTestId("undated-split")).toContainText("1 file");
+  for (const i of UNTIMED) await expect(undated.locator(`[data-item$=".r${i}"]`)).toHaveCount(1);
 
   // Evidence -> Timeline: the image's bucket is marked; its bucket lists it, selected.
   const manifest = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/manifest`)).json();
@@ -109,7 +110,7 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await selected(page).getByRole("button", { name: "Show its bucket" }).click();
   await expect(bars(page).nth(imageBar)).toHaveAttribute("aria-pressed", "true");
   await expect(recordsCount(page)).toHaveText(plural(counts[imageBar]!));
-  await expect(page.locator('[data-kind="image"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("records").locator('[data-kind="image"]')).toHaveAttribute("aria-current", "true");
   await shot(page, "timeline-linked-image");
 
   // A device record: assumed, not counted; counting assumed times places it in a bucket. The
@@ -124,7 +125,7 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await expect(selected(page)).toHaveAttribute("data-placement", "counted", { timeout: 30_000 });
   await selected(page).getByRole("button", { name: "Show its bucket" }).click();
   const row = page.locator(`[data-item="E8.${rev}.r${r}"]`);
-  await expect(row).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+  await expect(row).toHaveAttribute("aria-current", "true", { timeout: 30_000 });
   await expect(page.getByTestId("records-split")).toContainText("device record");
   const filters = new URL(page.url()).hash.split("?")[1]!.split("&").filter((x) => !x.startsWith("x=") && !x.startsWith("m="));
   await row.getByRole("button", { name: /^Open E8 record/ }).click();
@@ -133,14 +134,14 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   await page.goBack();
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
   for (const f of filters) expect(page.url()).toContain(f);
-  await expect(row).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+  await expect(row).toHaveAttribute("aria-current", "true", { timeout: 30_000 });
 
   // Picking another record in the Timeline moves the shared selection.
-  const other = page.locator("[data-item][data-kind='message']").first();
+  const other = page.getByTestId("records").locator("[data-item][data-kind='message']").first();
   if (await other.count()) {
-    await other.getByRole("button", { name: /^Select / }).click();
+    await other.locator("td").first().click();
     await expect(page).toHaveURL(/m=E\d+\.[0-9a-f]{32}\.\d+/);
-    await expect(other).toHaveAttribute("aria-selected", "true");
+    await expect(other).toHaveAttribute("aria-current", "true");
   }
 
   // The evidence-type filter: only records and images; message-only cards say so.
@@ -188,6 +189,8 @@ test("combined timeline: reconciled device times appear as an experimental inter
   await expect(page.getByTestId("reconciled")).toHaveCount(0);
   await expect(page.getByTestId("reconciled-lane")).toHaveCount(0);
 
+  // Clock reconciliation is an Analysis module; its lane comes back to the Timeline.
+  await tab(page, "Clock reconciliation").click();
   const panel = page.getByTestId("clocks");
   for (const a of DECL.anchors) for (const r of a.records) await panel.getByLabel(`Anchor for ${rowName(r)}`, { exact: true }).fill(a.anchor_id);
   await panel.getByLabel("Use of anchor H1").selectOption("held_out");
@@ -199,11 +202,13 @@ test("combined timeline: reconciled device times appear as an experimental inter
   const placedInPanel = panel.getByRole("table", { name: "Reconciled records" }).locator("tbody tr", { hasText: /placed|reference clock/ });
   await expect(placedInPanel.first()).toBeVisible({ timeout: 30_000 });
 
+  const n = await placedInPanel.count();
+  await tab(page, "Timeline").click();
+  await expect(bars(page).first()).toBeVisible({ timeout: 30_000 });
   const card = page.getByTestId("reconciled");
-  await expect(card.getByText("Experimental", { exact: true })).toBeVisible();
+  await expect(card.getByText("Experimental", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(card).toContainText("never counted");
   const table = card.getByRole("table", { name: "Reconciled device times (experimental)" });
-  const n = await placedInPanel.count();
   await expect(table.locator("tbody tr")).toHaveCount(n);
   const segs = page.getByTestId("reconciled-lane").getByRole("button");
   await expect(segs).toHaveCount(n);

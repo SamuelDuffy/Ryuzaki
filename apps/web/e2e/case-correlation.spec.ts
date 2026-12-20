@@ -73,7 +73,7 @@ test("a pool member sees identical identifiers in other pool cases, same-name ac
   const panel = page.getByTestId("correlation-pool");
   await panel.getByLabel("Pool name").fill(pool);
   await panel.getByRole("button", { name: "Join pool" }).click();
-  const members = panel.getByRole("table", { name: "Other cases in this pool" });
+  const members = page.getByRole("table", { name: "Other cases in this pool" });
   await expect(members).toContainText("Harbour south (synthetic)");
   await expect(members).not.toContainText("Unrelated ferry case");
   await shot(page, "xcase-pool", panel);
