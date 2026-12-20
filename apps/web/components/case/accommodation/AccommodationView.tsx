@@ -477,22 +477,21 @@ function DyadDetail({
   const msgCols: Column<WinMsg>[] = [
     {
       id: "w",
-      header: "Window",
-      cell: (m) => (m.window === "early" ? "Early" : "Late"),
-      width: "72px",
-    },
-    {
-      id: "r",
       header: "Reply",
-      cell: (m) => m.reply_index + 1,
-      align: "end",
-      width: "60px",
+      cell: (m) => `${m.window === "early" ? "Early" : "Late"} ${m.reply_index + 1}`,
+      width: "76px",
     },
     {
       id: "o",
       header: "Role",
-      cell: (m) => ROLE[m.role] ?? m.role,
-      width: "20%",
+      cell: (m) => (
+        <>
+          <span className={k.cellMain}>{ROLE[m.role] ?? m.role}</span>
+          <span className={k.cellSub}>
+            Conversation <span className={k.mono}>{m.conversation_ref.slice(0, 8)}</span>
+          </span>
+        </>
+      ),
     },
     {
       id: "t",
@@ -506,14 +505,7 @@ function DyadDetail({
         />
       ),
       nowrap: true,
-    },
-    {
-      id: "c",
-      header: "Conversation",
-      cell: (m) => (
-        <span className={k.mono}>{m.conversation_ref.slice(0, 8)}</span>
-      ),
-      width: "110px",
+      width: "130px",
     },
     {
       id: "s",
@@ -528,7 +520,7 @@ function DyadDetail({
           {m.ref.file_id} row {m.ref.row_index}
         </button>
       ),
-      width: "120px",
+      width: "90px",
     },
   ];
   const rows: FeatureRow[] = [];
