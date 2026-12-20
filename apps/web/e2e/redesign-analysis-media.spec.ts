@@ -2,7 +2,7 @@
 // examination's sub-tools are reachable by URL and keyboard, the selection drives the inspector
 // and survives reload and Back; every experimental tool shows the outlined notice with its gate.
 // Fixtures: the synthetic floor-plane image and the synthetic video-timing original.
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
@@ -74,4 +74,74 @@ test("multimedia examination: tools by URL and keyboard, selection in the inspec
   await expect(timing.getByTestId("timing-notice")).toContainText("no frame is decoded", { timeout: 30_000 });
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+// Review screenshots (REDESIGN_SHOTS=<dir>): each module at 1920x1080 and 1440x900, with a manifest.
+test("screenshots of the analysis-media modules", async ({ page, request }) => {
+  const dir = process.env.REDESIGN_SHOTS ?? "";
+  test.skip(!dir, "REDESIGN_SHOTS not set");
+  mkdirSync(dir, { recursive: true });
+  const media = await seed(request);
+  const rec = JSON.parse(readFileSync(join(FIX, "reconstruction", "expected.json"), "utf8")) as { files: Record<string, string> };
+  const rc = (await (await request.post(`${LIVE_API}/v1/cases`, { data: { name: "Reconstruction (synthetic)" } })).json()).case_id as string;
+  for (const [fileId, name] of Object.entries(rec.files))
+    await request.post(`${LIVE_API}/v1/cases/${rc}/files`, {
+      multipart: { file_id: fileId, file: { name, mimeType: "application/json", buffer: readFileSync(join(FIX, "reconstruction", name)) } },
+    });
+  const decl = JSON.parse(readFileSync(join(FIX, "clocks_drift", "declarations.json"), "utf8")) as {
+    logs: Record<string, { filename: string; declaration: unknown }>;
+  };
+  const ck = (await (await request.post(`${LIVE_API}/v1/cases`, { data: { name: "Clock drift (synthetic)" } })).json()).case_id as string;
+  for (const [fid, x] of Object.entries(decl.logs))
+    await request.post(`${LIVE_API}/v1/cases/${ck}/device-logs`, {
+      multipart: {
+        file_id: fid,
+        declaration: JSON.stringify(x.declaration),
+        file: { name: x.filename, mimeType: "text/csv", buffer: readFileSync(join(FIX, "clocks_drift", x.filename)) },
+      },
+    });
+  const screens: [string, string, string, () => Promise<void>][] = [
+    ["media-video", `/case/${media}#media`, "Multimedia examination: video timing, video selected", async () => {
+      await page.locator('[data-item="E2"]').click();
+      await expect(page.getByTestId("timing-notice")).toBeVisible({ timeout: 30_000 });
+    }],
+    ["media-plane", `/case/${media}#media?mt=plane`, "Multimedia examination: photogrammetry, image shown with the measure layer", async () => {
+      await page.locator('[data-item="E1"]').click();
+      await page.getByRole("button", { name: "Show image" }).click();
+      await expect(page.getByTestId("measure-layer")).toBeVisible({ timeout: 30_000 });
+    }],
+    ["media-metadata", `/case/${media}#media?mt=metadata`, "Multimedia examination: image metadata (descriptive) with the inspector", async () => {
+      await page.locator('[data-item="E1"]').click();
+      await expect(page.getByTestId("preview-facts")).toBeVisible({ timeout: 30_000 });
+    }],
+    ["reconstruction", `/case/${rc}#reconstruction`, "Event reconstruction: exports, counts and the sequence", async () => {
+      await expect(page.getByTestId("reconstruction-row").first()).toBeVisible({ timeout: 30_000 });
+    }],
+    ["reconstruction-record", `/case/${rc}#reconstruction?rf=conflicts`, "Event reconstruction: a conflict in the inspector", async () => {
+      await page.getByTestId("reconstruction-row").first().click({ timeout: 30_000 });
+      await expect(page.getByTestId("record-checks")).toBeVisible();
+    }],
+    ["clocks", `/case/${ck}#clocks`, "Clock reconciliation: device logs, setup and records", async () => {
+      await expect(page.getByRole("table", { name: "Device records" })).toBeVisible({ timeout: 30_000 });
+    }],
+    ["fragility", `/case/${rc}#fragility`, "Fragility: the timeline run form", async () => {
+      await page.getByRole("button", { name: "New timeline run" }).click({ timeout: 30_000 });
+    }],
+  ];
+  const manifest: { file: string; screen: string; caption: string }[] = [];
+  for (const [w, h] of [
+    [1920, 1080],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const [name, url, caption, prep] of screens) {
+      await page.goto(url);
+      await prep();
+      await page.waitForTimeout(300);
+      const file = `${name}-${w}.png`;
+      await page.screenshot({ path: join(dir, file) });
+      manifest.push({ file, screen: `${w}x${h}`, caption });
+    }
+  }
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest, null, 2));
 });

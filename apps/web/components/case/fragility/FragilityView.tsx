@@ -160,7 +160,7 @@ export default function FragilityView() {
         )}
         <ErrorLine>{error}</ErrorLine>
       </Panel>
-      {runs && !runs.length && <AvailabilityState kind="empty" title="No fragility runs yet." action={{ label: "New timeline run", onClick: () => setAdding(true) }} />}
+      {runs && !runs.length && <AvailabilityState kind="empty" title="No fragility runs yet.">Declare a timeline run above, or a plane-measurement plan through the API.</AvailabilityState>}
       {shown.map((r) => (
         <RunPanel
           key={r.run.run_id}

@@ -92,7 +92,7 @@ export default function MediaExamView() {
 
   const [state, retry] = useLoad<ArtifactsPage>(
     JSON.stringify([tool.kind, fileIds]),
-    () => artifactsApi.page(caseId, { kinds: [tool.kind], fileIds, limit: tool.kind === "record" ? 1 : 500, snapshotId: w.pin.current ?? undefined }),
+    () => artifactsApi.page(caseId, { kinds: [tool.kind], fileIds, limit: tool.kind === "record" ? 1 : 200, snapshotId: w.pin.current ?? undefined }),
     "The exhibits could not be read.",
   );
   const page = shown(state);
