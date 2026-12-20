@@ -18,6 +18,9 @@ declaration give another revision, so refs to the old one stop resolving.
   no frame is decoded. A ref names the exhibit or one frame of a video stream by its PTS in that
   stream's time base, and only frames of an `available` timing map resolve. An optional
   declaration names the exhibit it is a transcode of (examiner-declared link).
+- `audio_wav` (BT03): a RIFF/WAVE file's chunks, read-only (`ingest.wav_audio`): codec, sample
+  rate, channels, bit depth. A ref names the exhibit or a half-open sample range of stream 0
+  at the file's own sample rate, inside the frames of a decoded (PCM or float) recording.
 - `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
   Each record is a point with its coordinates, accuracy, source, datum and time as written.
   Location points are records with the `location` field, not a locator kind.
@@ -58,12 +61,15 @@ from .image_metadata import (
 from .image_metadata import PNG_SIGNATURE as PNG_SIGNATURE
 from .location_records import LocationReadError, read_location_csv
 from .mp4_timing import MP4_TIMING_VERSION, Mp4Error, is_mp4_video, read_timing
+from .wav_audio import WAV_READER_VERSION, WavError, is_wav, read_wav
 
 ARTIFACT_PROJECTION_REVISION = "1"
 """Bump when what a reader derives from the same bytes changes (ordinals, locators)."""
 PNG_MAX_SIDE = 1 << 31
 
-ReaderName = Literal["image_png", "device_log_csv", "location_csv", "mp4_timing", "unsupported"]
+ReaderName = Literal[
+    "image_png", "device_log_csv", "location_csv", "mp4_timing", "audio_wav", "unsupported"
+]
 
 
 class ArtifactReadError(ValueError):
@@ -101,6 +107,9 @@ class ArtifactRead:
     """mp4_timing: (stream_index, pts, time_base_num, time_base_den) a frame locator can name."""
     image: ImageMetadata | None = None
     """An image's own metadata (time, location), as the field table states it."""
+    audio: tuple[int, int, int] | None = None
+    """audio_wav: (stream_index, sample_rate, n_frames) an audio range locator can name inside;
+    None when the samples are not decoded (no range resolves)."""
 
 
 @dataclass(frozen=True)
@@ -127,6 +136,7 @@ READERS: dict[ReaderName, Reader] = {
         "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
     ),
     "location_csv": Reader("location_csv", "1", "record", ("whole", "record"), False),
+    "audio_wav": Reader("audio_wav", WAV_READER_VERSION, "audio", ("whole", "audio_range"), False),
     "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
 }
 MEDIA_TYPES: dict[ReaderName, str | None] = {
@@ -134,6 +144,7 @@ MEDIA_TYPES: dict[ReaderName, str | None] = {
     "device_log_csv": "text/csv",
     "mp4_timing": "video/mp4",
     "location_csv": "text/csv",
+    "audio_wav": "audio/wav",
     "unsupported": None,
 }
 
@@ -170,7 +181,7 @@ def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
         return field_table(dimensions="provided", time="unknown", location="unknown")
     if reader.name == "device_log_csv":
         return field_table(time="unknown", native_id="unknown")
-    if reader.name == "mp4_timing":
+    if reader.name in ("mp4_timing", "audio_wav"):
         return field_table(streams="provided")
     if reader.name == "location_csv":
         return field_table(time="unknown", native_id="unknown", location="unknown")
@@ -193,6 +204,8 @@ def detect_reader(data: bytes) -> Reader:
     A device log needs a declaration, so it is never detected."""
     if data.startswith(PNG_SIGNATURE):
         return READERS["image_png"]
+    if is_wav(data):
+        return READERS["audio_wav"]
     return READERS["mp4_timing" if is_mp4_video(data) else "unsupported"]
 
 
@@ -246,6 +259,17 @@ def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> Art
         if not timing.video():
             raise ArtifactReadError("unusable_content", "The MP4 file has no video track.")
         return ArtifactRead(1, _static_fields(reader), frames=timing.locatable_frames())
+    if reader.name == "audio_wav":
+        try:
+            fmt = read_wav(data).format
+        except WavError as e:
+            raise ArtifactReadError(e.code, e.message) from None
+        audio = (
+            (fmt.stream_index, fmt.sample_rate, fmt.n_frames)
+            if fmt.waveform == "available" and fmt.n_frames
+            else None
+        )
+        return ArtifactRead(1, _static_fields(reader), audio=audio)
     return ArtifactRead(1, _static_fields(reader))
 
 

@@ -84,6 +84,7 @@ from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_r
 from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
 
 # isort: split
+from .audio_review import audio_overview as _audio_overview  # noqa: F401  (BT03, on cases_router)
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
 from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
 from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LOWLEVEL, on cases_router)

@@ -37,6 +37,7 @@ from ryuzaki_core.ingest.artifact_readers import ArtifactReadError, ReaderName, 
 from ryuzaki_core.ingest.image_metadata import ImageMetadata
 from ryuzaki_core.schemas.artifacts import (
     ArtifactRef,
+    AudioRangeLocator,
     CaseManifest,
     FieldCapability,
     FieldStatus,
@@ -84,6 +85,8 @@ class ExhibitRead:
     frames: frozenset[tuple[int, int, int, int]] = frozenset()
     image: ImageMetadata | None = None
     """An image's own metadata, the reading its `time` and `location` capabilities state."""
+    audio: tuple[int, int, int] | None = None
+    """BT03: (stream_index, sample_rate, n_frames) of a decoded WAV recording."""
 
 
 # -- reading exhibits -------------------------------------------------------------------------
@@ -235,6 +238,7 @@ def _read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any]
         records=got.records,
         frames=got.frames,
         image=got.image,
+        audio=got.audio,
     )
 
 
@@ -300,6 +304,14 @@ def _in_range(read: ExhibitRead, ref: ArtifactRef) -> bool:
         # pixel grid is read yet, so a frame with a region does not resolve.
         key = (loc.stream_index, loc.pts, loc.time_base_num, loc.time_base_den)
         return loc.region is None and key in read.frames
+    if isinstance(loc, AudioRangeLocator):
+        # BT03: a half-open sample range of a decoded recording, at the file's own sample rate.
+        a = read.audio
+        return (
+            a is not None
+            and (loc.stream_index, loc.sample_rate) == a[:2]
+            and loc.sample_end <= a[2]
+        )
     return False
 
 

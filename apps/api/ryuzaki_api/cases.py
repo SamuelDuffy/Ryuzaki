@@ -177,6 +177,10 @@ _CASE_EVENTS = frozenset(
         "hash_set_removed",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
+        # BT03: audio review examiner records (ids, closed-list reasons and a hash only).
+        "audio_mark_saved",
+        "audio_mark_deleted",
+        "audio_conditions_saved",
         # AI-1: investigation jobs (ids, counts, versions and hashes only).
         "investigation_job_created",
         "investigation_job_run",
