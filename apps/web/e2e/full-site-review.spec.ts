@@ -152,13 +152,14 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
   const id = page.locator("tbody th[scope=row]").first();
   await expect(id).toBeVisible();
   expect(await id.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
-  // The case list counts message files by that name (the other exhibits are not in it). /case
+  // The case list counts every exhibit, message files as secondary detail (owner review). /case
   // now redirects to Cases on the home page.
   await page.goto("/case");
   await expect(page).toHaveURL(/\/$/);
   const caseRow = page.getByTestId("cases-table").getByRole("row", { name: new RegExp(NAME.replace(/[()]/g, "\\$&")) });
-  await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Message files/ })).toBeVisible();
-  await expect(caseRow.locator("td").nth(1)).toHaveText("7");
+  await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Exhibits/ })).toBeVisible();
+  // Every exhibit (26), with the message files as secondary detail (7).
+  await expect(caseRow.locator("td").nth(1)).toHaveText("267 message");
   expect(errors).toEqual([]);
 });
 

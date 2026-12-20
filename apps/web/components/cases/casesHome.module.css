@@ -15,3 +15,5 @@
 .recentList { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
 .recentLink { color: var(--accent); text-decoration: none; }
 .recentLink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.count { display: inline-grid; justify-items: end; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.count > span { font-size: var(--fs-xs); }

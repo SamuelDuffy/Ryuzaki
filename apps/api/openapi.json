@@ -17405,6 +17405,27 @@
           }
         }
       }
+    },
+    "/v1/settings/effective": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Effective Settings",
+        "operationId": "effective_settings_v1_settings_effective_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectiveSettings"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -23606,6 +23627,11 @@
             "type": "integer",
             "title": "N Files"
           },
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits",
+            "default": 0
+          },
           "n_comparisons": {
             "type": "integer",
             "title": "N Comparisons",
@@ -23860,6 +23886,11 @@
           "n_files": {
             "type": "integer",
             "title": "N Files"
+          },
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits",
+            "default": 0
           },
           "n_comparisons": {
             "type": "integer",
@@ -29030,6 +29061,55 @@
         "title": "DependencyResult",
         "description": "`AnalysisResult` with the dependency payload typed (same JSON and `result_id`)."
       },
+      "DeploymentOut": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "build_pinned": {
+            "type": "boolean",
+            "title": "Build Pinned"
+          },
+          "audit_persistent": {
+            "type": "boolean",
+            "title": "Audit Persistent"
+          },
+          "audit_controlled_by": {
+            "type": "string",
+            "title": "Audit Controlled By"
+          },
+          "intake_worker": {
+            "type": "boolean",
+            "title": "Intake Worker"
+          },
+          "n_model_profiles": {
+            "type": "integer",
+            "title": "N Model Profiles"
+          },
+          "validated_profile_loaded": {
+            "type": "boolean",
+            "title": "Validated Profile Loaded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "api_version",
+          "build_id",
+          "build_pinned",
+          "audit_persistent",
+          "audit_controlled_by",
+          "intake_worker",
+          "n_model_profiles",
+          "validated_profile_loaded"
+        ],
+        "title": "DeploymentOut"
+      },
       "DerivativeList": {
         "properties": {
           "derivatives": {
@@ -30078,6 +30158,45 @@
         ],
         "title": "EditEntry",
         "description": "One edit-list entry as written. `segment_duration` is in the movie timescale,\n`media_time` in the track's (-1 = an empty edit)."
+      },
+      "EffectiveSettings": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "effective-settings-v1",
+            "title": "Schema Version",
+            "default": "effective-settings-v1"
+          },
+          "storage": {
+            "$ref": "#/components/schemas/StorageOut"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/RetentionDefaultsOut"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LimitsOut"
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ToolOut"
+            },
+            "type": "array",
+            "title": "Tools"
+          },
+          "deployment": {
+            "$ref": "#/components/schemas/DeploymentOut"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "storage",
+          "retention",
+          "limits",
+          "tools",
+          "deployment"
+        ],
+        "title": "EffectiveSettings"
       },
       "Eligibility": {
         "properties": {
@@ -39216,6 +39335,50 @@
         "title": "LensDistortionDeclaration",
         "description": "A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at\nthe image corner, growing with the cube of the distance from the image centre. Treated as\na systematic bound added to each interval (the image is not undistorted)."
       },
+      "LimitsOut": {
+        "properties": {
+          "max_file_bytes": {
+            "type": "integer",
+            "title": "Max File Bytes"
+          },
+          "max_artifact_bytes": {
+            "type": "integer",
+            "title": "Max Artifact Bytes"
+          },
+          "max_case_files": {
+            "type": "integer",
+            "title": "Max Case Files"
+          },
+          "intake_max_items": {
+            "type": "integer",
+            "title": "Intake Max Items"
+          },
+          "intake_max_open_batches": {
+            "type": "integer",
+            "title": "Intake Max Open Batches"
+          },
+          "intake_max_batch_bytes": {
+            "type": "integer",
+            "title": "Intake Max Batch Bytes"
+          },
+          "intake_idle_abandon_hours": {
+            "type": "number",
+            "title": "Intake Idle Abandon Hours"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_file_bytes",
+          "max_artifact_bytes",
+          "max_case_files",
+          "intake_max_items",
+          "intake_max_open_batches",
+          "intake_max_batch_bytes",
+          "intake_idle_abandon_hours"
+        ],
+        "title": "LimitsOut"
+      },
       "LocalCell": {
         "properties": {
           "timezone": {
@@ -47739,6 +47902,30 @@
         ],
         "title": "RetentionDeclare"
       },
+      "RetentionDefaultsOut": {
+        "properties": {
+          "default_days": {
+            "type": "integer",
+            "title": "Default Days"
+          },
+          "max_days": {
+            "type": "integer",
+            "title": "Max Days"
+          },
+          "purge": {
+            "type": "string",
+            "title": "Purge"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "default_days",
+          "max_days",
+          "purge"
+        ],
+        "title": "RetentionDefaultsOut"
+      },
       "RetentionOut": {
         "properties": {
           "case_id": {
@@ -53572,6 +53759,40 @@
         "title": "StateChange",
         "description": "One step of a request's state history (also in the audit trail)."
       },
+      "StorageOut": {
+        "properties": {
+          "cases_dir": {
+            "type": "string",
+            "title": "Cases Dir"
+          },
+          "cases_dir_source": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "default",
+              "service"
+            ],
+            "title": "Cases Dir Source"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "stored_bytes": {
+            "type": "integer",
+            "title": "Stored Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cases_dir",
+          "cases_dir_source",
+          "n_cases",
+          "stored_bytes"
+        ],
+        "title": "StorageOut"
+      },
       "StreamTiming": {
         "properties": {
           "stream_index": {
@@ -56426,6 +56647,40 @@
         ],
         "title": "Tolerance",
         "description": "The largest change of the quantity the examiner declares immaterial, in its unit."
+      },
+      "ToolOut": {
+        "properties": {
+          "tool_id": {
+            "type": "string",
+            "title": "Tool Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "controlled_by": {
+            "type": "string",
+            "title": "Controlled By"
+          },
+          "when_absent": {
+            "type": "string",
+            "title": "When Absent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tool_id",
+          "label",
+          "available",
+          "controlled_by",
+          "when_absent"
+        ],
+        "title": "ToolOut"
       },
       "TurnLatencyPayload": {
         "properties": {
