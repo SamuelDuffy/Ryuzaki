@@ -15,6 +15,7 @@ import { DEFAULT_PREFS, readPrefs, writePrefs, type Prefs } from "@/lib/prefs";
 import { AvailabilityState, DataTable, HelpTip, Icon, Panel, StatusLabel, Timestamp, ViewHeader, type Column } from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
 import { Crumbs } from "@/components/global/frames";
+import { LocalModelsPanel } from "./LocalModelsPanel";
 import g from "@/components/global/global.module.css";
 
 const DAY = 86_400_000;
@@ -350,6 +351,7 @@ export function ModelsToolsPage() {
         {s && <DataTable caption="Optional local tools" hideCaption columns={tcols} rows={s.tools} rowKey={(t) => t.tool_id} data-testid="tools-table" />}
         <p className={g.panelNote}>Each tool runs on this computer. A tool is turned on when the service starts; nothing here downloads or enables one.</p>
       </Panel>
+      <LocalModelsPanel />
     </Page>
   );
 }

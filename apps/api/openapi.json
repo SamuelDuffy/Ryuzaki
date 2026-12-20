@@ -18064,6 +18064,27 @@
           }
         }
       }
+    },
+    "/v1/settings/models": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Get Models Status",
+        "operationId": "get_models_status_v1_settings_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelsStatusOut"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -43201,6 +43222,33 @@
         "title": "MixedTimelineResult",
         "description": "`AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`)."
       },
+      "ModelFile": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._\\-][A-Za-z0-9._\\-/]*$",
+            "title": "Path"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes"
+        ],
+        "title": "ModelFile"
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -43257,6 +43305,122 @@
         ],
         "title": "ModelProfileOut"
       },
+      "ModelStatusOut": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "served_name": {
+            "type": "string",
+            "title": "Served Name"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "context_tokens": {
+            "type": "integer",
+            "title": "Context Tokens"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ModelFile"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "weights_file": {
+            "type": "string",
+            "title": "Weights File"
+          },
+          "evaluation_status": {
+            "type": "string",
+            "enum": [
+              "unevaluated",
+              "dev_only",
+              "passed_release_gate",
+              "failed_release_gate"
+            ],
+            "title": "Evaluation Status"
+          },
+          "evaluation_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Run Id"
+          },
+          "install_state": {
+            "type": "string",
+            "enum": [
+              "installed",
+              "missing",
+              "incomplete",
+              "unverified"
+            ],
+            "title": "Install State"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected"
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_selected",
+              "no_runtime",
+              "runtime_unavailable",
+              "pin_mismatch"
+            ],
+            "title": "Availability"
+          },
+          "availability_detail": {
+            "type": "string",
+            "title": "Availability Detail"
+          },
+          "turn_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Turn On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "revision",
+          "served_name",
+          "licence",
+          "purpose",
+          "context_tokens",
+          "files",
+          "weights_file",
+          "evaluation_status",
+          "evaluation_run_id",
+          "install_state",
+          "selected",
+          "availability",
+          "availability_detail",
+          "turn_on"
+        ],
+        "title": "ModelStatusOut"
+      },
       "ModelsResponse": {
         "properties": {
           "models": {
@@ -43273,6 +43437,68 @@
           "models"
         ],
         "title": "ModelsResponse"
+      },
+      "ModelsStatusOut": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "model-status-v1",
+            "title": "Schema Version",
+            "default": "model-status-v1"
+          },
+          "registry_valid": {
+            "type": "boolean",
+            "title": "Registry Valid"
+          },
+          "registry_source": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "default",
+              "service"
+            ],
+            "title": "Registry Source"
+          },
+          "registry_controlled_by": {
+            "type": "string",
+            "title": "Registry Controlled By"
+          },
+          "models_dir": {
+            "type": "string",
+            "title": "Models Dir"
+          },
+          "models_dir_controlled_by": {
+            "type": "string",
+            "title": "Models Dir Controlled By"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimeStatusOut"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelStatusOut"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "request_log": {
+            "type": "string",
+            "title": "Request Log"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "registry_valid",
+          "registry_source",
+          "registry_controlled_by",
+          "models_dir",
+          "models_dir_controlled_by",
+          "runtime",
+          "models",
+          "request_log"
+        ],
+        "title": "ModelsStatusOut"
       },
       "NamedCaseManifest": {
         "properties": {
@@ -51895,6 +52121,86 @@
         ],
         "title": "RunThroughput",
         "description": "Counts read from the intake batch now. `elapsed_seconds` is set only once the run has\nfinished (from its start to the batch's last change); None while it runs."
+      },
+      "RuntimeStatusOut": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "endpoint_loopback": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Loopback"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "llama_cpp",
+                  "ollama"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "healthy": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Healthy"
+          },
+          "deployment": {
+            "type": "string",
+            "enum": [
+              "workstation",
+              "agency_server"
+            ],
+            "title": "Deployment"
+          },
+          "prompt_cache_shared": {
+            "type": "boolean",
+            "title": "Prompt Cache Shared"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "configured",
+          "endpoint_loopback",
+          "kind",
+          "version",
+          "healthy",
+          "deployment",
+          "prompt_cache_shared"
+        ],
+        "title": "RuntimeStatusOut"
       },
       "SampleMessage": {
         "properties": {
