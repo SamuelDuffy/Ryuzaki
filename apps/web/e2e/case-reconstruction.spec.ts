@@ -1,4 +1,4 @@
-// Phase 08: conversation reconstruction in the Timeline tab, against the REAL API
+// Phase 08: conversation reconstruction (Analysis > Event reconstruction; it was in the Timeline tab), against the REAL API
 // (scripts/e2e_live_api.py). The case holds the synthetic reconstruction fixture
 // (tests/fixtures/synthetic_only/reconstruction): E1 and E2 are overlapping exports of one Discord
 // channel (truncated, shuffled, timestamps removed, one amended and one re-timed message under a
@@ -39,7 +39,7 @@ async function seed(request: APIRequestContext): Promise<string> {
 
 test("observed and reconstructed stay apart; conflicts and possible duplicates are shown, decided and exported", async ({ page, request }) => {
   const caseId = await seed(request);
-  await page.goto(`/case/${caseId}#timeline`);
+  await page.goto(`/case/${caseId}#reconstruction`);
   const panel = page.getByTestId("reconstruction");
   await expect(panel.getByRole("heading", { name: "Conversation reconstruction" })).toBeVisible();
   await expect(panel.getByText("Experimental", { exact: true })).toBeVisible();
@@ -51,8 +51,6 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   await expect(count("Joined across exports")).toHaveText(String(EXP.n_shared_clean));
   await expect(count("Conflicts: same message id")).toHaveText(String(EXP.n_conflicts));
   await expect(count("Reply targets missing from every export")).toHaveText(String(EXP.n_reply_targets_absent));
-  // The Timeline above still counts the original observations, separately.
-  await expect(page.getByTestId("timeline")).toBeVisible();
 
   const exports = panel.getByRole("table", { name: "Exports in this reconstruction" });
   await expect(exports.getByRole("row")).toHaveCount(4);
@@ -74,9 +72,10 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
   await expect(occ).toContainText("E1");
   await expect(occ).toContainText("E2");
 
-  // "Mark in Timeline" shares the selection with the Timeline (m) without leaving the tab.
+  // "Mark in Timeline" sets the shared selection (m) without leaving the module; the Timeline
+  // shows it when opened.
   await occ.getByRole("button", { name: "Mark in Timeline" }).first().click();
-  await expect(page).toHaveURL(/#timeline\?.*m=E1\.[0-9a-f]{32}\.\d+/);
+  await expect(page).toHaveURL(/#reconstruction\?.*m=E1\.[0-9a-f]{32}\.\d+/);
   await expect(rows.first()).toHaveClass(/rowSel/);
 
   // Missing reply target: kept, cited, never filled in.
@@ -140,7 +139,7 @@ test("observed and reconstructed stay apart; conflicts and possible duplicates a
 
 test("one export alone is inconclusive: nothing is joined", async ({ page, request }) => {
   const caseId = await seed(request);
-  await page.goto(`/case/${caseId}#timeline?f=E1`);
+  await page.goto(`/case/${caseId}#reconstruction?f=E1`);
   const panel = page.getByTestId("reconstruction");
   await expect(panel.getByTestId("reconstruction-inconclusive")).toContainText("Inconclusive");
   await expect(panel.getByTestId("reconstruction-row").first()).toHaveAttribute("data-kind", "single");

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX, shot } from "./caseWorkspace";
+import { FIX, shot, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ timeout: 180_000 });
@@ -60,7 +60,7 @@ async function driftSettings(page: Page, bound = DECL.drift_ppm_max) {
 
 test("clocks: device logs are added from the Clocks card and a drift fit places what offset-only cannot", async ({ page, request }) => {
   const caseId = await emptyCase(request);
-  await page.goto(`/case/${caseId}#timeline`);
+  await page.goto(`/case/${caseId}#clocks`);
   const panel = page.getByTestId("clocks");
   await expect(panel.getByText("No device logs in this case.")).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByText("Experimental", { exact: true })).toBeVisible();
@@ -79,8 +79,6 @@ test("clocks: device logs are added from the Clocks card and a drift fit places 
     await add.getByLabel("Rounding").selectOption(String(d.rounding));
     await add.getByLabel("Exhibit label").fill(fid);
     await add.getByRole("button", { name: "Add device log" }).click();
-    // The first log also gives the case its first exhibit, so the Timeline re-renders around it.
-    await expect(page.getByTestId("timeline")).toBeVisible({ timeout: 30_000 });
     await expect(panel.getByRole("table", { name: "Device logs" }).locator("tr", { hasText: x.filename })).toBeVisible({ timeout: 30_000 });
   }
   const logs = panel.getByRole("table", { name: "Device logs" });
@@ -118,7 +116,7 @@ test("clocks: device logs are added from the Clocks card and a drift fit places 
 test("clocks: drift is withheld when the anchors are too close together", async ({ page, request }) => {
   const caseId = await emptyCase(request);
   await addLogs(request, caseId);
-  await page.goto(`/case/${caseId}#timeline`);
+  await page.goto(`/case/${caseId}#clocks`);
   const panel = page.getByTestId("clocks");
   await expect(panel.getByRole("table", { name: "Device records" }).locator("tbody tr")).toHaveCount(15, { timeout: 30_000 });
   await declare(page, DECL.short_anchors);
@@ -135,7 +133,8 @@ test("clocks: drift is withheld when the anchors are too close together", async 
 test("clocks: saved declarations are versioned and the Timeline lane uses them only when asked", async ({ page, request }) => {
   const caseId = await emptyCase(request);
   await addLogs(request, caseId);
-  await page.goto(`/case/${caseId}#timeline?g=hour&from=2026-03-20&to=2026-03-20`);
+  // Clock reconciliation is an Analysis module; the Timeline draws its lane when shown.
+  await page.goto(`/case/${caseId}#clocks?g=hour&from=2026-03-20&to=2026-03-20`);
   const panel = page.getByTestId("clocks");
   await expect(panel.getByRole("table", { name: "Device records" }).locator("tbody tr")).toHaveCount(15, { timeout: 30_000 });
   await declare(page, DECL.anchors);
@@ -152,8 +151,13 @@ test("clocks: saved declarations are versioned and the Timeline lane uses them o
   await expect(panel.getByTestId("decl-E2-v1")).toBeVisible();
 
   // Nothing is drawn from saved declarations until the examiner picks the policy.
+  await tab(page, "Timeline").click();
+  await expect(page.locator("[data-bucket]").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("reconciled")).toHaveCount(0);
+  await tab(page, "Clock reconciliation").click();
   await decls.getByLabel("Timeline lane").selectOption("latest_saved");
+  await expect(panel.getByTestId("decl-E2-v2")).toContainText("used (ready)", { timeout: 30_000 });
+  await tab(page, "Timeline").click();
   const card = page.getByTestId("reconciled");
   await expect(card).toContainText("From the saved clock declarations", { timeout: 30_000 });
   await expect(card.getByText("Experimental", { exact: true })).toBeVisible();
@@ -161,13 +165,18 @@ test("clocks: saved declarations are versioned and the Timeline lane uses them o
   await expect(table.locator("tbody tr")).toHaveCount(3); // two targets and the held-out record
   await expect(table.locator("tbody tr").first()).toContainText("E2 declaration v2");
   await expect(page.getByTestId("reconciled-lane").getByRole("button")).toHaveCount(3);
-  await expect(panel.getByTestId("decl-E2-v2")).toContainText("used (ready)");
-  await expect(panel.getByTestId("decl-E2-v1")).toContainText("older version, not used");
   await shot(page, "clocks-saved-lane", card);
+  await tab(page, "Clock reconciliation").click();
+  await decls.getByLabel("Timeline lane").selectOption("latest_saved");
+  await expect(panel.getByTestId("decl-E2-v2")).toContainText("used (ready)", { timeout: 30_000 });
+  await expect(panel.getByTestId("decl-E2-v1")).toContainText("older version, not used");
 
   // Off: the lane is gone; counts never changed.
   await decls.getByLabel("Timeline lane").selectOption("off");
+  await tab(page, "Timeline").click();
+  await expect(page.locator("[data-bucket]").first()).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("reconciled")).toHaveCount(0);
+  await tab(page, "Clock reconciliation").click();
 
   // Saved versions persist; a new visit starts with the visit policy (nothing drawn), and Load
   // brings a version back into the form.
