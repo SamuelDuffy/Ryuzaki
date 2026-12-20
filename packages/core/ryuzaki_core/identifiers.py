@@ -119,8 +119,8 @@ def parse_phone(raw: str) -> ParsedPhoneNumber:
 def phone_collision_keys(p: ParsedPhoneNumber) -> frozenset[str]:
     """Digit strings under which two differently normalized numbers may be the same line: an
     E.164 number's national significant number and its full digits; an ambiguous number's
-    digits, and those digits without a leading trunk `0` or international `00`. Never a match
-    key."""
+    digits, and those digits without a leading trunk `0`, or without an international `00`
+    (and the assigned country code written after it). Never a match key."""
     if p.digits is None or p.status not in ("e164", "ambiguous"):
         return frozenset()
     d = p.digits
@@ -128,7 +128,8 @@ def phone_collision_keys(p: ParsedPhoneNumber) -> frozenset[str]:
         assert p.country_code is not None
         keys = {d, d[len(p.country_code) :]}
     elif d.startswith("00"):
-        keys = {d, d[2:]}
+        cc = country_code(d[2:])
+        keys = {d, d[2:]} | ({d[2 + len(cc) :]} if cc is not None else set())
     elif d.startswith("0"):
         keys = {d, d[1:]}
     else:

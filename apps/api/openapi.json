@@ -15711,6 +15711,327 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/identifier-columns": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A record exhibit's declared identifier columns (XCASE-PHONE)",
+        "operationId": "get_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifierColumnsState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare which columns of a record exhibit hold phone numbers or device ids (audited)",
+        "operationId": "put_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifierColumnsDeclaration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentifierColumnsState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Withdraw a record exhibit's identifier-column declaration (audited)",
+        "operationId": "delete_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/identifiers": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The phone numbers and device ids one artifact carries, parsed (recorded as viewed)",
+        "operationId": "artifact_identifiers_v1_cases__case_id__identifiers_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactIdentifiersRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactIdentifiersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/correlation-pool": {
       "get": {
         "tags": [
@@ -19203,6 +19524,91 @@
         "title": "ArtifactFacets",
         "description": "Counts over the whole scope (never just the page). `kinds` is counted with the kind\nfilter removed, so every kind's count stays visible while some are ticked. For each field,\n`provided + missing + unsupported = n_rows`."
       },
+      "ArtifactIdentifiersRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "ArtifactIdentifiersRequest"
+      },
+      "ArtifactIdentifiersResponse": {
+        "properties": {
+          "parser_version": {
+            "type": "string",
+            "const": "ident-v1",
+            "title": "Parser Version",
+            "default": "ident-v1"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "parsed",
+              "none",
+              "not_declared",
+              "not_parsed",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "declaration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierColumnsDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declaration_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Sha256"
+          },
+          "identifiers": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedIdentifier"
+            },
+            "type": "array",
+            "title": "Identifiers",
+            "default": []
+          },
+          "n_identifiers": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Identifiers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "snapshot_id",
+          "status",
+          "n_identifiers"
+        ],
+        "title": "ArtifactIdentifiersResponse"
+      },
       "ArtifactKindCount": {
         "properties": {
           "kind": {
@@ -22108,6 +22514,8 @@
               "correlation_pool_left",
               "correlation_queried",
               "correlation_searched",
+              "identifier_columns_declared",
+              "identifier_columns_cleared",
               "finding_saved",
               "finding_deleted",
               "findings_report_exported"
@@ -22344,7 +22752,8 @@
                   "artifact_image",
                   "artifact_record",
                   "artifact_locations",
-                  "search_context"
+                  "search_context",
+                  "artifact_identifiers"
                 ]
               },
               {
@@ -28290,7 +28699,11 @@
             "enum": [
               "identical_value",
               "same_display_name_different_native_id",
-              "same_display_name_no_native_id"
+              "same_display_name_no_native_id",
+              "same_digits_different_normalization",
+              "same_digits_no_country",
+              "same_imei_body_different_form",
+              "same_serial_different_case"
             ],
             "title": "Reason"
           },
@@ -28301,7 +28714,10 @@
               "sender_native_id",
               "sender_address",
               "recipient_address",
-              "sender_display_name"
+              "sender_display_name",
+              "sms_address",
+              "shared_contact_phone",
+              "record_column"
             ],
             "title": "Field"
           },
@@ -28391,7 +28807,10 @@
               "sender_native_id",
               "sender_address",
               "recipient_address",
-              "sender_display_name"
+              "sender_display_name",
+              "sms_address",
+              "shared_contact_phone",
+              "record_column"
             ],
             "title": "Field"
           }
@@ -28485,9 +28904,9 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "xcase-v1",
+            "const": "xcase-v2",
             "title": "Schema Version",
-            "default": "xcase-v1"
+            "default": "xcase-v2"
           },
           "query_id": {
             "type": "string",
@@ -28554,6 +28973,12 @@
             "const": "exact_identifier_equality",
             "title": "Basis",
             "default": "exact_identifier_equality"
+          },
+          "identifier_parser": {
+            "type": "string",
+            "const": "ident-v1",
+            "title": "Identifier Parser",
+            "default": "ident-v1"
           },
           "limits": {
             "type": "string",
@@ -37388,6 +37813,88 @@
         "title": "HypothesisSourceStatus",
         "description": "Whether one source reference of a hypothesis matrix still resolves in the case (RP01\n`resolve_ref`; ER04)."
       },
+      "IdentifierColumn": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Column"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "phone_number",
+              "imei",
+              "serial",
+              "advertising_id"
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "kind"
+        ],
+        "title": "IdentifierColumn"
+      },
+      "IdentifierColumnsDeclaration": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/IdentifierColumn"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Columns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "columns"
+        ],
+        "title": "IdentifierColumnsDeclaration",
+        "description": "The examiner's statement of which header columns of a record exhibit hold phone numbers\nor device ids, and of which type."
+      },
+      "IdentifierColumnsState": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "declaration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentifierColumnsDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declaration_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "IdentifierColumnsState"
+      },
       "IdentifierCorrelation": {
         "properties": {
           "identifier": {
@@ -38723,6 +39230,7 @@
             "enum": [
               "extracted",
               "not_in_artifact",
+              "not_declared",
               "not_parsed"
             ],
             "title": "Status"
@@ -44491,6 +44999,237 @@
           "warnings"
         ],
         "title": "ParsePreviewResponse"
+      },
+      "ParsedDeviceId": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Original"
+          },
+          "declared": {
+            "type": "string",
+            "enum": [
+              "imei",
+              "serial",
+              "advertising_id"
+            ],
+            "title": "Declared"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "imei",
+              "imeisv",
+              "serial",
+              "advertising_id"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "check_digit_absent",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "check_digit_failed",
+                  "wrong_length",
+                  "not_digits",
+                  "not_uuid",
+                  "zeroed",
+                  "bad_characters"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "imei_body": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Imei Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original",
+          "declared",
+          "kind",
+          "status"
+        ],
+        "title": "ParsedDeviceId"
+      },
+      "ParsedIdentifier": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "sms_backup_address",
+              "telegram_shared_contact",
+              "record_column"
+            ],
+            "title": "Source"
+          },
+          "item": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Item"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedPhoneNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "device": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedDeviceId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "item"
+        ],
+        "title": "ParsedIdentifier",
+        "description": "One identifier value where the source holds it: an SMS-backup row ordinal, a Telegram\nmessage id, or a record's index and declared column."
+      },
+      "ParsedPhoneNumber": {
+        "properties": {
+          "original": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Original"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "e164",
+              "ambiguous",
+              "short_code",
+              "not_a_number",
+              "invalid"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_country",
+                  "international_prefix_without_country",
+                  "unknown_country_code",
+                  "too_short",
+                  "too_long",
+                  "empty",
+                  "letters",
+                  "bad_characters"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "e164": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9]\\d{6,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "E164"
+          },
+          "country_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country Code"
+          },
+          "digits": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Digits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original",
+          "status"
+        ],
+        "title": "ParsedPhoneNumber"
       },
       "ParserComparePayload": {
         "properties": {
