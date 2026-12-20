@@ -4,6 +4,7 @@ import type { ArtifactKind } from "@/lib/api/artifacts";
 import type { ValidationStatus } from "@/components/ui";
 
 export type ToolId = "video" | "plane" | "sectors" | "metadata" | "audio";
+export type ToolId = "video" | "plane" | "sectors" | "metadata" | "footwear";
 
 export type Tool = {
   id: ToolId;
@@ -72,6 +73,15 @@ export const TOOLS: Tool[] = [
     summary: "A WAV recording's format, its original samples played back, a deterministic waveform and energy overview, and your marks and notes on exact sample ranges.",
     help: "Format facts are read from the file's own chunks; playback is the original bytes (audited), never re-encoded; the overview is a versioned reduction of the samples. Nothing is detected or flagged: a possible-discontinuity mark is your observation, with a reason from a closed list.",
     shortcut: "5",
+    id: "footwear",
+    label: "Footwear comparison",
+    ref: "BT06",
+    kind: "image",
+    status: "experimental",
+    gate: "Examiner-marked comparison only: no retrieval, ranking or source attribution, and the quality limits are not validated on casework.",
+    summary: "A questioned impression beside a reference you choose: declarations, image quality, point-pair alignment, marked regions and the gallery's stated limits.",
+    help: "You declare each image as a questioned impression or a known reference with its lineage, and link format copies to their original. Quality states come from your coverage and scale marks and two versioned pixel measures. The alignment is fitted from your point pairs only. Nothing proposes, ranks or attributes a reference.",
+    shortcut: "6",
   },
 ];
 

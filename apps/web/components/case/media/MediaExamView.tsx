@@ -188,7 +188,7 @@ export default function MediaExamView() {
               />
             ))}
         </Panel>
-        {page && (row || mx) && <ToolResults key={`${tool.id}:${row ? artifactParam(row.ref) : mx?.file_id}`} tool={tool} row={row} exhibit={mx} sources={sources} />}
+        {page && (row || mx) && <ToolResults key={`${tool.id}:${row ? artifactParam(row.ref) : mx?.file_id}`} tool={tool} row={row} exhibit={mx} sources={sources} rows={rows} />}
         {page && !row && !mx && (tool.kind === "record" ? recordExhibits.length > 0 : rows.length > 0) && (
           <p className={x.muted}>Select an item above (arrow keys move, Enter opens) to examine it.</p>
         )}

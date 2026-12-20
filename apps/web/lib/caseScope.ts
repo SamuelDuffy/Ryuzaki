@@ -132,6 +132,9 @@ const PARAMS: [string, RegExp][] = [
   // Analysis (analysis-media lane): Multimedia examination tool and record exhibit, the
   // reconstruction's record filter, a clock source row (exhibit:row), a fragility run.
   ["mt", /^(video|plane|sectors|metadata|audio)$/],
+  ["mt", /^(video|plane|sectors|metadata|footwear)$/],
+  // Footwear comparison (BT06): the reference the examiner chose for the selected questioned image.
+  ["fwr", /^E[1-9][0-9]{0,3}$/],
   ["mx", /^E[1-9][0-9]{0,3}$/],
   ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
   ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],

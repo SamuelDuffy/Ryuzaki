@@ -1252,16 +1252,6 @@
                 }
               }
             }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -1627,16 +1617,6 @@
           },
           "404": {
             "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -13182,6 +13162,458 @@
         }
       }
     },
+    "/v1/cases/{case_id}/footwear": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Footwear review: declarations, quality records, comparisons, gallery (experimental)",
+        "operationId": "case_footwear_v1_cases__case_id__footwear_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFootwearResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/images/{file_id}": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare an image as a questioned impression or a known reference (experimental)",
+        "operationId": "declare_footwear_image_v1_cases__case_id__footwear_images__file_id__put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FootwearImageDeclaration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearImageSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Withdraw an image's footwear declaration (kept in the audit trail)",
+        "operationId": "withdraw_footwear_image_v1_cases__case_id__footwear_images__file_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/comparisons": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Save one questioned image beside one declared reference, with your marks",
+        "operationId": "save_footwear_comparison_v1_cases__case_id__footwear_comparisons_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FootwearComparisonRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearComparisonSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/comparisons/{comparison_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Remove a saved footwear comparison (kept in the audit trail)",
+        "operationId": "remove_footwear_comparison_v1_cases__case_id__footwear_comparisons__comparison_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "comparison_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Comparison Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/footwear/gallery": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare which reference designs and sizes the gallery lacks (experimental)",
+        "operationId": "declare_footwear_gallery_v1_cases__case_id__footwear_gallery_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GalleryNoteDeclaration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootwearGallerySaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/fragility": {
       "post": {
         "tags": [
@@ -16002,583 +16434,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/custody": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's custody log: every item's current state and its events",
-        "operationId": "get_custody_v1_cases__case_id__custody_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "exhibit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^E[1-9][0-9]{0,3}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Only items linked to this exhibit.",
-              "title": "Exhibit"
-            },
-            "description": "Only items linked to this exhibit."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/custody/items": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Register an item into custody (who handed it over, holder, location, condition)",
-        "operationId": "register_custody_item_v1_cases__case_id__custody_items_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CustodyRegister"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/custody/items/{item_id}/transfers": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Record a transfer of custody (from, to, time, reason, condition, location)",
-        "operationId": "transfer_custody_v1_cases__case_id__custody_items__item_id__transfers_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^C[1-9][0-9]{0,3}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CustodyTransfer"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/custody/items/{item_id}/receipts": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Acknowledge receipt of a transfer (the condition on receipt)",
-        "operationId": "receive_custody_v1_cases__case_id__custody_items__item_id__receipts_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^C[1-9][0-9]{0,3}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CustodyReceipt"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/custody/items/{item_id}/links": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Change the exhibits and requests an item is linked to",
-        "operationId": "relink_custody_v1_cases__case_id__custody_items__item_id__links_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^C[1-9][0-9]{0,3}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CustodyRelink"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/custody/items/{item_id}/corrections": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Correct an earlier event by appending a superseding one (history is kept)",
-        "operationId": "correct_custody_v1_cases__case_id__custody_items__item_id__corrections_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "item_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^C[1-9][0-9]{0,3}$",
-              "title": "Item Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CustodyCorrection"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/investigations": {
       "get": {
         "tags": [
@@ -16922,419 +16777,6 @@
           },
           "404": {
             "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/holds": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's legal holds, lifecycle log and retention expiry",
-        "operationId": "get_holds_v1_cases__case_id__holds_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LifecycleOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Place a legal hold: nothing of the case is deleted until it is released",
-        "operationId": "place_hold_v1_cases__case_id__holds_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HoldPlace"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LifecycleOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/holds/{hold_id}/release": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Release a legal hold (the reason is recorded; the hold stays in the log)",
-        "operationId": "release_hold_v1_cases__case_id__holds__hold_id__release_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "hold_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^H[1-9][0-9]{0,2}$",
-              "title": "Hold Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/HoldRelease"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LifecycleOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/purge-scope": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "What a purge of the case would remove, by area, and the digest to confirm it",
-        "operationId": "purge_scope_v1_cases__case_id__purge_scope_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurgeScopeOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/purge": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Purge the case after reviewing its scope (refused while held)",
-        "operationId": "purge_case_v1_cases__case_id__purge_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PurgeRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PurgedCaseOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
             "content": {
               "application/json": {
                 "schema": {
@@ -19054,263 +18496,6 @@
         }
       }
     },
-    "/v1/lab/custody": {
-      "get": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Every custody item on this computer: holder, location, awaiting receipt",
-        "operationId": "custody_queue_v1_lab_custody_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CustodyQueueResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/lab/jobs": {
-      "get": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Every intake batch and lab run on this computer: status, attempts, timings",
-        "operationId": "list_jobs_v1_lab_jobs_get",
-        "parameters": [
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 500,
-              "minimum": 1,
-              "default": 200,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/JobsResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/lab/purged/{case_id}/restore": {
-      "post": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Restore a purged case once every file matches its purge manifest",
-        "operationId": "restore_case_v1_lab_purged__case_id__restore_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PurgedCaseAction"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RestoreOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/lab/purged/{case_id}/destroy": {
-      "post": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Erase a purged case permanently (confirmed by its name; recorded first)",
-        "operationId": "destroy_purged_v1_lab_purged__case_id__destroy_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PurgedCaseAction"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/lab/holds": {
-      "get": {
-        "tags": [
-          "lab"
-        ],
-        "summary": "Every case's legal holds and expiry, and the purged cases awaiting restore or destroy",
-        "operationId": "holds_queue_v1_lab_holds_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HoldsQueueResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/settings/effective": {
       "get": {
         "tags": [
@@ -19911,6 +19096,155 @@
           "version"
         ],
         "title": "AgentSpec"
+      },
+      "Alignment": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "aligned",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_few_pairs",
+                "coincident_points",
+                "collinear_points",
+                "reflection"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "similarity",
+              "affine"
+            ],
+            "title": "Model"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "matrix": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 6,
+                "minItems": 6
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix"
+          },
+          "rotation_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rotation Deg"
+          },
+          "scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scale"
+          },
+          "rms_px": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rms Px"
+          },
+          "residual_dof": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Dof"
+          },
+          "residuals": {
+            "items": {
+              "$ref": "#/components/schemas/PairResidual"
+            },
+            "type": "array",
+            "title": "Residuals",
+            "default": []
+          },
+          "expected_scale": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Scale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "model",
+          "revision",
+          "n_pairs"
+        ],
+        "title": "Alignment",
+        "description": "The examiner's point pairs fitted as reference pixels -> questioned pixels.\n\n`matrix` is `(a, b, c, d, e, f)`: x' = a x + c y + e, y' = b x + d y + f (CSS order)."
       },
       "AlternativeLine": {
         "properties": {
@@ -23377,20 +22711,7 @@
               "correlation_searched",
               "finding_saved",
               "finding_deleted",
-              "findings_report_exported",
-              "custody_item_registered",
-              "custody_transferred",
-              "custody_received",
-              "custody_relinked",
-              "custody_corrected",
-              "legal_hold_placed",
-              "legal_hold_released",
-              "deletion_blocked",
-              "retention_expiry_deferred",
-              "case_purged",
-              "case_restore_refused",
-              "case_restored",
-              "purged_case_destroyed"
+              "findings_report_exported"
             ],
             "title": "Event"
           },
@@ -24938,182 +24259,6 @@
               }
             ],
             "title": "N Hashes"
-          },
-          "custody_item_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Custody Item Id"
-          },
-          "custody_event_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Custody Event Id"
-          },
-          "custody_condition": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Custody Condition"
-          },
-          "supersedes_event_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Supersedes Event Id"
-          },
-          "acknowledges_event_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Acknowledges Event Id"
-          },
-          "n_requests": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Requests"
-          },
-          "hold_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hold Id"
-          },
-          "hold_basis": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hold Basis"
-          },
-          "release_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Reason"
-          },
-          "deletion_kind": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Deletion Kind"
-          },
-          "n_holds": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Holds"
-          },
-          "purge_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Purge Reason"
-          },
-          "scope_sha256": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Scope Sha256"
-          },
-          "n_missing": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Missing"
-          },
-          "n_changed": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Changed"
-          },
-          "n_unexpected": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Unexpected"
           }
         },
         "additionalProperties": false,
@@ -25619,6 +24764,24 @@
           "findings"
         ],
         "title": "CaseFindingsResponse"
+      },
+      "CaseFootwearResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FootwearResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseFootwearResponse",
+        "description": "The case's footwear review state (experimental examiner tooling)."
       },
       "CaseHeatmapResponse": {
         "properties": {
@@ -30678,1136 +29841,6 @@
           "n_candidate"
         ],
         "title": "CrossPair"
-      },
-      "CustodyCorrection": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "How many events the log had when you read it (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "custodian",
-              "examiner",
-              "lab_manager"
-            ],
-            "title": "Actor Role"
-          },
-          "at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At",
-            "description": "When it happened (UTC); now when omitted. Never in the future."
-          },
-          "supersedes": {
-            "type": "string",
-            "pattern": "^K[1-9][0-9]{0,4}$",
-            "title": "Supersedes"
-          },
-          "correction_reason": {
-            "type": "string",
-            "enum": [
-              "entry_error",
-              "late_information",
-              "other"
-            ],
-            "title": "Correction Reason"
-          },
-          "corrected_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Corrected At"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "item_kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "device",
-                  "storage_media",
-                  "document",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Item Kind"
-          },
-          "from_party": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "From Party"
-          },
-          "to_party": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "To Party"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "intake",
-                  "examination",
-                  "storage",
-                  "return",
-                  "court",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "condition": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "sealed_intact",
-                  "seal_broken",
-                  "unsealed",
-                  "damaged",
-                  "not_recorded"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Condition"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "supersedes",
-          "correction_reason"
-        ],
-        "title": "CustodyCorrection",
-        "description": "Replace recorded fields of an earlier registration, transfer or receipt. The event it\nsupersedes stays in the log."
-      },
-      "CustodyEvent": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "custody-event-v1",
-            "title": "Schema Version",
-            "default": "custody-event-v1"
-          },
-          "seq": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Seq",
-            "description": "Position in the case's custody log (1 = first)."
-          },
-          "event_id": {
-            "type": "string",
-            "pattern": "^K[1-9][0-9]{0,4}$",
-            "title": "Event Id"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "item_id": {
-            "type": "string",
-            "pattern": "^C[1-9][0-9]{0,3}$",
-            "title": "Item Id"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "registered",
-              "transferred",
-              "received",
-              "relinked",
-              "corrected"
-            ],
-            "title": "Kind"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "At",
-            "description": "When it happened, as declared (UTC)."
-          },
-          "recorded_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Recorded At",
-            "description": "When it was entered here (UTC)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "requester",
-              "lab_manager",
-              "examiner",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "item_kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "device",
-                  "storage_media",
-                  "document",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Item Kind"
-          },
-          "exhibit_ids": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array",
-                "maxItems": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exhibit Ids"
-          },
-          "request_ids": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array",
-                "maxItems": 100
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Request Ids"
-          },
-          "from_party": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "From Party"
-          },
-          "to_party": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "To Party"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "intake",
-                  "examination",
-                  "storage",
-                  "return",
-                  "court",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "condition": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "sealed_intact",
-                  "seal_broken",
-                  "unsealed",
-                  "damaged",
-                  "not_recorded"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Condition"
-          },
-          "acknowledges": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^K[1-9][0-9]{0,4}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Acknowledges"
-          },
-          "supersedes": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^K[1-9][0-9]{0,4}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Supersedes"
-          },
-          "correction_reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "entry_error",
-                  "late_information",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Correction Reason"
-          },
-          "corrected_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Corrected At",
-            "description": "A correction of when the superseded event happened."
-          },
-          "prev_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Prev Sha256"
-          },
-          "event_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Event Sha256"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "seq",
-          "event_id",
-          "case_id",
-          "item_id",
-          "kind",
-          "at",
-          "recorded_at",
-          "actor_role",
-          "prev_sha256",
-          "event_sha256"
-        ],
-        "title": "CustodyEvent"
-      },
-      "CustodyItemOut": {
-        "properties": {
-          "state": {
-            "$ref": "#/components/schemas/CustodyItemState"
-          },
-          "events": {
-            "items": {
-              "$ref": "#/components/schemas/CustodyEvent"
-            },
-            "type": "array",
-            "title": "Events"
-          },
-          "superseded": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Superseded"
-          },
-          "missing_exhibits": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Missing Exhibits"
-          },
-          "missing_requests": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Missing Requests"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "state",
-          "events",
-          "superseded",
-          "missing_exhibits",
-          "missing_requests"
-        ],
-        "title": "CustodyItemOut"
-      },
-      "CustodyItemState": {
-        "properties": {
-          "item_id": {
-            "type": "string",
-            "pattern": "^C[1-9][0-9]{0,3}$",
-            "title": "Item Id"
-          },
-          "description": {
-            "type": "string",
-            "title": "Description"
-          },
-          "item_kind": {
-            "type": "string",
-            "enum": [
-              "device",
-              "storage_media",
-              "document",
-              "other"
-            ],
-            "title": "Item Kind"
-          },
-          "exhibit_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Exhibit Ids"
-          },
-          "request_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Request Ids"
-          },
-          "holder": {
-            "type": "string",
-            "title": "Holder",
-            "description": "The party that last took custody."
-          },
-          "location": {
-            "type": "string",
-            "title": "Location"
-          },
-          "condition": {
-            "type": "string",
-            "enum": [
-              "sealed_intact",
-              "seal_broken",
-              "unsealed",
-              "damaged",
-              "not_recorded"
-            ],
-            "title": "Condition"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "in_custody",
-              "awaiting_receipt",
-              "returned"
-            ],
-            "title": "Status"
-          },
-          "pending_transfer_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pending Transfer Id",
-            "description": "The transfer awaiting a receipt, if any."
-          },
-          "registered_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Registered At"
-          },
-          "last_event_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last Event At"
-          },
-          "n_events": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "N Events"
-          },
-          "n_corrections": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Corrections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "item_id",
-          "description",
-          "item_kind",
-          "exhibit_ids",
-          "request_ids",
-          "holder",
-          "location",
-          "condition",
-          "status",
-          "registered_at",
-          "last_event_at",
-          "n_events",
-          "n_corrections"
-        ],
-        "title": "CustodyItemState",
-        "description": "An item as its events say it is now (corrections applied)."
-      },
-      "CustodyLogOut": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "base_seq": {
-            "type": "integer",
-            "title": "Base Seq"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/CustodyItemOut"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "chain_intact": {
-            "type": "boolean",
-            "title": "Chain Intact"
-          },
-          "chain_problems": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Chain Problems"
-          },
-          "n_awaiting_receipt": {
-            "type": "integer",
-            "title": "N Awaiting Receipt"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "base_seq",
-          "items",
-          "chain_intact",
-          "chain_problems",
-          "n_awaiting_receipt"
-        ],
-        "title": "CustodyLogOut"
-      },
-      "CustodyQueueResponse": {
-        "properties": {
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/CustodyQueueRow"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "n_items": {
-            "type": "integer",
-            "title": "N Items"
-          },
-          "n_awaiting_receipt": {
-            "type": "integer",
-            "title": "N Awaiting Receipt"
-          },
-          "n_returned": {
-            "type": "integer",
-            "title": "N Returned"
-          },
-          "n_chain_broken": {
-            "type": "integer",
-            "title": "N Chain Broken"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "rows",
-          "n_items",
-          "n_awaiting_receipt",
-          "n_returned",
-          "n_chain_broken"
-        ],
-        "title": "CustodyQueueResponse"
-      },
-      "CustodyQueueRow": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "case_name": {
-            "type": "string",
-            "title": "Case Name"
-          },
-          "blinded": {
-            "type": "boolean",
-            "title": "Blinded"
-          },
-          "item_id": {
-            "type": "string",
-            "title": "Item Id"
-          },
-          "item_kind": {
-            "type": "string",
-            "title": "Item Kind"
-          },
-          "status": {
-            "type": "string",
-            "title": "Status"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "holder": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Holder"
-          },
-          "location": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Location"
-          },
-          "condition": {
-            "type": "string",
-            "title": "Condition"
-          },
-          "n_exhibits": {
-            "type": "integer",
-            "title": "N Exhibits"
-          },
-          "n_requests": {
-            "type": "integer",
-            "title": "N Requests"
-          },
-          "pending_transfer_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Pending Transfer Id"
-          },
-          "last_event_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Last Event At"
-          },
-          "n_events": {
-            "type": "integer",
-            "title": "N Events"
-          },
-          "n_corrections": {
-            "type": "integer",
-            "title": "N Corrections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "case_name",
-          "blinded",
-          "item_id",
-          "item_kind",
-          "status",
-          "description",
-          "holder",
-          "location",
-          "condition",
-          "n_exhibits",
-          "n_requests",
-          "pending_transfer_id",
-          "last_event_at",
-          "n_events",
-          "n_corrections"
-        ],
-        "title": "CustodyQueueRow"
-      },
-      "CustodyReceipt": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "How many events the log had when you read it (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "custodian",
-              "examiner",
-              "lab_manager"
-            ],
-            "title": "Actor Role"
-          },
-          "at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At",
-            "description": "When it happened (UTC); now when omitted. Never in the future."
-          },
-          "acknowledges": {
-            "type": "string",
-            "pattern": "^K[1-9][0-9]{0,4}$",
-            "title": "Acknowledges"
-          },
-          "condition": {
-            "type": "string",
-            "enum": [
-              "sealed_intact",
-              "seal_broken",
-              "unsealed",
-              "damaged",
-              "not_recorded"
-            ],
-            "title": "Condition"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "acknowledges",
-          "condition"
-        ],
-        "title": "CustodyReceipt"
-      },
-      "CustodyRegister": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "How many events the log had when you read it (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "custodian",
-              "examiner",
-              "lab_manager"
-            ],
-            "title": "Actor Role"
-          },
-          "at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At",
-            "description": "When it happened (UTC); now when omitted. Never in the future."
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Description"
-          },
-          "item_kind": {
-            "type": "string",
-            "enum": [
-              "device",
-              "storage_media",
-              "document",
-              "other"
-            ],
-            "title": "Item Kind"
-          },
-          "exhibit_ids": {
-            "items": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Exhibit Ids"
-          },
-          "request_ids": {
-            "items": {
-              "type": "string",
-              "pattern": "^R[1-9][0-9]{0,3}$"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Request Ids"
-          },
-          "from_party": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 120,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "From Party",
-            "description": "Who handed it to the lab."
-          },
-          "to_party": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "To Party"
-          },
-          "location": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Location"
-          },
-          "condition": {
-            "type": "string",
-            "enum": [
-              "sealed_intact",
-              "seal_broken",
-              "unsealed",
-              "damaged",
-              "not_recorded"
-            ],
-            "title": "Condition"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "description",
-          "item_kind",
-          "to_party",
-          "location",
-          "condition"
-        ],
-        "title": "CustodyRegister"
-      },
-      "CustodyRelink": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "How many events the log had when you read it (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "custodian",
-              "examiner",
-              "lab_manager"
-            ],
-            "title": "Actor Role"
-          },
-          "at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At",
-            "description": "When it happened (UTC); now when omitted. Never in the future."
-          },
-          "exhibit_ids": {
-            "items": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Exhibit Ids"
-          },
-          "request_ids": {
-            "items": {
-              "type": "string",
-              "pattern": "^R[1-9][0-9]{0,3}$"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Request Ids"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "exhibit_ids",
-          "request_ids"
-        ],
-        "title": "CustodyRelink"
-      },
-      "CustodyTransfer": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "How many events the log had when you read it (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "custodian",
-              "examiner",
-              "lab_manager"
-            ],
-            "title": "Actor Role"
-          },
-          "at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "At",
-            "description": "When it happened (UTC); now when omitted. Never in the future."
-          },
-          "from_party": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "From Party"
-          },
-          "to_party": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "To Party"
-          },
-          "location": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Location"
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "intake",
-              "examination",
-              "storage",
-              "return",
-              "court",
-              "other"
-            ],
-            "title": "Reason"
-          },
-          "condition": {
-            "type": "string",
-            "enum": [
-              "sealed_intact",
-              "seal_broken",
-              "unsealed",
-              "damaged",
-              "not_recorded"
-            ],
-            "title": "Condition"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "from_party",
-          "to_party",
-          "location",
-          "reason",
-          "condition"
-        ],
-        "title": "CustodyTransfer"
       },
       "DatasetProvenance": {
         "properties": {
@@ -38143,6 +36176,547 @@
         ],
         "title": "FocusCounts"
       },
+      "FootwearComparison": {
+        "properties": {
+          "questioned": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "similarity",
+              "affine"
+            ],
+            "title": "Model",
+            "default": "similarity"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/PointPair"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Pairs",
+            "default": []
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/RegionPair"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Regions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "questioned",
+          "reference"
+        ],
+        "title": "FootwearComparison",
+        "description": "One questioned image beside one examiner-chosen reference, with the examiner's marks."
+      },
+      "FootwearComparisonRequest": {
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparison"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison"
+        ],
+        "title": "FootwearComparisonRequest"
+      },
+      "FootwearComparisonSaved": {
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparisonState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison"
+        ],
+        "title": "FootwearComparisonSaved"
+      },
+      "FootwearComparisonState": {
+        "properties": {
+          "comparison_id": {
+            "type": "string",
+            "title": "Comparison Id"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/FootwearComparison"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "saved_seq": {
+            "type": "integer",
+            "title": "Saved Seq"
+          },
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "comparison_id",
+          "comparison",
+          "state",
+          "saved_seq"
+        ],
+        "title": "FootwearComparisonState"
+      },
+      "FootwearGallerySaved": {
+        "properties": {
+          "gallery": {
+            "$ref": "#/components/schemas/GalleryNoteDeclaration"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Declared Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "gallery",
+          "declared_seq"
+        ],
+        "title": "FootwearGallerySaved"
+      },
+      "FootwearImageDeclaration": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "questioned",
+              "reference"
+            ],
+            "title": "Role"
+          },
+          "physical_shoe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Shoe"
+          },
+          "scene_item": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene Item"
+          },
+          "impression_method": {
+            "type": "string",
+            "enum": [
+              "scene_impression",
+              "lift_gel",
+              "lift_electrostatic",
+              "lift_adhesive",
+              "cast",
+              "test_impression",
+              "outsole_photograph",
+              "other"
+            ],
+            "title": "Impression Method"
+          },
+          "capture": {
+            "type": "string",
+            "enum": [
+              "photograph_perpendicular",
+              "photograph_oblique",
+              "flatbed_scan",
+              "screen_capture",
+              "unknown"
+            ],
+            "title": "Capture"
+          },
+          "design": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Design"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,60}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "unknown"
+            ],
+            "title": "Side",
+            "default": "unknown"
+          },
+          "scale_present": {
+            "type": "boolean",
+            "title": "Scale Present"
+          },
+          "scale_mark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScaleMark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Percent"
+          },
+          "impression_region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rect"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "role",
+          "impression_method",
+          "capture",
+          "scale_present"
+        ],
+        "title": "FootwearImageDeclaration",
+        "description": "The examiner's declaration for one whole image exhibit."
+      },
+      "FootwearImageSaved": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/FootwearImageState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image"
+        ],
+        "title": "FootwearImageSaved"
+      },
+      "FootwearImageState": {
+        "properties": {
+          "declaration": {
+            "$ref": "#/components/schemas/FootwearImageDeclaration"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "title": "Declared Seq"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualityRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Copies",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration",
+          "state",
+          "declared_seq"
+        ],
+        "title": "FootwearImageState"
+      },
+      "FootwearPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "footwear-review-v1",
+            "title": "Version",
+            "default": "footwear-review-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/FootwearImageState"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "copies": {
+            "items": {
+              "$ref": "#/components/schemas/FormatCopy"
+            },
+            "type": "array",
+            "title": "Copies"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/FootwearComparisonState"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          },
+          "gallery": {
+            "$ref": "#/components/schemas/GalleryState"
+          },
+          "quality_method": {
+            "$ref": "#/components/schemas/QualityMethod"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "images",
+          "copies",
+          "comparisons",
+          "gallery",
+          "quality_method",
+          "limits"
+        ],
+        "title": "FootwearPayload"
+      },
+      "FootwearResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/FootwearPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "FootwearResult",
+        "description": "`AnalysisResult` with the footwear review payload typed (same JSON and `result_id`)."
+      },
+      "FormatCopy": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "source_file_id": {
+            "type": "string",
+            "title": "Source File Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "examiner_declared",
+              "identical_sha256"
+            ],
+            "title": "Basis"
+          },
+          "declaration_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "source_file_id",
+          "basis"
+        ],
+        "title": "FormatCopy"
+      },
       "FragilityDriver": {
         "properties": {
           "file_id": {
@@ -38707,6 +37281,152 @@
           "nonzero_bytes"
         ],
         "title": "FreelistPage"
+      },
+      "GalleryNoteDeclaration": {
+        "properties": {
+          "missing_designs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Missing Designs",
+            "default": []
+          },
+          "missing_sizes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Missing Sizes",
+            "default": []
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GalleryNoteDeclaration",
+        "description": "The examiner's statement of what the reference gallery lacks."
+      },
+      "GalleryReference": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "physical_shoe": {
+            "type": "string",
+            "title": "Physical Shoe"
+          },
+          "design": {
+            "type": "string",
+            "title": "Design"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right",
+              "unknown"
+            ],
+            "title": "Side"
+          },
+          "copies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Copies"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "physical_shoe",
+          "design",
+          "size",
+          "side",
+          "copies"
+        ],
+        "title": "GalleryReference"
+      },
+      "GalleryState": {
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/GalleryReference"
+            },
+            "type": "array",
+            "title": "References"
+          },
+          "n_physical_shoes": {
+            "type": "integer",
+            "title": "N Physical Shoes"
+          },
+          "designs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Designs"
+          },
+          "sizes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sizes"
+          },
+          "declared": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GalleryNoteDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declared_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "references",
+          "n_physical_shoes",
+          "designs",
+          "sizes",
+          "declared"
+        ],
+        "title": "GalleryState"
       },
       "GenreCheck": {
         "properties": {
@@ -39666,191 +38386,6 @@
         ],
         "title": "HistogramGroup"
       },
-      "HoldPlace": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq",
-            "description": "Events in the lifecycle log when read (else 409)."
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "lab_manager",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          },
-          "basis": {
-            "type": "string",
-            "enum": [
-              "litigation",
-              "court_order",
-              "investigation",
-              "regulatory",
-              "other"
-            ],
-            "title": "Basis"
-          },
-          "reference": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Reference"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "basis",
-          "reference"
-        ],
-        "title": "HoldPlace"
-      },
-      "HoldRelease": {
-        "properties": {
-          "base_seq": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Base Seq"
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "lab_manager",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          },
-          "release_reason": {
-            "type": "string",
-            "enum": [
-              "proceedings_concluded",
-              "order_lifted",
-              "placed_in_error",
-              "other"
-            ],
-            "title": "Release Reason"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_seq",
-          "actor_role",
-          "release_reason"
-        ],
-        "title": "HoldRelease"
-      },
-      "HoldsQueueResponse": {
-        "properties": {
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/HoldsQueueRow"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "purged": {
-            "items": {
-              "$ref": "#/components/schemas/PurgedCaseOut"
-            },
-            "type": "array",
-            "title": "Purged"
-          },
-          "n_held_cases": {
-            "type": "integer",
-            "title": "N Held Cases"
-          },
-          "n_due_for_purge": {
-            "type": "integer",
-            "title": "N Due For Purge"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "rows",
-          "purged",
-          "n_held_cases",
-          "n_due_for_purge"
-        ],
-        "title": "HoldsQueueResponse"
-      },
-      "HoldsQueueRow": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "case_name": {
-            "type": "string",
-            "title": "Case Name"
-          },
-          "blinded": {
-            "type": "boolean",
-            "title": "Blinded"
-          },
-          "n_active_holds": {
-            "type": "integer",
-            "title": "N Active Holds"
-          },
-          "n_holds": {
-            "type": "integer",
-            "title": "N Holds"
-          },
-          "active_hold_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Active Hold Ids"
-          },
-          "oldest_active_since": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Oldest Active Since"
-          },
-          "case_delete_after": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Case Delete After"
-          },
-          "expired": {
-            "type": "boolean",
-            "title": "Expired"
-          },
-          "due_for_purge": {
-            "type": "boolean",
-            "title": "Due For Purge"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "case_name",
-          "blinded",
-          "n_active_holds",
-          "n_holds",
-          "active_hold_ids",
-          "oldest_active_since",
-          "case_delete_after",
-          "expired",
-          "due_for_purge"
-        ],
-        "title": "HoldsQueueRow"
-      },
       "Hypothesis": {
         "properties": {
           "hypothesis_id": {
@@ -40230,6 +38765,67 @@
         "type": "object",
         "title": "ImageLocator",
         "description": "An image, or a region of it (`region=None`: the whole image)."
+      },
+      "ImageMeasures": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "format_unsupported",
+                  "decode_failed",
+                  "source_unavailable",
+                  "region_too_small"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "region": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "contrast": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contrast"
+          },
+          "sharpness": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sharpness"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "region"
+        ],
+        "title": "ImageMeasures"
       },
       "ImporterCapability": {
         "properties": {
@@ -41340,158 +39936,6 @@
         ],
         "title": "InvestigationsResponse"
       },
-      "JobRow": {
-        "properties": {
-          "job_id": {
-            "type": "string",
-            "title": "Job Id"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "intake_batch",
-              "lab_run"
-            ],
-            "title": "Kind"
-          },
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "case_name": {
-            "type": "string",
-            "title": "Case Name"
-          },
-          "blinded": {
-            "type": "boolean",
-            "title": "Blinded"
-          },
-          "request_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Request Id"
-          },
-          "run_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Run Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "awaiting_input",
-              "running",
-              "succeeded",
-              "completed_with_errors",
-              "cancelled",
-              "abandoned"
-            ],
-            "title": "Status"
-          },
-          "batch_state": {
-            "type": "string",
-            "title": "Batch State"
-          },
-          "n_items": {
-            "type": "integer",
-            "title": "N Items"
-          },
-          "n_committed": {
-            "type": "integer",
-            "title": "N Committed"
-          },
-          "n_failed": {
-            "type": "integer",
-            "title": "N Failed"
-          },
-          "n_duplicate": {
-            "type": "integer",
-            "title": "N Duplicate"
-          },
-          "n_cancelled": {
-            "type": "integer",
-            "title": "N Cancelled"
-          },
-          "n_in_progress": {
-            "type": "integer",
-            "title": "N In Progress"
-          },
-          "attempts": {
-            "type": "integer",
-            "title": "Attempts"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "finished_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Finished At"
-          },
-          "elapsed_seconds": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Elapsed Seconds"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "job_id",
-          "kind",
-          "case_id",
-          "case_name",
-          "blinded",
-          "request_id",
-          "run_id",
-          "status",
-          "batch_state",
-          "n_items",
-          "n_committed",
-          "n_failed",
-          "n_duplicate",
-          "n_cancelled",
-          "n_in_progress",
-          "attempts",
-          "created_at",
-          "updated_at",
-          "finished_at",
-          "elapsed_seconds"
-        ],
-        "title": "JobRow"
-      },
       "JobStatusResponse": {
         "properties": {
           "job_id": {
@@ -41572,52 +40016,6 @@
         ],
         "title": "JobStatusResponse",
         "description": "Outline 12.3."
-      },
-      "JobsResponse": {
-        "properties": {
-          "as_of": {
-            "type": "string",
-            "format": "date",
-            "title": "As Of"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/JobRow"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "n_total": {
-            "type": "integer",
-            "title": "N Total"
-          },
-          "n_by_status": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "N By Status"
-          },
-          "offset": {
-            "type": "integer",
-            "title": "Offset"
-          },
-          "limit": {
-            "type": "integer",
-            "title": "Limit"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "as_of",
-          "rows",
-          "n_total",
-          "n_by_status",
-          "offset",
-          "limit"
-        ],
-        "title": "JobsResponse"
       },
       "KindCount": {
         "properties": {
@@ -43381,102 +41779,6 @@
         "title": "LeakageReport",
         "description": "The deterministic leakage report of one redacted derivative: the same derivative,\noriginal and instructions always give the same report and `report_sha256`."
       },
-      "LegalHold": {
-        "properties": {
-          "hold_id": {
-            "type": "string",
-            "pattern": "^H[1-9][0-9]{0,2}$",
-            "title": "Hold Id"
-          },
-          "basis": {
-            "type": "string",
-            "enum": [
-              "litigation",
-              "court_order",
-              "investigation",
-              "regulatory",
-              "other"
-            ],
-            "title": "Basis"
-          },
-          "reference": {
-            "type": "string",
-            "title": "Reference"
-          },
-          "placed_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Placed At"
-          },
-          "placed_by_role": {
-            "type": "string",
-            "enum": [
-              "requester",
-              "lab_manager",
-              "examiner",
-              "custodian"
-            ],
-            "title": "Placed By Role"
-          },
-          "released_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Released At"
-          },
-          "released_by_role": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "requester",
-                  "lab_manager",
-                  "examiner",
-                  "custodian"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Released By Role"
-          },
-          "release_reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "proceedings_concluded",
-                  "order_lifted",
-                  "placed_in_error",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Reason"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "hold_id",
-          "basis",
-          "reference",
-          "placed_at",
-          "placed_by_role"
-        ],
-        "title": "LegalHold",
-        "description": "A hold as its events say it is (placed, and released or not)."
-      },
       "LengthEstimate": {
         "properties": {
           "length": {
@@ -43546,232 +41848,6 @@
         ],
         "title": "LensDistortionDeclaration",
         "description": "A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at\nthe image corner, growing with the cube of the distance from the image centre. Treated as\na systematic bound added to each interval (the image is not undistorted)."
-      },
-      "LifecycleEvent": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "lifecycle-event-v1",
-            "title": "Schema Version",
-            "default": "lifecycle-event-v1"
-          },
-          "seq": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Seq"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "hold_placed",
-              "hold_released",
-              "expiry_deferred",
-              "purged",
-              "restored"
-            ],
-            "title": "Kind"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "At"
-          },
-          "actor_role": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "requester",
-                  "lab_manager",
-                  "examiner",
-                  "custodian"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Actor Role",
-            "description": "None only for expiry_deferred (the service records it)."
-          },
-          "hold_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^H[1-9][0-9]{0,2}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hold Id"
-          },
-          "basis": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "litigation",
-                  "court_order",
-                  "investigation",
-                  "regulatory",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Basis"
-          },
-          "reference": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference"
-          },
-          "release_reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "proceedings_concluded",
-                  "order_lifted",
-                  "placed_in_error",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Release Reason"
-          },
-          "purge_reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "retention_ended",
-                  "request_withdrawn",
-                  "duplicate_case",
-                  "created_in_error",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Purge Reason"
-          },
-          "scope_sha256": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{64}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Scope Sha256"
-          },
-          "prev_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Prev Sha256"
-          },
-          "event_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Event Sha256"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "seq",
-          "case_id",
-          "kind",
-          "at",
-          "prev_sha256",
-          "event_sha256"
-        ],
-        "title": "LifecycleEvent"
-      },
-      "LifecycleOut": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "base_seq": {
-            "type": "integer",
-            "title": "Base Seq"
-          },
-          "holds": {
-            "items": {
-              "$ref": "#/components/schemas/LegalHold"
-            },
-            "type": "array",
-            "title": "Holds"
-          },
-          "n_active": {
-            "type": "integer",
-            "title": "N Active"
-          },
-          "events": {
-            "items": {
-              "$ref": "#/components/schemas/LifecycleEvent"
-            },
-            "type": "array",
-            "title": "Events"
-          },
-          "chain_intact": {
-            "type": "boolean",
-            "title": "Chain Intact"
-          },
-          "case_delete_after": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Case Delete After"
-          },
-          "expired": {
-            "type": "boolean",
-            "title": "Expired"
-          },
-          "due_for_purge": {
-            "type": "boolean",
-            "title": "Due For Purge"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "base_seq",
-          "holds",
-          "n_active",
-          "events",
-          "chain_intact",
-          "case_delete_after",
-          "expired",
-          "due_for_purge"
-        ],
-        "title": "LifecycleOut"
       },
       "LimitsOut": {
         "properties": {
@@ -47697,6 +45773,35 @@
         ],
         "title": "PageRegion"
       },
+      "PairResidual": {
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "title": "Pair Id"
+          },
+          "dx": {
+            "type": "number",
+            "title": "Dx"
+          },
+          "dy": {
+            "type": "number",
+            "title": "Dy"
+          },
+          "distance": {
+            "type": "number",
+            "title": "Distance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pair_id",
+          "dx",
+          "dy",
+          "distance"
+        ],
+        "title": "PairResidual"
+      },
       "ParsePreviewResponse": {
         "properties": {
           "format": {
@@ -49028,6 +47133,29 @@
         "title": "Point",
         "description": "A vertex on the original pixel grid (origin top-left, x right, y down). A vertex may lie\non the far edge (`x == width`), so a polygon can cover the whole image."
       },
+      "PointPair": {
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Pair Id"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Point"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pair_id",
+          "questioned",
+          "reference"
+        ],
+        "title": "PointPair"
+      },
       "Polygon": {
         "properties": {
           "points": {
@@ -49880,229 +48008,154 @@
         "title": "ProfileRulesResponse",
         "description": "The deployed profile's per-register rules, so clients never hard-code them."
       },
-      "PurgeArea": {
+      "QualityMethod": {
         "properties": {
-          "area": {
+          "revision": {
             "type": "string",
-            "enum": [
-              "originals",
-              "derivatives",
-              "indexes",
-              "intake_staging",
-              "lab_records",
-              "case_records"
-            ],
-            "title": "Area"
+            "title": "Revision"
           },
-          "n_files": {
+          "min_coverage_percent": {
             "type": "integer",
-            "title": "N Files"
+            "title": "Min Coverage Percent"
           },
-          "n_bytes": {
+          "min_contrast": {
+            "type": "number",
+            "title": "Min Contrast"
+          },
+          "min_sharpness": {
+            "type": "number",
+            "title": "Min Sharpness"
+          },
+          "min_region_side_px": {
             "type": "integer",
-            "title": "N Bytes"
+            "title": "Min Region Side Px"
+          },
+          "contrast": {
+            "type": "string",
+            "title": "Contrast"
+          },
+          "sharpness": {
+            "type": "string",
+            "title": "Sharpness"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "area",
-          "n_files",
-          "n_bytes"
+          "revision",
+          "min_coverage_percent",
+          "min_contrast",
+          "min_sharpness",
+          "min_region_side_px",
+          "contrast",
+          "sharpness"
         ],
-        "title": "PurgeArea"
+        "title": "QualityMethod"
       },
-      "PurgeRequest": {
+      "QualityRecord": {
         "properties": {
-          "scope_sha256": {
+          "file_id": {
             "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Scope Sha256"
+            "title": "File Id"
           },
-          "confirm_name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Confirm Name",
-            "description": "The case name, typed again."
-          },
-          "purge_reason": {
-            "type": "string",
-            "enum": [
-              "retention_ended",
-              "request_withdrawn",
-              "duplicate_case",
-              "created_in_error",
-              "other"
-            ],
-            "title": "Purge Reason"
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "lab_manager",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "scope_sha256",
-          "confirm_name",
-          "purge_reason",
-          "actor_role"
-        ],
-        "title": "PurgeRequest"
-      },
-      "PurgeScopeOut": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "scope_sha256": {
-            "type": "string",
-            "title": "Scope Sha256"
-          },
-          "n_files": {
+          "width": {
             "type": "integer",
-            "title": "N Files"
+            "minimum": 1.0,
+            "title": "Width"
           },
-          "n_bytes": {
+          "height": {
             "type": "integer",
-            "title": "N Bytes"
+            "minimum": 1.0,
+            "title": "Height"
           },
-          "areas": {
-            "items": {
-              "$ref": "#/components/schemas/PurgeArea"
-            },
-            "type": "array",
-            "title": "Areas"
-          },
-          "n_exhibits": {
-            "type": "integer",
-            "title": "N Exhibits"
-          },
-          "blocked_by": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Blocked By"
-          },
-          "n_open_intake": {
-            "type": "integer",
-            "title": "N Open Intake"
-          },
-          "expired": {
+          "scale_present": {
             "type": "boolean",
-            "title": "Expired"
+            "title": "Scale Present"
+          },
+          "px_per_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Px Per Mm"
+          },
+          "ppi": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ppi"
+          },
+          "coverage_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage Percent"
+          },
+          "region_marked": {
+            "type": "boolean",
+            "title": "Region Marked"
+          },
+          "measures": {
+            "$ref": "#/components/schemas/ImageMeasures"
+          },
+          "flags": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "coverage_not_marked",
+                "insufficient_coverage",
+                "low_contrast",
+                "blurred",
+                "scale_absent",
+                "scale_not_marked",
+                "measures_unavailable"
+              ]
+            },
+            "type": "array",
+            "title": "Flags"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "within_screening_limits",
+              "low_quality",
+              "insufficient_coverage",
+              "not_assessed"
+            ],
+            "title": "State"
+          },
+          "method": {
+            "$ref": "#/components/schemas/QualityMethod"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "case_id",
-          "scope_sha256",
-          "n_files",
-          "n_bytes",
-          "areas",
-          "n_exhibits",
-          "blocked_by",
-          "n_open_intake",
-          "expired"
+          "file_id",
+          "width",
+          "height",
+          "scale_present",
+          "region_marked",
+          "measures",
+          "flags",
+          "state",
+          "method"
         ],
-        "title": "PurgeScopeOut"
-      },
-      "PurgedCaseAction": {
-        "properties": {
-          "confirm_name": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Confirm Name"
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "lab_manager",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "confirm_name",
-          "actor_role"
-        ],
-        "title": "PurgedCaseAction"
-      },
-      "PurgedCaseOut": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "case_name": {
-            "type": "string",
-            "title": "Case Name"
-          },
-          "purged_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Purged At"
-          },
-          "purge_reason": {
-            "type": "string",
-            "enum": [
-              "retention_ended",
-              "request_withdrawn",
-              "duplicate_case",
-              "created_in_error",
-              "other"
-            ],
-            "title": "Purge Reason"
-          },
-          "actor_role": {
-            "type": "string",
-            "enum": [
-              "requester",
-              "lab_manager",
-              "examiner",
-              "custodian"
-            ],
-            "title": "Actor Role"
-          },
-          "n_files": {
-            "type": "integer",
-            "title": "N Files"
-          },
-          "n_bytes": {
-            "type": "integer",
-            "title": "N Bytes"
-          },
-          "scope_sha256": {
-            "type": "string",
-            "title": "Scope Sha256"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "case_name",
-          "purged_at",
-          "purge_reason",
-          "actor_role",
-          "n_files",
-          "n_bytes",
-          "scope_sha256"
-        ],
-        "title": "PurgedCaseOut"
+        "title": "QualityRecord"
       },
       "QualityReport": {
         "properties": {
@@ -51231,6 +49284,40 @@
         "title": "RecordTime",
         "description": "When a record happened, and how that is known. `earliest`/`latest` are the observed\ntimes (equal for a point; apart for `conflicting`), or the inferred bounds (`bounded`:\nafter `earliest`, before `latest`; either may be open). `cited` are the occurrences a bound\nrests on."
       },
+      "Rect": {
+        "properties": {
+          "x0": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "X0"
+          },
+          "y0": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Y0"
+          },
+          "x1": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "X1"
+          },
+          "y1": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Y1"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "Rect",
+        "description": "An axis-aligned rectangle on the original pixel grid (`x1`, `y1` exclusive)."
+      },
       "RedactedCell": {
         "properties": {
           "column": {
@@ -51454,6 +49541,35 @@
         ],
         "title": "RedactionRequest",
         "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
+      },
+      "RegionPair": {
+        "properties": {
+          "region_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Region Id"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "region_id",
+          "questioned",
+          "reference"
+        ],
+        "title": "RegionPair"
       },
       "RegisterRules": {
         "properties": {
@@ -52482,30 +50598,6 @@
           "runs"
         ],
         "title": "ResearchRunsResponse"
-      },
-      "RestoreOut": {
-        "properties": {
-          "case_id": {
-            "type": "string",
-            "title": "Case Id"
-          },
-          "restored": {
-            "type": "boolean",
-            "title": "Restored"
-          },
-          "n_files": {
-            "type": "integer",
-            "title": "N Files"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "restored",
-          "n_files"
-        ],
-        "title": "RestoreOut"
       },
       "RetentionDeclare": {
         "properties": {
@@ -55570,6 +53662,31 @@
           "search_id"
         ],
         "title": "SavedQueryRequest"
+      },
+      "ScaleMark": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "length_mm": {
+            "type": "number",
+            "maximum": 2000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Length Mm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "length_mm"
+        ],
+        "title": "ScaleMark",
+        "description": "Two points on a scale in the image and their known separation in millimetres."
       },
       "ScoreHistogramsResponse": {
         "properties": {

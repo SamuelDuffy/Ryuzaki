@@ -505,6 +505,13 @@ def _probes(
                 ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
                 ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),
                 ("POST", "/measure/plane", {"json": {}}),
+                # BT06 footwear review: examiner declarations in their own storage, refused.
+                ("GET", "/footwear", snap),
+                ("PUT", "/footwear/images/{file_id}", {"json": {}}),
+                ("DELETE", "/footwear/images/{file_id}", snap),
+                ("PUT", "/footwear/comparisons", {"json": {}}),
+                ("DELETE", "/footwear/comparisons/{comparison_id}", snap),
+                ("PUT", "/footwear/gallery", {"json": {}}),
                 ("POST", "/sectors/check", {"json": {}}),
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),

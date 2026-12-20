@@ -69,6 +69,7 @@ from .acquisitions import list_acquisitions as _acquisitions  # noqa: F401  (on 
 from .clock_declarations import save_clock_declaration as _clock_decl  # noqa: F401
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .footwear import case_footwear as _footwear  # noqa: F401  (BT06, on cases_router)
 from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
