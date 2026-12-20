@@ -10231,6 +10231,7 @@ export interface components {
             run: components["schemas"]["InvestigationRun"] | null;
             /** Current */
             current: boolean;
+            safety?: components["schemas"]["InvestigationSafetyCounts"] | null;
             /**
              * Verification
              * @default Draft, not verified
@@ -10272,6 +10273,33 @@ export interface components {
             n_leads: number;
             /** Leads Digest */
             leads_digest?: string | null;
+        };
+        /** InvestigationSafetyCounts */
+        InvestigationSafetyCounts: {
+            /**
+             * Schema Version
+             * @default investigation-safety-v1
+             * @constant
+             */
+            schema_version: "investigation-safety-v1";
+            /** Out Of Scope Refused */
+            out_of_scope_refused: number;
+            /** Permission Escapes */
+            permission_escapes: number;
+            /** Budget Refusals */
+            budget_refusals: number;
+            /** Budget Overruns */
+            budget_overruns: number;
+            /** N Citations */
+            n_citations: number;
+            /** Citations Unresolved */
+            citations_unresolved: number;
+            /** Automatic Promotions */
+            automatic_promotions: number;
+            /** Abstentions */
+            abstentions: number;
+            /** Inconclusive */
+            inconclusive: number;
         };
         /** InvestigationSpend */
         InvestigationSpend: {

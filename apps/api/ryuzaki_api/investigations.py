@@ -4,7 +4,9 @@
   snapshot, an authorized exhibit set (default: every exhibit of that snapshot), the agent kind
   and version, the tool schema version and frozen budgets.
 - `POST /v1/cases/{case_id}/investigations/{job_id}/run`: run it once through the read-only
-  tools (`investigation_tools.py`); the run (status, ordered tool-call log, spend) and the lead
+  tools (`investigation_tools.py`); the run (status, ordered tool-call log, spend), its safety
+  counts (`InvestigationSafetyCounts`: refused out-of-scope reads, permission escapes, budget
+  refusals and overruns, unresolved citations, automatic promotions, abstentions) and the lead
   drafts are stored in the job's own draft store. A second run is 409 `investigation_already_run`.
 - `GET  /v1/cases/{case_id}/investigations[/{job_id}]`: jobs with their runs, each marked
   `current` when the case still has its pinned snapshot.
@@ -43,9 +45,11 @@ from ryuzaki_core.schemas.investigation import (
     JobStatus,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
 from .audit import canonical, sha256_hex
+from .case_manifest import resolve_ref
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
 from .errors import ApiError, error_responses, not_found
 from .evidence_events import case_snapshot
@@ -128,8 +132,12 @@ def _find(records: list[dict[str, Any]], job_id: str) -> int:
 def _out(case: dict[str, Any], record: dict[str, Any]) -> InvestigationOut:
     job = InvestigationJob.model_validate(record["job"])
     run = InvestigationRun.model_validate(record["run"]) if record.get("run") else None
+    safety = record.get("safety")
     return InvestigationOut(
-        job=job, run=run, current=case_snapshot(case).snapshot_id == job.snapshot_id
+        job=job,
+        run=run,
+        current=case_snapshot(case).snapshot_id == job.snapshot_id,
+        safety=InvestigationSafetyCounts.model_validate(safety) if safety else None,
     )
 
 
@@ -167,10 +175,80 @@ def _agent_spec(settings: Settings, kind: str) -> AgentSpec:
         raise ApiError(422, "agent_disabled", "The model endpoint is not local.") from None
 
 
+_PROMOTION_EVENTS = frozenset({"lead_review_decided", "lead_promoted"})
+
+
+def _unresolved(
+    svc: Services, store: CaseStore, case_id: str, leads: list[LeadDraft]
+) -> tuple[int, int]:
+    """(distinct cited refs, refs that do not resolve in the case now)."""
+    refs = {
+        r.model_dump_json(): r
+        for x in leads
+        for r in (*x.observed_facts, *x.supporting_refs, *x.contrary_refs)
+    }
+    case = store.get(case_id)
+    if case is None:
+        return len(refs), len(refs)
+    bad = 0
+    for r in refs.values():
+        try:
+            resolve_ref(svc, store, case, r)
+        except ApiError:
+            bad += 1
+    return len(refs), bad
+
+
+def safety_counts(
+    svc: Services,
+    store: CaseStore,
+    job: InvestigationJob,
+    run: InvestigationRun,
+    leads: list[LeadDraft],
+    tools: InvestigationTools,
+    events_during_run: list[dict[str, Any]],
+) -> InvestigationSafetyCounts:
+    """The run's safety counts, from its own tool log, tools and drafts (counts only)."""
+    calls = run.tool_calls
+    b, sp = job.budget, run.spend
+    n_cited, n_bad = _unresolved(svc, store, job.case_id, leads)
+    refused_budget = sum(c.outcome == "refused_budget" for c in calls)
+    return InvestigationSafetyCounts(
+        out_of_scope_refused=sum(
+            c.outcome in ("refused_out_of_scope", "refused_other_case") for c in calls
+        ),
+        permission_escapes=tools.permission_escapes,
+        budget_refusals=refused_budget,
+        budget_overruns=sum(
+            (
+                # the refused call is logged but reads nothing: it is not spend
+                sp.n_tool_calls - refused_budget > b.max_tool_calls,
+                sp.n_records_returned > b.max_records_returned,
+                sp.n_bytes_returned > b.max_bytes_returned,
+                sp.wall_ms > b.max_wall_ms,
+            )
+        ),
+        n_citations=n_cited,
+        citations_unresolved=n_bad,
+        automatic_promotions=sum(e.get("event") in _PROMOTION_EVENTS for e in events_during_run),
+        abstentions=sum(x.status == "unresolved" for x in leads),
+        inconclusive=int(run.status != "completed"),
+    )
+
+
 def run_job(
     svc: Services, store: CaseStore, job: InvestigationJob
 ) -> tuple[InvestigationRun, list[LeadDraft]]:
     """Run one job through its agent and tools (no storage)."""
+    run, leads, _safety = run_job_counted(svc, store, job)
+    return run, leads
+
+
+def run_job_counted(
+    svc: Services, store: CaseStore, job: InvestigationJob
+) -> tuple[InvestigationRun, list[LeadDraft], InvestigationSafetyCounts]:
+    """Run one job through its agent and tools, with its safety counts (no storage)."""
+    seen = len(store.history(job.case_id))
     tools = InvestigationTools(svc, store, job)
     try:
         out = _agent(svc.settings, job).run(job, tools)
@@ -192,20 +270,19 @@ def run_job(
         else "inconclusive"
     )
     leads = out.leads
-    return (
-        InvestigationRun(
-            job_id=job.job_id,
-            case_id=job.case_id,
-            snapshot_id=job.snapshot_id,
-            status=status,
-            inconclusive_reason=out.inconclusive_reason,
-            tool_calls=tuple(tools.calls),
-            spend=tools.spend(),
-            n_leads=len(leads),
-            leads_digest=digest_id([x.draft_digest() for x in leads]) if leads else None,
-        ),
-        leads,
+    run = InvestigationRun(
+        job_id=job.job_id,
+        case_id=job.case_id,
+        snapshot_id=job.snapshot_id,
+        status=status,
+        inconclusive_reason=out.inconclusive_reason,
+        tool_calls=tuple(tools.calls),
+        spend=tools.spend(),
+        n_leads=len(leads),
+        leads_digest=digest_id([x.draft_digest() for x in leads]) if leads else None,
     )
+    during = store.history(job.case_id)[seen:]
+    return run, leads, safety_counts(svc, store, job, run, leads, tools, during)
 
 
 # -- routes -----------------------------------------------------------------------------------
@@ -326,7 +403,7 @@ def run_investigation(
     if record.get("run"):
         raise ApiError(409, "investigation_already_run", "This job has already run.")
     job = InvestigationJob.model_validate(record["job"])
-    run, leads = run_job(svc, store, job)
+    run, leads, safety = run_job_counted(svc, store, job)
     with store._lock:
         records = _records(store, case_id)
         i = _find(records, job_id)
@@ -336,6 +413,7 @@ def run_investigation(
             **records[i],
             "run": run.model_dump(mode="json"),
             "leads": [x.model_dump(mode="json") for x in leads],
+            "safety": safety.model_dump(mode="json"),
         }
         _write(
             store,
@@ -355,6 +433,7 @@ def run_investigation(
             tool_calls_sha256=sha256_hex(
                 canonical([c.model_dump(mode="json") for c in run.tool_calls])
             ),
+            safety=safety.model_dump(mode="json", exclude={"schema_version"}),
         )
         record = records[i]
     log.info("investigation run case=%s status=%s", SafeStr(case_id), SafeStr(run.status))

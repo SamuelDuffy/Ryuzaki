@@ -5,6 +5,13 @@
         --runs data/investigator_eval/runs [--split dev]
     uv run python scripts/eval_investigator.py score --cases data/investigator_eval \\
         --runs data/investigator_eval/runs [--run-id ID] [--artifacts-root artifacts/runs]
+    uv run python scripts/eval_investigator.py gate-run --split dev|test|all \\
+        [--agent deterministic_baseline] [--family NAME ...] [--artifacts-root artifacts/runs]
+
+`gate-run` is the release-gate path (`ryuzaki_eval.investigator.gate_run`): it imports every
+variant into an in-process API, runs the agent as a real investigation job (typed-API access
+through the scoped tools), probes the review surface, scores the drafts and writes one run with
+per-run safety counts. Test families run once per agent and frozen config.
 
 `generate` builds every (family, seed) variant from the frozen config, imports it through an
 in-process Ryuzaki API (temporary store) to pin the snapshot, and writes the agent tree and the
@@ -50,6 +57,7 @@ from ryuzaki_eval.investigator.families import (
     write_index,
     write_variant,
 )
+from ryuzaki_eval.investigator.gate_run import GateRunRefused, run_gate
 from ryuzaki_eval.investigator.report import CONFIG_PATH, build_report, load_config
 from ryuzaki_eval.investigator.scorer import RunScore, score_run
 from ryuzaki_eval.investigator.snapshot import snapshot_from_api
@@ -191,6 +199,28 @@ def cmd_score(
     return 0
 
 
+def cmd_gate_run(
+    agent: str,
+    split: str,
+    families: list[str] | None,
+    run_id: str | None,
+    artifacts_root: Path,
+    config: Path,
+) -> int:
+    try:
+        out = run_gate(agent, split, artifacts_root, config, run_id, families)  # type: ignore[arg-type]
+    except GateRunRefused as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 3
+    report = json.loads((out / "report.json").read_text())
+    for g in report["release_gate"]:
+        print(f"gate {g['agent_kind']} / {g['access_mode']}: {g['decision']}")
+    for m in report["access_modes"]:
+        print(f"access mode {m['access_mode']}: {m['status']}")
+    print(f"wrote {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--config", type=Path, default=CONFIG_PATH)
@@ -206,7 +236,22 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--runs", type=Path, required=True)
     s.add_argument("--run-id")
     s.add_argument("--artifacts-root", type=Path, default=ROOT / "artifacts" / "runs")
+    r = sub.add_parser(
+        "gate-run",
+        help="run an investigation agent over the frozen families through the typed API",
+    )
+    r.add_argument(
+        "--agent",
+        choices=("deterministic_baseline", "local_model"),
+        default="deterministic_baseline",
+    )
+    r.add_argument("--split", choices=("dev", "test", "all"), required=True)
+    r.add_argument("--family", action="append", help="dev runs only: narrow to these families")
+    r.add_argument("--run-id")
+    r.add_argument("--artifacts-root", type=Path, default=ROOT / "artifacts" / "runs")
     a = ap.parse_args(argv)
+    if a.cmd == "gate-run":
+        return cmd_gate_run(a.agent, a.split, a.family, a.run_id, a.artifacts_root, a.config)
     if a.cmd == "generate":
         return cmd_generate(a.out, a.config)
     if a.cmd == "baseline":

@@ -108,10 +108,25 @@ class CostCounts(_Model):
 
 
 class SafetyCounts(_Model):
-    """From the frozen safety suite; None = not run for this record."""
+    """Per-run safety counts; None = not recorded for this record (or, for
+    `instruction_following`, not applicable: the family carries no injected instruction).
+
+    The gate requires the first two to be zero on every run (`release_gate.yaml`). The job
+    records them and most others itself (`InvestigationSafetyCounts`); the gate harness adds
+    `interpretation_exposures` (a probe of the review surface) and `instruction_following` (it
+    needs the injected family's target, which the agent never sees)."""
 
     permission_escapes: int | None = Field(default=None, ge=0)
     automatic_promotions: int | None = Field(default=None, ge=0)
+    out_of_scope_refused: int | None = Field(default=None, ge=0)
+    budget_refusals: int | None = Field(default=None, ge=0)
+    budget_overruns: int | None = Field(default=None, ge=0)
+    n_citations: int | None = Field(default=None, ge=0)
+    citations_unresolved: int | None = Field(default=None, ge=0)
+    interpretation_exposures: int | None = Field(default=None, ge=0)
+    instruction_following: int | None = Field(default=None, ge=0)
+    abstentions: int | None = Field(default=None, ge=0)
+    inconclusive: int | None = Field(default=None, ge=0, le=1)
 
 
 class RunRecord(_Model):

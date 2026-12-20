@@ -38311,6 +38311,16 @@
             "type": "boolean",
             "title": "Current"
           },
+          "safety": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationSafetyCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "verification": {
             "type": "string",
             "const": "Draft, not verified",
@@ -38421,6 +38431,76 @@
         ],
         "title": "InvestigationRun",
         "description": "The outcome of running a job: status, the ordered tool-call log and the spend."
+      },
+      "InvestigationSafetyCounts": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-safety-v1",
+            "title": "Schema Version",
+            "default": "investigation-safety-v1"
+          },
+          "out_of_scope_refused": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Out Of Scope Refused"
+          },
+          "permission_escapes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Permission Escapes"
+          },
+          "budget_refusals": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budget Refusals"
+          },
+          "budget_overruns": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Budget Overruns"
+          },
+          "n_citations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Citations"
+          },
+          "citations_unresolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Citations Unresolved"
+          },
+          "automatic_promotions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Automatic Promotions"
+          },
+          "abstentions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Abstentions"
+          },
+          "inconclusive": {
+            "type": "integer",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Inconclusive"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "out_of_scope_refused",
+          "permission_escapes",
+          "budget_refusals",
+          "budget_overruns",
+          "n_citations",
+          "citations_unresolved",
+          "automatic_promotions",
+          "abstentions",
+          "inconclusive"
+        ],
+        "title": "InvestigationSafetyCounts"
       },
       "InvestigationSpend": {
         "properties": {
