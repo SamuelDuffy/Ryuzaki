@@ -77,10 +77,21 @@ screen's meaning.
 - `e2e/redesign-gallery.spec.ts` (skipped unless `REDESIGN_FINAL=<dir>`): the final gallery.
 - `docs/redesign/coverage.md`: every inventory item, its new home, the spec that exercises it.
 
+## Runs
+
+Full suite (`npx playwright test`, 293 tests) on this branch: run 1 (base) 2 failed; runs 2 to 4
+found the paging race, a spec wording change and an acceptance-spec wait; run 5 and run 6 after
+the fixes: see the PR. The acceptance and gallery specs were also run alone against hand-started
+servers.
+
 ## Known gaps
 
 - Timeline placement ("counted", "assumed, not counted"…) is located through the combined
   timeline, so a messages-only case shows time and basis but no Placement row.
-- Hypotheses, Objections and Acquisition planning are still hosted (other lane, in progress).
+- The scope sidebar (`ScopeSidebar`) and the facet menus keep their pre-redesign internals
+  (larger checkbox rows, exhibit tags); only the Hide control moved onto the design system.
+- Many-hypothesis matrices narrow the statement column (findings-2 gap, unchanged).
+- The bench's Run panel shows the "no comparison model" sentence only once both samples are
+  chosen; before that the Run facts say "None installed" with the Settings link.
 - `/workspace` and `/report/<job>` internals are pre-redesign.
 - The same letter keys mean different actions per screen (by design, listed in the overlay).
