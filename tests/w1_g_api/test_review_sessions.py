@@ -455,6 +455,12 @@ def _probes(
                 ("POST", "/lead-reviews/{review_id}/reveal", {"json": {"round": 1}}),
                 ("POST", "/lead-reviews/{review_id}/decision", {"json": {}}),
                 ("POST", "/lead-reviews/{review_id}/promote", {"json": {"round": 1}}),
+                # Case findings: investigator statements and the report, in own storage.
+                ("GET", "/findings", snap),
+                ("POST", "/findings", {"json": {}}),
+                ("PUT", "/findings/{finding_id}", {"json": {}}),
+                ("DELETE", "/findings/{finding_id}", snap),
+                ("POST", "/findings/report", {"json": {}}),
                 # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
                 ("POST", "/redactions", {"json": {}}),
                 ("GET", "/redactions", snap),
