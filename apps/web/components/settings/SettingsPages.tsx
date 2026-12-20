@@ -165,7 +165,7 @@ export function StoragePage() {
       ),
       sortValue: (c) => c.name,
     },
-    { id: "ex", header: "Exhibits", cell: (c) => c.n_exhibits ?? c.n_files, sortValue: (c) => c.n_exhibits ?? c.n_files, align: "end", width: "96px" },
+    { id: "ex", header: "Exhibits", cell: (c) => c.n_exhibits, sortValue: (c) => c.n_exhibits, align: "end", width: "96px" },
     { id: "days", header: "Retention", cell: (c) => `${c.retention_days} days`, sortValue: (c) => c.retention_days, align: "end", width: "110px" },
     { id: "until", header: "Deleted after", cell: (c) => <Timestamp value={c.delete_after} zone={zone} />, sortValue: (c) => c.delete_after, width: "210px" },
     {

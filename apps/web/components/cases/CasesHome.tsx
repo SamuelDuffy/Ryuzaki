@@ -20,7 +20,7 @@ const DAY = 86_400_000;
 
 /** Every exhibit of the case, message or not (n_exhibits); a service older than that field
  *  reports message files only. */
-const exhibitsOf = (c: CaseSummary) => c.n_exhibits ?? c.n_files;
+const exhibitsOf = (c: CaseSummary) => (c as { n_exhibits?: number }).n_exhibits ?? c.n_files;
 
 function nextAction(c: CaseSummary): string {
   if (!exhibitsOf(c)) return "Add exhibits";
@@ -117,7 +117,7 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
       cell: (c) => (
         <span className={h.count} title={`${c.n_files} message file${c.n_files === 1 ? "" : "s"}`}>
           {exhibitsOf(c)}
-          {c.n_exhibits != null && c.n_exhibits !== c.n_files && <span className={u.muted}>{c.n_files} message</span>}
+          {exhibitsOf(c) !== c.n_files && <span className={u.muted}>{c.n_files} message</span>}
         </span>
       ),
       sortValue: (c) => exhibitsOf(c),

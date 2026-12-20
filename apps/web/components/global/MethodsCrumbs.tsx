@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Crumbs, SETTINGS_NAV } from "./frames";
 
 export function MethodsCrumbs() {
-  const path = usePathname() ?? "";
+  const path = usePathname();
   const methods = SETTINGS_NAV.find((i) => i.href === "/research");
   const page = methods?.children?.find((c) => c.match(path));
   const trail = [

@@ -26,7 +26,7 @@ export type GlobalNavItem = {
 const COLLAPSE_KEY = "ryuzaki.globalNav";
 
 export function GlobalFrame({ label, items, children }: { label: string; items: GlobalNavItem[]; children: ReactNode }) {
-  const path = usePathname() ?? "";
+  const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   useEffect(() => {
     try {
