@@ -11,6 +11,8 @@ import { FIX, accountRefs } from "./caseWorkspace";
 const DIR = process.env.REDESIGN_FINAL;
 test.skip(!DIR, "REDESIGN_FINAL not set");
 test.describe.configure({ timeout: 1_800_000 });
+// A step that cannot be reached is recorded in failures.txt; it never holds the whole gallery.
+test.use({ actionTimeout: 15_000, navigationTimeout: 30_000 });
 
 type Exhibit = { filename: string; media_type: string; mapping?: Record<string, string> | null; reader?: string; intended_type?: string; declaration?: object };
 type Part = string | { name: string; mimeType: string; buffer: Buffer };
@@ -96,6 +98,19 @@ async function seedClocks(request: APIRequestContext) {
 
 type Shot = { section: string; screen: string; caption: string; url?: string; prep?: (p: Page) => Promise<void>; dark?: boolean };
 
+/** Open the shot's screen and state; the first line of a failure, if any (the shot is still taken). */
+async function capture(page: Page, s: Shot): Promise<string | null> {
+  try {
+    await page.goto(s.url ?? "/");
+    await page.waitForLoadState("networkidle").catch(() => undefined);
+    if (s.prep) await s.prep(page);
+    await page.waitForTimeout(400);
+    return null;
+  } catch (e) {
+    return String(e).split("\n")[0] ?? "failed";
+  }
+}
+
 const insp = (p: Page) => p.getByRole("complementary", { name: "Inspector" });
 const list = (p: Page) => p.getByTestId("evidence-list");
 
@@ -175,7 +190,7 @@ test("final redesign gallery", async ({ page, request }) => {
     { section: "Analysis", screen: "media-video", caption: "Analysis > Multimedia examination: video timing with its inner tables on the design system", url: `/case/${media}#media`, prep: async (p) => { await p.locator('[data-item="E2"]').click({ timeout: 30_000 }); await expect(p.getByTestId("timing-notice")).toBeVisible({ timeout: 30_000 }); } },
     { section: "Analysis", screen: "media-plane", caption: "Analysis > Multimedia examination: image measurement", url: `/case/${media}#media?mt=plane`, prep: async (p) => { await p.locator('[data-item="E1"]').click({ timeout: 30_000 }); await p.getByRole("button", { name: "Show image" }).click(); await expect(p.getByTestId("measure-layer")).toBeVisible({ timeout: 30_000 }); } },
     { section: "Analysis", screen: "media-metadata", caption: "Analysis > Multimedia examination: image metadata (descriptive)", url: `/case/${media}#media?mt=metadata`, prep: async (p) => { await p.locator('[data-item="E1"]').click({ timeout: 30_000 }); await expect(p.getByTestId("preview-facts")).toBeVisible({ timeout: 30_000 }); } },
-    { section: "Analysis", screen: "inspector-sqlite", caption: "Evidence inspector, wide: SQLite pages with the outlined EXPERIMENTAL notice", url: `/case/${media}#evidence`, prep: async (p) => { await p.locator('[data-artifact^="E3:"]').first().click({ timeout: 30_000 }); await p.getByTestId("sqlite-inspect").getByRole("button", { name: "Inspect", exact: true }).click(); await expect(p.getByTestId("sqlite-notice")).toBeVisible({ timeout: 30_000 }); await p.locator('section[data-section="examination"]').getByRole("button", { name: "Widen", exact: true }).click(); } },
+    { section: "Analysis", screen: "inspector-sqlite", caption: "Evidence inspector, wide: SQLite pages with the outlined EXPERIMENTAL notice", url: `/case/${media}#evidence`, prep: async (p) => { await p.locator('[data-artifact^="E3:"]').first().click({ timeout: 30_000 }); await p.getByTestId("sqlite-inspect").getByRole("button", { name: "Inspect", exact: true }).click(); await expect(p.getByTestId("sqlite-notice")).toBeVisible({ timeout: 30_000 }); const wide = p.locator('section[data-section="examination"]').getByRole("button", { name: "Widen", exact: true }); if (await wide.isVisible()) await wide.click(); } },
     // Findings and Reports
     { section: "Findings", screen: "findings-draft", caption: "Findings: the list beside a new finding draft with references from bookmarks", url: `${H}#findings`, prep: async (p) => { await p.getByRole("button", { name: "New finding" }).click({ timeout: 30_000 }); const f = p.getByRole("form", { name: "New finding" }); await f.getByLabel("Statement", { exact: true }).fill("Synthetic statement: the dispatch log and the chat agree on the handover."); await f.getByLabel(/^Rationale/).fill("Synthetic rationale: both bookmarked records name the same handover."); await f.getByLabel(/^Uncertainty/).fill("Synthetic uncertainty: the chat export's clock is not declared."); await f.getByRole("button", { name: "Add from bookmarks" }).click(); for (let i = 0; i < 2; i++) await f.getByRole("list", { name: "Bookmarked records" }).getByRole("button", { name: /^Add / }).first().click(); } },
     { section: "Findings", screen: "findings-detail", caption: "Findings: a recorded finding beside the list, references with Open original", url: `${H}#findings`, prep: async (p) => { await p.getByRole("button", { name: "New finding" }).click({ timeout: 30_000 }); const f = p.getByRole("form", { name: "New finding" }); await f.getByLabel("Statement", { exact: true }).fill("Synthetic statement: the dispatch log and the chat agree on the handover."); await f.getByLabel(/^Rationale/).fill("Synthetic rationale."); await f.getByLabel(/^Uncertainty/).fill("Synthetic uncertainty."); await f.getByRole("button", { name: "Add from bookmarks" }).click(); await f.getByRole("list", { name: "Bookmarked records" }).getByRole("button", { name: /^Add / }).first().click(); await f.getByRole("button", { name: "Record finding" }).click(); await expect(p.getByTestId("finding-detail")).toBeVisible({ timeout: 30_000 }); } },
@@ -218,14 +233,8 @@ test("final redesign gallery", async ({ page, request }) => {
       await page.goto("/settings");
       const prefs = JSON.stringify({ theme: s.dark ? "dark" : "light", density: "compact", zone: "UTC" });
       await page.evaluate((v) => window.localStorage.setItem("ryuzaki.prefs", v), prefs);
-      try {
-        await page.goto(s.url ?? "/");
-        await page.waitForLoadState("networkidle").catch(() => undefined);
-        if (s.prep) await s.prep(page);
-        await page.waitForTimeout(400);
-      } catch (e) {
-        failures.push(`${s.screen} ${w}: ${String(e).split("\n")[0]}`);
-      }
+      const failed = await capture(page, s);
+      if (failed) failures.push(`${s.screen} ${w}: ${failed}`);
       const file = `${n}-${s.screen}-${w}.png`;
       await page.screenshot({ path: join(dir, file) });
       manifest.push({ file, section: s.section, screen: s.screen, caption: s.caption, viewport: `${w}x${h}` });

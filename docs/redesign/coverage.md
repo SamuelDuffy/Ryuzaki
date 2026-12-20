@@ -2,8 +2,8 @@
 
 Source list: [inventory.md](inventory.md) (main at 06a28ae). Each row names the item as the
 inventory does, where it lives in the case-first UI on `redesign`, and the Playwright spec (in
-`apps/web/e2e/`) that reaches and exercises it there. "Hosted" means the pre-redesign component
-still runs unchanged inside the new shell (it is reachable; only its internals are older).
+`apps/web/e2e/`) that reaches and exercises it there. Since #98 no case panel is hosted; the
+legacy `/workspace` and `/report` pages keep older internals under an entry bar.
 
 Reachability proof, besides the per-item specs:
 
@@ -58,11 +58,11 @@ Reachability proof, besides the per-item specs:
 | Work counts | Overview > Progress | case-integration |
 | Case search (RP04) | Case header search, every section | case-search, redesign-evidence, redesign-acceptance |
 | Comparison map | Analysis > Authorship > Comparison map | case-map, analysis-text |
-| Hypotheses (ER04) | Findings > Hypotheses (`#hypotheses`, hosted) | case-hypotheses |
-| Acquisitions (ER06) | Findings > Acquisition planning (`#acquisitions`, hosted) | case-acquisitions |
-| Objections (ER02) | Findings > Objections (`#objections`, hosted) | case-objections |
+| Hypotheses (ER04) | Findings > Hypotheses (`#hypotheses`, `hq`, `he`) | case-hypotheses, redesign-findings-2 |
+| Acquisitions (ER06) | Findings > Acquisition planning (`#acquisitions`, `ac`) | case-acquisitions, redesign-findings-2 |
+| Objections (ER02) | Findings > Objections (`#objections`, `ob`) | case-objections, redesign-findings-2 |
 | Fragility (ER03) | Analysis > Fragility (`#fragility`) | case-fragility, redesign-analysis-media |
-| Investigation (AI-1) | Findings > Leads (`#leads`, jobs and drafts, no prose outside the review) | case-investigation, case-findings |
+| Investigation (AI-1) | Findings > Leads (`#leads`, jobs and lead summaries: id, status, cited count; queue by id) | case-investigation, case-findings, case-lead-send-to-review |
 | Lead review (AI-3) | Findings > Leads, review pane (`ld`) | case-lead-review, case-lead-send-to-review |
 | Questions | Analysis > Authorship > Comparisons table | analysis-text, full-site-review |
 | People | Analysis > Authorship > People | analysis-text, full-site-review |
@@ -167,7 +167,5 @@ Reconstruction (Analysis); Event comparison and Turn latency (Timeline).
 
 ## Not yet redesigned (reachable, older internals)
 
-- Findings > Hypotheses, Objections and Acquisition planning (hosted; being migrated on
-  `redesign-findings-2`).
 - `/workspace` and `/report/<jobId>` internals (entry bar only).
 - The research pages' own components (restyled onto the tokens, not rebuilt on DataTable).

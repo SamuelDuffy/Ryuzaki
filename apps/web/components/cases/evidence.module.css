@@ -49,10 +49,11 @@
    decision, full-site review: it no longer floats over the list heading). */
 .exportArea { display: grid; gap: 8px; margin-top: -6px; }
 .exportRow { display: flex; justify-content: flex-end; align-items: center; }
-.exportBox { justify-self: end; margin: 0; display: grid; gap: 8px; width: min(100%, 24rem); padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
-.exportReason { margin: -4px 0 0 24px; font-size: 12.5px; color: var(--muted); }
-.exportLegend { padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.exportPick { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.exportBox { justify-self: end; margin: 0; display: grid; gap: var(--sp-2); width: min(100%, 24rem); padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-pop); }
+.exportReason { margin: -4px 0 0 24px; font-size: var(--fs-xs); color: var(--text-3); }
+.exportLegend { padding: 0 4px; font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); }
+.exportPick { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-sm); }
+.exportPick input { margin: 0; accent-color: var(--accent); }
 .exportActions { display: flex; align-items: center; gap: 14px; }
 
 @media (max-width: 860px) {

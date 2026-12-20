@@ -35,6 +35,10 @@ Playwright runs and a walkthrough of the whole product.
   selection). This covers VideoTiming, MeasureTool and its tables, SectorCheck, SQLite, parser
   comparison, Seen in other cases, record cells and the hosted Findings panels in one place.
 
+- **Export selected** (named gap of findings-2, used by Hypotheses): the toggle is a
+  design-system button and the box takes token type, rules and the popover shadow (Evidence's
+  controlled use gets the same box).
+
 ## Keyboard shortcuts (every registration, after the pass)
 
 | Where | Keys |
@@ -48,6 +52,9 @@ Playwright runs and a walkthrough of the whole product.
 | Content reuse | `r` find repeats |
 | Multimedia examination | `1`–`4` tools |
 | Findings, Leads | `n` new finding / new job |
+| Hypotheses | `n` new question; `e` edit the open question |
+| Objections | `r` review again; `a` / `e` / `d` accept, edit, dismiss the open objection |
+| Acquisition planning | `e` declare or edit inputs |
 | Cases | `/` find; `n` new case |
 | Processing > Requests | `/` filter; `n` new request |
 | Processing, Settings | `[` navigation |

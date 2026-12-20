@@ -70,7 +70,9 @@ test("multimedia examination: tools by URL and keyboard, selection in the inspec
   const videos = page.getByRole("table", { name: "Video timing: items" });
   await videos.locator('[data-item="E2"]').click();
   const timing = page.getByTestId("video-timing");
-  await expect(timing.getByText("Experimental", { exact: true })).toBeVisible();
+  // One outlined notice for the tool (the module's), not a second one inside its result.
+  await expect(page.getByTestId("media-notice")).toContainText("Experimental");
+  await expect(timing.locator('[data-experimental="true"]')).toHaveCount(0);
   await expect(timing.getByTestId("timing-notice")).toContainText("no frame is decoded", { timeout: 30_000 });
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
