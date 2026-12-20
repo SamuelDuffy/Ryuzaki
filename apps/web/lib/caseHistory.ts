@@ -6,7 +6,19 @@ import type { WsRules } from "./caseWorkspace";
 import { BASIS_TEXT } from "./aliases";
 import { DECISION_DISPLAY } from "./semantics";
 
+const MENTION_ACTION: Record<string, string> = {
+  add: "marked",
+  confirm: "confirmed",
+  retype: "retyped",
+  adjust: "adjusted the span of",
+  dismiss: "dismissed",
+  link: "linked",
+  unlink: "unlinked",
+  undo: "undid a change to",
+};
+
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+const matches = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "match" : "matches"}`;
 
 const CHANGED: Record<string, string> = {
   name: "the case name",
@@ -136,7 +148,21 @@ function proposalShown(p: NonNullable<CaseEvent["mapping_proposal"]>, approved: 
   return `A suggestion from ${by} was shown${same ? "" : ` and changed (it suggested ${suggested.map(([k, v]) => `${k} = ${v}`).join(", ")})`}`;
 }
 
+const words = (s: string) => s.replaceAll("_", " ");
+const role = (r: string | null | undefined) => words(r ?? "examiner");
+const RETENTION_OUTCOME: Record<string, string> = {
+  refused: "refused",
+  ack_required: "held for acknowledgement",
+  acknowledged: "went ahead after a warning was acknowledged",
+};
+
 /** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
+const LEAD_REOPENED: Record<string, string> = {
+  cited_artifact_changed: "a cited original changed",
+  draft_changed: "the draft changed",
+  snapshot_changed: "the case's exhibits changed",
+};
+
 export function describeEvent(e: CaseEvent): string {
   switch (e.event) {
     case "case_created":
@@ -210,8 +236,65 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
     case "dependency_withdrawn":
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
+    case "reconstruction_decided":
+      return "You made a conversation reconstruction decision";
+    case "reconstruction_withdrawn":
+      return "You withdrew a conversation reconstruction decision";
     case "fragility_run_saved":
       return "Fragility run saved";
+    // AI-3: lead verification (ids, rounds and counts; the draft and rationale stay with the case).
+    case "lead_review_queued":
+      return `Drafted lead ${e.lead_id ?? ""} queued for review (${plural(e.n_cited ?? 0, "cited original")})`;
+    case "lead_review_started":
+      return `You began reviewing lead ${e.lead_id ?? ""} (round ${e.lead_round ?? 1})`;
+    case "lead_interpretation_revealed":
+      return `You opened every cited original of lead ${e.lead_id ?? ""}, then showed its interpretation`;
+    case "lead_review_decided":
+      return `You marked lead ${e.lead_id ?? ""} ${e.lead_decision ?? "decided"}`;
+    case "lead_promoted":
+      return `You promoted lead ${e.lead_id ?? ""} to a reviewed finding`;
+    case "lead_review_invalidated":
+      return `Lead ${e.lead_id ?? ""} reopened (round ${e.lead_round ?? ""}): ${LEAD_REOPENED[e.invalidation_reason ?? ""] ?? "the case's exhibits changed"}`;
+    case "investigation_job_created":
+      return "Investigation job created";
+    case "investigation_job_run":
+      return "Investigation job run (drafts, not verified)";
+    // XCASE: the pool's name and the identifiers stay out of the trail (hash and counts only).
+    case "correlation_pool_joined":
+      return "You added this case to a correlation pool";
+    case "correlation_pool_left":
+      return "You took this case out of its correlation pool";
+    case "correlation_queried":
+      return `Searched ${plural(e.n_cases ?? 0, "other case")} in the pool for ${e.file_id ?? "an exhibit"}'s identifiers: ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")}`;
+    case "correlation_searched":
+      return `Searched from case ${(e.peer_case_id ?? "").slice(0, 8) || "in the pool"} (correlation pool): ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")} here`;
+    // Optional 11: mention reviews and entities (ids only; never a value or a label).
+    case "entity_mention_reviewed":
+      return `You ${MENTION_ACTION[e.action ?? ""] ?? "reviewed"} a mention in ${e.file_id ?? "an exhibit"}`;
+    case "entity_saved":
+      return "You made an entity";
+    // Lab slice: ids, states, role labels and codes (the request's text stays with the request).
+    case "lab_request_submitted":
+      return `Examination request ${e.lab_request_id ?? ""} registered by the ${role(e.actor_role)} (${e.priority ?? "normal"} priority, ${plural(e.n_exhibits ?? 0, "exhibit")})`;
+    case "lab_request_updated":
+      return `Examination request ${e.lab_request_id ?? ""} changed by the ${role(e.actor_role)}: ${(e.changed ?? []).map(words).join(", ")}`;
+    case "lab_request_transitioned":
+      return `Examination request ${e.lab_request_id ?? ""} moved from ${words(e.from_state ?? "new")} to ${words(e.to_state ?? "")} by the ${role(e.actor_role)}${e.reason_code ? ` (${words(e.reason_code)})` : ""}`;
+    case "lab_run_started":
+      return `Processing run ${e.lab_run_id ?? ""} started for request ${e.lab_request_id ?? ""} (${plural(e.n_items ?? 0, "input")})`;
+    case "lab_run_retried":
+      return `Processing run ${e.lab_run_id ?? ""} retried (attempt ${e.attempt ?? 2}, ${plural(e.n_items ?? 0, "item")})`;
+    case "lab_run_cancelled":
+      return `Processing run ${e.lab_run_id ?? ""} cancelled`;
+    case "retention_declared":
+      return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
+    case "retention_enforced":
+      return `${e.retention_action === "share" ? "Sharing" : "Export"} ${RETENTION_OUTCOME[e.retention_outcome ?? ""] ?? "checked"} under retention policy revision ${e.policy_revision ?? 1}${e.retention_rule === "retention_period_ended" ? " (retention period ended)" : ""}`;
+    // file-triage: hash sets (id, use and count; never the set's name).
+    case "hash_set_imported":
+      return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
+    case "hash_set_removed":
+      return `Removed a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
@@ -287,6 +370,8 @@ export function describeEvent(e: CaseEvent): string {
     case "case_exported":
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+      if (e.export_kind === "entities")
+        return `Exported ${plural(e.n_items ?? 0, "mention")}, ${e.contains_message_text ? "with their values (message text)" : "no values"}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
     // ER07 review sessions: stage numbers shown from 1.
     case "review_session_started":

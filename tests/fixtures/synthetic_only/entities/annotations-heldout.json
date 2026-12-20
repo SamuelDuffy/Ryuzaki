@@ -1,0 +1,532 @@
+{
+ "synthetic_only": true,
+ "set": "heldout",
+ "messages": [
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Escalate to ops.lead@harbour-ops.example if the gate alarm repeats.",
+   "mentions": [
+    {
+     "start": 12,
+     "end": 40,
+     "type": "email",
+     "referent": "r-ops",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-00"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "@bosun_ray has the spare radio.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 10,
+     "type": "handle",
+     "referent": "r-bosun",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-01"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Alex on the crane says the hook is fixed.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 4,
+     "type": "name",
+     "referent": "r-alex-a",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-02"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Alex from the pilot office wants the paperwork.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 4,
+     "type": "name",
+     "referent": "r-alex-b",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-03"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Both Alexes are on shift tonight, confusingly.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 9,
+     "type": "name",
+     "referent": "r-alex-a",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-04"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Write to OPS.LEAD@harbour-ops.example with the tally.",
+   "mentions": [
+    {
+     "start": 9,
+     "end": 37,
+     "type": "email",
+     "referent": "r-ops",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-05"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "> @bosun_ray wrote: radio on channel 12\ncopied",
+   "mentions": [
+    {
+     "start": 2,
+     "end": 12,
+     "type": "handle",
+     "referent": "r-bosun",
+     "quoted": true
+    }
+   ],
+   "id": "heldout-06"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "> ops.lead@harbour-ops.example said no overtime\nok",
+   "mentions": [
+    {
+     "start": 2,
+     "end": 30,
+     "type": "email",
+     "referent": "r-ops",
+     "quoted": true
+    }
+   ],
+   "id": "heldout-07"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "🚢🚢 @tug_seven is alongside.",
+   "mentions": [
+    {
+     "start": 3,
+     "end": 13,
+     "type": "handle",
+     "referent": "r-tug",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-08"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Thanks @inés!",
+   "mentions": [
+    {
+     "start": 7,
+     "end": 13,
+     "type": "handle",
+     "referent": "r-ines",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-09"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Ask @noël.m, he logged it.",
+   "mentions": [
+    {
+     "start": 4,
+     "end": 12,
+     "type": "handle",
+     "referent": "r-noel",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-10"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Broken: .ops@harbour-ops.example and ops@harbour and ops@@x.example",
+   "mentions": [],
+   "id": "heldout-11"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Also broken: ops..lead@harbour-ops.example (two dots).",
+   "mentions": [],
+   "id": "heldout-12"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "The quay cam is on 10.0.0.12 @ port 80, nothing else.",
+   "mentions": [],
+   "id": "heldout-13"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "@sam is the night porter here.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 4,
+     "type": "handle",
+     "referent": "r-sam-c",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-14"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Short tag @x is not anyone.",
+   "mentions": [],
+   "id": "heldout-15"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Times like @1930 are not handles.",
+   "mentions": [],
+   "id": "heldout-16"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "📨cargo@freight.test📨",
+   "mentions": [
+    {
+     "start": 1,
+     "end": 19,
+     "type": "email",
+     "referent": "r-cargo",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-17"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Reply to cargo@freight.test, then to ops.lead@harbour-ops.example.",
+   "mentions": [
+    {
+     "start": 9,
+     "end": 27,
+     "type": "email",
+     "referent": "r-cargo",
+     "quoted": false
+    },
+    {
+     "start": 37,
+     "end": 65,
+     "type": "email",
+     "referent": "r-ops",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-18"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Who is Jo? There are two Jos in the roster.",
+   "mentions": [
+    {
+     "start": 7,
+     "end": 9,
+     "type": "name",
+     "referent": "r-jo-a",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-19"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "@tug_seven: @bosun_ray needs a line.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 10,
+     "type": "handle",
+     "referent": "r-tug",
+     "quoted": false
+    },
+    {
+     "start": 12,
+     "end": 22,
+     "type": "handle",
+     "referent": "r-bosun",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-20"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "end of line @tug_seven.",
+   "mentions": [
+    {
+     "start": 12,
+     "end": 22,
+     "type": "handle",
+     "referent": "r-tug",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-21"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "This is @sam from the pilot launch, not the porter.",
+   "mentions": [
+    {
+     "start": 8,
+     "end": 12,
+     "type": "handle",
+     "referent": "r-sam-d",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-22"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Noted @sam.",
+   "mentions": [
+    {
+     "start": 6,
+     "end": 10,
+     "type": "handle",
+     "referent": "r-sam-d",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-23"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "Jo signs the pilot forms today.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 2,
+     "type": "name",
+     "referent": "r-jo-b",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-24"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Forms go to forms@port-office.test, copy ops.lead@harbour-ops.example.",
+   "mentions": [
+    {
+     "start": 12,
+     "end": 34,
+     "type": "email",
+     "referent": "r-forms",
+     "quoted": false
+    },
+    {
+     "start": 41,
+     "end": 69,
+     "type": "email",
+     "referent": "r-ops",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-25"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "> @sam said the gate is shut\nwhich sam?",
+   "mentions": [
+    {
+     "start": 2,
+     "end": 6,
+     "type": "handle",
+     "referent": "r-sam-c",
+     "quoted": true
+    }
+   ],
+   "id": "heldout-26"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Email zoë@port-office.test bounced, try zoe@port-office.test.",
+   "mentions": [
+    {
+     "start": 6,
+     "end": 26,
+     "type": "email",
+     "referent": "r-zoe-b",
+     "quoted": false
+    },
+    {
+     "start": 40,
+     "end": 60,
+     "type": "email",
+     "referent": "r-zoe",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-27"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "Weekend roster: @kai.r, @tug_seven 👍🏽",
+   "mentions": [
+    {
+     "start": 16,
+     "end": 22,
+     "type": "handle",
+     "referent": "r-kai",
+     "quoted": false
+    },
+    {
+     "start": 24,
+     "end": 34,
+     "type": "handle",
+     "referent": "r-tug",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-28"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Use (pilots@port-office.test) for Jo.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 28,
+     "type": "email",
+     "referent": "r-pilots",
+     "quoted": false
+    },
+    {
+     "start": 34,
+     "end": 36,
+     "type": "name",
+     "referent": "r-jo-b",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-29"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "Mail pilots@port-office.test; or call.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 28,
+     "type": "email",
+     "referent": "r-pilots",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-30"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "@@double is not a handle and neither is a@b.",
+   "mentions": [],
+   "id": "heldout-31"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "hm+night@harbour-ops.example wants the tally.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 28,
+     "type": "email",
+     "referent": "r-harbourmaster",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-32"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "We’re waiting on @mira_k’s reply.",
+   "mentions": [
+    {
+     "start": 17,
+     "end": 24,
+     "type": "handle",
+     "referent": "r-mira",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-33"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "@inés is on the launch too.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 6,
+     "type": "handle",
+     "referent": "r-ines",
+     "quoted": false
+    }
+   ],
+   "id": "heldout-34"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Late note 🌙 nothing to add.",
+   "mentions": [],
+   "id": "heldout-35"
+  }
+ ]
+}

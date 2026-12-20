@@ -7,7 +7,7 @@
 // and record the package, then saves the ZIP byte for byte. Nothing beyond metadata is ticked by
 // default, and message text never enters the manifest or the viewer.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { errorText } from "@/lib/api/client";
+import { errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import { exhibitApi, packageBlob, type ExhibitInclude, type ExhibitPlan, type ExhibitPlanItem, type ExhibitSelection } from "@/lib/api/exhibit";
 import x from "./exhibit.module.css";
@@ -80,6 +80,7 @@ export function ExhibitBuilder({
   const [include, setInclude] = useState<Set<ExhibitInclude>>(new Set());
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [needsAck, setNeedsAck] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const selKey = JSON.stringify(selection);
 
@@ -123,10 +124,11 @@ export function ExhibitBuilder({
     setter(next);
   };
 
-  const create = async () => {
+  const create = async (ack = false) => {
     if (!plan) return;
     setBusy(true);
     setError("");
+    setNeedsAck(false);
     try {
       const res = await exhibitApi.create(caseId, {
         ...selection,
@@ -135,7 +137,7 @@ export function ExhibitBuilder({
         include_redacted: items.flatMap((it) => (it.redacted_copies ?? []).map((c) => c.derivative_id)).filter((d) => redacted.has(d)),
         include: OPT_INS.map(([k]) => k).filter((k) => include.has(k)),
         results: results.filter((_, i) => picked.has(i)).map((r) => r.item),
-      });
+      }, ack);
       save(res.file_name, packageBlob(res));
       const passed = res.checks.filter((c) => c.ok).length;
       onDone(
@@ -145,6 +147,7 @@ export function ExhibitBuilder({
       );
     } catch (err) {
       setError(errorText(err, "The package could not be made."));
+      setNeedsAck(retentionWarns(err));
     } finally {
       setBusy(false);
     }
@@ -328,6 +331,11 @@ export function ExhibitBuilder({
         <button type="button" className={x.primary} onClick={() => void create()} disabled={busy || !plan || !items.length}>
           {busy ? "Creating…" : "Create package"}
         </button>
+        {needsAck && (
+          <button type="button" className={x.quiet} onClick={() => void create(true)} disabled={busy}>
+            Acknowledge the warning and create (recorded)
+          </button>
+        )}
         <button type="button" className={x.quiet} onClick={onClose}>
           Cancel
         </button>

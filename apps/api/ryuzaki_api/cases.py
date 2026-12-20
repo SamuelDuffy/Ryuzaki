@@ -150,8 +150,41 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # AI-3: original-first verification of agent-drafted leads (ids, counts, digests).
+        "lead_review_queued",
+        "lead_review_started",
+        "lead_interpretation_revealed",
+        "lead_review_decided",
+        "lead_promoted",
+        "lead_review_invalidated",
+        # Optional 11: entity mentions (ids, codes and hashes only; never a value or label).
+        "entity_mention_reviewed",
+        "entity_saved",
+        # Phase 08: reconstruction decisions (ids and codes only).
+        "reconstruction_decided",
+        "reconstruction_withdrawn",
+        # Lab slice (lab.py): requests, processing runs, retention policy and its enforcement.
+        "lab_request_submitted",
+        "lab_request_updated",
+        "lab_request_transitioned",
+        "lab_run_started",
+        "lab_run_retried",
+        "lab_run_cancelled",
+        "retention_declared",
+        "retention_enforced",
+        # file-triage: imported known-file hash sets (ids, counts and a hash only).
+        "hash_set_imported",
+        "hash_set_removed",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
+        # AI-1: investigation jobs (ids, counts, versions and hashes only).
+        "investigation_job_created",
+        "investigation_job_run",
+        # XCASE: correlation pool membership and cross-case queries (correlation.py).
+        "correlation_pool_joined",
+        "correlation_pool_left",
+        "correlation_queried",
+        "correlation_searched",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

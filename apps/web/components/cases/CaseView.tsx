@@ -24,14 +24,19 @@ import v from "./caseView.module.css";
 import m from "./modules.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
+import { CorrelationPoolPanel } from "./CorrelationPoolPanel";
 import { DependenciesPanel } from "./DependenciesPanel";
 import { EvidencePanel } from "./EvidencePanel";
 import { AcquisitionsPanel } from "./AcquisitionsPanel";
 import { HypothesesPanel } from "./HypothesesPanel";
 import { ObjectionsPanel } from "./ObjectionsPanel";
 import { FragilityPanel } from "./FragilityPanel";
+import { InvestigationPanel } from "./InvestigationPanel";
+import { LeadReviewPanel } from "./LeadReviewPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
+import { MentionFacets } from "./MentionFacets";
+import { FileCheckFacets } from "./FileChecks";
 import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "./ReviewSession";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
@@ -721,6 +726,8 @@ export function CaseView({ caseId }: { caseId: string }) {
                   <>
                     <SearchFacets />
                     <ReviewFacets />
+                    <MentionFacets />
+                    <FileCheckFacets />
                   </>
                 } open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
               <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className={v.tabPanel}>
@@ -758,6 +765,8 @@ export function CaseView({ caseId }: { caseId: string }) {
         <AcquisitionsPanel caseId={caseId} />
         <ObjectionsPanel caseId={caseId} loc={loc} go={go} />
         <FragilityPanel caseId={caseId} messageFiles={k.files.map((x) => x.file_id)} go={go} />
+        <InvestigationPanel caseId={caseId} go={go} />
+        <LeadReviewPanel caseId={caseId} loc={loc} go={go} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">
@@ -861,6 +870,7 @@ export function CaseView({ caseId }: { caseId: string }) {
           )}
         </section>
         <DependenciesPanel caseId={caseId} reloadKey={`${epoch}:${k.files.length}:${manifest?.snapshot.snapshot_id ?? ""}`} go={go} />
+        <CorrelationPoolPanel caseId={caseId} />
         </div>
         )}
         <p className={v.panelNote}>

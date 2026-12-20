@@ -146,7 +146,16 @@ function RegionPick({
   boxes: Box[];
   setBoxes: (f: (p: Box[]) => Box[]) => void;
 }) {
-  const [drag, setDrag] = useState<Box | null>(null);
+  // The drag in progress lives in a ref: pointer events can arrive faster than React renders
+  // (a busy main thread runs input before rendering), so a handler reading `drag` state from
+  // its render would see the gesture's start, or nothing, and drop the region. The state only
+  // mirrors the ref for drawing.
+  const held = useRef<Box | null>(null);
+  const [drag, setDragState] = useState<Box | null>(null);
+  const setDrag = (b: Box | null) => {
+    held.current = b;
+    setDragState(b);
+  };
   const { width: w, height: h } = opened;
   const point = (ev: ReactPointerEvent<SVGSVGElement>) => {
     const rect = ev.currentTarget.getBoundingClientRect();
@@ -155,13 +164,14 @@ function RegionPick({
     return { px: Math.min(w, Math.max(0, px)), py: Math.min(h, Math.max(0, py)) };
   };
   const finish = () => {
-    if (!drag) return;
+    const d = held.current;
+    if (!d) return;
     // Outward to whole pixels, so the box never shrinks inside what was drawn.
     const b = {
-      x0: Math.floor(Math.min(drag.x0, drag.x1)),
-      y0: Math.floor(Math.min(drag.y0, drag.y1)),
-      x1: Math.ceil(Math.max(drag.x0, drag.x1)),
-      y1: Math.ceil(Math.max(drag.y0, drag.y1)),
+      x0: Math.floor(Math.min(d.x0, d.x1)),
+      y0: Math.floor(Math.min(d.y0, d.y1)),
+      x1: Math.ceil(Math.max(d.x0, d.x1)),
+      y1: Math.ceil(Math.max(d.y0, d.y1)),
     };
     setDrag(null);
     if (b.x1 > b.x0 && b.y1 > b.y0) setBoxes((p) => [...p, b]);
@@ -185,9 +195,10 @@ function RegionPick({
             setDrag({ x0: px, y0: py, x1: px, y1: py });
           }}
           onPointerMove={(ev) => {
-            if (!drag) return;
+            const d = held.current;
+            if (!d) return;
             const { px, py } = point(ev);
-            setDrag({ ...drag, x1: px, y1: py });
+            setDrag({ ...d, x1: px, y1: py });
           }}
           onPointerUp={finish}
         >

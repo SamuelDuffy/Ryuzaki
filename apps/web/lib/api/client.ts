@@ -96,6 +96,10 @@ export function errorText(e: unknown, fallback: string): string {
   return e.requestId ? `${e.message} (request ID: ${e.requestId})` : e.message;
 }
 
+/** The case's retention policy warns before this export or share: it goes ahead only when sent
+ *  again acknowledged (`retention_ack=true`, recorded). A refusal is not this. */
+export const retentionWarns = (e: unknown) => e instanceof ApiError && e.code === "retention_ack_required";
+
 /** Terminal job states (outline 12.5). */
 export const TERMINAL_STATES = new Set<JobState>([
   "COMPLETED",
@@ -609,8 +613,9 @@ export const api = {
 
   /** Export exactly the selected results. The bytes are the API's canonical JSON (kept as a
    *  blob so the download matches `document_sha256`); the export is in the case history. */
-  exportCase(caseId: string, body: CaseExportRequest): Promise<Blob> {
-    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/exports`, body, true);
+  exportCase(caseId: string, body: CaseExportRequest, retentionAck = false): Promise<Blob> {
+    const ack = retentionAck ? "?retention_ack=true" : "";
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/exports${ack}`, body, true);
   },
 
   getCaseHistory(caseId: string): Promise<CaseHistory> {

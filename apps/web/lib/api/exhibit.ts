@@ -17,8 +17,8 @@ export const exhibitApi = {
   plan(caseId: string, body: ExhibitSelection): Promise<ExhibitPlan> {
     return request("POST", path(caseId, "/plan"), body);
   },
-  create(caseId: string, body: ExhibitPackageRequest): Promise<ExhibitPackageResponse> {
-    return request("POST", path(caseId, ""), body);
+  create(caseId: string, body: ExhibitPackageRequest, retentionAck = false): Promise<ExhibitPackageResponse> {
+    return request("POST", path(caseId, retentionAck ? "?retention_ack=true" : ""), body);
   },
 };
 

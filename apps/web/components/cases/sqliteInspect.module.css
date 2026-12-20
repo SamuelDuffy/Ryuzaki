@@ -1,0 +1,7 @@
+/* LOWLEVEL: the SQLite Inspect section's page byte view. Same rules and tints as the tables. */
+.hexBox { overflow-x: auto; max-height: 26rem; overflow-y: auto; border: 1px solid var(--rule-soft); border-radius: 8px; background: var(--surface-2, transparent); min-width: 0; }
+.hex { margin: 0; padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre; }
+.off { color: var(--muted); }
+.mark { background: var(--blue-tint); color: inherit; border-radius: 2px; }
+.sql { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--muted); overflow-wrap: anywhere; white-space: normal; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

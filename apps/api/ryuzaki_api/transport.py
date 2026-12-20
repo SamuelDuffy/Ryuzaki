@@ -32,6 +32,7 @@ from ryuzaki_core.schemas.clocks import (
     DeviceRecordRef,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN as _DIGEST
+from ryuzaki_core.schemas.file_checks import FileCheckFilter
 from ryuzaki_core.schemas.hypotheses import HypothesisMatrix
 from ryuzaki_core.schemas.relationships import (
     CommunicationAccount,
@@ -710,7 +711,38 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    # AI-3: original-first verification of agent-drafted leads.
+    "lead_review_queued",
+    "lead_review_started",
+    "lead_interpretation_revealed",
+    "lead_review_decided",
+    "lead_promoted",
+    "lead_review_invalidated",
+    # Optional 11: entity mentions.
+    "entity_mention_reviewed",
+    "entity_saved",
+    # Phase 08: reconstruction decisions (ids and codes only).
+    "reconstruction_decided",
+    "reconstruction_withdrawn",
+    # Lab slice: examination requests, processing runs, retention policy.
+    "lab_request_submitted",
+    "lab_request_updated",
+    "lab_request_transitioned",
+    "lab_run_started",
+    "lab_run_retried",
+    "lab_run_cancelled",
+    "retention_declared",
+    "retention_enforced",
+    "hash_set_imported",
+    "hash_set_removed",
     "case_clock_declaration_saved",
+    "investigation_job_created",
+    "investigation_job_run",
+    # XCASE: cross-case correlation pool membership and queries.
+    "correlation_pool_joined",
+    "correlation_pool_left",
+    "correlation_queried",
+    "correlation_searched",
 ]
 
 
@@ -887,6 +919,78 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    lead_review_id: str | None = None
+    lead_id: str | None = None
+    investigation_job_id: str | None = None
+    lead_round: int | None = None
+    """lead_* (AI-3): the review, the drafted lead and its investigation job, and the review
+    round (a new round begins when a verification is invalidated)."""
+    lead_draft_digest: str | None = None
+    lead_snapshot_id: str | None = None
+    """lead_* (AI-3): the draft's content digest and the case snapshot the round is pinned to."""
+    n_cited: int | None = None
+    n_opened: int | None = None
+    """lead_* (AI-3): distinct cited originals, and how many were opened in this round."""
+    lead_decision: Literal["verified", "rejected", "unresolved"] | None = None
+    rationale_length: int | None = None
+    """lead_review_decided (AI-3): the reviewer's decision and the rationale's length (its
+    SHA-256 stays in the trail; never its text)."""
+    invalidation_reason: (
+        Literal["snapshot_changed", "cited_artifact_changed", "draft_changed"] | None
+    ) = None
+    changed_artifact_ids: list[str] | None = None
+    """lead_review_invalidated (AI-3): why the review was reopened and which cited originals
+    changed."""
+    pool_sha256: str | None = None
+    """correlation_* (XCASE): SHA-256 of the correlation pool's name (the name stays with the
+    case)."""
+    query_id: str | None = None
+    peer_case_id: str | None = None
+    n_cases: int | None = None
+    n_matches: int | None = None
+    n_collisions: int | None = None
+    """correlation_queried (in the querying case: pool cases searched and hits found) and
+    correlation_searched (in each searched pool case: which case asked, and its hits there).
+    One query_id pairs them. Identifiers themselves are never in the trail."""
+    mention_id: str | None = None
+    entity_id: str | None = None
+    export_kind: Literal["entities"] | None = None
+    """entity_mention_reviewed / entity_saved (optional 11): the mention and the entity (the
+    entity's label stays in the trail as SHA-256 and length; never a mention's value).
+    case_exported from the entity export: `export_kind` is `entities`."""
+    lab_request_id: str | None = None
+    lab_run_id: str | None = None
+    actor_role: str | None = None
+    """lab_* and retention_declared: the request, the processing run and the declared role
+    label that acted (a label, not an identity)."""
+    from_state: str | None = None
+    to_state: str | None = None
+    reason_code: str | None = None
+    """lab_request_submitted / lab_request_transitioned: the state step and the closing reason
+    code (the requester, question and assignee stay in the trail as SHA-256 only)."""
+    priority: str | None = None
+    due_date: str | None = None
+    n_exhibits: int | None = None
+    """lab_request_submitted / lab_request_updated: priority, due date, linked exhibit count."""
+    attempt: int | None = None
+    """lab_run_started / lab_run_retried: the run's attempt number (1 = the first)."""
+    policy_revision: int | None = None
+    retention_basis: str | None = None
+    retain_until: str | None = None
+    export_rule: str | None = None
+    share_rule: str | None = None
+    """retention_declared: the case's retention policy revision and its rules (the reference's
+    SHA-256 stays in the trail)."""
+    retention_action: str | None = None
+    retention_outcome: str | None = None
+    retention_rule: str | None = None
+    """retention_enforced: export or share, what the policy did (refused, ack_required,
+    acknowledged) and why (policy_refuses, policy_warns, retention_period_ended)."""
+    hash_set_id: str | None = None
+    hash_set_disposition: Literal["known_good", "flag"] | None = None
+    n_hashes: int | None = None
+    """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
+    hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1662,6 +1766,12 @@ class ReviewRangeScope(_In):
     tag_id: str | None = Field(default=None, pattern=_DIGEST)
     search_id: str | None = Field(default=None, pattern=_DIGEST)
     """RP04: the table lists one search run's hits only."""
+    mention: str | None = Field(
+        default=None, pattern=r"^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$"
+    )
+    """Optional 11: the table lists rows with a mention of this type, entity or string group."""
+    file_checks: tuple[FileCheckFilter, ...] = ()
+    """file-triage: the table's file-check filters (GET /artifacts `file_check`)."""
 
 
 class ReviewRangeIn(_In):
@@ -1709,12 +1819,22 @@ class ExportDependenciesIn(_In):
     result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
+class ExportReconstructionIn(_In):
+    """Phase 08: the conversation reconstruction of the given exhibits (all when empty): its
+    records, occurrence refs, checks and chronology constraints."""
+
+    kind: Literal["reconstruction"]
+    file_ids: list[str] = Field(default_factory=list, max_length=100)
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
 ExportItemIn = Annotated[
     ExportCoverageIn
     | ExportTimelineIn
     | ExportMessageIn
     | ExportHypothesesIn
     | ExportDependenciesIn
+    | ExportReconstructionIn
     | ExportSelectionIn,
     Field(discriminator="kind"),
 ]
@@ -1777,7 +1897,15 @@ class ExportArtifact(_Out):
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies", "selection"]
+    kind: Literal[
+        "coverage",
+        "timeline",
+        "message",
+        "hypotheses",
+        "dependencies",
+        "reconstruction",
+        "selection",
+    ]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
@@ -1786,7 +1914,8 @@ class ExportItem(_Out):
     """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
     assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
-    """coverage / timeline / dependencies: the sealed result (None when unavailable)."""
+    """coverage / timeline / dependencies / reconstruction: the sealed result (None when
+    unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
     """coverage / timeline: the scoped exhibits' readability when it was computed."""
     event: dict[str, Any] | None = None

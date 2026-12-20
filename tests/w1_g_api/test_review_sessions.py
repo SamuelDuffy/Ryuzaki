@@ -447,6 +447,14 @@ def _probes(
                 ("POST", "/hypotheses", {"json": {}}),
                 ("PUT", "/hypotheses/{matrix_id}", {"json": {}}),
                 ("DELETE", "/hypotheses/{matrix_id}", snap),
+                # AI-3 lead verification: agent drafts and reviewer decisions in own storage.
+                ("GET", "/lead-reviews", snap),
+                ("POST", "/lead-reviews", {"json": {}}),
+                ("GET", "/lead-reviews/{review_id}", snap),
+                ("POST", "/lead-reviews/{review_id}/start", {"json": {"round": 1}}),
+                ("POST", "/lead-reviews/{review_id}/reveal", {"json": {"round": 1}}),
+                ("POST", "/lead-reviews/{review_id}/decision", {"json": {}}),
+                ("POST", "/lead-reviews/{review_id}/promote", {"json": {"round": 1}}),
                 # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
                 ("POST", "/redactions", {"json": {}}),
                 ("GET", "/redactions", snap),
@@ -465,6 +473,12 @@ def _probes(
                 ("PUT", "/objections/{objection_id}", {"json": {}}),
                 ("GET", "/fragility", snap),
                 ("POST", "/fragility", {"json": {}}),
+                # AI-1 investigation jobs: an agent reading the case is refused in a session.
+                ("GET", "/investigations", snap),
+                ("POST", "/investigations", {"json": {}}),
+                ("GET", "/investigations/{job_id}", snap),
+                ("POST", "/investigations/{job_id}/run", snap),
+                ("GET", "/investigations/{job_id}/leads", snap),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),
@@ -472,11 +486,46 @@ def _probes(
                 ("POST", "/dependencies/declarations", {"json": {}}),
                 ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
                 ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
+                ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
+                ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),
                 ("POST", "/measure/plane", {"json": {}}),
                 ("POST", "/sectors/check", {"json": {}}),
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # XCASE: pool membership and cross-case correlation.
+                ("GET", "/correlation-pool", snap),
+                ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),
+                ("DELETE", "/correlation-pool", snap),
+                ("POST", "/correlations", {"json": {}}),
+                # Optional 11 entity mentions: the examiner's records in their own storage.
+                ("POST", "/entities/mentions", {"json": {}}),
+                ("POST", "/entities/mentions/review", {"json": {}}),
+                ("GET", "/entities", snap),
+                ("POST", "/entities", {"json": {}}),
+                ("POST", "/entities/export", {"json": {}}),
+                # Phase 08 conversation reconstruction (analyses the whole case; decisions are
+                # examiner records in their own storage).
+                ("GET", "/reconstruction", snap),
+                ("POST", "/reconstruction/decisions", {"json": {}}),
+                ("DELETE", "/reconstruction/decisions/{decision_id}", snap),
+                # Lab slice: examination requests, processing runs and retention policy.
+                ("GET", "/lab/requests", snap),
+                ("POST", "/lab/requests", {"json": {}}),
+                ("GET", "/lab/requests/{request_id}", snap),
+                ("PATCH", "/lab/requests/{request_id}", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/transitions", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs/{run_id}/retry", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
+                ("GET", "/retention", snap),
+                ("PUT", "/retention", {"json": {}}),
+                # file-triage: file checks read every exhibit's bytes; hash sets their storage.
+                ("GET", "/file-checks", snap),
+                ("GET", "/hash-sets", snap),
+                ("POST", "/hash-sets", {"json": {}}),
+                ("DELETE", "/hash-sets/{set_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

@@ -72,6 +72,7 @@ from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases
 from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
+from .lead_reviews import list_lead_reviews as _lead_reviews  # noqa: F401  (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .plane_measure import measure_plane_route as _plane_measure  # noqa: F401  (on cases_router)
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
@@ -84,7 +85,16 @@ from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09,
 
 # isort: split
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
+from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LOWLEVEL, on cases_router)
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
+
+# isort: split
+from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCASE, on cases_router)
+from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
+from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
+from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
+from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 
 log = logging.getLogger("ryuzaki_api.access")
 
@@ -200,6 +210,7 @@ def create_app(
     app.include_router(failures_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
+    app.include_router(lab_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(
         BodySizeLimitMiddleware,

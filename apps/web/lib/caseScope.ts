@@ -93,8 +93,14 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
+  // Mentions (optional 11): a mention type, an entity (e.<id>) or a string group (g.<id>).
+  ["mn", /^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$/],
+  // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.
+  ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
+  // Overview: the drafted lead under review (AI-3; its review id, never its text).
+  ["ld", DIGEST],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
   // ref (exhibit.parse_revision.row), kept as before so older links still open.

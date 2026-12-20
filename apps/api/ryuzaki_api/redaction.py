@@ -88,6 +88,7 @@ from .cases import (
 from .derivatives import DerivativeIdPath
 from .errors import ApiError, error_responses
 from .evidence_events import _load
+from .lab import RetentionAck, enforce_retention
 from .routes import Services, Svc
 from .transport_redaction import (
     LeakageCheck,
@@ -916,9 +917,14 @@ def approved_package(
     summary="Export an approved redacted copy (checked again; recorded before it is returned)",
 )
 def export_redaction(
-    case_id: CaseIdPath, derivative_id: DerivativeIdPath, svc: Svc, store: Store
+    case_id: CaseIdPath,
+    derivative_id: DerivativeIdPath,
+    svc: Svc,
+    store: Store,
+    retention_ack: RetentionAck = False,
 ) -> Response:
     case = _get(store, case_id)
+    enforce_retention(store, case_id, "share", retention_ack)
     rec, package = approved_package(svc, store, case, derivative_id)
     body = canonical(package).encode("utf-8")
     try:

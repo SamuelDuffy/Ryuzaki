@@ -1,0 +1,31 @@
+{
+  "_note": "Hand-written expectations for the synthetic file-triage fixture (make_fixture.py). Statuses and types are stated from how each file was built, never read from the app.",
+  "exhibits": {
+    "E1": {"filename": "E1-ops-mail.mbox", "upload": "files", "mime": "application/mbox"},
+    "E2": {"filename": "E2-dock-camera.jpg", "upload": "exhibits"},
+    "E3": {"filename": "E3-manifest.pdf", "upload": "exhibits"},
+    "E4": {"filename": "E4-readme.txt", "upload": "exhibits"},
+    "E5": {"filename": "E5-blob.bin", "upload": "exhibits"}
+  },
+  "hash_sets": {
+    "known-good.csv": {"name": "Synthetic reference set", "version": "2026.01", "disposition": "known_good", "n_hashes": 4},
+    "flag.csv": {"name": "Synthetic watch list", "version": "v3", "disposition": "flag", "n_hashes": 2}
+  },
+  "items": [
+    {"target": "exhibit", "file_id": "E1", "filename": "E1-ops-mail.mbox", "detected": "text/plain", "method": "utf8_text", "status": "consistent", "claims": [[".mbox", true]], "flag": null, "known_good": null},
+    {"target": "exhibit", "file_id": "E2", "filename": "E2-dock-camera.jpg", "detected": "image/png", "method": "signature", "status": "mismatch", "claims": [[".jpg", false]], "flag": null, "known_good": null},
+    {"target": "exhibit", "file_id": "E3", "filename": "E3-manifest.pdf", "detected": "application/zip", "method": "signature", "status": "mismatch", "claims": [[".pdf", false]], "flag": "", "known_good": null},
+    {"target": "exhibit", "file_id": "E4", "filename": "E4-readme.txt", "detected": "text/plain", "method": "utf8_text", "status": "consistent", "claims": [[".txt", true]], "flag": null, "known_good": "readme.txt"},
+    {"target": "exhibit", "file_id": "E5", "filename": "E5-blob.bin", "detected": null, "method": "none", "status": "undetermined", "claims": [[".bin", null]], "flag": null, "known_good": null},
+    {"target": "attachment", "file_id": "E1", "filename": "gate-photo.jpg", "parent_row": 0, "detected": "application/pdf", "method": "signature", "status": "mismatch", "claims": [[".jpg", false], ["image/jpeg", false]], "flag": null, "known_good": null},
+    {"target": "attachment", "file_id": "E1", "filename": "crew-list.txt", "parent_row": 0, "detected": "text/plain", "method": "utf8_text", "status": "consistent", "claims": [[".txt", true], ["text/plain", true]], "flag": null, "known_good": null},
+    {"target": "attachment", "file_id": "E1", "filename": "map-scan.png", "parent_row": 1, "detected": "image/png", "method": "signature", "status": "consistent", "claims": [[".png", true], ["image/png", true]], "flag": "berth-map.png", "known_good": null}
+  ],
+  "filters": {
+    "type_mismatch": ["E1:m0", "E2:i", "E3:w"],
+    "hash_flagged": ["E1:m1", "E3:w"],
+    "type_mismatch,hash_flagged": ["E1:m0", "E1:m1", "E2:i", "E3:w"],
+    "hide_known_good": ["E1:m0", "E1:m1", "E2:i", "E3:w", "E5:w"],
+    "hash_flagged,hide_known_good": ["E1:m1", "E3:w"]
+  }
+}

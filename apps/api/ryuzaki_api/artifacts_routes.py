@@ -65,6 +65,7 @@ from ryuzaki_core.schemas.evidence import (
     digest_id,
     exhibit_number,
 )
+from ryuzaki_core.schemas.file_checks import FileCheckFilter
 
 from . import artifact_cache
 from .audit import canonical, sha256_hex
@@ -76,6 +77,7 @@ from .case_manifest import (
     resolve_ref,
 )
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
+from .entities import mention_rows
 from .errors import ApiError, error_responses
 from .evidence_events import (
     _encode_cursor,
@@ -87,6 +89,7 @@ from .evidence_events import (
     scoped_events,
     view_evidence_message,
 )
+from .file_checks import file_check_filter
 from .review_store import ReviewFilter, ReviewView, review_facets, review_view
 from .routes import Services, Svc
 from .timeline import _cached_load
@@ -110,6 +113,7 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
+from .transport_entities import MENTION_FILTER_PATTERN
 from .transport_review import ReviewFacets, ReviewStateFilter
 
 if TYPE_CHECKING:
@@ -668,6 +672,18 @@ def case_artifacts(
         str | None,
         Query(pattern=DIGEST_ID_PATTERN, description="Only the hits of this search run (RP04)."),
     ] = None,
+    mention: Annotated[
+        str | None,
+        Query(
+            pattern=MENTION_FILTER_PATTERN,
+            description="Optional 11: rows with a mention of this type, linked to this entity "
+            "(e.<id>) or of this string group (g.<id>).",
+        ),
+    ] = None,
+    file_check: Annotated[
+        list[FileCheckFilter] | None,
+        Query(description="file-triage: type mismatches, flag-set matches, hide known good."),
+    ] = None,
 ) -> ArtifactsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
@@ -688,6 +704,12 @@ def case_artifacts(
     # RP05: the review filter (URL keys rv, bm, tg) also binds the cursor.
     rf = ReviewFilter.of(review_state, bookmarked, tag_id)
     digest = rf.digest(digest)
+    if mention is not None:
+        digest = digest_id({"scope": digest, "mention": mention})
+    # file-triage: the file-check filter also binds the cursor (and the hash sets it read).
+    fc = file_check_filter(svc, store, case, file_check)
+    if fc is not None:
+        digest = fc.digest(digest)
     position = 0
     c_availability: str | None = None
     if cursor is not None:
@@ -699,12 +721,20 @@ def case_artifacts(
     # RP05: review filter block (review facets count the scope without it).
     rv = review_view(store, case_id)
     in_scope: Sequence[ArtifactRow]
-    if rf.empty:
+    # Optional 11: the mention filter (URL key mn) narrows the rows like the review filter.
+    keep = None if mention is None else mention_rows(svc, store, case, mention)
+    if rf.empty and keep is None and fc is None:
         in_scope = sr.in_scope
         facets = sr.facets()
         coverage = sr.coverage()
     else:
-        unkinded = [r for r in sr.based if rf.admits(rv, r.artifact_id)]
+        unkinded = [
+            r
+            for r in sr.based
+            if rf.admits(rv, r.artifact_id)
+            and (keep is None or r.artifact_id in keep)
+            and (fc is None or fc.admits(r))
+        ]
         in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
         facets = _facets(scope, unkinded, list(in_scope))
         coverage = _coverage(snapshot, scope, sr.n_unavailable, list(in_scope))

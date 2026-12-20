@@ -11,6 +11,7 @@
 // table, the experimental lane of BT01-reconciled intervals, artifact rows behind a count, and
 // the item selected here or in Evidence (`x` / `m`), marked on its bucket. The heatmap, event
 // comparison and turn latency stay message-only and say so.
+// Phase 08: the conversation reconstruction sits last, separate from these observed counts.
 import { useCallback, useMemo, useState } from "react";
 import { api } from "@/lib/api/client";
 import type {
@@ -26,6 +27,7 @@ import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import t2 from "./timelineMixed.module.css";
 import { ClocksPanel } from "./ClocksPanel";
+import { ReconstructionPanel } from "./ReconstructionPanel";
 import { EventCompare } from "./EventCompare";
 import { Heatmap, WEEKDAYS } from "./Heatmap";
 import { Histogram, type Span } from "./Histogram";
@@ -504,6 +506,7 @@ export function TimelinePanel() {
         </>
       )}
       <ClocksPanel onResult={setClocks} />
+      <ReconstructionPanel />
     </>
   );
 }

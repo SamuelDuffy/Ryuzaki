@@ -56,6 +56,7 @@ from .errors import ApiError, error_responses
 from .evidence_events import case_snapshot
 from .exhibit_verify import verify_files
 from .exhibit_viewer import VIEWER_REVISION, render
+from .lab import RetentionAck, enforce_retention
 from .previews import _kept as kept_preview
 from .review import _range_targets
 from .review_store import item_states, open_db, review_view
@@ -880,10 +881,16 @@ def _export_method(svc: Svc, export: CaseExportDocument | None) -> ExportMethod:
     summary="Build an offline exhibit package of the selected items (verified, recorded)",
 )
 def create_exhibit_package(
-    case_id: CaseIdPath, body: ExhibitPackageRequest, response: Response, svc: Svc, store: Store
+    case_id: CaseIdPath,
+    body: ExhibitPackageRequest,
+    response: Response,
+    svc: Svc,
+    store: Store,
+    retention_ack: RetentionAck = False,
 ) -> ExhibitPackageResponse:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
+    enforce_retention(store, case_id, "share", retention_ack)
     built = build_package(body, svc, store, case)
     check = verify_files(built.files, [], built.manifest_sha256)
     if not check["ok"]:
