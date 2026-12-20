@@ -67,5 +67,10 @@ action points at it.
   restore); the pair hand-off is by `pair_ref`.
 - The Authorship comparison selection is local state, not in the URL (no registered key yet).
 - The Evidence lane still has to add the "Compare selected" action using `compareDraftHref`.
+- The bench's evidence-checks block (`PairOptions`, styled by the shared `workspace.module.css` that
+  the `/workspace` pages also use) keeps its older look (dashed box, larger type, a glyph marker);
+  restyling it means splitting that stylesheet, left for the workspace/report migration.
+- Other lanes' specs that failed in the full run on the merged tree (case-file-checks label
+  width, case-lead-send-to-review, case-redaction image regions) touch no file of this lane.
 - `/report/<jobId>` (WorkspaceReport) keeps its pre-redesign internals; it is linked from the
   comparisons inspector and the bench result.
