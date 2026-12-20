@@ -15,6 +15,8 @@ export type ArtifactColumn = {
   head: ReactNode;
   cell: (row: ArtifactRow) => ReactNode;
   className?: string;
+  /** The header cell's class (e.g. to hide a column at some widths with its cells). */
+  headClassName?: string;
   title?: (row: ArtifactRow) => string | undefined;
 };
 
@@ -62,7 +64,7 @@ export function ArtifactTable({
             </th>
           )}
           {columns.map((c) => (
-            <th key={c.key} scope="col">
+            <th key={c.key} scope="col" className={c.headClassName}>
               {c.head}
             </th>
           ))}
