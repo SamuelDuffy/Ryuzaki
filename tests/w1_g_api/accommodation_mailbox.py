@@ -29,10 +29,36 @@ ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests/fixtures/synthetic_only/accommodation/E1-dyads.mbox"
 DOMAIN = "er08.example"
 
-WORDS = (
-    "tide berth crane tug ferry dock rope chart buoy pier hull wharf quay pilot gauge manifest "
-    "cargo signal beacon mooring anchor ballast swell channel lantern hatch keel rudder"
-).split(" ")
+WORDS = [
+    "tide",
+    "berth",
+    "crane",
+    "tug",
+    "ferry",
+    "dock",
+    "rope",
+    "chart",
+    "buoy",
+    "pier",
+    "hull",
+    "wharf",
+    "quay",
+    "pilot",
+    "gauge",
+    "manifest",
+    "cargo",
+    "signal",
+    "beacon",
+    "mooring",
+    "anchor",
+    "ballast",
+    "swell",
+    "channel",
+    "lantern",
+    "hatch",
+    "keel",
+    "rudder",
+]
 
 
 def _note(seed: int, n: int = 12, end: str = ".") -> str:
