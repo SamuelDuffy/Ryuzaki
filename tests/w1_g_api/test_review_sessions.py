@@ -529,6 +529,18 @@ def _probes(
                 ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
                 ("GET", "/retention", snap),
                 ("PUT", "/retention", {"json": {}}),
+                # LE01 custody log and LE03 holds, purge scope and purge.
+                ("GET", "/custody", snap),
+                ("POST", "/custody/items", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/transfers", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/receipts", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/links", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/corrections", {"json": {}}),
+                ("GET", "/holds", snap),
+                ("POST", "/holds", {"json": {}}),
+                ("POST", "/holds/{hold_id}/release", {"json": {}}),
+                ("GET", "/purge-scope", snap),
+                ("POST", "/purge", {"json": {}}),
                 # file-triage: file checks read every exhibit's bytes; hash sets their storage.
                 ("GET", "/file-checks", snap),
                 ("GET", "/hash-sets", snap),
