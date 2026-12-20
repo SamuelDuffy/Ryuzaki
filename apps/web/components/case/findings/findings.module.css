@@ -56,9 +56,10 @@
 
 /* Print: only the report document, black on white, references as text. */
 @media print {
-  :global(body) { background: #fff !important; }
-  :global(body *) { visibility: hidden; }
-  .printable, .printable * { visibility: visible; }
+  :global(body):has(.printable) { background: #fff !important; }
+  :global(body):has(.printable) * { visibility: hidden; }
+  :global(body):has(.printable) .printable,
+  :global(body):has(.printable) .printable * { visibility: visible; }
   .printable { position: absolute; inset: 0 auto auto 0; width: 100%; border: 0 !important; }
   .noPrint { display: none !important; }
 }
