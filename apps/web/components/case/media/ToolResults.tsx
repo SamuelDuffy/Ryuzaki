@@ -10,6 +10,7 @@ import { PreviewFacts } from "@/components/cases/PreviewFacts";
 import { SectorCheck } from "@/components/cases/SectorCheck";
 import { VideoTiming } from "@/components/cases/VideoTiming";
 import { Facts, HelpTip, Panel } from "@/components/ui";
+import { AudioReview } from "./AudioReview";
 import { LoadState, examClass as x } from "../examine/ExamParts";
 import type { Tool } from "./tools";
 import s from "./media.module.css";
@@ -54,6 +55,7 @@ export function ToolResults({ tool, row, exhibit, sources }: { tool: Tool; row: 
           </>
         )}
         {tool.id === "sectors" && exhibit && <SectorRun exhibit={exhibit} sources={sources} />}
+        {tool.id === "audio" && row && <AudioReview row={row} filename={sources.find((v) => v.file_id === row.ref.file_id)?.filename ?? ""} />}
       </div>
     </Panel>
   );

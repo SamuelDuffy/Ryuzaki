@@ -21093,6 +21093,11 @@
             "minimum": 1.0,
             "title": "Buckets",
             "default": 1000
+          },
+          "include_overview": {
+            "type": "boolean",
+            "title": "Include Overview",
+            "default": true
           }
         },
         "additionalProperties": false,

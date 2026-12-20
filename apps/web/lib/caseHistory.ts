@@ -179,6 +179,13 @@ export function describeEvent(e: CaseEvent): string {
       return `Added ${e.file_id ?? "a file"} (device log)`;
     case "case_clock_declaration_saved":
       return `Saved clock declaration version ${e.declaration_version ?? "?"} for ${e.file_id ?? "a device log"} (experimental)`;
+    // BT03: examiner records on a recording (ids and closed-list reasons only).
+    case "audio_mark_saved":
+      return `Marked a possible discontinuity in ${e.file_id ?? "a recording"} (${(e.reason_code ?? "").replaceAll("_", " ")})`;
+    case "audio_mark_deleted":
+      return `Removed a possible-discontinuity mark from ${e.file_id ?? "a recording"}`;
+    case "audio_conditions_saved":
+      return `Declared recording conditions version ${e.declaration_version ?? "?"} for ${e.file_id ?? "a recording"}`;
     // RP02 intake: ids, digests, sizes, types and fixed codes only (never a file name).
     case "intake_batch_opened":
       return `Intake batch opened for ${plural(e.n_items ?? 0, "file")}`;
@@ -349,6 +356,8 @@ export function describeEvent(e: CaseEvent): string {
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
       if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
       if (e.kind === "artifact_record") return `Opened a record${where}`;
+      if (e.kind === "artifact_audio") return `Played the original recording${where}`;
+      if (e.kind === "artifact_audio_overview") return `Viewed a waveform overview of a recording${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;

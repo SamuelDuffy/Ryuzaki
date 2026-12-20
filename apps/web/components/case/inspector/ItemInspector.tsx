@@ -22,6 +22,7 @@ import type { SelectedRef } from "@/lib/evidenceView";
 import { Button, EvidenceRef, HelpTip, Icon, Inspector, InspectorSection, Timestamp, useInspectorState, useShortcuts, type IconName } from "@/components/ui";
 import { useWorkspace } from "@/components/cases/workspace";
 import { EXCLUDED, REPLY, timeBasis } from "@/components/cases/evidenceText";
+import { AudioOriginal } from "@/components/cases/AudioOriginal";
 import { FileCheckDetail, useRowChecks } from "@/components/cases/FileChecks";
 import { ImageView } from "@/components/cases/ImageView";
 import { LinkToHypothesis } from "@/components/cases/LinkToHypothesis";
@@ -312,7 +313,15 @@ export function ItemInspector(p: ItemInspectorProps) {
             {message && <MessageContent opened={opened} onOpen={onOpen} marks={mentions.marks} />}
             {!message && row?.kind === "image" && <ImageView key={rowKey} caseId={caseId} row={row} openSignal={openSignal} />}
             {!message && row?.kind === "record" && <RecordView key={rowKey} caseId={caseId} row={row} openSignal={openSignal} />}
-            {!message && row && row.kind !== "image" && row.kind !== "record" && <FileContent row={row} />}
+            {!message && row?.kind === "audio" && (
+              <>
+                <AudioOriginal key={rowKey} caseId={caseId} row={row} />
+                <a href={`/case/${caseId}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [row.ref.file_id] }, params: { mt: "audio", x: artifactParam(row.ref) } })}`}>
+                  Open in Multimedia examination: Audio
+                </a>
+              </>
+            )}
+            {!message && row && row.kind !== "image" && row.kind !== "record" && row.kind !== "audio" && <FileContent row={row} />}
           </InspectorSection>
         )}
 

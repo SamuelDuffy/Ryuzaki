@@ -134,6 +134,14 @@ def test_undecoded_codec_is_insufficient_and_not_audited(cc: TestClient, cid: st
     assert not _views(cc, cid, "artifact_audio_overview")
 
 
+def test_format_facts_alone_are_not_a_content_view(cc: TestClient, cid: str) -> None:
+    r = cc.post(f"/v1/cases/{cid}/exhibits/E1/audio-overview", json={"include_overview": False})
+    res = r.json()["result"]
+    assert (res["status"], res["reasons"]) == ("partial", ["overview_not_requested"])
+    assert res["payload"]["overview"] is None and res["payload"]["format"]["n_frames"] == 8000
+    assert not _views(cc, cid, "artifact_audio_overview")
+
+
 def test_overview_errors(cc: TestClient, cid: str) -> None:
     bad = cc.post(
         f"/v1/cases/{cid}/exhibits/E1/audio-overview", json={"sample_start": 10, "sample_end": 8001}

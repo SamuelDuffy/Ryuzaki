@@ -44,6 +44,9 @@ export function refParams(r: ArtifactRef): CaseParams {
 
 /** `/case/<id>#evidence?f=E1&m=…`: the exact record, scoped to its exhibit so it is listed. */
 export function refHref(base: string, r: ArtifactRef): string {
+  // BT03: an audio range opens the exact range in Multimedia examination > Audio.
+  if (r.locator.kind === "audio_range")
+    return `${base}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: { mt: "audio", x: artifactParam(r) } })}`;
   return `${base}${caseHash({ tab: "evidence", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: refParams(r) })}`;
 }
 

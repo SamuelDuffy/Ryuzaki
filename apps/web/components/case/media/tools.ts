@@ -3,7 +3,7 @@
 import type { ArtifactKind } from "@/lib/api/artifacts";
 import type { ValidationStatus } from "@/components/ui";
 
-export type ToolId = "video" | "plane" | "sectors" | "metadata";
+export type ToolId = "video" | "plane" | "sectors" | "metadata" | "audio";
 
 export type Tool = {
   id: ToolId;
@@ -62,6 +62,16 @@ export const TOOLS: Tool[] = [
     summary: "An image's dimensions, hash, EXIF capture time with its offset status, and its preview derivative.",
     help: "Metadata only, read without fetching the pixels. A capture time with no recorded offset is device-clock time and is never placed on UTC.",
     shortcut: "4",
+  },
+  {
+    id: "audio",
+    label: "Audio",
+    ref: "BT03",
+    kind: "audio",
+    status: "descriptive",
+    summary: "A WAV recording's format, its original samples played back, a deterministic waveform and energy overview, and your marks and notes on exact sample ranges.",
+    help: "Format facts are read from the file's own chunks; playback is the original bytes (audited), never re-encoded; the overview is a versioned reduction of the samples. Nothing is detected or flagged: a possible-discontinuity mark is your observation, with a reason from a closed list.",
+    shortcut: "5",
   },
 ];
 

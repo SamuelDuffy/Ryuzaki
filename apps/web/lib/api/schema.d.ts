@@ -4023,6 +4023,11 @@ export interface components {
              * @default 1000
              */
             buckets: number;
+            /**
+             * Include Overview
+             * @default true
+             */
+            include_overview: boolean;
         };
         /**
          * AudioOverviewResult

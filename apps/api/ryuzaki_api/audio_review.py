@@ -96,6 +96,8 @@ class AudioOverviewRequest(_In):
     sample_end: int | None = Field(default=None, gt=0)
     """Half-open frame range; omitted ends mean the whole recording."""
     buckets: int = Field(default=1000, ge=1, le=BUCKETS_MAX)
+    include_overview: bool = True
+    """False: the format facts only (metadata; nothing is recorded as viewed)."""
 
 
 class AudioMarkIn(_In):
@@ -242,7 +244,9 @@ def audio_overview(
     ov: AudioOverview | None = None
     reasons: tuple[str, ...] = tuple(fmt.reasons)
     start = end = 0
-    if fmt.waveform == "available" and fmt.n_frames:
+    if fmt.waveform == "available" and fmt.n_frames and not body.include_overview:
+        reasons = ("overview_not_requested",)
+    elif fmt.waveform == "available" and fmt.n_frames:
         start = body.sample_start if body.sample_start is not None else 0
         end = body.sample_end if body.sample_end is not None else fmt.n_frames
         if not start < end <= fmt.n_frames:
@@ -276,7 +280,13 @@ def audio_overview(
         format=fmt,
         overview=ov,
     )
-    status = "ready" if ov is not None else "insufficient"
+    status = (
+        "ready"
+        if ov is not None
+        else "partial"
+        if reasons == ("overview_not_requested",)
+        else "insufficient"
+    )
     scope = EvidenceScope(case_id=case_id, snapshot_id=snapshot.snapshot_id, file_ids=(file_id,))
     result = AudioOverviewResult.seal(
         feature=AUDIO_OVERVIEW_FEATURE,

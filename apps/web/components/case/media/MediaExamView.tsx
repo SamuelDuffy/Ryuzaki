@@ -39,6 +39,8 @@ const TIME: Record<string, string> = {
   unreadable: "Unreadable",
   not_read: "Not read",
 };
+const ITEMS: Record<string, string> = { video: "Videos", image: "Images", audio: "Recordings" };
+const ITEM: Record<string, string> = { video: "video", image: "image", audio: "WAV recording" };
 function bytes(v: number | null | undefined): string {
   if (v == null) return "–";
   return v < 1048576 ? `${(v / 1024).toFixed(1)} KB` : `${(v / 1048576).toFixed(1)} MB`;
@@ -116,14 +118,18 @@ export default function MediaExamView() {
   const rows = page?.rows ?? [];
   const recordExhibits = sources.filter((v) => v.kind === "record");
   const selectedX = w.loc.params.x;
-  const row = tool.kind === "record" ? null : (rows.find((r) => artifactParam(r.ref) === selectedX) ?? null);
+  // The audio tool's selection may be a sample range of the row (`E1.<rev>.a0.<start>-<end>`).
+  const row =
+    tool.kind === "record"
+      ? null
+      : (rows.find((r) => artifactParam(r.ref) === selectedX || (tool.kind === "audio" && !!selectedX?.startsWith(`${r.ref.file_id}.${r.ref.parse_revision}.a`))) ?? null);
   const mx = tool.kind === "record" ? (recordExhibits.find((v) => v.file_id === w.loc.params.mx) ?? null) : null;
   const evidenceHref = (params: Record<string, string>) =>
     `/case/${caseId}${caseHash({ tab: "evidence", scope: { ...w.loc.scope, fileIds: [params.f ?? ""] }, params })}`;
 
   const empty = (
-    <AvailabilityState kind="empty" title={`No ${tool.kind === "record" ? "record exhibits" : `${tool.kind}s`} in the scope.`} inline>
-      {tool.kind === "record" ? "Add the carrier records and the dated inventory as record exhibits." : `Add a ${tool.kind} exhibit, or widen the exhibits in the filters column.`}
+    <AvailabilityState kind="empty" title={`No ${tool.kind === "record" ? "record exhibits" : (ITEMS[tool.kind] ?? "items").toLowerCase()} in the scope.`} inline>
+      {tool.kind === "record" ? "Add the carrier records and the dated inventory as record exhibits." : `Add a ${ITEM[tool.kind] ?? tool.kind} exhibit, or widen the exhibits in the filters column.`}
     </AvailabilityState>
   );
 
@@ -141,7 +147,7 @@ export default function MediaExamView() {
           </p>
         )}
         <Panel
-          title={tool.kind === "record" ? "Record exhibits" : `${tool.kind === "video" ? "Videos" : "Images"} in the scope`}
+          title={tool.kind === "record" ? "Record exhibits" : `${ITEMS[tool.kind] ?? "Items"} in the scope`}
           titleId="media-items-h"
           meta={page ? `${tool.kind === "record" ? recordExhibits.length : rows.length}` : undefined}
           flush
@@ -187,7 +193,7 @@ export default function MediaExamView() {
           <p className={x.muted}>Select an item above (arrow keys move, Enter opens) to examine it.</p>
         )}
       </div>
-      {row && (
+      {row && tool.id !== "audio" && (
         <Inspector title={`${row.ref.file_id} ${filename(row.ref.file_id)}`} subtitle={`Multimedia examination · ${tool.label}`} onClose={() => w.go({ merge: { x: "" } })}>
           <InspectorSection title="Reference">
             <EvidenceRef value={artifactParam(row.ref)} openHref={evidenceHref({ f: row.ref.file_id, x: artifactParam(row.ref) })} />
