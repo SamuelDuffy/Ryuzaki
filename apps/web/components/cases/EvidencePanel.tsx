@@ -18,6 +18,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
 import {
@@ -91,6 +92,7 @@ import { onHashSetsChanged } from "@/lib/api/fileChecks";
 import {
   FileCheckDetail,
   fileCheckColumn,
+  fileCheckNotes,
   fileCheckFilters,
   useHasFileFindings,
   useRowChecks,
@@ -359,6 +361,7 @@ function columns(
   tz: string,
   mixed: boolean,
   undated: boolean,
+  noteExtra?: (r: ArtifactRow, lead: boolean) => ReactNode,
 ): ArtifactColumn[] {
   const cols: ArtifactColumn[] = [
     {
@@ -407,21 +410,25 @@ function columns(
       // Plain muted text, one note after another with a dot between (owner decision, full-site
       // review: no grey chips). A screen reader hears each note apart: the dot is hidden from it
       // and a semicolon, not shown, separates the notes instead.
-      cell: (r) => (
-        <span className={e.notes}>
-          {rowFlags(r).map((f, i) => (
-            <Fragment key={f}>
-              {i > 0 && (
-                <>
-                  <span aria-hidden="true"> · </span>
-                  <span className={mo.srOnly}>; </span>
-                </>
-              )}
-              <span>{f}</span>
-            </Fragment>
-          ))}
-        </span>
-      ),
+      cell: (r) => {
+        const flags = rowFlags(r);
+        return (
+          <span className={e.notes}>
+            {flags.map((f, i) => (
+              <Fragment key={f}>
+                {i > 0 && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <span className={mo.srOnly}>; </span>
+                  </>
+                )}
+                <span>{f}</span>
+              </Fragment>
+            ))}
+            {noteExtra?.(r, flags.length > 0)}
+          </span>
+        );
+      },
     },
   );
   return cols;
@@ -1073,10 +1080,12 @@ export function EvidencePanel() {
   const rowChecks = useRowChecks();
   const fileFindings = useHasFileFindings();
   const baseColumns = (undated: boolean) => {
-    const cols = columns(sel.tz, mixed, undated);
-    return rowChecks && fileFindings
-      ? [...cols, fileCheckColumn(rowChecks)]
-      : cols;
+    // Between 1101 and 1360 px the column is hidden and Notes carries its labels (CSS).
+    if (!rowChecks || !fileFindings) return columns(sel.tz, mixed, undated);
+    return [
+      ...columns(sel.tz, mixed, undated, fileCheckNotes(rowChecks)),
+      fileCheckColumn(rowChecks),
+    ];
   };
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable

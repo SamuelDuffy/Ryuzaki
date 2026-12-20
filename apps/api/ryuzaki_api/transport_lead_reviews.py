@@ -13,7 +13,8 @@ from typing import Literal
 
 from pydantic import Field
 from ryuzaki_core.schemas.artifacts import ArtifactRef, ResolveStatus
-from ryuzaki_core.schemas.investigation import LeadDraft, LeadStatus
+from ryuzaki_core.schemas.investigation import LeadStatus
+from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft, CitationObservation, TypedClaim
 
 from .transport import _In, _Out
 
@@ -48,7 +49,8 @@ class LeadReviewQueueIn(_In):
     """A drafted lead to verify. It must be of this case and drafted on the case's current
     snapshot, and every cited ref must resolve now."""
 
-    draft: LeadDraft
+    draft: AnyLeadDraft
+    """`investigation-v1` or `investigation-lead-v2` (by `schema_version`)."""
 
 
 class LeadDecisionIn(_In):
@@ -78,6 +80,9 @@ class LeadOriginal(_Out):
 class LeadCitation(_Out):
     artifact_id: str
     role: CitationRole
+    observed: CitationObservation | None = None
+    """v2 drafts: the field and value (or, for text, hash and span) the agent says it observed
+    in this original. Part of the interpretation: never shown before the reveal."""
 
 
 class LeadInterpretation(_Out):
@@ -85,6 +90,10 @@ class LeadInterpretation(_Out):
     the current round (and the reveal recorded)."""
 
     draft_status: LeadStatus
+    schema_version: str
+    """The draft's contract version (`investigation-v1` or `investigation-lead-v2`)."""
+    claim: TypedClaim | None = None
+    """v2 drafts: the typed claim (kind and subjects); None for v1."""
     scoped_claim: str
     uncertainty: str
     alternative_explanation: str
