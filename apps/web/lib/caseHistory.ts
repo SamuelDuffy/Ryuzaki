@@ -291,6 +291,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Searched ${plural(e.n_cases ?? 0, "other case")} in the pool for ${e.file_id ?? "an exhibit"}'s identifiers: ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")}`;
     case "correlation_searched":
       return `Searched from case ${(e.peer_case_id ?? "").slice(0, 8) || "in the pool"} (correlation pool): ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")} here`;
+    // XCASE-PHONE: declaration hash only, never column names.
+    case "identifier_columns_declared":
+      return `You declared the identifier columns of ${e.file_id ?? "a record exhibit"}`;
+    case "identifier_columns_cleared":
+      return `You withdrew the identifier columns of ${e.file_id ?? "a record exhibit"}`;
     // Optional 11: mention reviews and entities (ids only; never a value or a label).
     case "entity_mention_reviewed":
       return `You ${MENTION_ACTION[e.action ?? ""] ?? "reviewed"} a mention in ${e.file_id ?? "an exhibit"}`;
@@ -395,6 +400,7 @@ export function describeEvent(e: CaseEvent): string {
       if (e.kind === "artifact_record") return `Opened a record${where}`;
       if (e.kind === "artifact_audio") return `Played the original recording${where}`;
       if (e.kind === "artifact_audio_overview") return `Viewed a waveform overview of a recording${where}`;
+      if (e.kind === "artifact_identifiers") return `Viewed ${plural(n, "parsed identifier")} (phone numbers, device ids)${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;

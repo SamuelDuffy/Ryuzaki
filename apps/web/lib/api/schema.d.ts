@@ -2456,6 +2456,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/identifier-columns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A record exhibit's declared identifier columns (XCASE-PHONE) */
+        get: operations["get_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_get"];
+        /** Declare which columns of a record exhibit hold phone numbers or device ids (audited) */
+        put: operations["put_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_put"];
+        post?: never;
+        /** Withdraw a record exhibit's identifier-column declaration (audited) */
+        delete: operations["delete_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/identifiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The phone numbers and device ids one artifact carries, parsed (recorded as viewed) */
+        post: operations["artifact_identifiers_v1_cases__case_id__identifiers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/correlation-pool": {
         parameters: {
             query?: never;
@@ -3889,6 +3925,37 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** ArtifactIdentifiersRequest */
+        ArtifactIdentifiersRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /** ArtifactIdentifiersResponse */
+        ArtifactIdentifiersResponse: {
+            /**
+             * Parser Version
+             * @default ident-v1
+             * @constant
+             */
+            parser_version: "ident-v1";
+            ref: components["schemas"]["ArtifactRef"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "parsed" | "none" | "not_declared" | "not_parsed" | "unavailable";
+            declaration?: components["schemas"]["IdentifierColumnsDeclaration"] | null;
+            /** Declaration Sha256 */
+            declaration_sha256?: string | null;
+            /**
+             * Identifiers
+             * @default []
+             */
+            identifiers: components["schemas"]["ParsedIdentifier"][];
+            /** N Identifiers */
+            n_identifiers: number;
+        };
         /** ArtifactKindCount */
         ArtifactKindCount: {
             /**
@@ -4869,7 +4936,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "finding_saved" | "finding_deleted" | "findings_report_exported";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -4909,7 +4976,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_locations" | "search_context") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -7001,12 +7068,12 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "identical_value" | "same_display_name_different_native_id" | "same_display_name_no_native_id";
+            reason: "identical_value" | "same_display_name_different_native_id" | "same_display_name_no_native_id" | "same_digits_different_normalization" | "same_digits_no_country" | "same_imei_body_different_form" | "same_serial_different_case";
             /**
              * Field
              * @enum {string}
              */
-            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name";
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column";
             /** Other Namespace */
             other_namespace?: string | null;
             /** Other Value */
@@ -7035,7 +7102,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name";
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column";
         };
         /** CorrelationPoolRequest */
         CorrelationPoolRequest: {
@@ -7067,10 +7134,10 @@ export interface components {
         CorrelationResponse: {
             /**
              * Schema Version
-             * @default xcase-v1
+             * @default xcase-v2
              * @constant
              */
-            schema_version: "xcase-v1";
+            schema_version: "xcase-v2";
             /** Query Id */
             query_id: string;
             /** Case Id */
@@ -7102,6 +7169,12 @@ export interface components {
              * @constant
              */
             basis: "exact_identifier_equality";
+            /**
+             * Identifier Parser
+             * @default ident-v1
+             * @constant
+             */
+            identifier_parser: "ident-v1";
             /** Limits */
             limits: string;
         };
@@ -10655,6 +10728,33 @@ export interface components {
              */
             status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
         };
+        /** IdentifierColumn */
+        IdentifierColumn: {
+            /** Column */
+            column: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "phone_number" | "imei" | "serial" | "advertising_id";
+        };
+        /**
+         * IdentifierColumnsDeclaration
+         * @description The examiner's statement of which header columns of a record exhibit hold phone numbers
+         *     or device ids, and of which type.
+         */
+        IdentifierColumnsDeclaration: {
+            /** Columns */
+            columns: components["schemas"]["IdentifierColumn"][];
+        };
+        /** IdentifierColumnsState */
+        IdentifierColumnsState: {
+            /** File Id */
+            file_id: string;
+            declaration?: components["schemas"]["IdentifierColumnsDeclaration"] | null;
+            /** Declaration Sha256 */
+            declaration_sha256?: string | null;
+        };
         /** IdentifierCorrelation */
         IdentifierCorrelation: {
             identifier: components["schemas"]["CorrelationIdentifier"];
@@ -11149,7 +11249,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "extracted" | "not_in_artifact" | "not_parsed";
+            status: "extracted" | "not_in_artifact" | "not_declared" | "not_parsed";
         };
         /** LabQueueResponse */
         LabQueueResponse: {
@@ -13301,6 +13401,68 @@ export interface components {
             /** Warnings */
             warnings: string[];
             mapping?: components["schemas"]["FieldMapping"] | null;
+        };
+        /** ParsedDeviceId */
+        ParsedDeviceId: {
+            /** Original */
+            original: string;
+            /**
+             * Declared
+             * @enum {string}
+             */
+            declared: "imei" | "serial" | "advertising_id";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "imei" | "imeisv" | "serial" | "advertising_id";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "valid" | "check_digit_absent" | "invalid";
+            /** Reason */
+            reason?: ("check_digit_failed" | "wrong_length" | "not_digits" | "not_uuid" | "zeroed" | "bad_characters") | null;
+            /** Value */
+            value?: string | null;
+            /** Imei Body */
+            imei_body?: string | null;
+        };
+        /**
+         * ParsedIdentifier
+         * @description One identifier value where the source holds it: an SMS-backup row ordinal, a Telegram
+         *     message id, or a record's index and declared column.
+         */
+        ParsedIdentifier: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "sms_backup_address" | "telegram_shared_contact" | "record_column";
+            /** Item */
+            item: number;
+            /** Column */
+            column?: string | null;
+            phone?: components["schemas"]["ParsedPhoneNumber"] | null;
+            device?: components["schemas"]["ParsedDeviceId"] | null;
+        };
+        /** ParsedPhoneNumber */
+        ParsedPhoneNumber: {
+            /** Original */
+            original: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "e164" | "ambiguous" | "short_code" | "not_a_number" | "invalid";
+            /** Reason */
+            reason?: ("no_country" | "international_prefix_without_country" | "unknown_country_code" | "too_short" | "too_long" | "empty" | "letters" | "bad_characters") | null;
+            /** E164 */
+            e164?: string | null;
+            /** Country Code */
+            country_code?: string | null;
+            /** Digits */
+            digits?: string | null;
         };
         /** ParserComparePayload */
         ParserComparePayload: {
@@ -29008,6 +29170,238 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentifierColumnsState"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IdentifierColumnsDeclaration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentifierColumnsState"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_identifiers_v1_cases__case_id__identifiers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactIdentifiersRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactIdentifiersResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

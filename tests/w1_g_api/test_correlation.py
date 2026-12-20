@@ -181,7 +181,10 @@ def test_identical_exhibit_matches_only_inside_the_pool(cc: TestClient) -> None:
     # A whole-exhibit query carries no account identifier.
     kinds = {k["kind"]: k["status"] for k in res["kinds"]}
     assert kinds["native_account"] == "not_in_artifact"
-    assert kinds["phone_number"] == kinds["device_id"] == "not_parsed"
+    # xcase-v2: a Telegram export is read for shared contact cards (none here); no reader
+    # parses device ids from a chat export.
+    assert kinds["phone_number"] == "not_in_artifact"
+    assert kinds["device_id"] == "not_parsed"
 
 
 def test_native_account_matches_and_same_name_collides(cc: TestClient) -> None:

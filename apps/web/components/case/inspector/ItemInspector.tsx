@@ -9,6 +9,8 @@
 //   then labelled, collapsible sections in this fixed order, each with contextual help:
 //   Content > Search matches > Thread > Mentions > Review > File checks > Examination tools
 //   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses > Custody
+//   Content > Parsed identifiers > Search matches > Thread > Mentions > Review > File checks > Examination tools
+//   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses
 //
 // Content opens only through the audited routes ("Open message", "Show record", "Show image"),
 // is held in memory for this selection only and is dropped on the next one. During an ER07
@@ -29,6 +31,7 @@ import { ImageView } from "@/components/cases/ImageView";
 import { LinkToHypothesis } from "@/components/cases/LinkToHypothesis";
 import { MarkedText } from "@/components/cases/MarkedText";
 import { MentionsSection, useMessageMentions } from "@/components/cases/MentionsSection";
+import { ParsedIdentifiers } from "@/components/cases/ParsedIdentifiers";
 import { ParserCompare } from "@/components/cases/ParserCompare";
 import { RecordView } from "@/components/cases/RecordView";
 import { RedactPanel, redactKind } from "@/components/cases/RedactPanel";
@@ -60,6 +63,8 @@ const KIND: Record<string, { name: string; icon: IconName }> = {
 export const SECTION_HELP = {
   content:
     "The item as the source holds it. Text, cells and pixels are fetched only when you ask, through an audited view recorded in the case history, and are dropped when you choose another item.",
+  identifiers:
+    "Phone numbers and device ids this item holds, each with the original as written and its normalized form. A number without a stated country stays ambiguous; record columns are read only once you declare them.",
   search: "Where the open search matched this item. OCR matches come from a derivative, never from the original pixels.",
   thread:
     "Messages linked to this one by native reply and thread ids inside the same exhibit. Nothing is matched by name or time and a thread never crosses an exhibit.",
@@ -71,7 +76,7 @@ export const SECTION_HELP = {
     "Specialist readers of this exhibit. They are experimental: their output is a lead to verify against the original, never a finding on its own.",
   redaction: "Redacted copies of this item with leakage checks; the original is never changed. Approve before any export uses a copy.",
   xcase:
-    "Looks up this item's identifiers (file hash, account id, address) in the other cases of this case's correlation pool. Each lookup is audited in every case it searches.",
+    "Looks up this item's identifiers (file hash, account id, address, phone number, device id) in the other cases of this case's correlation pool. Each lookup is audited in every case it searches.",
   hypotheses: "Adds this item as a source of an observation or test in one of the case's hypothesis matrices. A link records your assertion only.",
   custody:
     "The custody items linked to this item's exhibit: who holds each, where, and a transfer still awaiting receipt; and whether a legal hold keeps the case from deletion. Recorded in Processing > Custody and Holds.",
@@ -325,6 +330,12 @@ export function ItemInspector(p: ItemInspectorProps) {
               </>
             )}
             {!message && row && row.kind !== "image" && row.kind !== "record" && row.kind !== "audio" && <FileContent row={row} />}
+          </InspectorSection>
+        )}
+
+        {row && (row.kind === "record" || xml) && (
+          <InspectorSection id="identifiers" title="Parsed identifiers" collapsible help={help("Parsed identifiers", SECTION_HELP.identifiers)}>
+            <ParsedIdentifiers key={`ids-${rowKey}`} caseId={caseId} row={row} />
           </InspectorSection>
         )}
 

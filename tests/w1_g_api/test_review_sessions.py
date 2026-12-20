@@ -542,6 +542,11 @@ def _probes(
                 ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),
                 ("DELETE", "/correlation-pool", snap),
                 ("POST", "/correlations", {"json": {}}),
+                # XCASE-PHONE: identifier columns and parsed identifiers (refused by default).
+                ("GET", "/exhibits/{file_id}/identifier-columns", snap),
+                ("PUT", "/exhibits/{file_id}/identifier-columns", {"json": {}}),
+                ("DELETE", "/exhibits/{file_id}/identifier-columns", snap),
+                ("POST", "/identifiers", {"json": {}}),
                 # Optional 11 entity mentions: the examiner's records in their own storage.
                 ("POST", "/entities/mentions", {"json": {}}),
                 ("POST", "/entities/mentions/review", {"json": {}}),
