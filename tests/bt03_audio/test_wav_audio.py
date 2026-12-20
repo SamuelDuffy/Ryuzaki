@@ -20,7 +20,7 @@ from ryuzaki_core.schemas.audio_review import BUCKETS_MAX, DiscontinuityMark
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "audio_review"
 EXP: dict[str, Any] = json.loads((FIX / "expected.json").read_text(encoding="utf-8"))
-NAMES = {x["file_id"]: x["filename"] for x in EXP["exhibits"]}
+NAMES: dict[str, str] = {x["file_id"]: x["filename"] for x in EXP["exhibits"]}
 
 
 def _bytes(file_id: str) -> bytes:
@@ -147,4 +147,4 @@ def test_a_mark_names_an_audio_range_only() -> None:
             created_at="x",
         )
     with pytest.raises(ValueError):
-        DiscontinuityMark(mark_id="1" * 32, ref=ref, reason="tampering", created_at="x")  # type: ignore[arg-type]
+        DiscontinuityMark(mark_id="1" * 32, ref=ref, reason="tampering", created_at="x")
