@@ -20,22 +20,19 @@ import { onHashSetsChanged } from "@/lib/api/fileChecks";
 import { fmtDay, scopeBounds, zoneName, type ArtifactKindParam, type CaseTab } from "@/lib/caseScope";
 import { messageParam, parseRef, refKey, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
 import { compareDraftHref, draftProblem } from "@/lib/modules/compareDraft";
-import { AvailabilityState, Button, HelpTip, Inspector, Timestamp, useInspectorState, useShortcuts, type Shortcut } from "@/components/ui";
+import { AvailabilityState, Button, HelpTip, Timestamp, useInspectorState, useShortcuts, type Shortcut } from "@/components/ui";
 import { useWorkspace } from "@/components/cases/workspace";
-import { ArtifactDetail, type Pivot } from "@/components/cases/ArtifactDetail";
+import { ItemInspector, type Opened, type Pivot } from "@/components/case/inspector/ItemInspector";
 import { ArtifactTable, compareValues, rowKey, type ArtifactColumn, type ArtifactSort, type RowGroup } from "@/components/cases/ArtifactTable";
-import type { Opened } from "@/components/cases/EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "@/components/cases/ExportSelected";
 import { ExhibitBuilder, type ExhibitResult } from "@/components/cases/ExhibitBuilder";
 import { LocationView } from "@/components/cases/LocationView";
 import { MediaGallery } from "@/components/cases/MediaGallery";
-import { RedactPanel } from "@/components/cases/RedactPanel";
-import { ReviewDetail } from "@/components/cases/ReviewDetail";
 import { useReview, type ReviewTable } from "@/components/cases/ReviewToolbar";
-import { boundingRegion, SearchHitDetail, SearchUnavailable, withRegion } from "@/components/cases/searchColumns";
+import { boundingRegion, SearchUnavailable, withRegion } from "@/components/cases/searchColumns";
 import { useCaseSearch } from "@/components/cases/useCaseSearch";
-import { FileCheckDetail, fileCheckColumn, fileCheckFilters, fileCheckNotes, useHasFileFindings, useRowChecks } from "@/components/cases/FileChecks";
-import { allColumns, conversationColumns, fileColumns, itemText, KIND_SHORT } from "./columns";
+import { fileCheckColumn, fileCheckFilters, fileCheckNotes, useHasFileFindings, useRowChecks } from "@/components/cases/FileChecks";
+import { allColumns, conversationColumns, fileColumns, itemText } from "./columns";
 import { FacetBar } from "./FacetBar";
 import { useEvidencePages, viewKinds, type ListFilters, type Loaded, type PagesState } from "./useEvidencePages";
 import x from "./evidence.module.css";
@@ -812,9 +809,6 @@ export default function EvidenceView() {
   else if (data && view === "conv") titleMeta = `${plural(conversations.length, "conversation")} · ${plural(n, "message")} · times in ${zoneName(sel.tz)}`;
   else if (data)
     titleMeta = `${plural(n, noun.replace(/s$/, ""), noun)} · ${data.dated.n.toLocaleString("en-GB")} dated · ${data.undated.n.toLocaleString("en-GB")} undated (shown separately) · times in ${zoneName(sel.tz)}`;
-  let inspectorTitle = "Selected item";
-  if (selected) inspectorTitle = `${KIND_SHORT[selected.kind] ?? "Item"} ${selected.ref.file_id} · ${itemText(selected)}`;
-  else if (sel.message) inspectorTitle = `Message ${sel.message.fileId} · ${sel.message.rowIndex}`;
 
   return (
     <div className={x.view} data-view={view}>
@@ -918,47 +912,26 @@ export default function EvidenceView() {
       </section>
 
       {data && (selected || wanted) && (
-        <Inspector
-          title={inspectorTitle}
-          subtitle={selected ? (sources.find((s) => s.file_id === selected.ref.file_id)?.filename ?? "Evidence") : "Evidence"}
+        // redesign-inspector: one inspector layout for every item kind (components/case/inspector).
+        <ItemInspector
+          caseId={caseId}
+          files={caseData.files}
+          sources={data.sources}
+          tz={sel.tz}
+          message={sel.message}
+          row={searchId ? withRegion(selected, ocrRegion) : selected}
+          wanted={wantedX}
+          outside={outside}
+          opened={opened && sel.message && opened.key === keyOf(sel.message) ? opened : null}
+          openSignal={selected && openReq?.key === rowKey(selected) ? openReq.n : 0}
+          onOpen={() => sel.message && void open(sel.message)}
+          onPivot={(p) => (p === "evidence" ? undefined : pivot(p))}
+          onClear={clearFilters}
           onClose={() => go({ merge: { m: undefined, x: undefined } })}
-        >
-          {searchId && selected && (
-            <SearchHitDetail key={selected.artifact_id} row={selected} region={ocrPick.key === selected.artifact_id ? ocrPick.i : 0} onRegion={(i) => setOcrPick({ key: selected.artifact_id, i })} />
-          )}
-          <ArtifactDetail
-            caseId={caseId}
-            files={caseData.files}
-            sources={data.sources}
-            tz={sel.tz}
-            message={sel.message}
-            row={searchId ? withRegion(selected, ocrRegion) : selected}
-            wanted={wantedX}
-            outside={outside}
-            opened={opened && sel.message && opened.key === keyOf(sel.message) ? opened : null}
-            openSignal={selected && openReq?.key === rowKey(selected) ? openReq.n : 0}
-            onOpen={() => sel.message && void open(sel.message)}
-            onPivot={pivot}
-            onClear={clearFilters}
-            onFindMatches={sel.message ? () => sel.message && go({ tab: "reuse", merge: { rr: "1", ra: `${sel.message.fileId}.${sel.message.rowIndex}`, rp: undefined } }, true) : undefined}
-            messagesOnly={!mixed}
-            review={
-              selected && (
-                <>
-                  <ReviewDetail
-                    key={selected.artifact_id}
-                    caseId={caseId}
-                    row={selected}
-                    searchId={searchId}
-                    viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
-                  />
-                  <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
-                  <FileCheckDetail row={selected} />
-                </>
-              )
-            }
-          />
-        </Inspector>
+          searchId={searchId}
+          ocr={selected ? { index: ocrPick.key === selected.artifact_id ? ocrPick.i : 0, onPick: (i) => setOcrPick({ key: selected.artifact_id, i }) } : undefined}
+          onFindMatches={sel.message ? () => sel.message && go({ tab: "reuse", merge: { rr: "1", ra: `${sel.message.fileId}.${sel.message.rowIndex}`, rp: undefined } }, true) : undefined}
+        />
       )}
     </div>
   );

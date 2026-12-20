@@ -20,6 +20,8 @@ import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import c from "./parserCompare.module.css";
+import { ExperimentalNotice } from "@/components/ui/States";
+import t from "./tools.module.css";
 
 const KIND: Record<FindingKind, string> = {
   only_in_one_parser: "Read by one parser only",
@@ -244,11 +246,9 @@ export function ParserCompare({ caseId, fileId }: { caseId: string; fileId: stri
 
   const payload = state.status === "shown" ? state.data.result.payload : null;
   return (
-    <section className={c.section} aria-label="Parser comparison" data-testid="parser-compare">
-      <div className={m.head}>
-        <h3 className={c.title}>Parser comparison</h3>
-        <span className={m.tag}>EXPERIMENTAL</span>
-      </div>
+    <section className={t.tool} aria-label="Parser comparison" data-testid="parser-compare">
+      <h4 className={t.title}>Parser comparison</h4>
+      <ExperimentalNotice gate="Two parsers compared on this file only: a disagreement shows where to look, not which parser is right." />
       <p className={m.small}>
         Reads this export with two independent parsers (streaming and DOM) and lists where they differ, what each converted, and
         what neither could read. The exhibit is not changed.

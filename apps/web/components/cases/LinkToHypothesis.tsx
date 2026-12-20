@@ -8,11 +8,11 @@ import { useState } from "react";
 import { errorText } from "@/lib/api/client";
 import { locatorKey, type ArtifactRef } from "@/lib/api/artifacts";
 import { entriesOf, hypothesesApi, type HypothesisMatrixOut } from "@/lib/api/hypotheses";
-import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import h from "./hypotheses.module.css";
 import m from "./modules.module.css";
 import { refLabel } from "./HypothesesPanel";
+import { buttonClass } from "@/components/ui/primitives";
 
 const region = (r: ArtifactRef) => JSON.stringify(("region" in r.locator && r.locator.region) || null);
 const same = (x: ArtifactRef, y: ArtifactRef) =>
@@ -83,7 +83,7 @@ export function LinkToHypothesis({ caseId, artifactRef }: { caseId: string; arti
   return (
     <div>
       {!open && (
-        <button type="button" className={a.pivot} onClick={() => void start()}>
+        <button type="button" className={buttonClass("secondary", { small: true })} onClick={() => void start()}>
           Link to hypothesis
         </button>
       )}

@@ -14,6 +14,7 @@ import e from "./evidence.module.css";
 import { ExperimentalNotice } from "@/components/ui";
 import { toolById } from "@/components/case/media/tools";
 import s from "./sectors.module.css";
+import { StatusLabel } from "@/components/ui/primitives";
 
 const VERDICT: Record<string, string> = {
   agrees: "Record and inventory agree",
@@ -184,7 +185,9 @@ export function SectorCheck({ caseId, row, sources, open }: { caseId: string; ro
 
   return (
     <details className={s.box} data-testid="sector-check" open={open}>
-      <summary>Sector check</summary>
+      <summary>
+        Sector check <StatusLabel status="experimental" />
+      </summary>
       <div className={s.body}>
         <ExperimentalNotice gate={toolById("sectors").gate ?? ""} />
         <p className={s.note} data-testid="sector-note">

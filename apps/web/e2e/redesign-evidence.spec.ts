@@ -180,7 +180,7 @@ test("keyboard: rows, Enter opens the inspector, Shift-range, shortcuts in the o
   await page.keyboard.press("Enter");
   const insp = page.getByRole("complementary", { name: "Inspector" });
   await expect(insp).toBeVisible();
-  await expect(insp.getByRole("heading", { level: 2 })).toContainText(/Message E\d+/);
+  await expect(insp.getByRole("heading", { level: 2 })).toContainText(/^Message · E\d+ row \d+$/);
   await shot(page, "08-inspector", "Evidence > inspector", "Enter opens the row in the inspector beside the list.");
   await rows(page).nth(1).focus();
   await page.keyboard.press("Space");

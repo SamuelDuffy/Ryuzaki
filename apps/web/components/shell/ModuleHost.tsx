@@ -13,6 +13,7 @@ import m from "@/components/cases/modules.module.css";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { StatusLabel } from "@/components/ui/primitives";
 import { AvailabilityState } from "@/components/ui/States";
+import { SelectionInspector } from "@/components/case/inspector/SelectionInspector";
 import { useCaseShell } from "./caseShellContext";
 import a from "./shell.module.css";
 
@@ -106,6 +107,8 @@ export function ModuleHost() {
   return (
     <main id="main" className={a.workspaceInner} data-module={def.id} aria-label={def.label}>
       <ModuleCrumbs def={def} />
+      {/* The shared selection (m/x) beside any module that does not show it itself. */}
+      {!host.ownInspector && <SelectionInspector />}
       {host.scopeSidebar ? (
         <div className={shell.sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
           <ScopeSidebar

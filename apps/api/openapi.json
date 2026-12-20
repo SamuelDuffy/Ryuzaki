@@ -4739,6 +4739,27 @@
               "title": "File Check"
             },
             "description": "file-triage: type mismatches, flag-set matches, hide known good."
+          },
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these artifacts, by their URL form `<file_id>.<parse_revision>.<locator key>` (repeat, up to 20). The inspector reads the selected row this way in any section.",
+              "title": "Item"
+            },
+            "description": "Only these artifacts, by their URL form `<file_id>.<parse_revision>.<locator key>` (repeat, up to 20). The inspector reads the selected row this way in any section."
           }
         ],
         "responses": {
