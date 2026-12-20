@@ -23,6 +23,9 @@ export function refHref(base: string, r: ArtifactRef): string {
   return `${base}${caseHash({ tab: "evidence", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: refParams(r) })}`;
 }
 
+/** The copyable reference (exhibit.parse_revision.locator, the Evidence `x` form; ids only). */
+export const refId = (r: ArtifactRef) => artifactParam(r);
+
 /** Stable identity of a reference (exhibit, bytes, revision and locator). */
 export const refKey = (r: ArtifactRef) => JSON.stringify([r.file_id, r.file_sha256, r.parse_revision, r.locator]);
 

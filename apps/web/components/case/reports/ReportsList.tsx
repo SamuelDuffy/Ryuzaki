@@ -16,7 +16,7 @@ import u from "@/components/ui/ui.module.css";
 import o from "../overview/overview.module.css";
 
 const VERDICT: Record<string, string> = { SUPPORTS: "Supports", INCONSISTENT: "Inconsistent", INCONCLUSIVE: "Inconclusive" };
-const EXPORTS = new Set(["exhibit_package_created", "case_exported", "report_exported", "derivative_approved"]);
+const EXPORTS = new Set(["exhibit_package_created", "case_exported", "report_exported", "derivative_approved", "findings_report_exported"]);
 
 function ExportRecord({ withheld, events, columns }: { withheld: boolean; events: CaseEvent[] | null | "error"; columns: Column<CaseEvent>[] }) {
   if (withheld)

@@ -14,7 +14,7 @@ import type { ArtifactRef } from "@/lib/api/artifacts";
 import { expectKeys } from "@/lib/api/shape";
 import { investigationsApi, type InvestigationOut, type LeadDraft } from "@/lib/api/investigations";
 import { leadReviewsApi, type LeadDecision, type LeadOriginal, type LeadReviewOut, type LeadReviewState } from "@/lib/api/leadReviews";
-import { claimText, observedText } from "@/components/cases/LeadReviewPanel";
+import { claimText, observedText } from "./leadText";
 import { useWorkspace } from "@/components/cases/workspace";
 import {
   AvailabilityState,
@@ -73,6 +73,12 @@ function cited(l: LeadDraft): ArtifactRef[] {
   const out = new Map<string, ArtifactRef>();
   for (const r of [...l.observed_facts, ...l.supporting_refs, ...l.contrary_refs]) out.set(refKey(r), r);
   return [...out.values()];
+}
+
+const draftStatus = (l: LeadDraft) => (l.status === "draft" ? NOT_VERIFIED : "Unresolved, not verified");
+function openedText(opened: boolean, started: boolean) {
+  if (opened) return "Opened";
+  return started ? "Not yet" : "Not started";
 }
 
 const reviewOf = (reviews: LeadReviewOut[], l: { job_id: string; lead_id: string }) =>
@@ -155,7 +161,7 @@ function Originals({ r, started, onOpen }: { r: LeadReviewOut; started: boolean;
       width: "30%",
     },
     { id: "status", header: "Status", cell: (o) => <span className={o.status === "ok" ? undefined : f.warnText}>{REF_STATUS[o.status] ?? o.status}</span>, nowrap: true },
-    { id: "opened", header: "Opened in this round", cell: (o) => (o.opened ? "Opened" : started ? "Not yet" : "Not started"), nowrap: true },
+    { id: "opened", header: "Opened in this round", cell: (o) => openedText(o.opened, started), nowrap: true },
     { id: "role", header: "Role", cell: (o) => (shown ? (roles.get(o.artifact_id) ?? []).join(", ") : <span className={u.muted}>Hidden</span>) },
   ];
   if (!shown || typed) cols.push({ id: "obs", header: "Agent observed", cell: (o) => (shown ? (observed.get(o.artifact_id) ?? "–") : <span className={u.muted}>Hidden</span>) });
@@ -614,11 +620,11 @@ export default function LeadsView() {
 
       {job && (
         <Panel title={`Leads of job ${job.job.job_id.slice(0, 8)}`} titleId="job-leads-h" meta={jobLeads ? `${jobLeads.length}` : undefined} flush>
-          {!jobLeads ? (
-            <p className={f.pad}>Reading the leads…</p>
-          ) : !jobLeads.length ? (
+          {!jobLeads && <p className={f.pad}>Reading the leads…</p>}
+          {jobLeads && !jobLeads.length && (
             <p className={f.pad}>No leads: {JOB_REASON[job.run?.inconclusive_reason ?? ""] ?? "nothing was drafted"}.</p>
-          ) : (
+          )}
+          {jobLeads && jobLeads.length > 0 && (
             <DataTable
               caption={`Leads of job ${job.job.job_id.slice(0, 8)}`}
               hideCaption
@@ -677,7 +683,7 @@ export default function LeadsView() {
             <WithheldInterpretation
               revealed={!!leadReview && REVEALED.has(leadReview.state) && !!leadReview.interpretation}
               id={lead.lead_id}
-              status={leadReview ? REVIEW_STATE[leadReview.state] : lead.status === "draft" ? NOT_VERIFIED : "Unresolved, not verified"}
+              status={leadReview ? REVIEW_STATE[leadReview.state] : draftStatus(lead)}
               citedOriginals={cited(lead).length}
               openedOriginals={leadReview?.n_opened}
               action={leadReview ? { label: "Review originals", onClick: () => openReview(leadReview.review_id) } : undefined}

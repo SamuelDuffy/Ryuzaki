@@ -39,7 +39,7 @@ export function entriesOf(f: CaseFinding): CaseFindingIn {
     statement: f.statement,
     rationale: f.rationale,
     uncertainty: f.uncertainty,
-    open_questions: f.open_questions ?? "",
+    open_questions: f.open_questions,
     refs: f.refs,
     from_lead_review: f.from_lead_review ?? null,
   };

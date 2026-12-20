@@ -16,8 +16,6 @@ import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
 import { FragilityPanel } from "@/components/cases/FragilityPanel";
-import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
-import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
 import { DependenciesPanel } from "@/components/cases/DependenciesPanel";
 import { CorrelationPoolPanel } from "@/components/cases/CorrelationPoolPanel";
 
@@ -45,15 +43,6 @@ export function Objections() {
 export function Fragility() {
   const w = useWorkspace();
   return <FragilityPanel caseId={w.caseData.case_id} messageFiles={w.caseData.files.map((f) => f.file_id)} go={w.go} />;
-}
-export function Leads() {
-  const w = useWorkspace();
-  return (
-    <>
-      <InvestigationPanel caseId={w.caseData.case_id} go={w.go} />
-      <LeadReviewPanel caseId={w.caseData.case_id} loc={w.loc} go={w.go} />
-    </>
-  );
 }
 export function Dependencies() {
   const w = useWorkspace();
