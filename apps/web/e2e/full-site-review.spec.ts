@@ -159,7 +159,7 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
   const caseRow = page.getByTestId("cases-table").getByRole("row", { name: new RegExp(NAME.replace(/[()]/g, "\\$&")) });
   await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Exhibits/ })).toBeVisible();
   // Every exhibit (26), with the message files as secondary detail (7).
-  await expect(caseRow.locator("td").nth(1)).toHaveText("267 message");
+  await expect(caseRow.locator("td").nth(1)).toHaveText("267 message files");
   expect(errors).toEqual([]);
 });
 

@@ -34,3 +34,6 @@
   .facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); }
   .root table { font-size: var(--fs-sm); }
 }
+/* Sub-headings inside a section (Review > Tags, Notes) at the inspector's label size, not the
+   browser's 16 px h4. */
+.root h4 { margin: var(--sp-2) 0 var(--sp-1); font-size: var(--fs-xs); font-weight: var(--fw-semibold); color: var(--text-2); }

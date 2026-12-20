@@ -38,7 +38,7 @@ export function ToolResults({ tool, row, exhibit, sources }: { tool: Tool; row: 
   return (
     <Panel title={title} titleId="media-result-h" help={<HelpTip title={tool.label}>{tool.help}</HelpTip>} data-testid={`media-result-${tool.id}`}>
       <div className={s.result}>
-        {tool.id === "video" && row && <VideoTiming caseId={caseId} row={row} />}
+        {tool.id === "video" && row && <VideoTiming caseId={caseId} row={row} notice={false} />}
         {tool.id === "plane" && row && <ImageView caseId={caseId} row={row} openSignal={0} measureOpen />}
         {tool.id === "metadata" && row && (
           <>

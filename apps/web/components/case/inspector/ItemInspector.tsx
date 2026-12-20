@@ -179,10 +179,12 @@ export type ItemInspectorProps = {
   fallback?: boolean;
   /** A note shown while the row is read or when it cannot be (any section). */
   status?: ReactNode;
+  /** A section only the hosting module knows (the Timeline's placement), shown first. */
+  extra?: ReactNode;
 };
 
 export function ItemInspector(p: ItemInspectorProps) {
-  const { caseId, files, sources, tz, message, row, wanted, outside, opened, openSignal, onOpen, onPivot, onClear, onClose, onFindMatches, searchId, ocr, fallback, status } = p;
+  const { caseId, files, sources, tz, message, row, wanted, outside, opened, openSignal, onOpen, onPivot, onClear, onClose, onFindMatches, searchId, ocr, fallback, status, extra } = p;
   const w = useWorkspace();
   const inspector = useInspectorState();
   const tab = w.loc.tab;
@@ -296,6 +298,8 @@ export function ItemInspector(p: ItemInspectorProps) {
             )}
           </div>
         </div>
+
+        {extra}
 
         {(message || row) && (
           <InspectorSection

@@ -17,9 +17,12 @@
 .overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .overlay polygon { fill: rgb(37 99 235 / 0.14); stroke: var(--blue); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
-.cells { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.cells th, .cells td { padding: 4px 8px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: top; }
-.cells th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+/* Redesign QA: the inner tables of the examination tools, the inspector sections and the hosted
+   panels take the design system's table type (13 px cells, 12 px semibold headers, token rules). */
+.cells { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.cells th, .cells td { padding: 5px var(--cell-px) 5px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; color: var(--text); }
+.cells th { color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); white-space: nowrap; }
+.cells thead th { border-bottom-color: var(--line-strong); }
 .cells td { overflow-wrap: anywhere; }
 
 .pivots { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }

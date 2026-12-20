@@ -9,7 +9,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { api, errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
-import { Button } from "@/components/ui";
+import { Button, buttonClass } from "@/components/ui";
 import f from "./retentionAck.module.css";
 import e from "./evidence.module.css";
 
@@ -107,7 +107,7 @@ export function ExportSelected({
     >
       {!controlled && (
       <div className={e.exportRow}>
-        <button ref={toggle} type="button" className={e.action} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
+        <button ref={toggle} type="button" className={buttonClass("secondary", { small: true })} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
           Export selected
         </button>
         {children}

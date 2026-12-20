@@ -114,6 +114,7 @@ export function ViewHeader({
   status,
   actions,
   id,
+  level = 1,
 }: {
   title: ReactNode;
   description?: ReactNode;
@@ -121,14 +122,17 @@ export function ViewHeader({
   status?: ReactNode;
   actions?: ReactNode;
   id?: string;
+  /** 2 inside a case, where the case name in the header is the page's one h1. */
+  level?: 1 | 2;
 }) {
+  const H = level === 2 ? "h2" : "h1";
   return (
     <header className={u.viewHead}>
       <div>
         <div className={u.viewTitleRow}>
-          <h1 className={u.viewTitle} id={id}>
+          <H className={u.viewTitle} id={id}>
             {title}
-          </h1>
+          </H>
           {status}
           {help}
         </div>

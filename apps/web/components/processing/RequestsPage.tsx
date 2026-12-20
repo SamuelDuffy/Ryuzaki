@@ -255,14 +255,22 @@ function NewRequest({ onCancel, onDone }: { onCancel: () => void; onDone: (href:
   }, []);
   useEffect(() => {
     setPicked(new Set());
-    if (!caseId) return setExhibits([]);
+    setExhibits([]);
+    if (!caseId) return;
+    // A late answer for the case chosen before (the first case is read on open) must not list
+    // its exhibits under the case chosen now.
+    let live = true;
     artifactsApi
       .manifest(caseId)
       .then((m) => {
+        if (!live) return;
         setExhibits(m.exhibits);
         setNames(new Map((m.exhibit_files?.files ?? []).map((f) => [f.file_id, f.filename])));
       })
-      .catch(() => setExhibits([]));
+      .catch(() => live && setExhibits([]));
+    return () => {
+      live = false;
+    };
   }, [caseId]);
 
   const ready = !!caseId && !!requester.trim() && !!question.trim();

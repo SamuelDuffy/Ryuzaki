@@ -117,7 +117,7 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
       cell: (c) => (
         <span className={h.count} title={`${c.n_files} message file${c.n_files === 1 ? "" : "s"}`}>
           {exhibitsOf(c)}
-          {exhibitsOf(c) !== c.n_files && <span className={u.muted}>{c.n_files} message</span>}
+          {exhibitsOf(c) !== c.n_files && <span className={u.muted}>{c.n_files} message file{c.n_files === 1 ? "" : "s"}</span>}
         </span>
       ),
       sortValue: (c) => exhibitsOf(c),

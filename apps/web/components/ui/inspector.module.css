@@ -9,7 +9,7 @@
 .pane[hidden] { display: none; }
 .pane[data-collapsed] { width: 40px; }
 /* Wide mode: wide content (SQLite pages, byte views, wide tables) gets most of the workspace. */
-.pane[data-wide] { width: max(var(--inspector-size, 380px), min(1080px, calc(100vw - var(--sectionnav-w) - 420px))) !important; }
+.pane[data-wide] { width: max(var(--inspector-size, 380px), min(1080px, calc(100vw - var(--sectionnav-w) - 600px))) !important; }
 .inner { flex: 1; min-width: 0; min-height: 0; overflow: auto; }
 .inner[hidden] { display: none; }
 .rail {

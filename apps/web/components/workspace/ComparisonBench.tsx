@@ -508,6 +508,7 @@ export function ComparisonBench({
   return (
     <div className={caseId ? b.main : `${b.main} ${b.standalone}`}>
       <ViewHeader
+        level={caseId ? 2 : 1}
         title={
           <span className={b.question}>
             Is the writing of <Token text={qLabel} tone={b.tokenQ} empty="questioned account" /> consistent with{" "}
@@ -589,7 +590,7 @@ export function ComparisonBench({
           {specMode && spec.state && (
             <SpecPanel state={spec.state} edited={edited} confirmed={confirmed} saving={saving} onConfirm={setConfirmed} onSaveNew={() => void saveNewSpec()} />
           )}
-          {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} />}
+          {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} look="ds" />}
           <p className={s.srOnly} role="status">
             {status}
           </p>

@@ -180,7 +180,7 @@ test("Cases counts every exhibit; Overview names a non-message exhibit by its fi
   const table = page.getByTestId("cases-table");
   await expect(table.getByRole("columnheader", { name: /Exhibits/ })).toBeVisible({ timeout: 30_000 });
   const caseRow = table.getByRole("row", { name: new RegExp(name.replace(/[()]/g, "\\$&")) });
-  await expect(caseRow.locator("td").nth(1)).toHaveText("21 message");
+  await expect(caseRow.locator("td").nth(1)).toHaveText("21 message file");
   await shots(page, "cases", "Cases", "Cases: every exhibit counted, message files as detail");
   await page.goto(`/case/${caseId}`);
   const png = page.getByTestId("overview-exhibits").locator("tbody tr", { hasText: "E2" });

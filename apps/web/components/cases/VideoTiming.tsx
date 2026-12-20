@@ -361,9 +361,12 @@ function StreamDetail({
 export function VideoTiming({
   caseId,
   row,
+  notice = true,
 }: {
   caseId: string;
   row: ArtifactRow;
+  /** False where the host already shows the tool's EXPERIMENTAL notice (Multimedia examination). */
+  notice?: boolean;
 }) {
   const fileId = row.ref.file_id;
   const [state, setState] = useState<State>({ status: "loading" });
@@ -413,7 +416,7 @@ export function VideoTiming({
   return (
     <section className={t.tool} aria-label="Timing map" data-testid="video-timing">
       <h4 className={t.title}>Timing map</h4>
-      <ExperimentalNotice gate={toolById("video").gate ?? ""} />
+      {notice && <ExperimentalNotice gate={toolById("video").gate ?? ""} />}
       {state.status === "loading" && (
         <p className={m.muted}>Reading the container’s timing tables…</p>
       )}

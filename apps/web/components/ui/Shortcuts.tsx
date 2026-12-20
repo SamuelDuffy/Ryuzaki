@@ -93,7 +93,12 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
     void version;
     const m = new Map<string, Shortcut[]>();
     m.set("General", [{ keys: "?", label: "Show keyboard shortcuts", group: "General", run: openHelp }]);
-    for (const s of [...lists.current.values()].flat()) m.set(s.group, [...(m.get(s.group) ?? []), s]);
+    // The same key registered twice in a group (two mounted copies of one component) is listed
+    // once; the first registration is the one a key press runs.
+    for (const s of [...lists.current.values()].flat()) {
+      const list = m.get(s.group) ?? [];
+      if (!list.some((x) => x.keys === s.keys)) m.set(s.group, [...list, s]);
+    }
     return [...m.entries()];
   }, [version, openHelp]);
 

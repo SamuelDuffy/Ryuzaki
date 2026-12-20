@@ -18,16 +18,15 @@ import { caseHash, excludesMessages, isoZ, localDay, zoneName, type CaseParams }
 import { bucketAt, reconciledIntervals, useClockLane, type Reconciled } from "@/lib/clockLane";
 import { moduleQuery, scopeSansCoverage, sentCoverage, shown, useLoad, useWorkspace } from "@/components/cases/workspace";
 import { useCaseShell } from "@/components/shell/caseShellContext";
+import { SelectionInspector } from "@/components/case/inspector/SelectionInspector";
 import {
   AvailabilityState,
   Button,
   ButtonLink,
   DataTable,
-  EvidenceRef,
   ExperimentalNotice,
   Facts,
   HelpTip,
-  Inspector,
   InspectorSection,
   Panel,
   Timestamp,
@@ -39,7 +38,7 @@ import { EventWindows } from "./EventWindows";
 import { Heatmap, WEEKDAYS } from "./Heatmap";
 import { Histogram, KindLanes, ReconciledStrip, bucketText, type Span } from "./Histogram";
 import { PagedFoot, RecordTable, splitText, usePagedRecords, type RecordPage } from "./RecordList";
-import { KIND_NAME, fromEvent, fromRow, itemText, kindTitle, selectedItem, type TimelineRecord } from "./records";
+import { KIND_NAME, fromEvent, fromRow, itemText, selectedItem, type TimelineRecord } from "./records";
 import { LoadState, PartialNote, PolicyLabel } from "./states";
 import { TurnLatency } from "./TurnLatency";
 import s from "./timeline.module.css";
@@ -318,7 +317,6 @@ export default function TimelineView() {
     setConv(null);
     go({ merge: it === item ? { x: undefined, m: undefined } : { x: it, m: undefined } });
   };
-  const evidenceHref = (params: CaseParams) => `${base}${caseHash({ tab: "evidence", scope, params: { ...params } })}`;
   const openInEvidence = (params: CaseParams) => go({ tab: "evidence", merge: params }, true);
   const moduleHref = (tab: "clocks" | "reconstruction") => `${base}${caseHash({ tab, scope, params: {} })}`;
 
@@ -634,65 +632,62 @@ export default function TimelineView() {
         </>
       )}
 
+      {/* The selected record in the shared ItemInspector (the same identity, audited open, review
+          and sections as in Evidence), with the Timeline's own placement facts first. */}
       {item && !conv && (
-        <Inspector
-          title={rec?.label ?? itemText(item)}
-          subtitle={rec ? `Timeline · ${kindTitle(rec.kind)}` : "Timeline"}
-          onClose={() => go({ merge: { x: undefined, m: undefined } })}
-        >
-          <div data-testid="timeline-selected" data-placement={located?.placement}>
-            <InspectorSection title="Reference">
-              <EvidenceRef value={rec?.ref ?? (loc.params.m || loc.params.x || item)} label={rec?.label ?? itemText(item)} openHref={evidenceHref(rec?.params ?? { m: loc.params.m, x: loc.params.x })} openLabel="Open in Evidence" />
-            </InspectorSection>
-            <InspectorSection title="Time">
-              <Facts
-                items={[
-                  [`Time (${zoneName(tz)})`, <Timestamp key="t" value={rec?.utc} zone={tz} style="seconds" assumed={rec?.status === "assumed"} />],
-                  ...(tz !== "UTC" && rec?.utc ? ([["UTC", <Timestamp key="u" value={rec.utc} style="seconds" assumed={rec.status === "assumed"} />]] as [string, ReactNode][]) : []),
-                  ["How it is known", rec?.basis ?? "Not loaded in this view"],
-                  ...(located ? ([["Placement", <span key="p" data-testid="timeline-selected-placement">{PLACEMENT[located.placement]}{locText}</span>]] as [string, ReactNode][]) : []),
-                ]}
-              />
-            </InspectorSection>
-            <InspectorSection title="Source">
-              <Facts
-                items={[
-                  ["Exhibit", rec?.fileId ?? item.split(".")[0]],
-                  ["Type", rec ? kindTitle(rec.kind) : "Not loaded"],
-                  ["Account", rec?.account ?? "None stated"],
-                  ...(rec?.notes.length ? ([["Notes", rec.notes.join(" · ")]] as [string, string][]) : []),
-                ]}
-              />
-            </InspectorSection>
-            <InspectorSection title="Actions">
-              <div className={s.actions}>
-                <Button small variant="primary" icon="external" onClick={() => openInEvidence(rec?.params ?? { m: loc.params.m, x: loc.params.x })}>
-                  Open in Evidence
-                </Button>
-                {locBucket >= 0 && located?.placement !== "outside_scope" && (
-                  <Button small onClick={() => selectBucket(locBucket)}>
-                    Show its bucket
+        <SelectionInspector
+          own
+          extra={
+            <InspectorSection
+              id="placement"
+              title="In the timeline"
+              help={
+                <HelpTip title="In the timeline" align="end">
+                  Where this record sits under the current scope and time policy: counted in a bucket, assumed and not counted, outside the range, or on the undated
+                  list. The display zone relabels the time; it never changes the instant.
+                </HelpTip>
+              }
+            >
+              <div data-testid="timeline-selected" data-placement={located?.placement}>
+                <Facts
+                  items={[
+                    ["Record", rec?.label ?? itemText(item)],
+                    [`Time (${zoneName(tz)})`, <Timestamp key="t" value={rec?.utc} zone={tz} style="seconds" assumed={rec?.status === "assumed"} />],
+                    ...(tz !== "UTC" && rec?.utc ? ([["UTC", <Timestamp key="u" value={rec.utc} style="seconds" assumed={rec.status === "assumed"} />]] as [string, ReactNode][]) : []),
+                    ["How it is known", rec?.basis ?? "Not loaded in this view"],
+                    ...(located ? ([["Placement", <span key="p" data-testid="timeline-selected-placement">{PLACEMENT[located.placement]}{locText}</span>]] as [string, ReactNode][]) : []),
+                    ...(rec?.notes.length ? ([["Notes", rec.notes.join(" · ")]] as [string, string][]) : []),
+                  ]}
+                />
+                <div className={s.actions}>
+                  {locBucket >= 0 && located?.placement !== "outside_scope" && (
+                    <Button small onClick={() => selectBucket(locBucket)}>
+                      Show its bucket
+                    </Button>
+                  )}
+                  {located?.placement === "assumed_not_counted" && (
+                    <Button small onClick={() => go({ scope: { assumed: true } })}>
+                      Count assumed times
+                    </Button>
+                  )}
+                  {located?.placement === "undated" && (
+                    <Button small onClick={showUndated}>
+                      List undated
+                    </Button>
+                  )}
+                  {located?.placement === "outside_scope" && (
+                    <Button small onClick={() => go({ scope: { fileIds: [], accountRefs: [], from: "", to: "", kinds: [] }, merge: { x: loc.params.x, m: loc.params.m } })}>
+                      Clear filters
+                    </Button>
+                  )}
+                  <Button small variant="ghost" icon="external" onClick={() => openInEvidence(rec?.params ?? { m: loc.params.m, x: loc.params.x })}>
+                    Open in Evidence
                   </Button>
-                )}
-                {located?.placement === "assumed_not_counted" && (
-                  <Button small onClick={() => go({ scope: { assumed: true } })}>
-                    Count assumed times
-                  </Button>
-                )}
-                {located?.placement === "undated" && (
-                  <Button small onClick={showUndated}>
-                    List undated
-                  </Button>
-                )}
-                {located?.placement === "outside_scope" && (
-                  <Button small onClick={() => go({ scope: { fileIds: [], accountRefs: [], from: "", to: "", kinds: [] }, merge: { x: loc.params.x, m: loc.params.m } })}>
-                    Clear filters
-                  </Button>
-                )}
+                </div>
               </div>
             </InspectorSection>
-          </div>
-        </Inspector>
+          }
+        />
       )}
     </div>
   );

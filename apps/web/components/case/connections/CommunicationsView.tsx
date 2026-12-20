@@ -362,9 +362,10 @@ function Relationships({
       header: "First – last",
       cell: (x) =>
         x.first_utc ? (
-          <>
-            <Timestamp value={x.first_utc} zone={tz} style="short" /> – <Timestamp value={x.last_utc ?? x.first_utc} zone={tz} style="short" />
-          </>
+          <span className={s.span2}>
+            <Timestamp value={x.first_utc} zone={tz} style="short" />
+            <Timestamp value={x.last_utc ?? x.first_utc} zone={tz} style="short" />
+          </span>
         ) : (
           <span className={s.muted}>no dated record</span>
         ),

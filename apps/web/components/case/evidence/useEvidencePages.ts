@@ -25,6 +25,9 @@ export type Loaded = {
   review: ReviewItemState[];
   /** With a search open (`s`): what matched in each listed row (RP04). */
   hits: Map<string, RowHits> | null;
+  /** The query these rows answer. While a filter edit's read runs, the previous rows stay on
+   *  screen under their own key: their cursors belong to that query, so no page is added. */
+  key: string;
 };
 /** The list filters (URL keys rv, bm, tg, mn, fc): they narrow the list, never the search. */
 export type ListFilters = {
@@ -160,6 +163,7 @@ export function useEvidencePages(
             coverage: dated.message_coverage,
             review: [...(dated.review?.items ?? []), ...(undated.review?.items ?? [])],
             hits: searching ? new Map([...(dated.search?.rows ?? []), ...(undated.search?.rows ?? [])].map((h) => [h.artifact_id, h])) : null,
+            key,
           },
         });
       })
@@ -195,15 +199,22 @@ export function useEvidencePages(
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const keyRef = useRef(key);
+  keyRef.current = key;
+  /** The rows on screen answer an earlier query (a filter edit's read is running). */
+  const refreshing = state.kind === "ready" && state.data.key !== key;
   /** The next page of the dated (or the undated) rows. */
   const more = useCallback(
     async (part: "dated" | "undated" = "dated") => {
       const st = stateRef.current;
-      if (st.kind !== "ready" || !st.data[part].next) return;
+      // The cursor of rows from an earlier query must not be read under the current one.
+      if (st.kind !== "ready" || !st.data[part].next || st.data.key !== keyRef.current) return;
       const data = st.data;
       try {
         const p = await artifactsApi.page(caseId, query(part, data[part].next ?? undefined));
-        const cur = stateRef.current.kind === "ready" ? stateRef.current.data : data;
+        // A new query answered meanwhile: this page belongs to the old one and is dropped.
+        if (stateRef.current.kind !== "ready" || stateRef.current.data.key !== data.key || keyRef.current !== data.key) return;
+        const cur = stateRef.current.data;
         const hits = cur.hits ? new Map([...cur.hits, ...(p.search?.rows ?? []).map((h) => [h.artifact_id, h] as const)]) : null;
         const next: PagesState = {
           kind: "ready",
@@ -217,7 +228,7 @@ export function useEvidencePages(
         stateRef.current = next;
         setState(next);
       } catch (err) {
-        setState(failure(err));
+        if (keyRef.current === data.key) setState(failure(err));
       }
     },
     [caseId, query],
@@ -230,5 +241,5 @@ export function useEvidencePages(
     setReload((n) => n + 1);
   }, []);
 
-  return { state, note, setNote, more, reset };
+  return { state, note, setNote, more, reset, refreshing };
 }
