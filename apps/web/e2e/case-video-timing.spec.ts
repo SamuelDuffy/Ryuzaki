@@ -44,7 +44,7 @@ async function open(page: Page, caseId: string, fileId: string, go = true) {
   await expect(tab(page, "Evidence")).toBeVisible({ timeout: 30_000 });
   await page.locator(`[data-artifact^="${fileId}:"]`).first().click({ timeout: 30_000 });
   const section = page.getByTestId("video-timing");
-  await expect(section.getByText("EXPERIMENTAL", { exact: true })).toBeVisible();
+  await expect(section.locator('[data-experimental="true"]')).toBeVisible();
   await expect(section.getByTestId("timing-notice")).toContainText("no frame is decoded", { timeout: 30_000 });
   return section;
 }

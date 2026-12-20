@@ -13,6 +13,7 @@ import { sectorsApi, type CaseSectorsResponse, type SectorCheckRow, type SectorI
 import e from "./evidence.module.css";
 import s from "./sectors.module.css";
 import { ExperimentalNotice } from "@/components/ui/States";
+import { StatusLabel } from "@/components/ui/primitives";
 
 const VERDICT: Record<string, string> = {
   agrees: "Record and inventory agree",
@@ -184,7 +185,7 @@ export function SectorCheck({ caseId, row, sources }: { caseId: string; row: Art
   return (
     <details className={s.box} data-testid="sector-check">
       <summary>
-        Sector check
+        Sector check <StatusLabel status="experimental" />
       </summary>
       <div className={s.body}>
         <ExperimentalNotice gate="Inventory matching without a validation population: a sector record is not a handset location and attributes nothing to a person." />

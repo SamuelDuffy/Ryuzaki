@@ -68,7 +68,7 @@ export function SeenInOtherCases({ caseId, artifactRef }: { caseId: string; arti
     return (
       <div>
         <button type="button" className={buttonClass("secondary", { small: true })} onClick={() => void run()}>
-          Seen in other cases
+          Look up in other cases
         </button>
         <p className={s.facts} style={{ marginTop: 6 }}>Searches this case’s correlation pool; each search is recorded in every case it reads.</p>
       </div>

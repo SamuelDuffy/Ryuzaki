@@ -99,6 +99,7 @@ export function InspectorPane() {
       data-wide={wide || undefined}
       style={open && !collapsed ? ({ width: pane.size, "--inspector-size": `${pane.size}px` } as React.CSSProperties) : undefined}
       aria-label="Inspector"
+      data-inspector-pane=""
       hidden={!open}
     >
       {open && !collapsed && !wide && <ResizeHandle label="Resize inspector" pane={pane} edge="start" />}
@@ -137,8 +138,16 @@ export function Inspector({
   // The control that showed this content (re-read when the content changes, e.g. the next row).
   useLayoutEffect(() => {
     const el = document.activeElement as HTMLElement | null;
-    if (el && el !== document.body && !c?.target?.contains(el)) opener.current = el;
+    if (el && el !== document.body && !el.closest("[data-inspector-pane]")) opener.current = el;
   }, [title, c?.target]);
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && el !== document.body && typeof el.closest === "function" && !el.closest("[data-inspector-pane]")) opener.current = el;
+    };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
   useEffect(() => {
     const count = fallback ? c?.setFallbacks : c?.setMounted;
     count?.((n) => n + 1);

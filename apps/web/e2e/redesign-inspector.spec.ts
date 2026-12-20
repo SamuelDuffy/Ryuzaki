@@ -3,10 +3,11 @@
 // remember the viewer's choice, collapse without losing the selection, close returning focus to
 // the row, the same item beside Timeline (audited open there too), and the wide mode.
 // With RP_GALLERY=<dir> it writes screenshots at 1920x1080 and 1440x900.
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { makeCase } from "./caseWorkspace";
+import { FIX, makeCase } from "./caseWorkspace";
 
 test.describe.configure({ timeout: 180_000 });
 const GALLERY = process.env.RP_GALLERY;
@@ -41,12 +42,12 @@ test("the inspector: identity first, sections in order, collapse, close, beside 
 
   // A collapsed section stays collapsed for this viewer across a reload; the selection is kept.
   const thread = detail.locator('section[data-section="thread"]');
-  await thread.getByRole("button", { name: "Thread" }).click();
+  await thread.getByRole("button", { name: "Thread", exact: true }).click();
   await expect(thread).toHaveAttribute("data-open", "false");
   await page.reload();
   await expect(page.locator('section[data-section="thread"]')).toHaveAttribute("data-open", "false", { timeout: 30_000 });
   await expect(row).toHaveAttribute("aria-selected", "true");
-  await page.locator('section[data-section="thread"]').getByRole("button", { name: "Thread" }).click();
+  await page.locator('section[data-section="thread"]').getByRole("button", { name: "Thread", exact: true }).click();
 
   // Collapse keeps the selection; expand shows the same item again.
   await pane(page).getByRole("button", { name: "Collapse inspector" }).click();
@@ -91,4 +92,39 @@ test("the inspector: identity first, sections in order, collapse, close, beside 
   await page.goto(`/case/${caseId}#evidence?m=${m}`);
   await expect(pane(page)).toBeVisible({ timeout: 30_000 });
   await shot(page, "inspector-message-1440");
+});
+
+test("SQLite pages: outlined EXPERIMENTAL notice and the wide inspector (brief item 2)", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const dir = join(FIX, "sqlite_inspect");
+  const exp = JSON.parse(readFileSync(join(dir, "expected.json"), "utf8")) as { db: string; wal_file: string };
+  const made = await request.post(`${LIVE_API}/v1/cases`, { data: { name: "App database (synthetic)" } });
+  const caseId: string = (await made.json()).case_id;
+  for (const [fid, name] of [
+    ["E1", exp.db],
+    ["E2", exp.wal_file],
+  ] as const) {
+    const r = await request.post(`${LIVE_API}/v1/cases/${caseId}/exhibits`, {
+      multipart: { file_id: fid, file: { name, mimeType: "application/octet-stream", buffer: readFileSync(join(dir, name)) } },
+    });
+    expect(r.status()).toBe(201);
+  }
+  await page.goto(`/case/${caseId}#evidence`);
+  await page.locator('[data-artifact^="E1:"]').first().click({ timeout: 30_000 });
+  const section = page.getByTestId("sqlite-inspect");
+  await expect(section.locator('[data-experimental="true"]')).toBeVisible();
+  await expect(section.locator('[data-experimental="true"]')).toContainText("never recovered facts");
+  await section.getByRole("button", { name: "Inspect", exact: true }).click();
+  await expect(page.getByTestId("sqlite-notice")).toBeVisible({ timeout: 30_000 });
+  const narrow = (await pane(page).boundingBox())!.width;
+  expect(narrow).toBeGreaterThanOrEqual(300);
+  await page.locator('section[data-section="examination"]').getByRole("button", { name: "Widen", exact: true }).click();
+  await expect(pane(page)).toHaveAttribute("data-wide", "true");
+  expect((await pane(page).boundingBox())!.width).toBeGreaterThan(narrow + 300);
+  // No sideways scroll inside the inspector at the wide size.
+  const overflow = await page.getByTestId("evidence-detail").evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+  await shot(page, "inspector-sqlite-wide-1440");
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await shot(page, "inspector-sqlite-wide-1920");
 });

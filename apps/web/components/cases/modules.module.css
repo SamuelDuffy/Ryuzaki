@@ -317,3 +317,17 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .evTable .cFileChecks { display: none; }
   .fcInNotes { display: inline; }
 }
+
+/* redesign-inspector: the selected item now opens in the shell inspector beside the list, so the
+   list's own width (not the viewport) decides how tight the table is. */
+.evList { container: evlist / inline-size; }
+@container evlist (max-width: 760px) {
+  .evTable th, .evTable td { padding-left: 6px; padding-right: 6px; }
+  .evTable thead th { white-space: normal; }
+  .cWho { max-width: 6rem; }
+  .cConv { max-width: 4.5rem; }
+  .evTable td.cItem { white-space: normal; }
+  .evTable td.cItem > span { white-space: nowrap; }
+  .evTable .cFileChecks { display: none; }
+  .fcInNotes { display: inline; }
+}
