@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import { SettingsNav } from "@/components/shell/SettingsNav";
+import { SettingsFrame } from "@/components/global/frames";
 
 /** Settings > About. */
-export default function SettingsLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <SettingsNav />
-      {children}
-    </>
-  );
+export default function AboutLayout({ children }: { children: ReactNode }) {
+  return <SettingsFrame>{children}</SettingsFrame>;
 }

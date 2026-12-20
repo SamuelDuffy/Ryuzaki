@@ -32,10 +32,11 @@ code { font-size: 0.9em; }
 .hint { color: var(--muted); font-size: 0.9rem; }
 .error { color: var(--danger); font-weight: 600; }
 .radio-row { display: flex; gap: 1rem; }
-textarea, select, input[type="file"] { width: 100%; font: inherit; }
-select, input[type="search"], input[type="text"] { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); }
+/* Legacy element defaults, at zero specificity (:where) so a design-system class (.input) wins. */
+:where(textarea, select, input[type="file"]) { width: 100%; font: inherit; }
+:where(select, input[type="search"], input[type="text"]) { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); }
 a { color: var(--accent); text-underline-offset: 3px; }
-textarea { font-family: var(--font-sans); font-size: var(--fs-md); padding: 6px 8px; border: 1px solid var(--line-control); border-radius: var(--r-md); background: var(--surface); color: var(--text); }
+:where(textarea) { font-family: var(--font-sans); font-size: var(--fs-md); padding: 6px 8px; border: 1px solid var(--line-control); border-radius: var(--r-md); background: var(--surface); color: var(--text); }
 .consent { display: block; margin: 1rem 0; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }

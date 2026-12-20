@@ -2,8 +2,9 @@
 
 // The bench's inputs: account search, account cards and the evidence pool.
 import { useState } from "react";
+import { instantText } from "@/lib/format/time";
+import { Button, DataTable, HelpTip, Panel, type Column } from "@/components/ui";
 import type { ParsePreviewResponse } from "@/lib/api/types";
-import s from "./workspace.module.css";
 import b from "./ComparisonBench.module.css";
 
 /** A file in the evidence pool: being read, read by the API, or unreadable. */
@@ -37,8 +38,8 @@ function platform(f: PoolFile | undefined): string {
 
 function dateSpan(first?: string | null, last?: string | null): string {
   if (!first || !last) return "";
-  const d = (x: string) => new Date(x).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  return `${d(first)} – ${d(last)}`;
+  // The app's one formatter, always with its zone.
+  return `${instantText(first, "UTC", "date")} to ${instantText(last, "UTC", "date")}`;
 }
 
 export function AccountSearch({
@@ -70,33 +71,33 @@ export function AccountSearch({
   if (!ready.length) return <p className={b.empty}>Add files to the evidence pool below, then pick an account here.</p>;
   return (
     <div className={b.search}>
-      <input
-        type="search"
-        aria-label={`${label}: search accounts`}
-        placeholder="Search accounts by name or ID"
-        value={q}
-        onFocus={() => setOpen(true)}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setOpen(true);
-        }}
-      />
-      {ready.length > 1 && (
-        <div className={b.filters} role="group" aria-label={`${label}: limit to one file`}>
-          <button type="button" aria-pressed={!only} onClick={() => choose(null)}>
-            All files
-          </button>
-          {ready.map((f) => (
-            <button key={f.id} type="button" aria-pressed={only === f.id} onClick={() => choose(only === f.id ? null : f.id)}>
-              {f.id} · {f.file.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className={b.searchRow}>
+        <input
+          type="search"
+          aria-label={`${label}: search accounts`}
+          placeholder="Search accounts by name or ID"
+          value={q}
+          onFocus={() => setOpen(true)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+          }}
+        />
+        {ready.length > 1 && (
+          <select aria-label={`${label}: limit to one file`} value={only ?? ""} onChange={(e) => choose(e.target.value || null)}>
+            <option value="">All files</option>
+            {ready.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.id} · {f.file.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       {!open && (
         <p className={b.listHint}>
           {ready.reduce((n, f) => n + f.preview.speakers.length, 0)} accounts in {ready.length} file
-          {ready.length === 1 ? "" : "s"}. Click the search box or a file to browse.
+          {ready.length === 1 ? "" : "s"}. Click the search box or choose a file to browse.
         </p>
       )}
       {open && (
@@ -124,22 +125,29 @@ export function AccountCard({
   tone,
   onRead,
   onRemove,
+  onSelect,
+  active,
 }: {
   account: AccountRef;
   file: PoolFile | undefined;
   tone: "q" | "k";
   onRead: () => void;
   onRemove: () => void;
+  /** Open the account in the inspector (case mode). */
+  onSelect?: () => void;
+  active?: boolean;
 }) {
   const sp = f?.state === "read" ? f.preview.speakers.find((x) => x.speaker === p.speaker) : undefined;
-  const initial = p.speaker.replace(/[^\p{L}\p{N}]/gu, "").charAt(0).toUpperCase() || "?";
   return (
-    <li className={b.card}>
-      <span className={`${b.avatar} ${tone === "q" ? b.avatarQ : b.avatarK}`} aria-hidden>
-        {initial}
-      </span>
+    <li className={b.card} data-tone={tone} data-active={active || undefined}>
       <span className={b.cardMain}>
-        <strong className={b.cardName}>{p.speaker}</strong>
+        {onSelect ? (
+          <button type="button" className={`${b.linkBtn} ${b.cardName}`} aria-label={`Details of ${p.speaker}`} onClick={onSelect}>
+            {p.speaker}
+          </button>
+        ) : (
+          <strong className={b.cardName}>{p.speaker}</strong>
+        )}
         <span className={b.cardMeta}>
           {platform(f)} · {f?.file.name}
         </span>
@@ -171,34 +179,78 @@ function fileCount(f: PoolFile): string {
   }
 }
 
-/** The files compared from. `sides`: which side uses each file ("q", "k"). */
+/** The files compared from, one per row. `sides`: which side uses each file. `onSelect`: the
+ *  row opens in the inspector (case mode); without it, Enter on a row reads the whole chat. */
 export function EvidencePool({
   pool,
   sides,
   onAdd,
   onDemo,
   onRead,
+  active,
+  onSelect,
 }: {
   pool: PoolFile[];
   sides: (fileId: string) => { q: boolean; k: boolean };
   onAdd: (files: File[]) => void;
   onDemo: (() => void) | null;
   onRead: (f: PoolFile) => void;
+  active?: string | null;
+  onSelect?: (id: string | null) => void;
 }) {
   const [input, setInput] = useState<HTMLInputElement | null>(null);
-  return (
-    <section className={b.pool} aria-labelledby="p-h">
-      <div className={b.poolHead}>
-        <h2 id="p-h">Evidence pool</h2>
-        <div className={b.poolActions}>
-          {!pool.length && onDemo && (
-            <button type="button" className={s.secondary} onClick={onDemo}>
-              Load demo case
-            </button>
-          )}
-          <button type="button" className={s.secondary} onClick={() => input?.click()}>
-            + Add files
+  const used = (id: string) => {
+    const u = sides(id);
+    return [u.q && "Questioned", u.k && "Known"].filter(Boolean).join(", ");
+  };
+  const cols: Column<PoolFile>[] = [
+    { id: "id", header: "Exhibit", cell: (f) => <span className={b.badge}>{f.id}</span>, width: "80px", sortValue: (f) => Number(f.id.slice(1)) },
+    { id: "name", header: "File", cell: (f) => <strong title={f.file.name}>{f.file.name}</strong>, sortValue: (f) => f.file.name },
+    { id: "fmt", header: "Format", cell: (f) => <span className={b.fmt}>{platform(f) || "–"}</span>, width: "120px" },
+    { id: "count", header: "Contents", cell: (f) => <span className={f.state === "error" ? b.err : b.count}>{fileCount(f)}</span>, width: "30%" },
+    { id: "used", header: "Used as", cell: (f) => used(f.id) || <span className={b.count}>–</span>, width: "140px" },
+    {
+      id: "read",
+      header: <span className={b.count}>Read</span>,
+      headerText: "Read",
+      cell: (f) =>
+        f.state === "read" ? (
+          <button
+            type="button"
+            className={b.textBtn}
+            aria-label={`Read the whole chat in ${f.file.name}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onRead(f);
+            }}
+          >
+            Read
           </button>
+        ) : null,
+      width: "64px",
+    },
+  ];
+  return (
+    <Panel
+      title="Evidence pool"
+      titleId="p-h"
+      meta={pool.length ? `${pool.length} file${pool.length === 1 ? "" : "s"}` : undefined}
+      help={
+        <HelpTip title="Evidence pool">
+          The files the two samples are picked from. In a case these are the case’s message exhibits, and files you add are saved to the case.
+          Reading a chat opens the audited reader.
+        </HelpTip>
+      }
+      actions={
+        <span className={b.poolActions}>
+          {!pool.length && onDemo && (
+            <Button small onClick={onDemo}>
+              Load demo case
+            </Button>
+          )}
+          <Button small icon="plus" onClick={() => input?.click()}>
+            Add files
+          </Button>
           <input
             ref={setInput}
             type="file"
@@ -209,37 +261,29 @@ export function EvidencePool({
               e.target.value = "";
             }}
           />
-        </div>
-      </div>
-      {!pool.length && (
-        <p className={b.hint}>
-          Add chat exports (WhatsApp, Discord, Telegram, Slack, email), or load the synthetic demo case.
-        </p>
+        </span>
+      }
+      flush
+    >
+      {pool.length > 0 && (
+        <DataTable
+          caption="Files in the evidence pool"
+          hideCaption
+          columns={cols}
+          rows={pool}
+          rowKey={(f) => f.id}
+          activeKey={onSelect ? (active ?? null) : undefined}
+          onActiveChange={onSelect ? (id) => onSelect(id) : undefined}
+          onOpen={(f) => {
+            if (f.state !== "read") return;
+            if (onSelect) onSelect(f.id);
+            else onRead(f);
+          }}
+          rowLabel={(f) => `${f.id} ${f.file.name}`}
+        />
       )}
-      <ul className={b.files}>
-        {pool.map((f) => (
-          <li key={f.id} className={b.file}>
-            <span className={b.fileTop}>
-              <span className={b.badge}>{f.id}</span>
-              <span className={b.fmt}>{platform(f)}</span>
-              {sides(f.id).q && <span className={`${b.used} ${b.usedQ}`}>Questioned</span>}
-              {sides(f.id).k && <span className={`${b.used} ${b.usedK}`}>Known</span>}
-            </span>
-            <strong>{f.file.name}</strong>
-            <span className={b.fileFoot}>
-              <span className={b.count}>{fileCount(f)}</span>
-              {f.state === "read" && (
-                <button type="button" className={b.textBtn} aria-label={`Read the whole chat in ${f.file.name}`} onClick={() => onRead(f)}>
-                  Read
-                </button>
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {pool.some((f) => f.file.name.startsWith("harbour")) && (
-        <p className={b.hint}>Demo files are synthetic: every person and message is invented.</p>
-      )}
-    </section>
+      {!pool.length && <p className={b.hint}>Add chat exports (WhatsApp, Discord, Telegram, Slack, email), or load the synthetic demo case.</p>}
+      {pool.some((f) => f.file.name.startsWith("harbour")) && <p className={b.hint}>Demo files are synthetic: every person and message is invented.</p>}
+    </Panel>
   );
 }

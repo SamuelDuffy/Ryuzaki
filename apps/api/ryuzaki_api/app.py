@@ -95,6 +95,7 @@ from .entities import entities_overview as _entities  # noqa: F401  (optional 11
 from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
+from .system_settings import settings_router  # Settings: effective settings, read-only
 
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
@@ -214,6 +215,7 @@ def create_app(
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     app.include_router(lab_router)
+    app.include_router(settings_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(
         BodySizeLimitMiddleware,

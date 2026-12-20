@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 
 test("a seeded condition finds the independent replication, labels reused data, drops irrelevant", async ({ page }) => {
   await page.goto("/research");
-  await page.getByRole("link", { name: "Method failures" }).click();
+  // The page link in the workbench (the Settings navigation lists it too).
+  await page.locator("#main").getByRole("link", { name: "Method failures" }).click();
   await expect(page.getByRole("heading", { name: /Method failures/ })).toBeVisible();
   await expect(page.getByText("EXPERIMENTAL")).toBeVisible();
   await expect(page.getByTestId("corpus-line")).toContainText("synthetic fixture");

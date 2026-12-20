@@ -588,6 +588,9 @@ class CaseSummary(_Out):
     delete_after: datetime
     """The case and its files are deleted from this machine at this time."""
     n_files: int
+    """Message files only (the exhibits a comparison can read)."""
+    n_exhibits: int = 0
+    """Every exhibit of the case, message or not (message files plus RP01 artifacts)."""
     n_comparisons: int = 0
     n_links: int = 0
 

@@ -5,7 +5,8 @@ import { expect, test } from "@playwright/test";
 
 test("filters return only the matching decision; the citation opens its exact paragraph", async ({ page }) => {
   await page.goto("/research");
-  await page.getByRole("link", { name: "Precedents" }).click();
+  // The page link in the workbench (the Settings navigation lists it too).
+  await page.locator("#main").getByRole("link", { name: "Precedents" }).click();
   await expect(page.getByRole("heading", { name: "Precedents", level: 1 })).toBeVisible();
   await expect(page.getByText("does not predict admissibility")).toBeVisible();
 
