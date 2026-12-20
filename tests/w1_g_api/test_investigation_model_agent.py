@@ -64,7 +64,8 @@ def _pinned(tmp: Path, runtime: ScriptedRuntime) -> Settings:
 
 @pytest.fixture
 def fake() -> Iterator[ScriptedRuntime]:
-    with ScriptedRuntime(kind="llama_cpp", served_name=SERVED) as server:
+    server = ScriptedRuntime(kind="llama_cpp", served_name=SERVED)
+    with server:
         yield server
 
 
