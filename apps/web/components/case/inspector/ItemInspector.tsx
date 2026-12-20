@@ -8,7 +8,7 @@
 //            and basis, hash; Go to (source, Timeline, Communications, Find matches)
 //   then labelled, collapsible sections in this fixed order, each with contextual help:
 //   Content > Search matches > Thread > Mentions > Review > File checks > Examination tools
-//   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses
+//   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses > Custody
 //
 // Content opens only through the audited routes ("Open message", "Show record", "Show image"),
 // is held in memory for this selection only and is dropped on the next one. During an ER07
@@ -23,6 +23,7 @@ import { Button, EvidenceRef, HelpTip, Icon, Inspector, InspectorSection, Timest
 import { useWorkspace } from "@/components/cases/workspace";
 import { EXCLUDED, REPLY, timeBasis } from "@/components/cases/evidenceText";
 import { FileCheckDetail, useRowChecks } from "@/components/cases/FileChecks";
+import { CustodySection } from "@/components/cases/CustodySection";
 import { ImageView } from "@/components/cases/ImageView";
 import { LinkToHypothesis } from "@/components/cases/LinkToHypothesis";
 import { MarkedText } from "@/components/cases/MarkedText";
@@ -71,6 +72,8 @@ export const SECTION_HELP = {
   xcase:
     "Looks up this item's identifiers (file hash, account id, address) in the other cases of this case's correlation pool. Each lookup is audited in every case it searches.",
   hypotheses: "Adds this item as a source of an observation or test in one of the case's hypothesis matrices. A link records your assertion only.",
+  custody:
+    "The custody items linked to this item's exhibit: who holds each, where, and a transfer still awaiting receipt; and whether a legal hold keeps the case from deletion. Recorded in Processing > Custody and Holds.",
 } as const;
 
 function itemTitle(kind: string, message: SelectedRef | null, row: ArtifactRow | null): string {
@@ -393,6 +396,12 @@ export function ItemInspector(p: ItemInspectorProps) {
         {row && (
           <InspectorSection id="hypotheses" title="Hypotheses" collapsible help={help("Hypotheses", SECTION_HELP.hypotheses)}>
             <LinkToHypothesis key={`link-${rowKey}`} caseId={caseId} artifactRef={row.ref} />
+          </InspectorSection>
+        )}
+
+        {(row || message) && (
+          <InspectorSection id="custody" title="Custody" collapsible help={help("Custody", SECTION_HELP.custody)}>
+            <CustodySection key={`custody-${row?.ref.file_id ?? message?.fileId}`} caseId={caseId} fileId={row?.ref.file_id ?? message?.fileId ?? ""} tz={tz} />
           </InspectorSection>
         )}
       </div>

@@ -25,6 +25,9 @@ export const PROCESSING_NAV: GlobalNavItem[] = [
   },
   { href: "/lab/runs", label: "Runs", icon: "refresh", summary: "Processing runs of open requests: progress, failures, retry", match: exact("/lab/runs") },
   { href: "/lab/intake", label: "Intake", icon: "intake", summary: "Files being added to every case: progress, failed stages, retry", match: exact("/lab/intake") },
+  { href: "/lab/jobs", label: "Jobs", icon: "history", summary: "Every intake batch and lab run: status, attempts, timings", match: exact("/lab/jobs") },
+  { href: "/lab/custody", label: "Custody", icon: "package", summary: "Holder, location, transfers and receipts of every item", match: exact("/lab/custody") },
+  { href: "/lab/holds", label: "Holds", icon: "lock", summary: "Legal holds, retention expiry, purge and restore", match: exact("/lab/holds") },
 ];
 
 export const SETTINGS_NAV: GlobalNavItem[] = [
