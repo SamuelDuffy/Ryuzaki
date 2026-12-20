@@ -81,6 +81,9 @@ Belkasoft-style hash sets, inside the existing Evidence tab. There is no new tab
     cell's title holds the full note, for example `claims .jpg, content PNG image`. The first
     version put the full note in the cell, which wrapped into a narrow column at 1280 px, so the
     detail went to the title and the pane.
+  - **Between 1101 and 1360 px the labels move into Notes** (follow-up `file-checks-narrow`; see
+    "Layout at 1280 px" below). The same breakpoint range as the full-site review's narrow
+    Evidence table.
   - **Detail pane "File checks" section.** There is one labelled table per file (the exhibit,
     then each of a message's attachments). Its rows are Content type, Claimed, Result, Method
     (signature id and detector version) and Hash sets (with the set's version and the name the
@@ -119,11 +122,22 @@ Belkasoft-style hash sets, inside the existing Evidence tab. There is no new tab
 
 ## Known limits
 
-- **Layout at 1280 px.** In a mixed case at 1280 px with the detail pane open, the extra "File
-  checks" column sits past the table's right edge. It is reached by the table's own scroll box
-  (`evScroll`), as the RP04 search columns are. The page itself has no sideways scroll; the e2e
-  spec checks this. Folding the labels into the Notes column would avoid the internal scroll,
-  but the brief asked for a column. This is the owner's call; see `file-triage-known-good.png`.
+- **Layout at 1280 px (fixed in `file-checks-narrow`).** The first version put the "File
+  checks" column past the table's right edge at 1280 px with the detail pane open, so it was
+  reached only by the table's own scroll box. Owner decision: nothing may hide evidence.
+  - **1101-1360 px:** the column (header and cells) is hidden with CSS, and the Notes cell
+    carries the same labels after its own notes, in the same muted dot-separated style. The
+    labels' title holds the full note (hover). Below 1101 px the detail pane goes under the
+    table, which then has room for the column, so it stays.
+  - **Wider:** the column shows, and the copy in Notes is hidden.
+  - **Screen readers:** both copies are in the DOM, but the unused one is `display: none`, so it
+    is out of the accessibility tree. Each label is heard once, in whichever cell shows it, with
+    the same hidden semicolon between notes as the other notes.
+  - **How:** `ArtifactColumn` gained an optional `headClassName` (additive), so a column can be
+    hidden at some widths with its header. `columns()` in `EvidencePanel.tsx` takes an optional
+    extra Notes content; `fileCheckNotes` in `FileChecks.tsx` supplies it.
+  - **Limit:** this covers the default columns. With a search active, the RP04 search columns
+    are added too; that layout was not measured here.
 
 - **Attachments.**
   - Only MIME attachments of email exhibits have bytes. Telegram and Discord attachments are
@@ -164,7 +178,7 @@ Belkasoft-style hash sets, inside the existing Evidence tab. There is no new tab
     without names in the trail or logs; malformed sets; and each table filter combination.
   - **Cursor and range.** The cursor binding, and a review Shift-range resolved inside the
     filter.
-- `apps/web/e2e/case-file-checks.spec.ts` (live API, 2 serial tests, 1280 px) covers:
+- `apps/web/e2e/case-file-checks.spec.ts` (live API, 5 serial tests) covers:
   - the column text, the "Type mismatch" filter (server-side, URL `fc`) and the detail pane's
     detected, claimed, result and method;
   - attachments of a message;
@@ -174,11 +188,26 @@ Belkasoft-style hash sets, inside the existing Evidence tab. There is no new tab
   - every request staying on 127.0.0.1;
   - the history events.
 
+  - at 1280, 1440 and 1920 px with the detail pane open: no sideways overflow of the page or of
+    any table scroll box; every label visible, inside the table's box, with its full note as
+    the title; exactly one accessible cell per row naming the label; the "File checks" header
+    absent at 1280 and shown wider.
+
   With `RP_GALLERY=<dir>` it writes `file-triage-*.png`.
 
 ## Screenshots
 
 There is no new visual pattern. The sidebar rows reuse the review facet rows, the pane tables
 reuse the record cells table, and the column reuses the Notes style. The gallery shots
-(`file-triage-mismatch.png`, `file-triage-hash-sets.png`, `file-triage-known-good.png`) are
-written when `RP_GALLERY` is set.
+(`file-triage-mismatch.png`, `file-triage-hash-sets.png`, `file-triage-known-good.png`,
+`file-triage-labels-{1280,1440,1920}.png`) are written when `RP_GALLERY` is set.
+
+The narrow-width fix, on the synthetic fixture with the detail pane open:
+
+- Before, 1280 px: the "File checks" column is cut off at the table's right edge ("Type mis",
+  "Known g").
+  ![Before, 1280 px](../figures/file-checks-narrow-before-1280.png)
+- After, 1280 px: no column; "Type mismatch" and "Known good" follow the other notes.
+  ![After, 1280 px](../figures/file-checks-narrow-after-1280.png)
+- After, 1440 px: the column is back and Notes does not repeat the labels.
+  ![After, 1440 px](../figures/file-checks-narrow-after-1440.png)
