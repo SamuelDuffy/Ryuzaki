@@ -313,6 +313,34 @@ export function describeEvent(e: CaseEvent): string {
       return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
     case "retention_enforced":
       return `${e.retention_action === "share" ? "Sharing" : "Export"} ${RETENTION_OUTCOME[e.retention_outcome ?? ""] ?? "checked"} under retention policy revision ${e.policy_revision ?? 1}${e.retention_rule === "retention_period_ended" ? " (retention period ended)" : ""}`;
+    // LE01 custody (ids, codes and role labels; parties and locations stay out of the trail).
+    case "custody_item_registered":
+      return `Custody item ${e.custody_item_id ?? ""} registered by the ${role(e.actor_role)} (${plural(e.n_exhibits ?? 0, "exhibit")} linked)`;
+    case "custody_transferred":
+      return `Custody of ${e.custody_item_id ?? ""} transferred (${(e.reason_code ?? "").replaceAll("_", " ")}), recorded by the ${role(e.actor_role)}`;
+    case "custody_received":
+      return `Receipt of ${e.custody_item_id ?? ""} acknowledged (transfer ${e.acknowledges_event_id ?? ""}) by the ${role(e.actor_role)}`;
+    case "custody_relinked":
+      return `Custody item ${e.custody_item_id ?? ""} relinked (${plural(e.n_exhibits ?? 0, "exhibit")}, ${plural(e.n_requests ?? 0, "request")})`;
+    case "custody_corrected":
+      return `Custody entry ${e.supersedes_event_id ?? ""} of ${e.custody_item_id ?? ""} corrected by the ${role(e.actor_role)} (the original is kept)`;
+    // LE03 holds, expiry, purge and restore.
+    case "legal_hold_placed":
+      return `Legal hold ${e.hold_id ?? ""} placed by the ${role(e.actor_role)} (${(e.hold_basis ?? "").replaceAll("_", " ")})`;
+    case "legal_hold_released":
+      return `Legal hold ${e.hold_id ?? ""} released by the ${role(e.actor_role)} (${(e.release_reason ?? "").replaceAll("_", " ")})`;
+    case "deletion_blocked":
+      return `Deletion refused under ${plural(e.n_holds ?? 1, "legal hold")} (${(e.deletion_kind ?? "").replaceAll("_", " ")}${e.file_id ? ` of ${e.file_id}` : ""})`;
+    case "retention_expiry_deferred":
+      return "Retention period ended: the case is kept until an explicit purge";
+    case "case_purged":
+      return `Case purged by the ${role(e.actor_role)} after review of its scope (${plural(e.n_items ?? 0, "file")})`;
+    case "case_restore_refused":
+      return `Restore refused: ${e.n_missing ?? 0} missing, ${e.n_changed ?? 0} changed, ${e.n_unexpected ?? 0} unexpected files`;
+    case "case_restored":
+      return `Case restored by the ${role(e.actor_role)}: every file matched its purge manifest`;
+    case "purged_case_destroyed":
+      return `Purged case destroyed by the ${role(e.actor_role)}`;
     // file-triage: hash sets (id, use and count; never the set's name).
     case "hash_set_imported":
       return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;

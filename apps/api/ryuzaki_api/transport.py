@@ -758,6 +758,21 @@ CaseEventName = Literal[
     "cross_platform_spec_withdrawn",
     "cross_platform_enrollment_added",
     "cross_platform_enrollment_withdrawn",
+    # LE01 custody log: ids, codes, role labels and hashes only.
+    "custody_item_registered",
+    "custody_transferred",
+    "custody_received",
+    "custody_relinked",
+    "custody_corrected",
+    # LE03 legal holds, deferred expiry, purge and restore.
+    "legal_hold_placed",
+    "legal_hold_released",
+    "deletion_blocked",
+    "retention_expiry_deferred",
+    "case_purged",
+    "case_restore_refused",
+    "case_restored",
+    "purged_case_destroyed",
 ]
 
 
@@ -1013,6 +1028,29 @@ class CaseEvent(_Out):
     n_hashes: int | None = None
     """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
     hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
+    custody_item_id: str | None = None
+    custody_event_id: str | None = None
+    custody_condition: str | None = None
+    supersedes_event_id: str | None = None
+    acknowledges_event_id: str | None = None
+    n_requests: int | None = None
+    """custody_* (LE01): the item, the event appended, the condition code, the event a
+    correction supersedes or a receipt acknowledges, and the linked exhibit and request counts.
+    `reason_code` is the transfer's reason or the correction's. Parties, locations and the
+    description stay in the trail as SHA-256 only."""
+    hold_id: str | None = None
+    hold_basis: str | None = None
+    release_reason: str | None = None
+    deletion_kind: str | None = None
+    n_holds: int | None = None
+    purge_reason: str | None = None
+    scope_sha256: str | None = None
+    n_missing: int | None = None
+    n_changed: int | None = None
+    n_unexpected: int | None = None
+    """LE03: the hold and its basis or release reason; what deletion a hold refused
+    (case_delete, exhibit_delete, purge) and how many holds were active; a purge's reason and
+    the digest of the scope the examiner confirmed; a refused restore's manifest differences."""
 
 
 class CaseHistoryResponse(_Out):
