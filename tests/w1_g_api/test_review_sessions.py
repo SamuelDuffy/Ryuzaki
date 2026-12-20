@@ -534,6 +534,15 @@ def _probes(
                 ("GET", "/hash-sets", snap),
                 ("POST", "/hash-sets", {"json": {}}),
                 ("DELETE", "/hash-sets/{set_id}", snap),
+                # Phase 10 cross-platform eligibility: specifications, diagnostics (read the
+                # two sides' messages) and the enrollment record, in their own storage.
+                ("GET", "/cross-platform", snap),
+                ("POST", "/cross-platform/specs", {"json": {}}),
+                ("DELETE", "/cross-platform/specs/{spec_id}", snap),
+                ("GET", "/cross-platform/specs/{spec_id}/eligibility", snap),
+                ("POST", "/cross-platform/enrollment/specimens", {"json": {}}),
+                ("POST", "/cross-platform/enrollment/units", {"json": {}}),
+                ("DELETE", "/cross-platform/enrollment/{entry_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

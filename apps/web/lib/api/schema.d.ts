@@ -2566,6 +2566,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/cross-platform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cross-platform specifications and enrollment record (experimental, no score) */
+        get: operations["cross_platform_overview_v1_cases__case_id__cross_platform_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare an ordered known/questioned cross-platform specification */
+        post: operations["declare_cross_platform_spec_v1_cases__case_id__cross_platform_specs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/specs/{spec_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a cross-platform specification (kept in the audit trail) */
+        delete: operations["withdraw_cross_platform_spec_v1_cases__case_id__cross_platform_specs__spec_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/specs/{spec_id}/eligibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Eligibility diagnostics of one ordered specification (no score) */
+        get: operations["cross_platform_eligibility_v1_cases__case_id__cross_platform_specs__spec_id__eligibility_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/enrollment/specimens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a pseudonymous specimen to the enrollment record */
+        post: operations["add_enrollment_specimen_v1_cases__case_id__cross_platform_enrollment_specimens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/enrollment/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an ordered unit (known specimen, questioned specimen) to the enrollment record */
+        post: operations["add_enrollment_unit_v1_cases__case_id__cross_platform_enrollment_units_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-platform/enrollment/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a specimen or unit from the enrollment record (kept in the audit trail) */
+        delete: operations["withdraw_enrollment_entry_v1_cases__case_id__cross_platform_enrollment__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -4447,7 +4566,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "finding_saved" | "finding_deleted" | "findings_report_exported";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6815,6 +6934,125 @@ export interface components {
             /** Pair Ref */
             pair_ref?: string | null;
         };
+        /**
+         * CrossPlatformEligibilityPayload
+         * @description The eligibility feature's payload inside `AnalysisResult`. It has no score field.
+         */
+        CrossPlatformEligibilityPayload: {
+            /**
+             * Payload Version
+             * @default cross-platform-eligibility-v1
+             * @constant
+             */
+            payload_version: "cross-platform-eligibility-v1";
+            spec: components["schemas"]["CrossPlatformSpec"];
+            /**
+             * Eligibility
+             * @enum {string}
+             */
+            eligibility: "unsupported" | "ineligible" | "insufficient" | "eligible";
+            /** Diagnostics */
+            diagnostics: components["schemas"]["EligibilityDiagnostic"][];
+            /** Minimum Messages */
+            minimum_messages: number;
+            /**
+             * Score Available
+             * @default false
+             * @constant
+             */
+            score_available: false;
+            /** Withheld */
+            withheld: string;
+            /** Limits */
+            limits: string;
+        };
+        /** CrossPlatformEligibilityResponse */
+        CrossPlatformEligibilityResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["CrossPlatformEligibilityResult"];
+        };
+        /**
+         * CrossPlatformEligibilityResult
+         * @description `AnalysisResult` with the eligibility payload typed (same JSON and `result_id`).
+         */
+        CrossPlatformEligibilityResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["CrossPlatformEligibilityPayload"];
+        };
+        /**
+         * CrossPlatformOverview
+         * @description The case's active specifications and its enrollment record.
+         */
+        CrossPlatformOverview: {
+            /** Specs */
+            specs: components["schemas"]["CrossPlatformSpec"][];
+            enrollment: components["schemas"]["EnrollmentRecord"];
+            /** Supported Directions */
+            supported_directions: components["schemas"]["DirectionRef"][];
+        };
+        /** CrossPlatformSpec */
+        CrossPlatformSpec: {
+            /** Spec Id */
+            spec_id: string;
+            known: components["schemas"]["SpecSide"];
+            questioned: components["schemas"]["SpecSide"];
+            direction: components["schemas"]["DirectionRef"];
+            /** Parser Version */
+            parser_version: string;
+            /** Declared Seq */
+            declared_seq: number;
+        };
+        /**
+         * CrossPlatformSpecRequest
+         * @description Declare an ordered specification. Any change is a new specification.
+         */
+        CrossPlatformSpecRequest: {
+            known: components["schemas"]["SpecSide"];
+            questioned: components["schemas"]["SpecSide"];
+        };
         /** DatasetProvenance */
         DatasetProvenance: {
             /** Name */
@@ -7362,6 +7600,23 @@ export interface components {
             /** N Conflicting Conversations */
             n_conflicting_conversations: number;
         };
+        /**
+         * DirectionRef
+         * @description An ordered platform direction: known on `known_platform`, questioned on
+         *     `questioned_platform`. A->B and B->A are different directions.
+         */
+        DirectionRef: {
+            /**
+             * Known Platform
+             * @enum {string}
+             */
+            known_platform: "whatsapp" | "telegram" | "discord" | "slack" | "signal" | "sms" | "imessage" | "email" | "forum" | "social_media" | "other";
+            /**
+             * Questioned Platform
+             * @enum {string}
+             */
+            questioned_platform: "whatsapp" | "telegram" | "discord" | "slack" | "signal" | "sms" | "imessage" | "email" | "forum" | "social_media" | "other";
+        };
         /** Disagreement */
         Disagreement: {
             /**
@@ -7534,6 +7789,197 @@ export interface components {
             /** Conditions */
             conditions: components["schemas"]["ConditionEligibility"][];
             genre_check?: components["schemas"]["GenreCheck"] | null;
+        };
+        /**
+         * EligibilityDiagnostic
+         * @description One check with its reason code, whether it passed, which side it read and the material
+         *     (exhibit labels, or the method entry) it was read from.
+         */
+        EligibilityDiagnostic: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "direction" | "register" | "calibration" | "provenance" | "material";
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "direction_supported" | "direction_unsupported" | "same_platform" | "platform_matches_format" | "platform_declared_only" | "platform_conflicts_format" | "register_supported" | "register_unsupported" | "register_shift" | "calibration_available" | "calibration_missing" | "exhibit_missing" | "exhibit_changed" | "exhibit_unreadable" | "account_not_found" | "same_exhibit" | "same_account" | "shared_source" | "copy_family_overlap" | "copy_check_incomplete" | "provenance_clear" | "material_sufficient" | "insufficient_messages";
+            /** Passed */
+            passed: boolean;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "known" | "questioned" | "both" | "method";
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /** Count */
+            count?: number | null;
+            /** Detail */
+            detail: string;
+        };
+        /**
+         * EnrollmentCell
+         * @description Usable independent units in one direction and truth cell, against the planning floor.
+         */
+        EnrollmentCell: {
+            direction: components["schemas"]["DirectionRef"];
+            /**
+             * Truth
+             * @enum {string}
+             */
+            truth: "same_writer" | "different_writer";
+            /** N Usable */
+            n_usable: number;
+            /** Planning Floor */
+            planning_floor: number;
+            /** N Remaining */
+            n_remaining: number;
+        };
+        /** EnrollmentRecord */
+        EnrollmentRecord: {
+            /** Specimens */
+            specimens: components["schemas"]["EnrollmentSpecimen"][];
+            /** Units */
+            units: components["schemas"]["EnrollmentUnit"][];
+            /** Cells */
+            cells: components["schemas"]["EnrollmentCell"][];
+            /** Planning Floor */
+            planning_floor: number;
+            /** Planning Source */
+            planning_source: string;
+            /** Minimum Messages */
+            minimum_messages: number;
+        };
+        /** EnrollmentSpecimen */
+        EnrollmentSpecimen: {
+            /** Author Key */
+            author_key: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "whatsapp" | "telegram" | "discord" | "slack" | "signal" | "sms" | "imessage" | "email" | "forum" | "social_media" | "other";
+            /**
+             * Writing Register
+             * @enum {string}
+             */
+            writing_register: "chat" | "email" | "forum_post" | "social_post" | "sms" | "other";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Consent Declared */
+            consent_declared: boolean;
+            /** Linkage Declared */
+            linkage_declared: boolean;
+            /** Previously Scored */
+            previously_scored: boolean;
+            /**
+             * Split
+             * @enum {string}
+             */
+            split: "dev" | "cal" | "final";
+            /** Thread Group */
+            thread_group: string;
+            /** Source Family */
+            source_family: string;
+            /** Copy Family */
+            copy_family: string;
+            /** N Messages */
+            n_messages: number;
+            /** Specimen Id */
+            specimen_id: string;
+            /** Added Seq */
+            added_seq: number;
+            /**
+             * Problems
+             * @default []
+             */
+            problems: ("consent_not_declared" | "linkage_not_declared" | "previously_scored_in_final" | "insufficient_messages" | "group_crosses_splits")[];
+        };
+        /**
+         * EnrollmentSpecimenRequest
+         * @description A pseudonymous specimen from an independent enrollment process. The booleans are the
+         *     examiner's declarations of that process's checks; they are recorded, not verified here.
+         */
+        EnrollmentSpecimenRequest: {
+            /** Author Key */
+            author_key: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "whatsapp" | "telegram" | "discord" | "slack" | "signal" | "sms" | "imessage" | "email" | "forum" | "social_media" | "other";
+            /**
+             * Writing Register
+             * @enum {string}
+             */
+            writing_register: "chat" | "email" | "forum_post" | "social_post" | "sms" | "other";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Consent Declared */
+            consent_declared: boolean;
+            /** Linkage Declared */
+            linkage_declared: boolean;
+            /** Previously Scored */
+            previously_scored: boolean;
+            /**
+             * Split
+             * @enum {string}
+             */
+            split: "dev" | "cal" | "final";
+            /** Thread Group */
+            thread_group: string;
+            /** Source Family */
+            source_family: string;
+            /** Copy Family */
+            copy_family: string;
+            /** N Messages */
+            n_messages: number;
+        };
+        /** EnrollmentUnit */
+        EnrollmentUnit: {
+            /** Known Specimen Id */
+            known_specimen_id: string;
+            /** Questioned Specimen Id */
+            questioned_specimen_id: string;
+            /** Unit Id */
+            unit_id: string;
+            /** Added Seq */
+            added_seq: number;
+            direction: components["schemas"]["DirectionRef"];
+            /**
+             * Truth
+             * @enum {string}
+             */
+            truth: "same_writer" | "different_writer";
+            /** Usable */
+            usable: boolean;
+            /**
+             * Problems
+             * @default []
+             */
+            problems: ("specimen_problem" | "same_specimen" | "same_platform" | "crosses_splits" | "shared_copy_family" | "not_independent")[];
+        };
+        /**
+         * EnrollmentUnitRequest
+         * @description An ordered unit: the known specimen, then the questioned specimen.
+         */
+        EnrollmentUnitRequest: {
+            /** Known Specimen Id */
+            known_specimen_id: string;
+            /** Questioned Specimen Id */
+            questioned_specimen_id: string;
         };
         /**
          * EntitiesExportRequest
@@ -16107,6 +16553,26 @@ export interface components {
             quality_config_sha256: string;
             /** Profile Rules Sha256 */
             profile_rules_sha256: string | null;
+        };
+        /**
+         * SpecSide
+         * @description One side: a whole exhibit (pinned to its revision), one account in it, and the platform
+         *     and register the examiner declares for it.
+         */
+        SpecSide: {
+            exhibit: components["schemas"]["ArtifactRef"];
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "whatsapp" | "telegram" | "discord" | "slack" | "signal" | "sms" | "imessage" | "email" | "forum" | "social_media" | "other";
+            /**
+             * Writing Register
+             * @enum {string}
+             */
+            writing_register: "chat" | "email" | "forum_post" | "social_post" | "sms" | "other";
         };
         /**
          * SpecSource
@@ -28637,6 +29103,398 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cross_platform_overview_v1_cases__case_id__cross_platform_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossPlatformOverview"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declare_cross_platform_spec_v1_cases__case_id__cross_platform_specs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrossPlatformSpecRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossPlatformSpec"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdraw_cross_platform_spec_v1_cases__case_id__cross_platform_specs__spec_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cross_platform_eligibility_v1_cases__case_id__cross_platform_specs__spec_id__eligibility_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossPlatformEligibilityResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_enrollment_specimen_v1_cases__case_id__cross_platform_enrollment_specimens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentSpecimenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_enrollment_unit_v1_cases__case_id__cross_platform_enrollment_units_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentUnitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdraw_enrollment_entry_v1_cases__case_id__cross_platform_enrollment__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

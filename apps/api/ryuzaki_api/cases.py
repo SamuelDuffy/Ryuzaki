@@ -189,6 +189,11 @@ _CASE_EVENTS = frozenset(
         "finding_saved",
         "finding_deleted",
         "findings_report_exported",
+        # Phase 10 cross-platform eligibility: ids, codes and directions only.
+        "cross_platform_spec_declared",
+        "cross_platform_spec_withdrawn",
+        "cross_platform_enrollment_added",
+        "cross_platform_enrollment_withdrawn",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
