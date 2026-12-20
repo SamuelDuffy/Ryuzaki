@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, facet } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -199,7 +199,7 @@ test("a note on an E7 region and a bookmark", async ({ page, request }) => {
   expect(await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).text()).not.toContain("van outline");
 });
 
-test("keyboard only: Space, Shift+Arrow, r, ], ? and shortcuts inactive in fields", async ({ page }) => {
+test("keyboard only: Space, Shift+Arrow, r, j, ? and shortcuts inactive in fields", async ({ page }) => {
   await open(page);
   const rows = datedRows(page);
   await rows.nth(0).focus();
@@ -212,16 +212,17 @@ test("keyboard only: Space, Shift+Arrow, r, ], ? and shortcuts inactive in field
   await page.keyboard.press("r");
   await expect(status(page)).toHaveText("3 of 3 marked reviewed.");
   // ] moves to the next unreviewed row (rows 1-40 are reviewed or marked now).
-  await page.keyboard.press("]");
+  await page.keyboard.press("j");
   await expect(rows.nth(40)).toHaveAttribute("aria-selected", "true");
   await expect(rows.nth(40)).toBeFocused();
-  await page.keyboard.press("[");
+  await page.keyboard.press("k");
   await expect(status(page)).toContainText("No unreviewed item before this one");
+  // The review keys are listed in the shell's shortcut overlay (j / k: ] and [ belong to the layout).
   await page.keyboard.press("?");
-  const keys = page.getByRole("table", { name: "Review keyboard shortcuts" });
+  const keys = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   await expect(keys).toBeVisible();
   await expect(keys).toContainText("Next unreviewed item");
-  await page.keyboard.press("?");
+  await page.keyboard.press("Escape");
   await expect(keys).toHaveCount(0);
   // Typing in a field is never a shortcut.
   await rows.nth(40).focus();
@@ -247,18 +248,24 @@ test("review facets filter by state, bookmark and tag id; bytes and manifest unc
   await expect(facets.locator('[data-review-count="needs_follow_up"]')).toHaveText("1");
   await expect(facets.locator('[data-review-count="not_relevant"]')).toHaveText("6");
   await expect(facets.locator('[data-review-count="bookmarked"]')).toHaveText("2");
+  await facet(page, "review");
   await facets.getByRole("checkbox", { name: "Reviewed", exact: true }).check();
   await expect(page).toHaveURL(/rv=reviewed/);
   await expect(rows).toHaveCount(33);
   await expect(rows.locator('[data-review-state="reviewed"]')).toHaveCount(33);
+  await facet(page, "review");
   await facets.getByRole("radio", { name: "Gate sequence" }).check();
   await expect(page).toHaveURL(/tg=[0-9a-f]{32}/);
   expect(decodeURIComponent(page.url())).not.toMatch(/Gate|sequence/i);
   await expect(rows).toHaveCount(2);
+  await facet(page, "review");
   await facets.evaluate((x) => x.scrollIntoView({ block: "center" }));
   await shot(page, "07-review-facets");
+  await facet(page, "review");
   await facets.getByRole("checkbox", { name: "Reviewed", exact: true }).uncheck();
+  await facet(page, "review");
   await facets.getByRole("radio", { name: "Any tag or none" }).check();
+  await facet(page, "review");
   await facets.getByRole("checkbox", { name: "Bookmarked only" }).check();
   await expect(page.locator("[data-artifact]")).toHaveCount(2);
   await expect(page.locator('[data-artifact="E7:i"]')).toHaveCount(1);

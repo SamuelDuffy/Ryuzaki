@@ -4,7 +4,7 @@
 // are (from validation on other people, never from this case), and the readable habits. The
 // report's material information is worded by lib/reportFormat.ts, as in the full and printable
 // reports (T04).
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui";
 import type { ReportResponse } from "@/lib/api/types";
 import { STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "@/lib/semantics";
 import { benchFacts, times as timesOf } from "@/lib/reportFormat";
@@ -321,9 +321,9 @@ export function BenchResult({
           ranked against each other.
         </p>
       )}
-      <Link className={b.full} href={`/report/${encodeURIComponent(job)}`}>
-        Full report →
-      </Link>
+      <ButtonLink small icon="reports" href={`/report/${encodeURIComponent(job)}`}>
+        Full report
+      </ButtonLink>
     </>
   );
 }

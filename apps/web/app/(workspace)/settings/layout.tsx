@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
-import { SettingsNav } from "@/components/shell/SettingsNav";
+import { SettingsFrame } from "@/components/global/frames";
 
-/** Settings: sub-navigation above each settings page. */
+/** Settings: one navigation beside every settings page. */
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <SettingsNav />
-      {children}
-    </>
-  );
+  return <SettingsFrame>{children}</SettingsFrame>;
 }

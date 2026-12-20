@@ -5,21 +5,25 @@
 // New case; Open sample case (the synthetic Harbour demo shipped with the app). A legacy link
 // that named no valid case lands here with a prompt; ?intent=cross-compare opens the chosen
 // case's Cross-compare.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api/client";
 import type { CaseSummary } from "@/lib/api/types";
 import { ageText } from "@/lib/format/time";
 import { readPrefs, recentCases, type RecentCase } from "@/lib/prefs";
-import { AvailabilityState, Button, ButtonLink, DataTable, FilterBar, HelpTip, Panel, Timestamp, ViewHeader, type Column } from "@/components/ui";
+import { AvailabilityState, Button, ButtonLink, DataTable, FilterBar, HelpTip, Panel, Timestamp, ViewHeader, useShortcuts, type Column } from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
 import h from "./casesHome.module.css";
 
 const DEMO_FILES = ["harbour-crew-discord.json", "texts-bob25.txt", "harbour-tips-telegram.json"];
 const DAY = 86_400_000;
 
+/** Every exhibit of the case, message or not (n_exhibits); a service older than that field
+ *  reports message files only. */
+const exhibitsOf = (c: CaseSummary) => (c as { n_exhibits?: number }).n_exhibits ?? c.n_files;
+
 function nextAction(c: CaseSummary): string {
-  if (!c.n_files) return "Add exhibits";
+  if (!exhibitsOf(c)) return "Add exhibits";
   if (!c.n_comparisons) return "Review evidence";
   return "Continue review";
 }
@@ -56,6 +60,16 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
       })
       .catch(() => setError("Cases need the Ryuzaki service running on this computer."));
   }, []);
+
+  const pageRef = useRef<HTMLElement>(null);
+  const shortcuts = useMemo(
+    () => [
+      { keys: "/", label: "Find a case", group: "Cases", run: () => pageRef.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus() },
+      { keys: "n", label: "New case", group: "Cases", run: () => setCreating(true) },
+    ],
+    [],
+  );
+  useShortcuts(shortcuts);
 
   const target = (id: string) => (intent === "cross-compare" ? `/case/${id}/cross-compare` : `/case/${id}`);
 
@@ -96,7 +110,20 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
       ),
       sortValue: (c) => c.name,
     },
-    { id: "files", header: "Message files", cell: (c) => c.n_files, sortValue: (c) => c.n_files, align: "end", width: "116px" },
+    {
+      id: "exhibits",
+      header: "Exhibits",
+      // Message files stay as secondary detail: they are what a comparison can read.
+      cell: (c) => (
+        <span className={h.count} title={`${c.n_files} message file${c.n_files === 1 ? "" : "s"}`}>
+          {exhibitsOf(c)}
+          {exhibitsOf(c) !== c.n_files && <span className={u.muted}>{c.n_files} message</span>}
+        </span>
+      ),
+      sortValue: (c) => exhibitsOf(c),
+      align: "end",
+      width: "104px",
+    },
     { id: "cmp", header: "Comparisons", cell: (c) => c.n_comparisons, sortValue: (c) => c.n_comparisons, align: "end", width: "128px" },
     {
       id: "updated",
@@ -124,7 +151,7 @@ export function CasesHome({ notice, intent }: { notice: "invalid-case" | null; i
   ];
 
   return (
-    <main id="main" className={h.page}>
+    <main id="main" className={h.page} ref={pageRef}>
       <ViewHeader
         title="Cases"
         description="Each case keeps its exhibits, your review, analyses and findings on this computer."

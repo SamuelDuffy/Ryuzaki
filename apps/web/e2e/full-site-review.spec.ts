@@ -152,13 +152,14 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
   const id = page.locator("tbody th[scope=row]").first();
   await expect(id).toBeVisible();
   expect(await id.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
-  // The case list counts message files by that name (the other exhibits are not in it). /case
+  // The case list counts every exhibit, message files as secondary detail (owner review). /case
   // now redirects to Cases on the home page.
   await page.goto("/case");
   await expect(page).toHaveURL(/\/$/);
   const caseRow = page.getByTestId("cases-table").getByRole("row", { name: new RegExp(NAME.replace(/[()]/g, "\\$&")) });
-  await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Message files/ })).toBeVisible();
-  await expect(caseRow.locator("td").nth(1)).toHaveText("7");
+  await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Exhibits/ })).toBeVisible();
+  // Every exhibit (26), with the message files as secondary detail (7).
+  await expect(caseRow.locator("td").nth(1)).toHaveText("267 message");
   expect(errors).toEqual([]);
 });
 
@@ -210,7 +211,7 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   expect(Math.abs((await tagLeft("E1")) - (await tagLeft("E10")))).toBeLessThan(1);
 
   // Map view at 1280: the point table keeps its tags and items whole.
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const points = page.getByRole("table", { name: "Location points" });
   await expect(points).toBeVisible({ timeout: 30_000 });
   const first = points.locator("tbody tr").first().locator("td").first();
@@ -218,10 +219,10 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   for (const span of await first.locator("span").all()) expect((await span.boundingBox())!.height).toBeLessThan(24);
   expect(await points.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true);
   await g(page, "map-1280", "Case · Evidence · Map", "1280 px", "The location point table at 1280 px with whole exhibit tags and coordinates wrapped at the comma.", points);
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
+  await tab(page, "Media").click();
   await expect(page.getByText(/^3 images/)).toBeVisible({ timeout: 30_000 });
   await g(page, "gallery", "Case · Evidence · Gallery", "loaded", "The media gallery with the three images of the review case.");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
 
   // Timeline at 1280: heatmap digits at their authored size; the event form inside its card.
   await tab(page, "Timeline").click();
@@ -248,10 +249,10 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(fw).not.toContainText("→");
   // Style change names the zone on every time field, and stays labelled experimental.
   await tab(page, "Style change").click();
-  await expect(page.getByText("Experimental · exploratory", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("experimental-note")).toContainText("Experimental", { timeout: 30_000 });
   for (const l of ["Scan from (UTC)", "Reference ends (UTC)", "Scan to (UTC)"]) await expect(page.getByLabel(l, { exact: true })).toBeVisible();
   await tab(page, "Content reuse").click();
-  await expect(page.getByText("Algorithmic candidate", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("reuse").getByText(/^Algorithmic candidate/)).toBeVisible({ timeout: 30_000 });
   await tab(page, "Communications").click();
   await expect(page.getByRole("heading", { name: "Contacts and calls" })).toBeVisible({ timeout: 30_000 });
   // Accounts keyed by display name only are marked, in the sidebar and in Contacts (E2 is a
@@ -274,12 +275,12 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(dated.locator('[data-artifact="E11:r6"]')).toHaveCount(0);
   await dated.locator('[data-artifact="E11:r3"]').click();
   await expect(page.getByTestId("evidence-detail")).toContainText("read as UTC (assumed)");
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const mapRows = page.getByRole("table", { name: "Location points" });
   await expect(mapRows.locator('tr[data-point="E11:r0"]')).toContainText("13 Mar, 01:36:05", { timeout: 30_000 });
   await expect(mapRows.locator('tr[data-point="E11:r3"]')).toContainText("12 Mar, 21:47:10 (assumed)");
   await expect(mapRows.locator('tr[data-point="E11:r6"]')).toContainText("no UTC time");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
   expect(errors).toEqual([]);
 });
 
@@ -380,10 +381,9 @@ test("flows: search, review states and bookmarks, export, exhibit package, redac
   await g(page, "intake", "Case · intake queue", "duplicate", "The intake queue holding a duplicate upload with its digest and the way to add it anyway.", queue);
 
   // Keyboard only: section navigation by arrow keys (focus), Enter opens; Home and End.
+  // Evidence lists its views (Conversations, Media, Files, Locations) before Timeline.
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
@@ -483,7 +483,7 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   const notesW = await ev.locator("thead th").last().evaluate((el) => el.getBoundingClientRect().width);
   expect(notesW).toBeGreaterThanOrEqual(120);
   for (const s of await page.locator("[data-scroll]").all()) expect(await s.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const pts = page.getByRole("table", { name: "Location points" });
   await expect(pts.locator("tbody tr").first()).toBeVisible({ timeout: 30_000 });
   const tallest = await pts.evaluate((el) =>

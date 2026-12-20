@@ -1,0 +1,6 @@
+/* Hash-set import form (file checks sidebar): one column, aligned full-width controls. */
+.form { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.form .input, .form select, .form input:not([type="file"]) { width: 100%; }
+.form > button { justify-self: start; }
+.fileRow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fileName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-weight: 400; }
