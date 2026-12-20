@@ -1,0 +1,48 @@
+/* Style change: the setup form and the window strip (message order, not time). */
+.form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-4); }
+.field { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); min-width: 0; }
+.field input, .field select {
+  height: var(--control-h);
+  padding: 0 6px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  max-width: 100%;
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; border-color: var(--focus-ring); }
+.account { min-width: 220px; }
+
+.outcome { display: grid; gap: 4px; margin: 0; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-md); font-size: var(--fs-sm); }
+.outcome b { font-size: var(--fs-md); }
+.outcome ul { margin: 0; padding-left: 18px; color: var(--text-2); }
+.outcome[data-outcome="abstain"] { border-color: var(--warn-line); }
+
+.winHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; color: var(--text-3); font-size: var(--fs-xs); }
+.strip { display: flex; gap: 2px; overflow-x: auto; padding: 2px; }
+.win {
+  flex: 1 0 26px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.win:hover { border-color: var(--text-2); }
+.win:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.win[data-role="reference"] { background: var(--surface-sunken); }
+.win[data-usable="false"] { background: repeating-linear-gradient(45deg, var(--surface-sunken), var(--surface-sunken) 3px, var(--surface) 3px, var(--surface) 6px); color: var(--text-3); }
+.win[data-region="true"] { border-style: dashed; border-color: var(--text); color: var(--text); }
+.win[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--text-3); font-size: var(--fs-xs); }
+.key i { display: inline-block; width: 12px; height: 10px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--surface); }
+.key i[data-k="reference"] { background: var(--surface-sunken); }
+.key i[data-k="unusable"] { background: repeating-linear-gradient(45deg, var(--surface-sunken), var(--surface-sunken) 2px, var(--surface) 2px, var(--surface) 4px); }
+.key i[data-k="region"] { border-style: dashed; border-color: var(--text); }

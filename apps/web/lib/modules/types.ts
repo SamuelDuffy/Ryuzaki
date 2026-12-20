@@ -71,6 +71,9 @@ export type ModuleDef = {
   scopeFields: ScopeField[];
   contextActions: ContextAction[];
   status: { kind: ValidationStatus; /** Required for experimental: the gate not yet met. */ gate?: string };
+  /** The installed model a run needs (GET /v1/models). Absent: the method uses no model, so it
+   *  stays available in a model-free deployment. Runs needing an unavailable model are gated. */
+  model?: { kind: "comparison"; why: string };
   results: { reportable: boolean; exportable: boolean; note: string };
   /** Module URL keys (patterns live in lib/caseScope.ts PARAMS). */
   stateKeys: string[];
