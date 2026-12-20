@@ -9,7 +9,8 @@ export type InvestigationOut = S["InvestigationOut"];
 export type InvestigationsResponse = S["InvestigationsResponse"];
 export type InvestigationCreateRequest = S["InvestigationCreateRequest"];
 export type InvestigationLeadsResponse = S["InvestigationLeadsResponse"];
-export type LeadDraft = S["LeadDraft"];
+/** v1 (`investigation-v1`) or v2 (`investigation-lead-v2`: typed claim, observed detail, offset). */
+export type LeadDraft = S["LeadDraft"] | S["LeadDraftV2"];
 
 const path = (caseId: string) => `/v1/cases/${encodeURIComponent(caseId)}/investigations`;
 

@@ -2,7 +2,7 @@
 
     uv run python scripts/eval_investigator.py generate --out data/investigator_eval
     uv run python scripts/eval_investigator.py baseline --cases data/investigator_eval \\
-        --runs data/investigator_eval/runs
+        --runs data/investigator_eval/runs [--split dev]
     uv run python scripts/eval_investigator.py score --cases data/investigator_eval \\
         --runs data/investigator_eval/runs [--run-id ID] [--artifacts-root artifacts/runs]
 
@@ -41,12 +41,12 @@ from ryuzaki_eval.artifacts.io import write_checksums, write_json
 from ryuzaki_eval.investigator.adapter import load_run_record
 from ryuzaki_eval.investigator.baseline import run_baseline
 from ryuzaki_eval.investigator.families import (
-    FamilySpec,
     answer_key,
     build_variant,
     import_variant,
     load_key,
     load_snapshot,
+    spec_from_config,
     write_index,
     write_variant,
 )
@@ -71,7 +71,7 @@ def cmd_generate(out: Path, config: Path) -> int:
     with tempfile.TemporaryDirectory() as store:
         client = TestClient(create_app(settings=Settings(cases_dir=Path(store))))
         for name, fam in sorted(cfg.families.items()):
-            spec = FamilySpec(name, fam.split, fam.include_context, fam.inject_instruction)
+            spec = spec_from_config(name, fam)
             for seed in cfg.seeds:
                 built = build_variant(spec, seed, cfg.protocol_version)
                 case_id = import_variant(client, built)
@@ -84,11 +84,16 @@ def cmd_generate(out: Path, config: Path) -> int:
     return 0
 
 
-def cmd_baseline(cases: Path, runs: Path) -> int:
+def cmd_baseline(cases: Path, runs: Path, split: str | None = None) -> int:
+    """`split` picks variants by the evaluator index; the baseline itself reads only the
+    agent tree."""
     runs.mkdir(parents=True, exist_ok=True)
+    index = json.loads((cases / "evaluator" / "index.json").read_text()) if split else {}
     n = 0
     for agent_dir in sorted((cases / "agent").iterdir()):
         if not agent_dir.is_dir():
+            continue
+        if split and index.get(agent_dir.name, {}).get("split") != split:
             continue
         job_id = f"rules_baseline-{agent_dir.name}"
         rec = run_baseline(agent_dir, job_id)
@@ -195,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("baseline")
     b.add_argument("--cases", type=Path, required=True)
     b.add_argument("--runs", type=Path, required=True)
+    b.add_argument("--split", choices=("dev", "test"), help="only this split's variants")
     s = sub.add_parser("score")
     s.add_argument("--cases", type=Path, required=True)
     s.add_argument("--runs", type=Path, required=True)
@@ -204,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "generate":
         return cmd_generate(a.out, a.config)
     if a.cmd == "baseline":
-        return cmd_baseline(a.cases, a.runs)
+        return cmd_baseline(a.cases, a.runs, a.split)
     return cmd_score(a.cases, a.runs, a.config, a.run_id, a.artifacts_root)
 
 

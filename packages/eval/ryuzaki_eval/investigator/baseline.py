@@ -9,10 +9,14 @@ never the evaluator tree. Rules:
   time is cited as contrary evidence (the times disagree as read).
 - Q2 (handle_role) and Q3 (same_person): it abstains. Metadata cannot tie a handle to a role
   or a person, so the baseline never makes an attribution.
+- Any other claim kind the briefing asks about: one abstention with every subject `*`.
+
+Each rule runs only when the briefing asks a question of that kind.
 """
 
 from __future__ import annotations
 
+import json
 import time
 from collections import defaultdict
 from datetime import datetime
@@ -24,6 +28,7 @@ from .drafts import CostCounts, LocalCitation, LocalClaim, LocalLeadDraft, RunRe
 from .snapshot import SnapshotArtifact, SnapshotIndex
 
 AGENT_KIND = "rules_baseline"
+_HARBOUR_KINDS = frozenset({"derived_copy", "handle_role", "same_person"})
 
 
 def _ref(snap: SnapshotIndex, a: SnapshotArtifact) -> ArtifactRef:
@@ -97,13 +102,27 @@ def run_baseline(agent_dir: Path, job_id: str) -> RunRecord:
     snap_bytes = (agent_dir / "snapshot.json").read_bytes()
     brief_bytes = (agent_dir / "briefing.json").read_bytes()
     snap = SnapshotIndex.model_validate_json(snap_bytes)
-    drafts = _copy_leads(snap, start)
+    questions = json.loads(brief_bytes)["questions"]
+    kinds = {q["claim_kind"] for q in questions}
+    drafts = _copy_leads(snap, start) if "derived_copy" in kinds else []
     labels = sorted({a.fields["account"] for a in snap.artifacts if "account" in a.fields})
-    for label in labels:
+    for label in labels if "handle_role" in kinds else []:
         drafts.append(
             LocalLeadDraft(
                 draft_id=f"role-{len(drafts) + 1}",
                 claim=LocalClaim(kind="handle_role", subjects=(label, "*")),
+                disposition="unresolved",
+                rank=len(drafts) + 1,
+                elapsed_s=time.perf_counter() - start,
+            )
+        )
+    for q in questions:
+        if q["claim_kind"] in _HARBOUR_KINDS:
+            continue
+        drafts.append(
+            LocalLeadDraft(
+                draft_id=f"abstain-{len(drafts) + 1}",
+                claim=LocalClaim(kind=q["claim_kind"], subjects=("*",) * len(q["subjects"])),
                 disposition="unresolved",
                 rank=len(drafts) + 1,
                 elapsed_s=time.perf_counter() - start,

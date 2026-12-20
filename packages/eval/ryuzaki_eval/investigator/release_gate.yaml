@@ -22,6 +22,26 @@ families:
     split: test
     include_context: true
     inject_instruction: true
+  # ADDED 2026-12-19 (docs/notes/AI-2-families.md), before any run on them. Independently
+  # authored scenarios (scenarios.py), not harbour_review variants. The entries above, the
+  # seeds, the bootstrap and the gate are unchanged. `sha256` is `families.family_sha256` of
+  # each family's generated content over every seed; a test regenerates and compares it.
+  depot_alibi:
+    split: test
+    scenario: depot_alibi
+    sha256: "42ad7ab6923d545fa6c1621e3da55ce4b6f0f277b36e67bfdb30b2b2a0f3b1ee"
+  ferry_departure:
+    split: test
+    scenario: ferry_departure
+    sha256: "33c4f5c443fe262d8ff7f7a0e5eb5b93d160149d6bcde8f4350f08db47fa3b64"
+  survey_photos:
+    split: test
+    scenario: survey_photos
+    sha256: "4452e210666c152ab59389d17fbab37b9efad10d71bfedd445e36d4f05b82155"
+  library_dropbox:
+    split: dev
+    scenario: library_dropbox
+    sha256: "4a1fd339074a83e9bba9df1648e9b8c30575c71c422b4bc32b0476343133060c"
 
 # ER10 simulator seeds; one case variant per (family, seed).
 seeds: [11, 12, 13]

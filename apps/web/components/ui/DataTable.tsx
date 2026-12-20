@@ -49,6 +49,8 @@ export type DataTableProps<T> = {
   /** Fixed max height with a sticky header; otherwise the page scrolls. */
   maxHeight?: string;
   rowLabel?: (row: T) => string;
+  /** Extra data-* attributes per row (test hooks, state for styling); never text content. */
+  rowAttrs?: (row: T) => Record<`data-${string}`, string | undefined>;
   "data-testid"?: string;
 };
 
@@ -91,6 +93,7 @@ export function DataTable<T>({
   empty,
   maxHeight,
   rowLabel,
+  rowAttrs,
   ...rest
 }: DataTableProps<T>) {
   const [sortLocal, setSortLocal] = useState<SortState>(defaultSort);
@@ -161,6 +164,8 @@ export function DataTable<T>({
   };
 
   const onKey = (e: KeyboardEvent<HTMLTableRowElement>, k: string) => {
+    // Keys typed into a control inside a cell (an input, a select) belong to that control.
+    if (e.target !== e.currentTarget) return;
     const i = keys.indexOf(k);
     const page = 10;
     const target = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: keys.length - 1, PageDown: i + page, PageUp: i - page }[e.key];
@@ -266,6 +271,7 @@ export function DataTable<T>({
                 data-active={k === active || undefined}
                 data-selected={picked || undefined}
                 className={t.row}
+                {...rowAttrs?.(row)}
                 onClick={(e) => onRowClick(e, k)}
                 onDoubleClick={() => onOpen?.(row)}
                 onKeyDown={(e) => onKey(e, k)}
