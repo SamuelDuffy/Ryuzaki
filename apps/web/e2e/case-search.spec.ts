@@ -126,7 +126,7 @@ test("phrase hits across message, record and OCR, with spans, provenance and the
   for (const src of new Set(PHRASE.hits.map((h) => h.match_source))) {
     await expect(facets.locator(`[data-source-count="${src}"]`)).toHaveText(String(PHRASE.hits.filter((h) => h.match_source === src).length));
   }
-  await expect(page.getByRole("columnheader", { name: "Hits" }).first()).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Match" }).first()).toBeVisible();
   await shot(page, "rp04-01-search-results");
   await noTextOutsideTheCase(page);
 

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { API_PORT, E2E_PORT, LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -100,11 +100,10 @@ test.beforeAll(async ({ request }) => {
 test("every point is listed with its precision; absent precision stays visible", async ({ page, request }) => {
   const away = watchNetwork(page);
   await page.goto(`/case/${caseId}#evidence`);
-  const toggle = page.getByTestId("evidence-view");
-  await expect(toggle).toBeVisible({ timeout: 30_000 });
-  await toggle.getByRole("button", { name: "Map" }).click();
+  await expect(page.locator("[data-ref]").first()).toBeVisible({ timeout: 30_000 });
+  await tab(page, "Locations").click();
   await expect(page).toHaveURL(/vw=map/);
-  await expect(toggle.getByRole("button", { name: "Map" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tab(page, "Locations")).toHaveAttribute("aria-current", "page");
 
   const view = page.getByTestId("location-view");
   await expect(view.getByTestId("location-summary")).toHaveText(`${N_POINTS} points · ${N_PLOTTED} plotted · ${N_POINTS - N_PLOTTED} not plotted`, {
@@ -213,7 +212,7 @@ test("a point opens its source record; selection syncs with the table and the de
   await expect(plane.locator('[data-point="E12:i"]')).toHaveAttribute("aria-selected", "true");
 
   // Back to the Table view: the same selection.
-  await page.getByTestId("evidence-view").getByRole("button", { name: "Table" }).click();
+  await tab(page, "Evidence").click();
   await expect(page).not.toHaveURL(/vw=map/);
   await expect(page.locator('[data-artifact="E12:i"]')).toHaveAttribute("aria-selected", "true");
   expect(away).toEqual([]);
@@ -243,7 +242,7 @@ test("dates and the case bound the points", async ({ page, request }) => {
   await add(request, otherId, DEMO, "E1", DEMO_E1, "files");
   await page.goto(`/case/${otherId}#evidence?vw=map`);
   await expect(page.locator("[data-ref]").first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId("evidence-view")).toHaveCount(0);
+  await expect(page.getByText("This case has no location exhibit, so All artifacts is shown.")).toBeVisible();
   await expect(page.getByTestId("location-view")).toHaveCount(0);
   expect(away).toEqual([]);
 });

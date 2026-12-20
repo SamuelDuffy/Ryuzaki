@@ -81,3 +81,10 @@ export async function shot(page: Page, name: string, at?: Locator) {
   await page.waitForTimeout(150);
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false });
 }
+
+/** Evidence > a facet menu above the list (Review, Mentions, File checks, Search, Fields), open. */
+export async function facet(page: Page, id: string) {
+  const btn = page.locator(`[data-facet="${id}"]`);
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  return page.locator(`#facet-${id}`);
+}

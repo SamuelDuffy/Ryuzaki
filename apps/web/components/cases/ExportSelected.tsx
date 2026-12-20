@@ -42,6 +42,8 @@ export function ExportSelected({
   choices,
   onDone,
   children,
+  open: openProp,
+  onClose,
 }: {
   caseId: string;
   /** The snapshot the results were computed on (omitted for hypothesis matrices: ER04). */
@@ -50,8 +52,18 @@ export function ExportSelected({
   onDone: (note: string) => void;
   /** RP09: other export actions beside the button ("Build exhibit"). */
   children?: ReactNode;
+  /** Controlled (Evidence opens it from its bar or the selection row; no toggle button here). */
+  open?: boolean;
+  onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openLocal, setOpenLocal] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : openLocal;
+  const setOpen = (v: boolean) => {
+    if (controlled) {
+      if (!v) onClose?.();
+    } else setOpenLocal(v);
+  };
   const toggle = useRef<HTMLButtonElement>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -93,15 +105,18 @@ export function ExportSelected({
         }
       }}
     >
+      {!controlled && (
       <div className={e.exportRow}>
         <button ref={toggle} type="button" className={e.action} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
           Export selected
         </button>
         {children}
       </div>
+      )}
       {open && (
         <fieldset id="ev-export" className={e.exportBox} aria-describedby="ev-export-note">
           <legend className={e.exportLegend}>Export</legend>
+          {controlled && children && <div className={e.exportRow}>{children}</div>}
           {choices.map((c, i) => (
             <div key={c.key}>
               <label className={e.exportPick}>
