@@ -1,0 +1,164 @@
+/* Ryuzaki design tokens (docs/redesign/README.md). One restrained palette: cool neutrals, one
+   cobalt accent, three status hues used only for status. Light is the default; dark is opt-in
+   (Settings > Preferences sets data-theme on <html>). Density: data-density="compact" (default)
+   or "comfortable". Legacy names at the end map the older module CSS onto these tokens. */
+
+:root {
+  /* Surfaces */
+  --canvas: #f2f3f5;
+  --surface: #ffffff;
+  --surface-sunken: #f7f8fa;
+  --surface-hover: #f0f2f5;
+  --surface-selected: #e9eff9;
+  --line: #e3e6eb;
+  --line-strong: #cfd4db;
+  --line-control: #c3c9d2;
+
+  /* Text */
+  --text: #161b25;
+  --text-2: #4a5262;
+  --text-3: #6c7484;
+  --text-on-accent: #ffffff;
+
+  /* Accent */
+  --accent: #2a57b4;
+  --accent-hover: #21479a;
+  --accent-weak: #eaf0fb;
+  --accent-line: #b6c7ec;
+  --focus-ring: #2a57b4;
+
+  /* Status: only ever for status */
+  --ok: #1d7549;
+  --ok-weak: #e7f3ec;
+  --warn: #93560a;
+  --warn-weak: #fcf3e3;
+  --warn-line: #dcb977;
+  --danger: #b3261e;
+  --danger-weak: #fcebea;
+  --danger-line: #e8aaa5;
+
+  /* Application chrome (global bar) */
+  --chrome: #13213a;
+  --chrome-2: #1b2b48;
+  --chrome-line: #2a3b5b;
+  --chrome-text: #c6cfdd;
+  --chrome-text-strong: #ffffff;
+
+  /* Type */
+  --font-sans: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Mono", "Consolas", monospace;
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 19px;
+  --lh-tight: 1.25;
+  --lh: 1.45;
+  --fw-medium: 520;
+  --fw-semibold: 600;
+
+  /* Space (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Radii */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+
+  /* Elevation (menus, overlays only) */
+  --shadow-pop: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.12);
+
+  /* Density */
+  --row-h: 30px;
+  --control-h: 28px;
+  --cell-px: 10px;
+
+  /* Shell geometry */
+  --globalbar-h: 44px;
+  --caseheader-h: 52px;
+  --sectionnav-w: 216px;
+  --sectionnav-w-collapsed: 48px;
+  --inspector-w: 380px;
+
+  color-scheme: light;
+}
+
+:root[data-density="comfortable"] {
+  --row-h: 36px;
+  --control-h: 32px;
+  --cell-px: 12px;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0e1117;
+  --surface: #151a22;
+  --surface-sunken: #11151c;
+  --surface-hover: #1c222c;
+  --surface-selected: #1a2a46;
+  --line: #252c37;
+  --line-strong: #323a47;
+  --line-control: #3b4452;
+  --text: #e3e6eb;
+  --text-2: #a8afbb;
+  --text-3: #838b98;
+  --accent: #82a6f2;
+  --accent-hover: #a2bdf6;
+  --accent-weak: #1a2740;
+  --accent-line: #34507f;
+  --focus-ring: #82a6f2;
+  --text-on-accent: #0e1117;
+  --ok: #5cc28d;
+  --ok-weak: #12261c;
+  --warn: #e0a95a;
+  --warn-weak: #2a2113;
+  --warn-line: #6b5228;
+  --danger: #f08a83;
+  --danger-weak: #2c1514;
+  --danger-line: #6e2e2a;
+  --chrome: #0a0d13;
+  --chrome-2: #141a24;
+  --chrome-line: #222a36;
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+/* Legacy names (module CSS written before the redesign). Do not use in new code. */
+:root {
+  --bg: var(--canvas);
+  --fg: var(--text);
+  --muted: var(--text-2);
+  --card: var(--surface);
+  --border: var(--line-strong);
+  --demo-bg: var(--warn-weak);
+  --demo-fg: var(--warn);
+  --ground: var(--canvas);
+  --surface-2: var(--surface-sunken);
+  --ink: var(--text);
+  --rule: var(--line-strong);
+  --rule-soft: var(--line);
+  --control: var(--line-control);
+  --blue: var(--accent);
+  --blue-tint: var(--accent-weak);
+  --on-blue: var(--text-on-accent);
+  --orange: var(--warn);
+  --orange-tint: var(--warn-weak);
+  --orange-ink: var(--warn);
+  --manila: #efd58c;
+  --off: var(--surface-sunken);
+  --off-ink: var(--text-3);
+  --bar: var(--chrome);
+  --bar-ink: var(--chrome-text-strong);
+  --bar-muted: var(--chrome-text);
+  --bar-control: #8fa0bb;
+  --bar-focus: #9cc3f0;
+  --navy: var(--chrome);
+  --mono: var(--font-mono);
+  --faint: var(--text-3);
+}

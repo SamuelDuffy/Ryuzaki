@@ -1,16 +1,11 @@
-import "@fontsource-variable/schibsted-grotesk";
-import { CaseView } from "@/components/cases/CaseView";
+import { ModuleHost } from "@/components/shell/ModuleHost";
 
 export const metadata = {
   title: "Case · Ryuzaki",
-  description: "One case: its questions, people, evidence and map.",
+  description: "One case: overview, evidence, timeline, connections, analysis, findings and reports.",
 };
 
-export default async function CasePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  return <CaseView caseId={/^[0-9a-f]{32}$/.test(id) ? id : ""} />;
+/** The hash modules of a case (#overview, #evidence, ...): the module host picks the view. */
+export default function CasePage() {
+  return <ModuleHost />;
 }

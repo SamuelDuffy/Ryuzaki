@@ -37,11 +37,12 @@ const KINDS: { value: Register; label: string }[] = [
   { value: "email_technical", label: "Technical email" },
 ];
 
-export function CrossCompare() {
+/** `caseId`: the case shell's case (/case/<id>/cross-compare); otherwise the legacy ?case=. */
+export function CrossCompare({ caseId: shellCase }: { caseId?: string } = {}) {
   const router = useRouter();
   const params = useSearchParams();
   const [cases, setCases] = useState<CaseSummary[] | null>(null);
-  const urlCase = params.get("case");
+  const urlCase = shellCase ?? params.get("case");
   const [caseId, setCaseId] = useState<string | null>(urlCase);
   // The case follows the URL (client and history navigation keep this component mounted); without
   // a case in the URL the current one, or the first case, stays.
@@ -181,7 +182,7 @@ export function CrossCompare() {
                 value={caseId ?? ""}
                 onChange={(e) => {
                   setCaseId(e.target.value);
-                  router.replace(`/search?case=${e.target.value}`);
+                  router.replace(shellCase ? `/case/${e.target.value}/cross-compare` : `/search?case=${e.target.value}`);
                 }}
               >
                 {cases.map((c) => (
