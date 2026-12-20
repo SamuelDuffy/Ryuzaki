@@ -1,0 +1,59 @@
+// Evidence references in Findings, Leads and Reports: a plain label (ids only), the exact
+// Evidence location of the record (scoped to its exhibit, the message `m` or artifact `x` key,
+// so the audited viewer opens on it), and the reference status text the API reports.
+import type { ArtifactRef } from "@/lib/api/artifacts";
+import { artifactParam } from "@/lib/api/artifacts";
+import type { MessageRef } from "@/lib/api/types";
+import { caseHash, EMPTY_SCOPE, type CaseParams } from "@/lib/caseScope";
+import { messageParam } from "@/lib/evidenceView";
+import { refLabel } from "@/components/cases/HypothesesPanel";
+
+export { refLabel };
+
+/** The Evidence keys that select this record. */
+export function refParams(r: ArtifactRef): CaseParams {
+  const l = r.locator;
+  if (l.kind === "message")
+    return messageParam({
+      case_id: r.case_id,
+      file_id: r.file_id,
+      file_sha256: r.file_sha256,
+      parse_revision: r.parse_revision,
+      row_index: l.row_index,
+    } as MessageRef);
+  return { x: artifactParam(r) };
+}
+
+/** `/case/<id>#evidence?f=E1&m=…`: the exact record, scoped to its exhibit so it is listed. */
+export function refHref(base: string, r: ArtifactRef): string {
+  return `${base}${caseHash({ tab: "evidence", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: refParams(r) })}`;
+}
+
+/** The copyable reference (exhibit.parse_revision.locator, the Evidence `x` form; ids only). */
+export const refId = (r: ArtifactRef) => artifactParam(r);
+
+/** Stable identity of a reference (exhibit, bytes, revision and locator). */
+export const refKey = (r: ArtifactRef) =>
+  JSON.stringify([r.file_id, r.file_sha256, r.parse_revision, r.locator]);
+
+export const REF_STATUS: Record<string, string> = {
+  ok: "Resolves",
+  source_deleted: "Exhibit deleted",
+  revision_incompatible: "Exhibit changed",
+  source_unavailable: "Exhibit unreadable",
+  locator_unsupported: "Not readable here",
+  locator_out_of_range: "No longer found",
+  ref_other_case: "Another case",
+};
+
+/** Save the API's bytes as they came (the file then matches its stated hash). */
+export function saveBlob(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}

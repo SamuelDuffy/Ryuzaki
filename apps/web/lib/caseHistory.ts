@@ -215,6 +215,13 @@ export function describeEvent(e: CaseEvent): string {
       return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"}, ${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
     case "hypotheses_deleted":
       return "You deleted a set of hypotheses";
+    // Findings: id, revision and reference count only; the statement stays with the case.
+    case "finding_saved":
+      return `You ${e.finding_revision && e.finding_revision > 1 ? `edited a finding (save ${e.finding_revision})` : "recorded a finding"} with ${plural(e.n_sources ?? 0, "reference")}`;
+    case "finding_deleted":
+      return "You deleted a finding";
+    case "findings_report_exported":
+      return `Downloaded a findings report: ${plural(e.n_items ?? 0, "finding")}, no message text (document ${(e.export_sha256 ?? "").slice(0, 12)})`;
     case "acquisitions_saved":
       return `You declared acquisition inputs (save ${e.plan_revision ?? 1}: ${plural(e.n_candidates ?? 0, "candidate")}, ${(e.n_authorized ?? 0).toLocaleString("en-GB")} authorized)`;
     case "acquisitions_deleted":

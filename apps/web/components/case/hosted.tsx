@@ -7,8 +7,6 @@ import { useWorkspace } from "@/components/cases/workspace";
 import { HypothesesPanel } from "@/components/cases/HypothesesPanel";
 import { AcquisitionsPanel } from "@/components/cases/AcquisitionsPanel";
 import { ObjectionsPanel } from "@/components/cases/ObjectionsPanel";
-import { InvestigationPanel } from "@/components/cases/InvestigationPanel";
-import { LeadReviewPanel } from "@/components/cases/LeadReviewPanel";
 
 
 export function Hypotheses() {
@@ -22,13 +20,4 @@ export function Acquisitions() {
 export function Objections() {
   const w = useWorkspace();
   return <ObjectionsPanel caseId={w.caseData.case_id} loc={w.loc} go={w.go} />;
-}
-export function Leads() {
-  const w = useWorkspace();
-  return (
-    <>
-      <InvestigationPanel caseId={w.caseData.case_id} go={w.go} />
-      <LeadReviewPanel caseId={w.caseData.case_id} loc={w.loc} go={w.go} />
-    </>
-  );
 }

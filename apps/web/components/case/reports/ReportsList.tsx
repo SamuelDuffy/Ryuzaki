@@ -11,30 +11,74 @@ import { describeEvent } from "@/lib/caseHistory";
 import { strength } from "@/components/workspace/WorkspaceReport";
 import { useWorkspace } from "@/components/cases/workspace";
 import { useCaseShell } from "@/components/shell/caseShellContext";
-import { AvailabilityState, ButtonLink, DataTable, HelpTip, Panel, Timestamp, type Column } from "@/components/ui";
+import {
+  AvailabilityState,
+  ButtonLink,
+  DataTable,
+  HelpTip,
+  Panel,
+  Timestamp,
+  type Column,
+} from "@/components/ui";
 import u from "@/components/ui/ui.module.css";
 import o from "../overview/overview.module.css";
 
-const VERDICT: Record<string, string> = { SUPPORTS: "Supports", INCONSISTENT: "Inconsistent", INCONCLUSIVE: "Inconclusive" };
-const EXPORTS = new Set(["exhibit_package_created", "case_exported", "report_exported", "derivative_approved"]);
+const VERDICT: Record<string, string> = {
+  SUPPORTS: "Supports",
+  INCONSISTENT: "Inconsistent",
+  INCONCLUSIVE: "Inconclusive",
+};
+const EXPORTS = new Set([
+  "exhibit_package_created",
+  "case_exported",
+  "report_exported",
+  "derivative_approved",
+  "findings_report_exported",
+]);
 
-function ExportRecord({ withheld, events, columns }: { withheld: boolean; events: CaseEvent[] | null | "error"; columns: Column<CaseEvent>[] }) {
+function ExportRecord({
+  withheld,
+  events,
+  columns,
+}: {
+  withheld: boolean;
+  events: CaseEvent[] | null | "error";
+  columns: Column<CaseEvent>[];
+}) {
   if (withheld)
     return (
       <div className={o.pad}>
-        <AvailabilityState kind="unavailable" title="Withheld during the review session" inline />
+        <AvailabilityState
+          kind="unavailable"
+          title="Withheld during the review session"
+          inline
+        />
       </div>
     );
-  if (events === null) return <p className={o.pad}>Reading the case history…</p>;
+  if (events === null)
+    return <p className={o.pad}>Reading the case history…</p>;
   if (events === "error")
     return (
       <div className={o.pad}>
-        <AvailabilityState kind="unavailable" title="History unavailable" inline>
+        <AvailabilityState
+          kind="unavailable"
+          title="History unavailable"
+          inline
+        >
           The case history could not be read.
         </AvailabilityState>
       </div>
     );
-  return <DataTable caption="Packages and exports made from this case" hideCaption columns={columns} rows={events} rowKey={(e) => String(e.seq)} empty="No package or export yet." />;
+  return (
+    <DataTable
+      caption="Packages and exports made from this case"
+      hideCaption
+      columns={columns}
+      rows={events}
+      rowKey={(e) => String(e.seq)}
+      empty="No package or export yet."
+    />
+  );
 }
 
 export default function ReportsList() {
@@ -47,7 +91,11 @@ export default function ReportsList() {
     let live = true;
     api
       .getCaseHistory(k.case_id)
-      .then((h) => live && setEvents(h.events.filter((e) => EXPORTS.has(e.event)).reverse()))
+      .then(
+        (h) =>
+          live &&
+          setEvents(h.events.filter((e) => EXPORTS.has(e.event)).reverse()),
+      )
       .catch(() => live && setEvents("error"));
     return () => {
       live = false;
@@ -56,17 +104,29 @@ export default function ReportsList() {
 
   const href = (c: CaseComparison) => {
     const known = c.known[0]?.file_id;
-    const q = new URLSearchParams({ case: k.case_id, questioned: c.questioned.file_id, ...(known ? { known } : {}) });
+    const q = new URLSearchParams({
+      case: k.case_id,
+      questioned: c.questioned.file_id,
+      ...(known ? { known } : {}),
+    });
     return `/report/${encodeURIComponent(c.job_id)}?${q}`;
   };
   const cols: Column<CaseComparison>[] = [
-    { id: "time", header: "Run", cell: (c) => <Timestamp value={c.time} />, sortValue: (c) => c.time, width: "190px", nowrap: true },
+    {
+      id: "time",
+      header: "Run",
+      cell: (c) => <Timestamp value={c.time} />,
+      sortValue: (c) => c.time,
+      width: "190px",
+      nowrap: true,
+    },
     {
       id: "q",
       header: "Questioned",
       cell: (c) => (
         <>
-          {c.questioned.account} <span className={u.muted}>{c.questioned.file_id}</span>
+          {c.questioned.account}{" "}
+          <span className={u.muted}>{c.questioned.file_id}</span>
         </>
       ),
       sortValue: (c) => c.questioned.account,
@@ -76,7 +136,10 @@ export default function ReportsList() {
       header: "Known",
       cell: (c) => (
         <>
-          {c.known.map((x) => x.account).join(" + ")} <span className={u.muted}>{[...new Set(c.known.map((x) => x.file_id))].join(", ")}</span>
+          {c.known.map((x) => x.account).join(" + ")}{" "}
+          <span className={u.muted}>
+            {[...new Set(c.known.map((x) => x.file_id))].join(", ")}
+          </span>
         </>
       ),
     },
@@ -86,7 +149,12 @@ export default function ReportsList() {
       cell: (c) => (
         <>
           {VERDICT[c.decision] ?? c.decision}
-          {c.log10_likelihood_ratio != null && <span className={u.muted}> · {strength(c.log10_likelihood_ratio)}</span>}
+          {c.log10_likelihood_ratio != null && (
+            <span className={u.muted}>
+              {" "}
+              · {strength(c.log10_likelihood_ratio)}
+            </span>
+          )}
         </>
       ),
       sortValue: (c) => c.decision,
@@ -104,7 +172,14 @@ export default function ReportsList() {
     },
   ];
   const ecols: Column<CaseEvent>[] = [
-    { id: "time", header: "Time", cell: (e) => <Timestamp value={e.time} />, sortValue: (e) => e.time, width: "190px", nowrap: true },
+    {
+      id: "time",
+      header: "Time",
+      cell: (e) => <Timestamp value={e.time} />,
+      sortValue: (e) => e.time,
+      width: "190px",
+      nowrap: true,
+    },
     { id: "what", header: "Record", cell: (e) => describeEvent(e) },
   ];
 
@@ -114,7 +189,12 @@ export default function ReportsList() {
         title="Comparison reports"
         titleId="reports-h"
         meta={`${k.comparisons.length}`}
-        help={<HelpTip title="Comparison reports">One report per comparison run in this case. Each states its result, its strength and the population it was calibrated on.</HelpTip>}
+        help={
+          <HelpTip title="Comparison reports">
+            One report per comparison run in this case. Each states its result,
+            its strength and the population it was calibrated on.
+          </HelpTip>
+        }
         flush
       >
         <DataTable
@@ -126,7 +206,12 @@ export default function ReportsList() {
           defaultSort={{ column: "time", dir: "desc" }}
           onOpen={(c) => window.location.assign(href(c))}
           empty={
-            <AvailabilityState kind="empty" title="No comparison yet" inline action={{ label: "Open Compare", href: `${base}/compare` }}>
+            <AvailabilityState
+              kind="empty"
+              title="No comparison yet"
+              inline
+              action={{ label: "Open Compare", href: `${base}/compare` }}
+            >
               Reports appear here when a comparison is run in this case.
             </AvailabilityState>
           }
@@ -141,10 +226,20 @@ export default function ReportsList() {
             Select evidence to package
           </ButtonLink>
         }
-        help={<HelpTip title="Packages and exports">Evidence packages are built from rows you select in Evidence (Build exhibit), and record what they include and leave out. The record below comes from the case history.</HelpTip>}
+        help={
+          <HelpTip title="Packages and exports">
+            Evidence packages are built from rows you select in Evidence (Build
+            exhibit), and record what they include and leave out. The record
+            below comes from the case history.
+          </HelpTip>
+        }
         flush
       >
-        <ExportRecord withheld={!!review.active} events={events} columns={ecols} />
+        <ExportRecord
+          withheld={!!review.active}
+          events={events}
+          columns={ecols}
+        />
       </Panel>
     </div>
   );

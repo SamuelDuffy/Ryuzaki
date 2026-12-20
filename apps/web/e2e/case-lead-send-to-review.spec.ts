@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 300_000 });
@@ -69,11 +69,11 @@ async function openOriginals(page: Page, lead: string) {
   expect(n).toBeGreaterThan(1);
   for (let i = 0; i < n; i++) {
     await rows().nth(i).getByRole("button").click();
-    await expect(page.getByRole("tab", { name: "Evidence" })).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
     const viewed = page.waitForResponse((r) => /\/(message-view|artifacts\/view)$/.test(new URL(r.url()).pathname) && r.status() === 200);
     await page.getByTestId("evidence-detail").getByRole("button", { name: "Open message" }).click({ timeout: 30_000 });
     await viewed;
-    await page.getByRole("tab", { name: "Overview" }).click();
+    await tab(page, "Leads").click();
     await expect(rows().nth(i)).toHaveAttribute("data-opened", "true");
   }
 }
@@ -85,7 +85,7 @@ test.beforeAll(async ({ request }) => {
 });
 
 test("send a drafted lead to review, open the originals, reveal the typed detail, verify", async ({ page }) => {
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByTestId("investigation");
   await expect(panel.getByRole("heading", { name: "Investigation" })).toBeVisible({ timeout: 30_000 });
   await panel.getByRole("button", { name: "New job" }).click();
@@ -162,7 +162,7 @@ test("a lead from a stale snapshot is refused and offers no send", async ({ page
   expect(refused.status()).toBe(409);
   expect((await refused.json()).code).toBe("lead_snapshot_stale");
 
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByTestId("investigation");
   const jobs = panel.getByRole("table", { name: "Investigation jobs" });
   const leads = panel.getByRole("table", { name: /^Leads of job / });

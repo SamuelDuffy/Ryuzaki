@@ -15,8 +15,8 @@ export const SECTIONS: SectionDef[] = [
   { id: "timeline", label: "Timeline", icon: "timeline", landing: "timeline", shortcut: "g t", help: "Records in time, with undated and assumed-clock records kept apart." },
   { id: "connections", label: "Connections", icon: "connections", landing: "communications", shortcut: "g c", help: "Observed interactions between accounts and how exhibits derive from each other." },
   { id: "analysis", label: "Analysis", icon: "analysis", landing: "analysis", shortcut: "g a", help: "Methods run on a deliberate selection, each with its status and gate." },
-  { id: "findings", label: "Findings", icon: "findings", landing: "hypotheses", shortcut: "g f", help: "The examiner's hypotheses, leads under review, objections and acquisition planning." },
-  { id: "reports", label: "Reports", icon: "reports", landing: "reports", shortcut: "g r", help: "Comparison reports and evidence packages built from the case." },
+  { id: "findings", label: "Findings", icon: "findings", landing: "findings", shortcut: "g f", help: "Your findings with their references, plus hypotheses, leads under review, objections and acquisition planning." },
+  { id: "reports", label: "Reports", icon: "reports", landing: "reports", shortcut: "g r", help: "The findings report preview and download, comparison reports and evidence packages built from the case." },
 ];
 
 const hosted = (name: keyof typeof Hosted) => () =>
@@ -497,8 +497,28 @@ export const MODULES: ModuleDef[] = [
   within({ id: "parser-compare", evidenceTypes: ["message", "record"], host: "evidence", label: "Parser comparison", summary: "Two parsers over an SMS-backup XML export.", where: "Evidence > select an SMS-backup exhibit > Parser comparison", specs: ["case-parser-compare"], kind: "experimental", gate: "Shows where parsers disagree; neither is declared correct.", section: "analysis" }),
 
   // ---------- Findings ----------
+  {
+    id: "findings",
+    section: "findings",
+    label: "Findings",
+    nav: "section",
+    summary: "Your findings: a statement, its supporting source references, rationale, uncertainty and open questions.",
+    help: "Every finding is your assertion: nothing is computed. References are records of this case (from your bookmarks, or a lead you verified and promoted); each opens the exact record.",
+    destination: { kind: "hash", tab: "findings" },
+    view: () => import("@/components/case/findings/FindingsView"),
+    evidenceTypes: ["case"],
+    requiredInputs: [],
+    scopeFields: [],
+    contextActions: [],
+    status: { kind: "descriptive" },
+    results: { reportable: true, exportable: true, note: "Listed in Reports > Findings report (print and structured download)." },
+    stateKeys: ["fd", "ld"],
+    scopeSidebar: false,
+    available: true,
+    specs: ["case-findings"],
+  },
   findings({ id: "hypotheses", label: "Hypotheses", summary: "Competing hypothesis matrices: observations, what each hypothesis expects, tests still to do.", help: "Every entry is your assertion: nothing is computed or scored. Sources are added from Evidence (Link to hypothesis).", view: "Hypotheses", specs: ["case-hypotheses"] }),
-  findings({ id: "leads", label: "Leads", summary: "Investigation jobs and the original-first review of the leads they draft.", help: "Leads are drafts, not verified. Open each cited original before the interpretation can be revealed; only a verified lead can be promoted.", view: "Leads", specs: ["case-investigation", "case-lead-review"], stateKeys: ["ld"], status: { kind: "experimental", gate: "Drafted by a read-only agent: a lead is verified only by your review of the originals." } }),
+  findings({ id: "leads", label: "Leads", summary: "Investigation jobs and the original-first review of the leads they draft.", help: "Leads are drafts, not verified. Open each cited original before the interpretation can be revealed; only a verified lead can be promoted.", view: () => import("@/components/case/findings/LeadsView"), specs: ["case-investigation", "case-lead-review", "case-lead-send-to-review"], stateKeys: ["ld", "lj"], status: { kind: "experimental", gate: "Drafted by a read-only agent: a lead is verified only by your review of the originals." } }),
   findings({ id: "objections", label: "Objections", summary: "Fixed-rule opposing review of what the case records, with your decision on each.", help: "Rules, no model. Nothing here is a finding about the evidence.", view: "Objections", specs: ["case-objections"] }),
   findings({ id: "acquisitions", label: "Acquisition planning", summary: "Which further acquisition would best separate your hypotheses, per unit of cost.", help: "Every number comes from the probabilities you declare, not from evidence. Nothing is requested or acted on.", view: "Acquisitions", specs: ["case-acquisitions"], stateKeys: [], status: { kind: "experimental", gate: "Ranks from declared probabilities only; the evidence is not read." } }),
 
@@ -508,10 +528,10 @@ export const MODULES: ModuleDef[] = [
     section: "reports",
     label: "Reports",
     nav: "section",
-    summary: "Comparison reports of the case and how to build evidence packages.",
-    help: "Each comparison has a report stating its calibration population. Evidence packages are built from a selection in Evidence through the audited exhibit builder.",
+    summary: "The findings report (preview, print, structured download), comparison reports and evidence packages.",
+    help: "The findings report lists what it includes and leaves out, prints, and downloads as canonical JSON recorded in the case history. Each comparison has a report stating its calibration population. Evidence packages are built from a selection in Evidence through the audited exhibit builder.",
     destination: { kind: "hash", tab: "reports" },
-    view: () => import("@/components/case/reports/ReportsList"),
+    view: () => import("@/components/case/reports/ReportsView"),
     evidenceTypes: ["case"],
     requiredInputs: [],
     scopeFields: [],
@@ -521,7 +541,7 @@ export const MODULES: ModuleDef[] = [
     stateKeys: [],
     scopeSidebar: false,
     available: true,
-    specs: ["redesign-shell", "workspace-report"],
+    specs: ["redesign-shell", "workspace-report", "case-findings"],
   },
   {
     id: "comparison-report",
@@ -601,7 +621,7 @@ type FindingsArgs = {
   label: string;
   summary: string;
   help: string;
-  view: "Hypotheses" | "Leads" | "Objections" | "Acquisitions";
+  view: "Hypotheses" | "Objections" | "Acquisitions" | NonNullable<ModuleDef["view"]>;
   specs: string[];
   stateKeys?: string[];
   status?: ModuleDef["status"];
@@ -616,7 +636,7 @@ function findings({ id, label, summary, help, view, specs, stateKeys = [], statu
     summary,
     help,
     destination: { kind: "hash", tab: id },
-    view: hosted(view),
+    view: typeof view === "string" ? hosted(view) : view,
     evidenceTypes: ["case"],
     requiredInputs: [],
     scopeFields: [],

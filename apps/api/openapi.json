@@ -16155,6 +16155,442 @@
         }
       }
     },
+    "/v1/cases/{case_id}/findings": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's findings (investigator assertions, never computed)",
+        "operationId": "list_findings_v1_cases__case_id__findings_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFindingsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Record a finding (recorded as counts and a hash, never its text)",
+        "operationId": "create_finding_v1_cases__case_id__findings_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseFindingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFindingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/findings/{finding_id}": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace a finding's entries (refused if saved elsewhere since)",
+        "operationId": "update_finding_v1_cases__case_id__findings__finding_id__put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseFindingUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFindingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Delete a finding (refused if saved elsewhere since)",
+        "operationId": "delete_finding_v1_cases__case_id__findings__finding_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Finding Id"
+            }
+          },
+          {
+            "name": "base_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Base Revision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/findings/report": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The selected findings as one canonical JSON report (recorded; never message text)",
+        "operationId": "findings_report_v1_cases__case_id__findings_report_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingsReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -21490,7 +21926,10 @@
               "correlation_pool_joined",
               "correlation_pool_left",
               "correlation_queried",
-              "correlation_searched"
+              "correlation_searched",
+              "finding_saved",
+              "finding_deleted",
+              "findings_report_exported"
             ],
             "title": "Event"
           },
@@ -22368,6 +22807,28 @@
               }
             ],
             "title": "N Sources"
+          },
+          "finding_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Id"
+          },
+          "finding_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finding Revision"
           },
           "n_originals": {
             "anyOf": [
@@ -23300,6 +23761,227 @@
           "files"
         ],
         "title": "CaseFilesResponse"
+      },
+      "CaseFinding": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "case-finding-v1",
+            "title": "Schema Version",
+            "default": "case-finding-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "finding_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Finding Id"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Uncertainty"
+          },
+          "open_questions": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Open Questions",
+            "default": ""
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Refs"
+          },
+          "from_lead_review": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Lead Review"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "finding_id",
+          "statement",
+          "rationale",
+          "uncertainty",
+          "refs"
+        ],
+        "title": "CaseFinding"
+      },
+      "CaseFindingIn": {
+        "properties": {
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Uncertainty"
+          },
+          "open_questions": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Open Questions",
+            "default": ""
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Refs"
+          },
+          "from_lead_review": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Lead Review"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "statement",
+          "rationale",
+          "uncertainty",
+          "refs"
+        ],
+        "title": "CaseFindingIn",
+        "description": "The investigator's entries; the server adds the case and finding ids and validates the\nwhole `CaseFinding` before it is kept."
+      },
+      "CaseFindingOut": {
+        "properties": {
+          "finding": {
+            "$ref": "#/components/schemas/CaseFinding"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding",
+          "revision",
+          "created_at",
+          "saved_at",
+          "sources"
+        ],
+        "title": "CaseFindingOut"
+      },
+      "CaseFindingUpdate": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/CaseFindingIn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "finding"
+        ],
+        "title": "CaseFindingUpdate"
+      },
+      "CaseFindingsResponse": {
+        "properties": {
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/CaseFindingOut"
+            },
+            "type": "array",
+            "title": "Findings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "findings"
+        ],
+        "title": "CaseFindingsResponse"
       },
       "CaseHeatmapResponse": {
         "properties": {
@@ -34546,6 +35228,126 @@
           "kind"
         ],
         "title": "Finding"
+      },
+      "FindingsReportDocument": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "findings-report-v1",
+            "title": "Schema Version",
+            "default": "findings-report-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/CaseFindingOut"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "includes": {
+            "$ref": "#/components/schemas/FindingsReportExclusions"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits",
+            "default": "Investigator findings with their source references. The references identify records in the case; originals, message text, notes and redacted copies are not included and are shared only through the exhibit package or a redacted copy's export."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot",
+          "findings"
+        ],
+        "title": "FindingsReportDocument",
+        "description": "The findings the examiner selected, as saved, with each reference's status now. A fixed\nfunction of the case state and the selection: no export time, no examiner."
+      },
+      "FindingsReportExclusions": {
+        "properties": {
+          "message_text": {
+            "type": "boolean",
+            "const": false,
+            "title": "Message Text",
+            "default": false
+          },
+          "note_text": {
+            "type": "boolean",
+            "const": false,
+            "title": "Note Text",
+            "default": false
+          },
+          "originals": {
+            "type": "boolean",
+            "const": false,
+            "title": "Originals",
+            "default": false
+          },
+          "redacted_copies": {
+            "type": "boolean",
+            "const": false,
+            "title": "Redacted Copies",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FindingsReportExclusions",
+        "description": "What a findings report never carries: it cites references, it does not copy them."
+      },
+      "FindingsReportRequest": {
+        "properties": {
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Finding Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_ids"
+        ],
+        "title": "FindingsReportRequest"
+      },
+      "FindingsReportResponse": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/FindingsReportDocument"
+          },
+          "document_sha256": {
+            "type": "string",
+            "title": "Document Sha256"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document",
+          "document_sha256",
+          "audit"
+        ],
+        "title": "FindingsReportResponse"
       },
       "FocusCounts": {
         "properties": {
