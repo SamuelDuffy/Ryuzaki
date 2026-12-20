@@ -4,12 +4,13 @@
 // reuse): every module puts its input and method setup above its results and its source
 // drilldown in the inspector, and every run states its scope, inputs, status, model availability
 // and validation status (RunFacts). Load states keep the data-state hooks the specs read.
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api/client";
 import type { EvidenceSourceStatus, ModelsResponse } from "@/lib/api/types";
 import type { CaseScope } from "@/lib/caseScope";
+import { moduleById } from "@/lib/modules/registry";
 import { scopeCheck, SCOPE_FIELD_TEXT, type ModuleDef } from "@/lib/modules/types";
-import { useWorkspace, type Load, type ScopeAccount } from "@/components/cases/workspace";
+import { useWorkspace, WorkspaceContext, type Load, type ScopeAccount } from "@/components/cases/workspace";
 import { AvailabilityState, StatusLabel } from "@/components/ui";
 import k from "./kit.module.css";
 
@@ -54,6 +55,15 @@ export function Control({ label, children }: { label: string; children: ReactNod
   );
 }
 
+// ---------------------------------------------------------------- modules
+
+/** A registered module by id (the registry is static: a missing id is a programming error). */
+export function analysisModule(id: string): ModuleDef {
+  const def = moduleById(id);
+  if (!def) throw new Error(`module ${id} is not registered`);
+  return def;
+}
+
 // ---------------------------------------------------------------- models
 
 type Model = ModelsResponse["models"][number];
@@ -75,7 +85,7 @@ export function useComparisonModel(): [ModelInfo, () => void] {
       .listModels()
       .then((r) => {
         if (!live) return;
-        const list = r.models ?? [];
+        const list = r.models;
         const pick = list.find((m) => !m.is_mock) ?? list[0];
         setInfo(pick ? { state: "ready", model: pick } : { state: "none" });
       })
@@ -94,6 +104,11 @@ export function modelGate(info: ModelInfo): string | null {
   if (info.state === "failed") return "The installed models could not be read. Is the Ryuzaki service running?";
   if (info.state === "none") return "No comparison model is installed. Descriptive measurements still work.";
   return null;
+}
+
+function modelNote(m: Model): string {
+  if (m.is_mock) return "Mock: no decisions, wiring checks only";
+  return m.calibrated ? "Calibrated, available" : "Available, uncalibrated";
 }
 
 function ModelText({ info, onRetry }: { info: ModelInfo; onRetry?: () => void }) {
@@ -127,7 +142,7 @@ function ModelText({ info, onRetry }: { info: ModelInfo; onRetry?: () => void })
         {m.model_profile}
         {m.model_version ? ` ${m.model_version}` : ""}
       </span>
-      <small>{m.is_mock ? "Mock: no decisions, wiring checks only" : m.calibrated ? "Calibrated, available" : "Available, uncalibrated"}</small>
+      <small>{modelNote(m)}</small>
     </>
   );
 }
@@ -148,8 +163,9 @@ export function scopeText(def: ModuleDef, scope: CaseScope, accounts: ScopeAccou
     else if (f === "displayZone") parts.push(`shown in ${scope.tz}`);
     else if (f === "evidenceTypes") parts.push(scope.kinds.join(", "));
   }
+  const emptyScope = def.scopeFields.length ? "Whole case" : "Not scoped: the inputs below";
   return {
-    applied: parts.length ? parts.join(" · ") : def.scopeFields.length ? "Whole case" : "Not scoped: the inputs below",
+    applied: parts.length ? parts.join(" · ") : emptyScope,
     notApplied: check.notApplied.length ? `Not applied: ${check.notApplied.map((n) => SCOPE_FIELD_TEXT[n.field]).join(", ")}` : "",
   };
 }
@@ -174,8 +190,9 @@ export function RunFacts({
   model?: ModelInfo;
   onModelRetry?: () => void;
 }) {
-  const w = useWorkspace();
-  const s = scopeText(def, w.loc.scope, w.accounts?.list);
+  // Outside a case (the stand-alone bench) there is no case scope: `scope` says what applies.
+  const w = useContext(WorkspaceContext);
+  const s = w ? scopeText(def, w.loc.scope, w.accounts?.list) : { applied: "Files on this bench", notApplied: "" };
   return (
     <dl className={k.runFacts} aria-label="This run" data-testid="run-facts">
       <div>
@@ -201,9 +218,13 @@ export function RunFacts({
       <div>
         <dt>Model</dt>
         <dd data-testid="run-model">
-          {def.model ? (
-            model ? <ModelText info={model} onRetry={onModelRetry} /> : <span className={k.tone} data-tone="muted">Not checked</span>
-          ) : (
+          {def.model && model && <ModelText info={model} onRetry={onModelRetry} />}
+          {def.model && !model && (
+            <span className={k.tone} data-tone="muted">
+              Named by the specification
+            </span>
+          )}
+          {!def.model && (
             <>
               None needed
               <small>No model is used: available without one</small>

@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
 import type { CaseWritingFeaturesResponse, FeatureRow, MessageRef, WritingSensitivity } from "@/lib/api/types";
 import { messageParam, refKey } from "@/lib/evidenceView";
-import { moduleById } from "@/lib/modules/registry";
 import { moduleQuery, scopeSansCoverage, shown, useLoad, useWorkspace } from "@/components/cases/workspace";
 import {
   AvailabilityState,
@@ -25,7 +24,7 @@ import {
   useShortcuts,
   type Column,
 } from "@/components/ui";
-import { Control, Counts, LoadState, PartialSources, RunFacts, Segmented, kit as k, num, policyText, type RunStatus } from "../analysis/kit";
+import { analysisModule, Control, Counts, LoadState, PartialSources, RunFacts, Segmented, kit as k, num, policyText, type RunStatus } from "../analysis/kit";
 
 const UNAVAILABLE: Record<string, string> = {
   no_applicable_messages: "no message it applies to",
@@ -141,7 +140,9 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
       <div className={k.insp} data-testid="feature-records">
         <Segmented label="Applicability" options={APPLICABILITY} value={applicability} onChange={(v) => go({ merge: { wa: v === "applicable" ? undefined : v } })} />
         <p className={k.sub} aria-live="polite">
-          {data ? `${data.total} records` : err ? "" : "Reading the records…"} · times in {tz}. Text opens in Evidence (audited).
+          {data && `${data.total} records · `}
+          {!data && !err && "Reading the records… · "}
+          times in {tz}. Text opens in Evidence (audited).
         </p>
         {err && <AvailabilityState kind="error" inline title={err} />}
         {data && (
@@ -167,7 +168,7 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
 }
 
 export default function WritingView() {
-  const def = moduleById("writing")!;
+  const def = analysisModule("writing");
   const w = useWorkspace();
   const { caseData, loc, go } = w;
   const scope = loc.scope;

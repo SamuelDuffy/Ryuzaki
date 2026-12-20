@@ -12,7 +12,7 @@ import { useWorkspace } from "@/components/cases/workspace";
 import v from "./authorship.module.css";
 import { moduleById } from "@/lib/modules/registry";
 import { ButtonLink, DataTable, Facts, HelpTip, Inspector, InspectorSection, Panel, StatusLabel, Timestamp, type Column } from "@/components/ui";
-import { RunFacts, kit as k, modelGate, useComparisonModel } from "../analysis/kit";
+import { analysisModule, RunFacts, kit as k, modelGate, useComparisonModel } from "../analysis/kit";
 
 type Acc = { file_id: string; account: string };
 type Person = { id: string; accounts: Acc[]; basis: string[] };
@@ -361,7 +361,7 @@ type Row = { r: CaseComparison; times: number };
 const accText = (a: Acc) => `${a.account} (${a.file_id})`;
 
 export default function AuthorshipResults() {
-  const def = moduleById("authorship")!;
+  const def = analysisModule("authorship");
   const w = useWorkspace();
   const kase = w.caseData;
   const [model, retryModel] = useComparisonModel();
@@ -385,7 +385,7 @@ export default function AuthorshipResults() {
   ];
   const modeCols: Column<Mode>[] = [
     { id: "m", header: "Mode", cell: (m) => <b>{moduleById(m.id)?.label}</b>, width: "15%" },
-    { id: "s", header: "Status", cell: (m) => <StatusLabel status={moduleById(m.id)!.status.kind} />, width: "130px" },
+    { id: "s", header: "Status", cell: (m) => <StatusLabel status={analysisModule(m.id).status.kind} />, width: "130px" },
     { id: "w", header: "What it does", cell: (m) => <span className={v.sub} title={moduleById(m.id)?.summary}>{moduleById(m.id)?.summary}</span> },
     {
       id: "a",

@@ -12,7 +12,6 @@ import { api } from "@/lib/api/client";
 import type { CaseStyleChangeResponse, MessageRef, StyleChangeWindow } from "@/lib/api/types";
 import { isoZ, offsetAt, wallToUtc, zoneName } from "@/lib/caseScope";
 import { messageParam } from "@/lib/evidenceView";
-import { moduleById } from "@/lib/modules/registry";
 import { shown, useLoad, useWorkspace } from "@/components/cases/workspace";
 import {
   AvailabilityState,
@@ -27,7 +26,7 @@ import {
   Timestamp,
   type Column,
 } from "@/components/ui";
-import { Counts, LoadState, PartialSources, RunFacts, kit as k, policyText, type RunStatus } from "../analysis/kit";
+import { analysisModule, Counts, LoadState, PartialSources, RunFacts, kit as k, policyText, type RunStatus } from "../analysis/kit";
 import s from "./style.module.css";
 
 const OUTCOME: Record<string, string> = {
@@ -66,7 +65,7 @@ type Confound = Payload["confounds"][number];
 const toWall = (iso: string | undefined, tz: string) => (iso ? new Date(Date.parse(iso) + offsetAt(tz, Date.parse(iso))).toISOString().slice(0, 16) : "");
 
 export default function StyleView() {
-  const def = moduleById("style")!;
+  const def = analysisModule("style");
   const w = useWorkspace();
   const { caseData, loc, go, accounts } = w;
   const tz = loc.scope.tz;
@@ -127,7 +126,7 @@ export default function StyleView() {
   if (state.kind === "loading") status = { text: "Scanning…", tone: "muted" };
   else if (state.kind === "error" || state.kind === "unavailable") status = { text: "Failed", tone: "danger" };
   else if (state.kind === "stale") status = { text: "Exhibits changed: run again", tone: "warn" };
-  else if (p) status = { text: p.outcome === "abstain" ? "Abstained" : (OUTCOME[p.outcome] ?? p.outcome), tone: p.outcome === "abstain" ? "warn" : undefined, note: data?.result.status === "insufficient" ? "Insufficient selection" : "Exploratory: no claim" };
+  else if (p) status = { text: p.outcome === "abstain" ? "Abstained" : (OUTCOME[p.outcome] ?? p.outcome), tone: p.outcome === "abstain" ? "warn" : undefined, note: data.result.status === "insufficient" ? "Insufficient selection" : "Exploratory: no claim" };
   const who = pinned ? account(pinned.accountRef) : null;
 
   const boundaryCols: Column<Boundary>[] = [

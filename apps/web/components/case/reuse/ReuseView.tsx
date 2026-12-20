@@ -16,7 +16,6 @@ import { api, errorText } from "@/lib/api/client";
 import type { CaseReuseResponse, EvidenceMessageView, MessageRef, ReuseFirstObserved, ReuseOccurrence, ReusePair } from "@/lib/api/types";
 import { instantText } from "@/lib/format/time";
 import { messageParam } from "@/lib/evidenceView";
-import { moduleById } from "@/lib/modules/registry";
 import { moduleQuery, scopeSansCoverage, shown, useLoad, useWorkspace } from "@/components/cases/workspace";
 import {
   AvailabilityState,
@@ -32,7 +31,7 @@ import {
   useShortcuts,
   type Column,
 } from "@/components/ui";
-import { Control, Counts, LoadState, PartialSources, RunFacts, Segmented, kit as k, type RunStatus } from "../analysis/kit";
+import { analysisModule, Control, Counts, LoadState, PartialSources, RunFacts, Segmented, kit as k, type RunStatus } from "../analysis/kit";
 
 const CLASSES = ["exact", "normalized", "near_copy"] as const;
 const CLASS: Record<string, string> = { exact: "Exact", normalized: "Normalized", near_copy: "Near copy" };
@@ -171,7 +170,7 @@ function PairInspector({ pair, onClose }: { pair: ReusePair; onClose: () => void
 }
 
 export default function ReuseView() {
-  const def = moduleById("reuse")!;
+  const def = analysisModule("reuse");
   const w = useWorkspace();
   const { caseData, loc, go, accounts } = w;
   const scope = loc.scope;
