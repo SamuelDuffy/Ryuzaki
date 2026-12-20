@@ -801,6 +801,7 @@ class IntakeRunner:
                     409, "not_retryable", "A duplicate is added only as a separate exhibit."
                 )
             self._apply_retry(item, body, sent)
+            item["retries"] = int(item.get("retries", 0)) + 1  # LE04 jobs view: attempts
             staged = self._staged(case_id, batch_id, item_id, "bin").exists()
             item["state"] = "stored" if staged else "pending_upload"
             self._save(batch)
