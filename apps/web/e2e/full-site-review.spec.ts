@@ -237,7 +237,8 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   }
   await expect(page.getByRole("table", { name: "Records in the selection" }).locator("tbody tr").first().locator("td").nth(1)).toHaveText(/^(Message|Record|Image|Video|File)$/);
   await g(page, "timeline-heatmap-1280", "Case · Timeline", "1280 px", "The weekday by hour heatmap and the event comparison form at 1280 px.", page.getByTestId("event-compare"));
-  await expect(page.getByTestId("clocks").getByText("Experimental", { exact: true })).toBeVisible();
+  // Clock reconciliation is an Analysis module now; the Timeline links to it once.
+  await expect(page.getByTestId("timeline").getByRole("link", { name: "Clock reconciliation" })).toBeVisible();
 
   // Writing features: an unavailable feature gives its reason, not "– → –".
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -253,7 +254,7 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await tab(page, "Content reuse").click();
   await expect(page.getByText("Algorithmic candidate", { exact: true })).toBeVisible({ timeout: 30_000 });
   await tab(page, "Communications").click();
-  await expect(page.getByRole("heading", { name: "Contacts" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Contacts and calls" })).toBeVisible({ timeout: 30_000 });
   // Accounts keyed by display name only are marked, in the sidebar and in Contacts (E2 is a
   // Telegram export without user ids; E1's Discord accounts have native ids).
   const acc = page.getByTestId("scope-bar").getByRole("group", { name: "Accounts" });
@@ -439,10 +440,10 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   // (Connections > Sources and derivatives since the redesign; it was on the Overview.)
   await tab(page, "Sources and derivatives").click();
   const deps = page.getByTestId("dependencies");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("transcode of E19", { timeout: 60_000 });
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E26"]')).toContainText("transcode of E23");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("Declared by you when the video was added");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]').getByRole("button", { name: "Withdraw" })).toHaveCount(0);
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("transcode of E19", { timeout: 60_000 });
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E26"]')).toContainText("transcode of E23");
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("Declared by you when the video was added");
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]').getByRole("button", { name: "Withdraw" })).toHaveCount(0);
   await expect(page.getByTestId("dependency-counts")).toContainText("with your 3 declared links");
   const graph = page.getByTestId("dependency-graph");
   await expect(graph.locator('[data-node="E20"]')).toHaveCount(1);
