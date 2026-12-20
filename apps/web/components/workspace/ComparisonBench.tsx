@@ -1,16 +1,36 @@
 "use client";
 
+// Analysis > Authorship > Compare (in a case) and the stand-alone bench (/compare). Setup above
+// (the two samples, then the specification or evidence checks with the run's scope, inputs,
+// status, model availability and validation), the result, then the evidence pool; an account or
+// a file opens in the inspector. A draft from Evidence > Compare selected (lib/modules/
+// compareDraft.ts) prefills both sides for the examiner to confirm the roles.
 // The comparison bench: questioned writing on the left (one account in one file), the known person
 // on the right (one or more accounts, possibly across files: the examiner's assumption), the
 // evidence pool underneath, and the result right under Compare. Nicknames are display labels only;
 // the account names as they appear in the files are always shown and are what the report records.
-import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { ApiError, TERMINAL_STATES, api } from "@/lib/api/client";
-import { SiteNav } from "@/components/site/SiteNav";
+import { instantText } from "@/lib/format/time";
+import { draftProblem, exhibitOf, type CompareDraft, type DraftSlot } from "@/lib/modules/compareDraft";
+import { WorkspaceContext } from "@/components/cases/workspace";
+import {
+  AvailabilityState,
+  Button,
+  ButtonLink,
+  EvidenceRef,
+  Facts,
+  HelpTip,
+  Inspector,
+  InspectorSection,
+  Panel,
+  StatusLabel,
+  ViewHeader,
+} from "@/components/ui";
+import { analysisModule, RunFacts, kit as k2, modelGate, useComparisonModel, type RunStatus } from "@/components/case/analysis/kit";
 import type { EvidenceReviewIn, JobStatus, PairInput, ReportResponse } from "@/lib/api/types";
 import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
-import { BenchResult } from "./BenchResult";
+import { BenchResult, VERDICT } from "./BenchResult";
 import { EvidenceChecks, evidenceBlockText, useEvidenceChecks } from "./PairOptions";
 import { GenreConfirm, SpecPanel } from "./SpecPanel";
 import { specRefs, useSpec, type SpecRef } from "./useSpec";
@@ -157,11 +177,14 @@ type SideProps = {
   nick: string;
   onNick: (v: string) => void;
   onRead: (a: AccountRef) => void;
+  /** Open the account in the inspector. */
+  onFocus: (a: AccountRef) => void;
+  focused: AccountRef | null;
 };
 
 const fileOf = (pool: PoolFile[], ref: AccountRef) => pool.find((f) => f.id === ref.fileId);
 
-function QuestionedSide({ account, pool, used, nick, onNick, onRead, onPick }: SideProps & {
+function QuestionedSide({ account, pool, used, nick, onNick, onRead, onPick, onFocus, focused }: SideProps & {
   account: AccountRef | null;
   onPick: (p: AccountRef | null) => void;
 }) {
@@ -178,6 +201,8 @@ function QuestionedSide({ account, pool, used, nick, onNick, onRead, onPick }: S
               account={account}
               file={fileOf(pool, account)}
               tone="q"
+              active={!!focused && refKey(focused) === refKey(account)}
+              onSelect={() => onFocus(account)}
               onRead={() => onRead(account)}
               onRemove={() => onPick(null)}
             />
@@ -191,7 +216,7 @@ function QuestionedSide({ account, pool, used, nick, onNick, onRead, onPick }: S
   );
 }
 
-function KnownSide({ accounts, pool, used, nick, onNick, onRead, onChange }: SideProps & {
+function KnownSide({ accounts, pool, used, nick, onNick, onRead, onChange, onFocus, focused }: SideProps & {
   accounts: AccountRef[];
   onChange: (a: AccountRef[]) => void;
 }) {
@@ -211,6 +236,8 @@ function KnownSide({ accounts, pool, used, nick, onNick, onRead, onChange }: Sid
               account={k}
               file={fileOf(pool, k)}
               tone="k"
+              active={!!focused && refKey(focused) === refKey(k)}
+              onSelect={() => onFocus(k)}
               onRead={() => onRead(k)}
               onRemove={() => onChange(accounts.filter((x) => refKey(x) !== refKey(k)))}
             />
@@ -246,10 +273,13 @@ export function ComparisonBench({
   caseId = null,
   preset = null,
   specRef = null,
+  draft = null,
 }: {
   caseId?: string | null;
   preset?: Preset;
   specRef?: SpecRef | null;
+  /** Evidence > Compare selected (case mode, not with a spec or pair). */
+  draft?: CompareDraft | null;
 }) {
   const [pool, setPool] = useState<PoolFile[]>([]);
   const [questioned, setQuestioned] = useState<AccountRef | null>(null);
@@ -405,25 +435,130 @@ export function ComparisonBench({
   };
 
   const rep = result?.kind === "done" ? result.report.report : null;
+  const def = analysisModule("compare");
+
+  // Model availability (GET /v1/models): Compare needs a comparison model; a spec names its own.
+  const [model, retryModel] = useComparisonModel();
+  const gate = specMode ? null : modelGate(model);
+
+  // A draft from Evidence > Compare selected: resolve each slot's account ref to the account in
+  // the pool (exhibit and name), once the case's files and accounts are in. The examiner confirms
+  // the roles before Compare is enabled.
+  const ws = useContext(WorkspaceContext);
+  const [draftState, setDraftState] = useState<DraftState>(draft ? { kind: "pending" } : { kind: "none" });
+  const [rolesOk, setRolesOk] = useState(false);
+  const draftKey = draft ? `${draft.questioned.message}|${draft.questioned.account}|${draft.known.message}|${draft.known.account}` : "";
+  useEffect(() => {
+    setRolesOk(false);
+    setDraftState(draft ? { kind: "pending" } : { kind: "none" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `draftKey` names the draft
+  }, [draftKey]);
+  const accountsList = ws?.accounts?.list;
+  useEffect(() => {
+    if (!draft || draftState.kind !== "pending" || loaded === null || !pool.length || !accountsList) return;
+    const problem = draftProblem(draft.questioned, draft.known);
+    if (problem) return setDraftState({ kind: "refused", reason: problem });
+    const resolve = (slot: DraftSlot): AccountRef | null => {
+      const a = accountsList.find((x) => x.ref === slot.account);
+      if (!a || a.fileId !== exhibitOf(slot.message)) return null;
+      const f = pool.find((p) => p.id === a.fileId);
+      return f?.state === "read" && f.preview.speakers.some((sp) => sp.speaker === a.label) ? { fileId: a.fileId, speaker: a.label } : null;
+    };
+    const q = resolve(draft.questioned);
+    const k = resolve(draft.known);
+    if (!q || !k)
+      return setDraftState({ kind: "refused", reason: "An account of the selection could not be found in this case’s exhibits. Pick the accounts below instead." });
+    setQuestioned(q);
+    setKnown([k]);
+    setDraftState({ kind: "applied" });
+  }, [draft, draftState.kind, loaded, pool, accountsList]);
+  const draftMode = draftState.kind === "applied";
+  const swap = () => {
+    const [k0] = known;
+    if (!questioned || !k0 || known.length !== 1) return;
+    setQuestioned(k0);
+    setKnown([questioned]);
+    setRolesOk(false);
+  };
+
+  const runnable = ready && !gate && (!draftMode || rolesOk);
+  let hint = "";
+  if (!questioned || !known.length) hint = "Choose an account on each side.";
+  else if (evidenceKey && evidence.blocked) hint = evidenceBlockText(evidence);
+  else if (gate) hint = gate;
+  else if (draftMode && !rolesOk) hint = "Confirm the roles of the draft to compare.";
+
+  // Inspector: the account or file selected on the bench (case mode).
+  const [focus, setFocus] = useState<{ kind: "account"; ref: AccountRef; role: "questioned" | "known" } | { kind: "file"; id: string } | null>(null);
+  let focusFile: PoolFile | undefined;
+  if (focus?.kind === "file") focusFile = pool.find((f) => f.id === focus.id);
+  else if (focus) focusFile = fileOf(pool, focus.ref);
+
+  const run: RunStatus = (() => {
+    if (result?.kind === "running") return { text: "Comparing…", tone: "muted" };
+    if (result?.kind === "error") return { text: "Failed", tone: "danger", note: result.text };
+    if (rep) return { text: VERDICT[rep.decision] ?? rep.decision, tone: rep.decision === "INCONCLUSIVE" ? "muted" : "ok", note: "Report saved with the comparison" };
+    if (!questioned || !known.length) return { text: "Not ready", tone: "muted", note: "Choose both samples" };
+    if (specMode && !specReady) return { text: "Waiting for the specification", tone: "warn" };
+    if (!specMode && evidence.blocked) return { text: "Waiting for the evidence checks", tone: "warn" };
+    if (gate) return { text: "Unavailable", tone: "danger", note: gate };
+    return { text: "Ready to compare", tone: "ok" };
+  })();
 
   return (
-    <div className={s.root}>
-      <SiteNav />
-      {caseId && (
-        <div className={b.caseBar}>
-          <span>
-            Working in case <b>{caseName ?? "…"}</b>. Files you add and every comparison are saved to it.
+    <div className={caseId ? b.main : `${b.main} ${b.standalone}`}>
+      <ViewHeader
+        level={caseId ? 2 : 1}
+        title={
+          <span className={b.question}>
+            Is the writing of <Token text={qLabel} tone={b.tokenQ} empty="questioned account" /> consistent with{" "}
+            <Token text={kLabel} tone={b.tokenK} empty="known writer" />, or with someone else?
           </span>
-          <Link href={`/case/${caseId}`}>Back to the case</Link>
-        </div>
+        }
+        description={
+          caseId
+            ? `Compare evaluates one questioned sample against one known writer. Files you add and every comparison are saved to ${caseName ?? "this case"}.`
+            : "Compare outside a case: nothing is saved to a case."
+        }
+        status={<StatusLabel status="validated" />}
+        actions={caseId ? <ButtonLink href={`/case/${caseId}/cross-compare`} small icon="matrix">Cross-compare</ButtonLink> : undefined}
+      />
+
+      {draft && draftState.kind !== "none" && (
+        <Panel title="Draft from Evidence" titleId="draft-h" data-testid="compare-draft" help={<HelpTip title="Compare draft">Evidence &gt; Compare selected proposed these two samples from the messages you selected. The draft names message references only; you confirm which side is questioned and which is known before anything runs.</HelpTip>}>
+          <div className={b.spec}>
+            <dl className={b.specList}>
+              <dt>Questioned</dt>
+              <dd>
+                <EvidenceRef value={draft.questioned.message} openHref={caseId ? `/case/${caseId}#evidence?m=${draft.questioned.message}` : undefined} />
+              </dd>
+              <dt>Known</dt>
+              <dd>
+                <EvidenceRef value={draft.known.message} openHref={caseId ? `/case/${caseId}#evidence?m=${draft.known.message}` : undefined} />
+              </dd>
+            </dl>
+            {draftState.kind === "pending" && <p className={b.specMuted}>Finding the accounts of the selected messages…</p>}
+            {draftState.kind === "refused" && <AvailabilityState kind="insufficient" inline title="This selection cannot be compared as drafted." data-state="draft-refused">{draftState.reason}</AvailabilityState>}
+            {draftMode && (
+              <div className={b.specAction}>
+                <p className={b.specMuted}>
+                  Each message stands for its whole account: Compare reads every message of {questioned?.speaker ?? "the questioned account"} and {known[0]?.speaker ?? "the known account"}.
+                </p>
+                <span className={b.go}>
+                  <Button small icon="compare" onClick={swap} disabled={known.length !== 1}>
+                    Swap roles
+                  </Button>
+                  <label className={b.specConfirm}>
+                    <input type="checkbox" checked={rolesOk} onChange={(e) => setRolesOk(e.target.checked)} />I confirm {questioned?.speaker} is questioned and {known.map((x) => x.speaker).join(" + ")} is known
+                  </label>
+                </span>
+              </div>
+            )}
+          </div>
+        </Panel>
       )}
 
-      <main className={b.main}>
-        <h1 className={b.question}>
-          Is the writing of <Token text={qLabel} tone={b.tokenQ} empty="questioned account" /> consistent with{" "}
-          <Token text={kLabel} tone={b.tokenK} empty="known writer" />, or with someone else?
-        </h1>
-
+      <Panel title="Samples" titleId="samples-h" help={<HelpTip title="Samples">The questioned sample is one account. The known writer is one person, with one or more accounts; linking several is your assumption and is recorded in the report. Account names are shown as they appear in the files; nicknames are display labels only.</HelpTip>} flush>
         <div className={b.sides}>
           <QuestionedSide
             account={questioned}
@@ -433,6 +568,8 @@ export function ComparisonBench({
             onNick={(v) => setNick({ ...nick, questioned: v })}
             onPick={setQuestioned}
             onRead={read}
+            onFocus={(ref) => setFocus({ kind: "account", ref, role: "questioned" })}
+            focused={focus?.kind === "account" ? focus.ref : null}
           />
           <KnownSide
             accounts={known}
@@ -442,67 +579,114 @@ export function ComparisonBench({
             onNick={(v) => setNick({ ...nick, known: v })}
             onChange={setKnown}
             onRead={read}
+            onFocus={(ref) => setFocus({ kind: "account", ref, role: "known" })}
+            focused={focus?.kind === "account" ? focus.ref : null}
           />
         </div>
+      </Panel>
 
-        {specMode && spec.state && (
-          <SpecPanel
-            state={spec.state}
-            edited={edited}
-            confirmed={confirmed}
-            saving={saving}
-            onConfirm={setConfirmed}
-            onSaveNew={() => void saveNewSpec()}
+      <Panel title="Run" titleId="run-h" help={<HelpTip title="Run">Compare scores the two samples with the installed comparison model and reports inside its validation population; outside it the answer is Inconclusive. In a case, a specification or the evidence checks must be confirmed first.</HelpTip>}>
+        <div className={b.result}>
+          {specMode && spec.state && (
+            <SpecPanel state={spec.state} edited={edited} confirmed={confirmed} saving={saving} onConfirm={setConfirmed} onSaveNew={() => void saveNewSpec()} />
+          )}
+          {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} look="ds" />}
+          <p className={s.srOnly} role="status">
+            {status}
+          </p>
+          <RunFacts
+            def={def}
+            scope={
+              <>
+                {caseId ? "Whole accounts" : "Files on this bench"}
+                <small>Every message of the chosen accounts; the case filters are not applied</small>
+              </>
+            }
+            inputs={
+              questioned && known.length ? (
+                <>
+                  {questioned.speaker} ({questioned.fileId})
+                  <small>against {known.map((x) => `${x.speaker} (${x.fileId})`).join(" + ")}</small>
+                </>
+              ) : (
+                <span className={b.count}>Not chosen</span>
+              )
+            }
+            run={run}
+            model={specMode ? undefined : model}
+            onModelRetry={retryModel}
           />
-        )}
-
-        {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} />}
-        <p className={s.srOnly} role="status">
-          {status}
-        </p>
-
-        <div className={b.go}>
-          <button type="button" className={b.compare} disabled={!ready} onClick={() => void compare()}>
-            {result?.kind === "running" ? "Comparing…" : "Compare"}
-          </button>
-          {(!questioned || !known.length) && <span className={b.goHint}>Choose an account on each side.</span>}
-          {evidenceKey && evidence.blocked && <span className={b.goHint}>{evidenceBlockText(evidence)}</span>}
+          <div className={b.go}>
+            <Button variant="primary" icon="compare" disabled={!runnable} onClick={() => void compare()}>
+              {result?.kind === "running" ? "Comparing…" : "Compare"}
+            </Button>
+            {hint && <span className={gate && hint === gate ? b.gate : b.goHint}>{hint}</span>}
+          </div>
         </div>
+      </Panel>
 
-        {result && (
-          <section className={`${b.result} ${rep ? b[`r${rep.decision}`] : ""}`} aria-live="polite" aria-labelledby="r-h">
-            <h2 id="r-h" className={s.srOnly}>
-              Result
-            </h2>
-            {result.kind === "running" && <p>Comparing writing styles…</p>}
+      {result && (
+        <Panel title="Result" titleId="r-h" meta={rep ? "Uncalibrated scores are never shown as probabilities" : undefined} aria-live="polite">
+          <div className={b.result}>
+            {result.kind === "running" && <p className={b.small}>Comparing writing styles…</p>}
             {result.kind === "error" && <p className={b.err}>{result.text}</p>}
             {result.kind === "done" && (
-              <BenchResult
-                job={result.job}
-                rep={result.report.report}
-                labels={{ q: qLabel, k: kLabel }}
-                pooledKnown={known.length > 1}
-                others={runs.slice(1).filter((r) => r.questioned === qLabel)}
-              />
+              <BenchResult job={result.job} rep={result.report.report} labels={{ q: qLabel, k: kLabel }} pooledKnown={known.length > 1} others={runs.slice(1).filter((r) => r.questioned === qLabel)} />
             )}
             {result.kind === "done" && specMode && rep?.abstention_reason === "genre_not_confirmed" && (
-              <GenreConfirm
-                check={rep.eligibility?.genre_check ?? null}
-                disabled={!specReady}
-                onConfirm={(g) => void compare(g)}
-              />
+              <GenreConfirm check={rep.eligibility?.genre_check ?? null} disabled={!specReady} onConfirm={(g) => void compare(g)} />
             )}
-          </section>
-        )}
+          </div>
+        </Panel>
+      )}
 
-        <EvidencePool
-          pool={pool}
-          sides={sides}
-          onAdd={(f) => void addFiles(f)}
-          onDemo={caseId ? null : () => void loadDemo()}
-          onRead={(f) => reader.open([{ file: f.file, fileId: f.id, speaker: null, caseId }])}
-        />
-      </main>
+      <EvidencePool
+        pool={pool}
+        sides={sides}
+        onAdd={(f) => void addFiles(f)}
+        onDemo={caseId ? null : () => void loadDemo()}
+        onRead={(f) => reader.open([{ file: f.file, fileId: f.id, speaker: null, caseId }])}
+        active={focus?.kind === "file" ? focus.id : null}
+        onSelect={caseId ? (id) => setFocus(id ? { kind: "file", id } : null) : undefined}
+      />
+
+      {focus && focusFile && (
+        <Inspector
+          title={focus.kind === "file" ? `Exhibit ${focus.id}` : focus.ref.speaker}
+          subtitle={focus.kind === "file" ? "Evidence pool" : `${focus.role === "questioned" ? "Questioned" : "Known"} account`}
+          onClose={() => setFocus(null)}
+        >
+          <InspectorSection title="Reference">
+            <EvidenceRef value={focusFile.id} label={focusFile.file.name} openHref={caseId ? `/case/${caseId}#evidence?f=${focusFile.id}` : undefined} openLabel="Open in Evidence" />
+          </InspectorSection>
+          <InspectorSection title={focus.kind === "file" ? "Accounts" : "Account"}>
+            {focusFile.state === "read" ? (
+              <Facts
+                items={(focus.kind === "file" ? focusFile.preview.speakers : focusFile.preview.speakers.filter((sp) => sp.speaker === focus.ref.speaker)).map((sp) => [
+                  sp.speaker,
+                  `${sp.n_messages} messages${sp.first_message_utc && sp.last_message_utc ? ` · ${instantText(sp.first_message_utc, "UTC", "date")} to ${instantText(sp.last_message_utc, "UTC", "date")}` : ""}`,
+                ])}
+              />
+            ) : (
+              <p className={b.count}>{focusFile.state === "reading" ? "Reading…" : focusFile.error}</p>
+            )}
+          </InspectorSection>
+          <div className={k2.inspActions}>
+            {focus.kind === "account" ? (
+              <Button small icon="message" onClick={() => read(focus.ref)}>
+                Read messages
+              </Button>
+            ) : (
+              <Button small icon="message" disabled={focusFile.state !== "read"} onClick={() => reader.open([{ file: focusFile.file, fileId: focusFile.id, speaker: null, caseId }])}>
+                Read the whole chat
+              </Button>
+            )}
+          </div>
+          <p className={b.specMuted}>Reading opens the audited reader; each view is recorded in the case history.</p>
+        </Inspector>
+      )}
     </div>
   );
 }
+
+type DraftState = { kind: "none" } | { kind: "pending" } | { kind: "applied" } | { kind: "refused"; reason: string };

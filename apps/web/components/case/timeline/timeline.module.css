@@ -1,0 +1,192 @@
+/* Timeline and Connections views (redesign lane timeline-connections). Tokens only
+   (app/tokens.css). The views size themselves to their own width with container queries: the
+   workspace narrows when the inspector opens, not only with the window. */
+.view { container-type: inline-size; container-name: tl; display: grid; gap: var(--sp-4); min-width: 0; }
+/* Weekday x hour beside Event comparison only when the grid fits its column whole (24 hour cells
+   and the day labels, about 600 px with the panel padding); otherwise they stack. A fixed
+   breakpoint left the grid scrolling sideways at 1280 px with the scope and inspector open. */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 640px), 1fr)); gap: var(--sp-4); align-items: start; }
+
+.note { margin: 0; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-3); }
+.noteInline { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+.pad { padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-3); }
+.policy {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--line);
+  border-radius: var(--r-sm); font-size: var(--fs-2xs); font-weight: var(--fw-medium); color: var(--text-2); white-space: nowrap;
+}
+.foot { margin: 0; padding: var(--sp-2) var(--sp-4) var(--sp-3); font-size: var(--fs-xs); color: var(--text-3); max-width: 90ch; }
+.muted { color: var(--text-3); }
+.nowrap { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.basis { color: var(--text-2); }
+.notes { color: var(--text-3); font-size: var(--fs-xs); }
+
+/* Segmented control (one choice of a few). */
+.seg { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); }
+.seg button {
+  height: 24px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--r-sm); background: none;
+  font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-2); cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--surface); border-color: var(--line-strong); color: var(--text); }
+.seg button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 0; }
+
+/* Toolbar row under a panel head. */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-2); }
+.toolbar label { display: inline-flex; align-items: center; gap: 6px; }
+.spacer { flex: 1 1 auto; }
+
+/* Time status: one labelled line of counts. */
+.status { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.status li { display: grid; gap: 1px; padding: var(--sp-2) var(--sp-4); border-right: 1px solid var(--line); min-width: 0; }
+.status li:last-child { border-right: 0; }
+.status b { font-size: var(--fs-md); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; color: var(--text); }
+.status span { font-size: var(--fs-xs); color: var(--text-3); }
+.statusBtn { display: grid; gap: 1px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.statusBtn span { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.statusBtn:disabled { cursor: default; }
+.statusBtn:disabled span { color: var(--text-3); text-decoration: none; }
+.statusBtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--r-sm); }
+
+/* Histogram (the chart): bars, axis, brush. */
+.chart { padding: var(--sp-3) var(--sp-4) var(--sp-2); display: grid; gap: var(--sp-2); }
+.hist { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); }
+.histY { display: flex; flex-direction: column; justify-content: space-between; height: 168px; font-size: var(--fs-2xs); color: var(--text-3); text-align: right; font-variant-numeric: tabular-nums; }
+.plot { height: 168px; display: flex; align-items: stretch; gap: 1px; border-bottom: 1px solid var(--line-strong); touch-action: none; user-select: none; cursor: crosshair; }
+.bar { flex: 1 1 0; min-width: 2px; position: relative; display: flex; align-items: flex-end; padding: 0; border: 0; border-radius: 2px 2px 0 0; background: none; cursor: crosshair; }
+.bar:hover { background: var(--surface-hover); }
+.barFill { display: flex; flex-direction: column; width: 100%; background: var(--text-2); border-radius: 2px 2px 0 0; }
+.barAssumed { width: 100%; background: repeating-linear-gradient(45deg, var(--text-3), var(--text-3) 2px, var(--line-strong) 2px, var(--line-strong) 4px); border-radius: 2px 2px 0 0; }
+.barZero { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line-strong); }
+.barDim .barFill { background: var(--line-control); }
+.barSel { background: var(--accent-weak); }
+.barSel .barFill { background: var(--accent); }
+.bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; z-index: 1; }
+.mark { position: absolute; left: 50%; bottom: -7px; width: 0; height: 0; transform: translateX(-50%); border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid var(--accent); }
+.histX { position: relative; height: 18px; font-size: var(--fs-2xs); color: var(--text-3); }
+.histX span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+.histX span:first-child { transform: none; left: 0 !important; }
+.histX span:last-child:not(:first-child) { transform: translateX(-100%); left: 100% !important; }
+
+/* Type lanes and the reconciled-interval lane, in the plot's columns. */
+.lanes { display: grid; gap: 6px; margin-top: 4px; }
+.laneHead { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-3); }
+.laneHead b { color: var(--text); font-weight: var(--fw-medium); }
+.lane { height: 14px; display: flex; align-items: flex-end; gap: 1px; border-bottom: 1px solid var(--line); }
+.laneCell { flex: 1 1 0; min-width: 2px; height: 100%; display: flex; align-items: flex-end; }
+.laneStack { width: 100%; display: flex; flex-direction: column; border-radius: 1px 1px 0 0; overflow: hidden; }
+.laneFill { width: 100%; min-height: 1px; background: var(--text-3); }
+.laneAssumed { width: 100%; min-height: 1px; background: repeating-linear-gradient(45deg, var(--text-3), var(--text-3) 2px, var(--line-strong) 2px, var(--line-strong) 4px); }
+.laneSel .laneFill { background: var(--accent); }
+.intervals { position: relative; height: 18px; border-bottom: 1px dashed var(--line-strong); }
+.interval {
+  position: absolute; top: 4px; height: 10px; min-width: 3px; padding: 0; border: 1px solid var(--text-3); border-radius: 2px; cursor: pointer;
+  background: repeating-linear-gradient(90deg, var(--line-strong), var(--line-strong) 3px, var(--surface-sunken) 3px, var(--surface-sunken) 6px);
+}
+.interval[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-weak); }
+.interval:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.expTag { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--warn); }
+
+/* The brush line under the chart. */
+.brush { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); min-height: 28px; font-size: var(--fs-sm); color: var(--text-2); }
+.brush .hint { color: var(--text-3); }
+
+/* Folded detail (counts by type). */
+.fold { border-top: 1px solid var(--line); }
+.fold > summary { padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); cursor: pointer; list-style-position: inside; }
+.fold > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+
+/* Heatmap: weekday rows, local-hour columns; every cell a button. */
+.heatWrap { padding: var(--sp-3) var(--sp-4); overflow-x: auto; }
+.heat { border-collapse: separate; border-spacing: 2px; }
+.heat th { font-size: var(--fs-2xs); font-weight: var(--fw-medium); color: var(--text-3); padding: 0 4px 0 0; text-align: left; }
+.heat thead th { text-align: center; padding: 0; height: 16px; }
+.heat td { padding: 0; }
+.cell {
+  width: 20px; height: 20px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm);
+  font: inherit; font-size: 10.5px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; color: var(--text-2); background: var(--surface); cursor: pointer;
+}
+.lv1 { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: transparent; color: var(--text); }
+.lv2 { background: color-mix(in srgb, var(--accent) 34%, var(--surface)); border-color: transparent; color: var(--text); }
+.lv3 { background: color-mix(in srgb, var(--accent) 62%, var(--surface)); border-color: transparent; color: var(--text-on-accent); }
+.lv4 { background: var(--accent); border-color: transparent; color: var(--text-on-accent); }
+.cellSel { outline: 2px solid var(--text); outline-offset: 1px; }
+.cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.heatFoot { display: grid; gap: 2px; padding: 0 var(--sp-4) var(--sp-3); font-size: var(--fs-xs); color: var(--text-3); }
+.heatFoot p { margin: 0; }
+.heatFoot b { color: var(--text); font-weight: var(--fw-medium); }
+
+/* Forms (event windows, declarations, pool). */
+.form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.form select { height: var(--control-h); }
+.short { width: 72px; }
+.inline { display: inline-flex; align-items: center; gap: 6px; }
+.warnText { color: var(--warn); font-size: var(--fs-xs); }
+.alert { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+.facts { display: flex; flex-wrap: wrap; gap: 4px var(--sp-4); padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); border-top: 1px solid var(--line); }
+.facts b { color: var(--text); font-weight: var(--fw-semibold); }
+.rules { margin: 0; padding: 0 var(--sp-4) var(--sp-3) calc(var(--sp-4) + 16px); font-size: var(--fs-sm); color: var(--text-2); display: grid; gap: 2px; }
+
+/* Inspector bits. */
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.placement { margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); }
+.list li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.list li:last-child { border-bottom: 0; }
+
+/* Link-style button inside a table cell. */
+.cellBtn { padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-variant-numeric: tabular-nums; }
+.cellBtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; border-radius: 2px; }
+
+/* Connections: the one-hop diagram. */
+.ego { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); min-width: 0; }
+.egoSvg { width: 100%; height: auto; max-height: 340px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); color: var(--text-2); }
+.egoEdge { stroke: var(--text-3); stroke-width: 1.6; fill: none; cursor: pointer; color: var(--text-3); }
+.egoEdgeSel { stroke: var(--accent); stroke-width: 3; color: var(--accent); }
+.egoDot { fill: var(--surface); stroke: var(--text-2); stroke-width: 1.6; cursor: pointer; }
+.egoDotSel { fill: var(--accent); stroke: var(--accent); }
+.egoFocus { fill: var(--text); }
+.egoLabel { font-size: 12px; fill: var(--text); cursor: pointer; paint-order: stroke; stroke: var(--surface-sunken); stroke-width: 4px; stroke-linejoin: round; }
+.egoEx { font-size: 10px; fill: var(--text-3); }
+.egoFocusLabel { font-size: 13px; font-weight: 600; fill: var(--text); paint-order: stroke; stroke: var(--surface-sunken); stroke-width: 5px; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px var(--sp-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-xs); color: var(--text-3); align-items: center; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { vertical-align: middle; flex: none; }
+.typeCell { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.who { font-weight: var(--fw-medium); color: var(--text); }
+.sub { display: block; font-size: var(--fs-xs); color: var(--text-3); }
+
+/* Sources and derivatives graph. */
+.graphWrap { padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-2); min-width: 0; }
+.graph { display: block; width: 100%; max-width: 620px; height: auto; }
+.node rect { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.node text { font-size: 12px; fill: var(--text); font-weight: 600; pointer-events: none; }
+.node .nodeSub { font-weight: 400; fill: var(--text-3); }
+.node:hover rect, .node:focus-visible rect, .node[data-active="true"] rect { stroke: var(--accent); stroke-width: 2; }
+.node:focus-visible { outline: none; }
+.node[data-kind="analysis"] rect { fill: var(--surface-sunken); }
+.edge { fill: none; stroke: var(--text-3); stroke-width: 1.25; }
+.edge[data-kind="input_to"] { stroke: var(--line-strong); }
+.edge[data-kind="shares_content"] { stroke-dasharray: 2 3; }
+.edge[data-basis="examiner_declared"] { stroke-dasharray: 7 4; }
+.edge[data-active="true"] { stroke: var(--accent); stroke-width: 2.25; }
+.loose { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
+.loose a { color: var(--accent); font-weight: var(--fw-medium); }
+.loose a[data-active="true"] { color: var(--text); }
+.stack { display: grid; gap: 2px; }
+.summary { margin: 0; padding: var(--sp-3) var(--sp-4); font-size: var(--fs-md); color: var(--text); border-bottom: 1px solid var(--line); }
+.summary b { font-weight: var(--fw-semibold); }
+
+/* A small labelled table inside the inspector. */
+.mini { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.mini th { text-align: left; font-size: var(--fs-xs); font-weight: var(--fw-medium); color: var(--text-3); padding: 4px 6px 4px 0; border-bottom: 1px solid var(--line-strong); }
+.mini td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.mini .end { text-align: right; font-variant-numeric: tabular-nums; }
+.legend svg { width: 28px; height: 8px; flex: none; }
+.actions { margin-top: var(--sp-2); }
+
+/* A first-last pair in a table cell: one instant per line, never broken inside an instant. */
+.span2 { display: grid; gap: 1px; }
+.span2 > * { white-space: nowrap; }
+.span2 > * + * { color: var(--text-2); }

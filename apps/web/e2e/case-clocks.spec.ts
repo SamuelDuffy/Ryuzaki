@@ -1,4 +1,4 @@
-// BT01 (experimental) Clocks panel in the Timeline tab, against the REAL API on the synthetic
+// BT01 (experimental) Clock reconciliation (Analysis; it was inside the Timeline tab), against the REAL API on the synthetic
 // clocks fixture (tests/fixtures/synthetic_only/clocks_harbour): the examiner declares anchors
 // by naming rows, holds one out, ticks the rows to place and the reset row; the result shows
 // intervals on the reference clock, an ambiguous order, the insufficient post-reset segment,
@@ -48,7 +48,7 @@ async function declare(page: Page) {
 test("clocks: declared anchors place records with intervals, ambiguous order and source drilldown", async ({ page, request }) => {
   const caseId = await makeCase(request, ["E1"]);
   await addLogs(request, caseId);
-  await page.goto(`/case/${caseId}#timeline`);
+  await page.goto(`/case/${caseId}#clocks`);
   const panel = page.getByTestId("clocks");
   await expect(panel.getByText("Experimental", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByTestId("clocks-note")).toContainText("not verified to UTC");
@@ -83,17 +83,18 @@ test("clocks: declared anchors place records with intervals, ambiguous order and
 
   // Drilldown to the source row of a placed record.
   await cctv.getByRole("button", { name: "Source row" }).click();
-  const src = panel.getByTestId("clocks-source");
-  await expect(src).toContainText("Exhibit E7 (E7-cctv-events.csv)");
-  await expect(src).toContainText("Row 8");
-  await expect(src).toContainText("Native time 2026-03-14 21:03:22.4");
+  const src = page.getByTestId("clocks-source");
+  await expect(src.locator('[data-field="exhibit"]')).toHaveText("E7 (E7-cctv-events.csv)");
+  await expect(src.locator('[data-field="row"]')).toHaveText("8");
+  await expect(src.locator('[data-field="native-time"]')).toHaveText("2026-03-14 21:03:22.4");
+  await expect(page).toHaveURL(/ck=E7:8/);
   await expect(records.getByTestId("clk-row-E7:8")).toHaveAttribute("aria-current", "true");
 });
 
 test("clocks: an anchor without a reference record is refused; a case without device logs says so", async ({ page, request }) => {
   const caseId = await makeCase(request, ["E1"]);
   await addLogs(request, caseId);
-  await page.goto(`/case/${caseId}#timeline`);
+  await page.goto(`/case/${caseId}#clocks`);
   const panel = page.getByTestId("clocks");
   const a1 = DECL.anchors[0]!.records.filter((r) => r.file_id !== "E9");
   for (const r of a1) await panel.getByLabel(`Anchor for ${name(r)}`, { exact: true }).fill("A1");
@@ -102,6 +103,6 @@ test("clocks: an anchor without a reference record is refused; a case without de
   await expect(panel.getByRole("alert")).toContainText("exactly one record on the reference clock");
 
   const empty = await makeCase(request, ["E1"]);
-  await page.goto(`/case/${empty}#timeline`);
+  await page.goto(`/case/${empty}#clocks`);
   await expect(page.getByTestId("clocks").getByText("No device logs in this case.")).toBeVisible({ timeout: 30_000 });
 });

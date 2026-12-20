@@ -28,9 +28,13 @@ import {
 } from "@/lib/api/fileChecks";
 import type { ArtifactColumn } from "./ArtifactTable";
 import m from "./modules.module.css";
-import r from "./review.module.css";
+import t from "./tools.module.css";
 import a from "./artifacts.module.css";
+import x from "@/components/case/evidence/evidence.module.css";
 import { useWorkspace } from "./workspace";
+import { Button, buttonClass } from "@/components/ui";
+import u from "@/components/ui/ui.module.css";
+import h from "./hashSetForm.module.css";
 
 /** The `fc` URL value as filters. */
 export function fileCheckFilters(fc: string | undefined): FileCheckFilter[] {
@@ -101,8 +105,8 @@ export function fileCheckColumn(lookup: (row: ArtifactRow) => RowChecks): Artifa
   return {
     key: "file-checks",
     head: "File checks",
-    className: `${m.cNotes} ${m.cFileChecks}`,
-    headClassName: m.cFileChecks,
+    className: x.cFileChecks,
+    headClassName: x.cFileChecks,
     title: (row) => rowNotes(lookup(row)).join("; ") || undefined,
     cell: (row) => {
       const c = lookup(row);
@@ -117,7 +121,7 @@ export function fileCheckNotes(lookup: (row: ArtifactRow) => RowChecks) {
     const c = lookup(row);
     if (!rowLabels(c).length) return null;
     return (
-      <span className={m.fcInNotes}>
+      <span className={x.fcInNotes}>
         {lead && (
           <>
             <span aria-hidden="true"> · </span>
@@ -191,8 +195,7 @@ export function FileCheckDetail({ row }: { row: ArtifactRow }) {
   const c = lookup(row);
   if (!c.exhibit && !c.attachments.length) return null;
   return (
-    <section className={r.section} aria-labelledby="file-check-h" data-testid="file-check-detail">
-      <h3 id="file-check-h">File checks</h3>
+    <section className={t.bare} aria-label="File checks" data-testid="file-check-detail">
       {c.exhibit && (
         <>
           <h4>
@@ -238,32 +241,42 @@ function ImportForm({ caseId, onDone }: { caseId: string; onDone: (note: string)
       setBusy(false);
     }
   };
+  // One column; every control full width at the design-system height; one primary action. The
+  // file input is hidden from layout and its button shows the chosen name.
   return (
-    <form className={r.tagForm} onSubmit={(e) => void submit(e)} aria-label="Import a hash set" data-testid="hash-set-form">
-      <label className={r.field}>
-        CSV file
-        <input type="file" accept=".csv,text/csv,text/plain" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-      </label>
-      <label className={r.field}>
+    <form className={h.form} onSubmit={(e) => void submit(e)} aria-label="Import a hash set" data-testid="hash-set-form">
+      <div className={u.field}>
+        <span id="hash-set-file">CSV file</span>
+        <span className={h.fileRow}>
+          <label className={buttonClass("secondary", { small: true })}>
+            Choose file
+            <input type="file" hidden accept=".csv,text/csv,text/plain" aria-labelledby="hash-set-file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <span className={h.fileName} title={file?.name}>
+            {file ? file.name : "None chosen"}
+          </span>
+        </span>
+      </div>
+      <label className={u.field}>
         Set name
-        <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
+        <input className={u.input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} />
       </label>
-      <label className={r.field}>
+      <label className={u.field}>
         Version
-        <input value={version} onChange={(e) => setVersion(e.target.value)} required maxLength={40} />
+        <input className={u.input} value={version} onChange={(e) => setVersion(e.target.value)} required maxLength={40} />
       </label>
-      <label className={r.field}>
+      <label className={u.field}>
         Use
-        <select value={disposition} onChange={(e) => setDisposition(e.target.value as HashSetDisposition)}>
+        <select className={u.input} value={disposition} onChange={(e) => setDisposition(e.target.value as HashSetDisposition)}>
           <option value="flag">Flag (files of interest)</option>
           <option value="known_good">Known good (can be hidden)</option>
         </select>
       </label>
-      <button type="submit" className={r.btn} disabled={busy}>
+      <Button type="submit" variant="primary" small disabled={busy}>
         {busy ? "Importing…" : "Import"}
-      </button>
+      </Button>
       {error && (
-        <p className={r.warn} role="alert">
+        <p className={x.fWarn} role="alert">
           {error}
         </p>
       )}
@@ -271,7 +284,7 @@ function ImportForm({ caseId, onDone }: { caseId: string; onDone: (note: string)
   );
 }
 
-/** The sidebar's "File checks" section (Evidence tab only). */
+/** The Evidence facet row's "File checks" menu: the filters, the case's hash sets and import. */
 export function FileCheckFacets() {
   const { caseData, loc, go, epoch } = useWorkspace();
   const caseId = caseData.case_id;
@@ -280,7 +293,7 @@ export function FileCheckFacets() {
   if (loc.tab !== "evidence") return null;
   const on = fileCheckFilters(loc.params.fc);
   const flip = (f: FileCheckFilter) => {
-    const next = on.includes(f) ? on.filter((x) => x !== f) : [...on, f];
+    const next = on.includes(f) ? on.filter((v) => v !== f) : [...on, f];
     go({ merge: { fc: next.length ? [...next].sort().join(",") : undefined, op: undefined } });
   };
   const items = st.kind === "ready" ? st.data.result.payload.items : [];
@@ -299,55 +312,52 @@ export function FileCheckFacets() {
       setNote(errorText(err, "The hash set could not be removed."));
     }
   };
+  const notRead = items.filter((i) => i.file_type.status === "not_read").length;
   return (
-    <section className={m.sideSec} role="group" aria-label="File checks" data-testid="file-check-facets">
-      <p className={m.listHead}>
+    <section className={x.fGroup} role="group" aria-label="File checks" data-testid="file-check-facets">
+      <p className={x.fHead}>
         <span>File checks</span>
-        <span className={m.listCount}>{st.kind === "ready" ? `${items.length} files` : "–"}</span>
+        <span className={x.fNum}>{st.kind === "ready" ? `${items.length} files` : "–"}</span>
       </p>
-      {st.kind === "error" && <p className={r.warn}>The file checks could not be read.</p>}
-      <ul className={m.rows}>
+      {st.kind === "error" && <p className={x.fWarn}>The file checks could not be read.</p>}
+      <ul className={x.fRows}>
         {FILE_CHECK_FILTERS.map((f) => (
           <li key={f.key}>
-            <label className={r.facetRow}>
+            <label className={x.fRow}>
               <input type="checkbox" checked={on.includes(f.key)} onChange={() => flip(f.key)} aria-label={f.name} />
-              <span className={r.facetName}>{f.name}</span>
-              <span className={r.facetNum} data-file-check-count={f.key}>
+              <span className={x.fName}>{f.name}</span>
+              <span className={x.fNum} data-file-check-count={f.key}>
                 {st.kind === "ready" ? count[f.key] : "–"}
               </span>
             </label>
           </li>
         ))}
       </ul>
-      <details className={a.fields} data-testid="hash-sets">
+      <details className={x.fDetails} data-testid="hash-sets">
         <summary>Hash sets ({sets.length})</summary>
-        <ul className={r.list} aria-label="Hash sets">
+        <ul className={x.fSets} aria-label="Hash sets">
           {sets.map((h) => (
             <li key={h.set_id} data-set={h.set_id}>
               <span>
                 {h.name} {h.version}
-                <span className={m.small}>
+                <span className={x.small}>
                   {" "}
                   · {DISPOSITION_NAME[h.disposition]} · {h.n_hashes.toLocaleString("en-GB")} hashes
                 </span>
               </span>
-              <button type="button" className={r.btnQuiet} onClick={() => void remove(h.set_id, `${h.name} ${h.version}`)}>
+              <Button variant="ghost" small onClick={() => void remove(h.set_id, `${h.name} ${h.version}`)}>
                 Remove
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
-        <p className={m.small}>CSV with a sha256 (or SHA-256) column and an optional file_name column. Matched by SHA-256 on this machine only.</p>
+        <p className={x.small}>CSV with a sha256 (or SHA-256) column and an optional file_name column. Matched by SHA-256 on this machine only.</p>
         <ImportForm caseId={caseId} onDone={setNote} />
       </details>
-      <p className={r.live} role="status" aria-live="polite">
+      <p className={x.fNote} role="status" aria-live="polite">
         {note}
       </p>
-      {st.kind === "ready" && items.some((i) => i.file_type.status === "not_read") && (
-        <p className={m.small}>
-          {items.filter((i) => i.file_type.status === "not_read").length} files not read (bytes not in the case, or the source is missing): their type is not checked.
-        </p>
-      )}
+      {st.kind === "ready" && notRead > 0 && <p className={x.fNote}>{notRead} files not read (bytes not in the case, or the source is missing): their type is not checked.</p>}
     </section>
   );
 }

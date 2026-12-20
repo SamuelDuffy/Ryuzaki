@@ -14,7 +14,12 @@ from typing import Literal
 from pydantic import Field
 from ryuzaki_core.schemas.artifacts import ArtifactRef, ResolveStatus
 from ryuzaki_core.schemas.investigation import LeadStatus
-from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft, CitationObservation, TypedClaim
+from ryuzaki_core.schemas.investigation_v2 import (
+    AnyLeadDraft,
+    CitationObservation,
+    ClaimKind,
+    TypedClaim,
+)
 
 from .transport import _In, _Out
 
@@ -151,3 +156,31 @@ class LeadReviewsResponse(_Out):
     reviewer promotes a verified lead."""
     snapshot_id: str
     reviews: list[LeadReviewOut]
+
+
+class LeadSummary(_Out):
+    """A drafted lead without its interpretation (originals first, outside the review pane):
+    ids, its draft status, the kind of its typed claim, how many distinct originals it cites
+    and the state of its review. Never the claim, the uncertainty, the alternative, the
+    discriminator, a claim subject or an observed detail."""
+
+    lead_id: str
+    job_id: str
+    schema_version: Literal["investigation-v1", "investigation-lead-v2"]
+    status: LeadStatus
+    verification: Literal["Draft, not verified"] = "Draft, not verified"
+    claim_kind: ClaimKind | None
+    """The typed claim's kind (v2); null for a v1 draft, which has no typed claim."""
+    n_cited: int
+    """Distinct cited originals (observed facts, supporting and contrary refs)."""
+    review_id: str | None
+    """The lead's review, if it was queued."""
+    review_state: LeadReviewState | None
+    review_round: int | None
+
+
+class LeadSummariesResponse(_Out):
+    job_id: str
+    current: bool
+    """Whether the case still has the job's pinned snapshot (a stale lead cannot be queued)."""
+    leads: list[LeadSummary]

@@ -118,9 +118,9 @@ async function openCase(page: Page, hash = "") {
 test("every page: a heading, one navigation, no sideways scroll and no console error", async ({ page }) => {
   const errors = watch(page);
   const pages: [string, string | RegExp][] = [
-    ["/", /consistent with/],
-    ["/case", "Cases"],
-    ["/search", "Cross-compare"],
+    ["/", "Cases"],
+    ["/compare", /consistent with/],
+    ["/settings", "Preferences"],
     ["/research", "Research workbench"],
     ["/research/compare", "Compare"],
     ["/research/errors", "Error explorer"],
@@ -134,8 +134,8 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
     for (const [url, h1] of pages) {
       await page.goto(url);
       await expect(page.getByRole("heading", { level: 1 }).first(), url).toHaveText(h1, { timeout: 30_000 });
-      const nav = page.getByRole("navigation", { name: "Site" });
-      for (const n of ["Compare", "Cross-compare", "Cases", "Lab", "Research", "About"]) await expect(nav.getByRole("link", { name: n, exact: true })).toBeVisible();
+      const nav = page.getByRole("navigation", { name: "Global" });
+      for (const n of ["Cases", "Processing", "Settings"]) await expect(nav.getByRole("link", { name: n, exact: true })).toBeVisible();
       expect(await noSideways(page), `${url} at ${w}`).toBe(true);
       if (w === 1440) await g(page, url === "/" ? "page-home" : `page${url.replace(/\//g, "-")}`, url, "loaded", `The ${url} page at 1440 px, loaded with the review case present.`);
     }
@@ -152,9 +152,14 @@ test("every page: a heading, one navigation, no sideways scroll and no console e
   const id = page.locator("tbody th[scope=row]").first();
   await expect(id).toBeVisible();
   expect(await id.evaluate((el) => getComputedStyle(el).whiteSpace)).toBe("nowrap");
-  // The case list counts message files by that name (the other exhibits are not in it).
+  // The case list counts every exhibit, message files as secondary detail (owner review). /case
+  // now redirects to Cases on the home page.
   await page.goto("/case");
-  await expect(page.getByRole("link", { name: new RegExp(NAME.replace(/[()]/g, "\\$&")) })).toContainText("7 message files");
+  await expect(page).toHaveURL(/\/$/);
+  const caseRow = page.getByTestId("cases-table").getByRole("row", { name: new RegExp(NAME.replace(/[()]/g, "\\$&")) });
+  await expect(page.getByTestId("cases-table").getByRole("columnheader", { name: /Exhibits/ })).toBeVisible();
+  // Every exhibit (26), with the message files as secondary detail (7).
+  await expect(caseRow.locator("td").nth(1)).toHaveText("267 message files");
   expect(errors).toEqual([]);
 });
 
@@ -165,19 +170,22 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   const tiles = page.getByRole("list", { name: "Work done on this case" });
   await expect(tiles.getByText("Exhibits", { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(tiles.locator("li").first()).toContainText("26");
+  // The overview lists every exhibit, message or not (the comparison map moved to Analysis >
+  // Authorship).
+  await expect(page.getByRole("heading", { name: "Exhibits", exact: true })).toBeVisible();
+  await expect(page.getByTestId("overview-exhibits").locator("tbody tr")).toHaveCount(26);
+  await g(page, "overview", "Case · Overview", "loaded", "The case overview counts all 26 exhibits and lists them.");
+  await tab(page, "Authorship").click();
   await expect(page.getByRole("heading", { name: "Comparison map" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Message files" })).toBeVisible();
-  await expect(page.getByText("19 more exhibits")).toBeVisible();
-  await g(page, "overview", "Case · Overview", "loaded", "The case overview counts all 26 exhibits and names the comparison map.");
-  await page.getByRole("button", { name: "Evidence tab" }).click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  await tab(page, "Evidence").click();
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
 
-  const tabs = ["Overview", "Evidence", "Timeline", "Communications", "Reuse", "Writing features", "Style change"];
+  const tabs = ["Overview", "Evidence", "Timeline", "Communications", "Content reuse", "Writing characteristics", "Style change"];
   for (const w of WIDTHS) {
     await page.setViewportSize({ width: w, height: 900 });
     for (const t of tabs) {
       await tab(page, t).click();
-      await expect(page.getByRole("tabpanel")).toBeVisible();
+      await expect(page.locator("main#main")).toBeVisible();
       await page.waitForTimeout(400);
       expect(await noSideways(page), `${t} at ${w}`).toBe(true);
     }
@@ -203,7 +211,7 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   expect(Math.abs((await tagLeft("E1")) - (await tagLeft("E10")))).toBeLessThan(1);
 
   // Map view at 1280: the point table keeps its tags and items whole.
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const points = page.getByRole("table", { name: "Location points" });
   await expect(points).toBeVisible({ timeout: 30_000 });
   const first = points.locator("tbody tr").first().locator("td").first();
@@ -211,10 +219,10 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   for (const span of await first.locator("span").all()) expect((await span.boundingBox())!.height).toBeLessThan(24);
   expect(await points.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true);
   await g(page, "map-1280", "Case · Evidence · Map", "1280 px", "The location point table at 1280 px with whole exhibit tags and coordinates wrapped at the comma.", points);
-  await page.getByRole("button", { name: "Gallery", exact: true }).click();
+  await tab(page, "Media").click();
   await expect(page.getByText(/^3 images/)).toBeVisible({ timeout: 30_000 });
   await g(page, "gallery", "Case · Evidence · Gallery", "loaded", "The media gallery with the three images of the review case.");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
 
   // Timeline at 1280: heatmap digits at their authored size; the event form inside its card.
   await tab(page, "Timeline").click();
@@ -229,23 +237,24 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   }
   await expect(page.getByRole("table", { name: "Records in the selection" }).locator("tbody tr").first().locator("td").nth(1)).toHaveText(/^(Message|Record|Image|Video|File)$/);
   await g(page, "timeline-heatmap-1280", "Case · Timeline", "1280 px", "The weekday by hour heatmap and the event comparison form at 1280 px.", page.getByTestId("event-compare"));
-  await expect(page.getByTestId("clocks").getByText("Experimental", { exact: true })).toBeVisible();
+  // Clock reconciliation is an Analysis module now; the Timeline links to it once.
+  await expect(page.getByTestId("timeline").getByRole("link", { name: "Clock reconciliation" })).toBeVisible();
 
   // Writing features: an unavailable feature gives its reason, not "– → –".
   await page.setViewportSize({ width: 1440, height: 900 });
-  await tab(page, "Writing features").click();
+  await tab(page, "Writing characteristics").click();
   await expect(page.getByText("Descriptive only", { exact: true })).toBeVisible({ timeout: 30_000 });
   const fw = page.getByRole("row", { name: /fw pronoun/ });
   await expect(fw).toContainText("feature unavailable", { timeout: 60_000 });
   await expect(fw).not.toContainText("→");
   // Style change names the zone on every time field, and stays labelled experimental.
   await tab(page, "Style change").click();
-  await expect(page.getByText("Experimental · exploratory", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("experimental-note")).toContainText("Experimental", { timeout: 30_000 });
   for (const l of ["Scan from (UTC)", "Reference ends (UTC)", "Scan to (UTC)"]) await expect(page.getByLabel(l, { exact: true })).toBeVisible();
-  await tab(page, "Reuse").click();
-  await expect(page.getByText("Algorithmic candidate", { exact: true })).toBeVisible({ timeout: 30_000 });
+  await tab(page, "Content reuse").click();
+  await expect(page.getByTestId("reuse").getByText(/^Algorithmic candidate/)).toBeVisible({ timeout: 30_000 });
   await tab(page, "Communications").click();
-  await expect(page.getByRole("heading", { name: "Contacts" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: "Contacts and calls" })).toBeVisible({ timeout: 30_000 });
   // Accounts keyed by display name only are marked, in the sidebar and in Contacts (E2 is a
   // Telegram export without user ids; E1's Discord accounts have native ids).
   const acc = page.getByTestId("scope-bar").getByRole("group", { name: "Accounts" });
@@ -266,12 +275,12 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(dated.locator('[data-artifact="E11:r6"]')).toHaveCount(0);
   await dated.locator('[data-artifact="E11:r3"]').click();
   await expect(page.getByTestId("evidence-detail")).toContainText("read as UTC (assumed)");
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const mapRows = page.getByRole("table", { name: "Location points" });
   await expect(mapRows.locator('tr[data-point="E11:r0"]')).toContainText("13 Mar, 01:36:05", { timeout: 30_000 });
   await expect(mapRows.locator('tr[data-point="E11:r3"]')).toContainText("12 Mar, 21:47:10 (assumed)");
   await expect(mapRows.locator('tr[data-point="E11:r6"]')).toContainText("no UTC time");
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  await tab(page, "Evidence").click();
   expect(errors).toEqual([]);
 });
 
@@ -371,13 +380,16 @@ test("flows: search, review states and bookmarks, export, exhibit package, redac
   await expect(queue.locator("tbody tr").first()).toContainText("duplicate of E10", { timeout: 30_000 });
   await g(page, "intake", "Case · intake queue", "duplicate", "The intake queue holding a duplicate upload with its digest and the way to add it anyway.", queue);
 
-  // Keyboard only: the selected tab takes Tab; arrow keys, Home and End move and open.
+  // Keyboard only: section navigation by arrow keys (focus), Enter opens; Home and End.
+  // Evidence lists its views (Conversations, Media, Files, Locations) before Timeline.
   await tab(page, "Evidence").focus();
-  await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
-  await expect(tab(page, "Timeline")).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
+  await tab(page, "Timeline").focus();
   await page.keyboard.press("End");
-  await expect(tab(page, "Style change")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Reports")).toBeFocused();
   await page.keyboard.press("Home");
   await expect(tab(page, "Overview")).toBeFocused();
   expect(errors).toEqual([]);
@@ -403,7 +415,8 @@ test("empty, error and gone states", async ({ page }) => {
   await page.unroute(`${LIVE_API}/v1/cases/${caseId}`);
 
   // A module error keeps its retry.
-  const timeline = (u: URL) => u.pathname === `/v1/cases/${caseId}/timeline`;
+  // The case holds more than messages, so the Timeline may read the combined route: fail both.
+  const timeline = (u: URL) => u.pathname === `/v1/cases/${caseId}/timeline` || u.pathname === `/v1/cases/${caseId}/timeline/mixed`;
   await page.route(timeline, (r) => r.fulfill({ status: 500, body: "{}" }));
   await tab(page, "Timeline").click();
   await expect(page.getByText("The timeline could not be read.")).toBeVisible({ timeout: 30_000 });
@@ -423,11 +436,13 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   await openCase(page);
   // Sources and derivatives: the intake transcode declarations are declared derived-from links
   // (E20 and E21 from E19, E26 from E23); an exhibit with no relation is listed, not drawn.
+  // (Connections > Sources and derivatives since the redesign; it was on the Overview.)
+  await tab(page, "Sources and derivatives").click();
   const deps = page.getByTestId("dependencies");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("transcode of E19", { timeout: 60_000 });
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E26"]')).toContainText("transcode of E23");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("Declared by you when the video was added");
-  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]').getByRole("button", { name: "Withdraw" })).toHaveCount(0);
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("transcode of E19", { timeout: 60_000 });
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E26"]')).toContainText("transcode of E23");
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("Declared by you when the video was added");
+  await expect(page.locator('[data-testid="dependency-row"][data-node="E20"]').getByRole("button", { name: "Withdraw" })).toHaveCount(0);
   await expect(page.getByTestId("dependency-counts")).toContainText("with your 3 declared links");
   const graph = page.getByTestId("dependency-graph");
   await expect(graph.locator('[data-node="E20"]')).toHaveCount(1);
@@ -468,7 +483,7 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   const notesW = await ev.locator("thead th").last().evaluate((el) => el.getBoundingClientRect().width);
   expect(notesW).toBeGreaterThanOrEqual(120);
   for (const s of await page.locator("[data-scroll]").all()) expect(await s.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await tab(page, "Locations").click();
   const pts = page.getByRole("table", { name: "Location points" });
   await expect(pts.locator("tbody tr").first()).toBeVisible({ timeout: 30_000 });
   const tallest = await pts.evaluate((el) =>

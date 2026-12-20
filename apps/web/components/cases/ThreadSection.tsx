@@ -202,7 +202,7 @@ function ThreadTable({ p, fileId, tz, pivot }: { p: ThreadPayload; fileId: strin
             <th scope="col">Message</th>
             <th scope="col">Parent</th>
             <th scope="col">
-              <span className={c.sub}>Go to</span>
+              Go to
             </th>
           </tr>
         </thead>
@@ -267,9 +267,8 @@ export function ThreadSection({ caseId, message, tz }: { caseId: string; message
   if (!key) return null;
   const p = state.kind === "ready" ? state.data.result.payload : null;
   return (
-    <section className={c.thread} aria-labelledby="thread-h" data-testid="thread">
+    <section className={c.thread} aria-label="Thread" data-testid="thread">
       <div className={c.head}>
-        <h3 id="thread-h">Thread</h3>
         {p && (
           <span className={c.meta} data-testid="thread-meta">
             {BASIS[p.basis] ?? p.basis} · {plural(p.n_items, "message")} · {message.fileId} only

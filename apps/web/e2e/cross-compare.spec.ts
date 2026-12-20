@@ -80,13 +80,17 @@ const FORBIDDEN = [
 ];
 
 async function expectNoIdentityLanguage(page: Page) {
-  const text = await page.locator("main").innerText();
+  const text = await page.locator("#main").innerText();
   for (const re of FORBIDDEN) expect(text, `forbidden wording ${re}`).not.toMatch(re);
 }
 
+/** Client navigation (the shell's case switcher and links use the Next router). */
+const pushUrl = (page: Page, url: string) =>
+  page.evaluate((u) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(u), url);
+
 test("one account against a file: plan, run, exploratory list with LR wording, bench hand-off", async ({ page }) => {
   const sent = await mockApi(page);
-  await page.goto("/search");
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await expect(page.getByRole("heading", { name: "Cross-compare" })).toBeVisible();
   await expect(page.getByText("1 left out: too few messages")).toBeVisible();
   await expect(page.locator("p", { hasText: "pairs" }).first()).toContainText("1 × 2 accounts");
@@ -94,24 +98,22 @@ test("one account against a file: plan, run, exploratory list with LR wording, b
   const list = page.getByRole("region", { name: /against every account/ });
   await expect(list.getByRole("heading", { level: 2 })).toContainText("Exploratory");
   await expect(list.getByRole("heading", { name: "Reference population: synthetic population" })).toBeVisible();
-  const rows = page.locator("ol li");
+  const rows = page.locator("tr[data-pair]");
   await expect(rows).toHaveCount(2);
   // Positive: 10^2.6 ≈ 398, ENFSI "moderately strong", for the same writer, population named.
   await expect(rows.nth(0)).toContainText("Cand B");
   await expect(rows.nth(0)).toContainText("Moderately strong support for the same writer over a different writer from synthetic population");
   // Negative: 10^1.5 ≈ 32, "moderate", for a different writer.
   await expect(rows.nth(1)).toContainText("Moderate support for a different writer from synthetic population over the same writer");
-  for (const i of [0, 1]) {
-    await expect(rows.nth(i)).toContainText("exploratory");
-    await expect(rows.nth(i)).toContainText("Uncalibrated similarity");
-  }
+  for (const i of [0, 1]) await expect(rows.nth(i)).toContainText("exploratory");
+  await expect(list.getByRole("columnheader", { name: "Uncalibrated similarity" }).first()).toBeAttached();
   await expect(rows.nth(0)).toContainText("0.95");
   await expectNoIdentityLanguage(page);
-  const href = await rows.nth(0).getByRole("link", { name: "Bench" }).getAttribute("href");
-  expect(href).toBe(`/?case=${CASE_ID}&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`);
+  const href = await rows.nth(0).getByRole("link", { name: "Open as Compare draft" }).getAttribute("href");
+  expect(href).toBe(`/case/${CASE_ID}/compare?q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`);
   // Changing a picker afterwards doesn't re-point the result at other files.
   await page.getByLabel("Compare against", { exact: true }).selectOption("E1");
-  expect(await rows.nth(0).getByRole("link", { name: "Bench" }).getAttribute("href")).toBe(href);
+  expect(await rows.nth(0).getByRole("link", { name: "Open as Compare draft" }).getAttribute("href")).toBe(href);
   const run = sent.find((b) => b.plan_only === false);
   expect(run).toMatchObject({ questioned_file_id: "E1", candidates_file_id: "E2", account: "Anon Q", model_profile: "luar" });
   await expect(page.getByText("Exploratory screening, not a finding.")).toBeVisible();
@@ -119,7 +121,7 @@ test("one account against a file: plan, run, exploratory list with LR wording, b
 
 test("every account: matrix in file order, nothing preselected, a square opens its detail", async ({ page }) => {
   const sent = await mockApi(page);
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await expect(page.getByText("2 × 2 accounts")).toBeVisible();
   await page.getByRole("button", { name: "Run" }).click();
@@ -129,8 +131,9 @@ test("every account: matrix in file order, nothing preselected, a square opens i
   // Rows keep file order (Anon Q, Quiet Q), not score order.
   await expect(page.locator("tbody th")).toHaveText(["Anon Q", "Quiet Q"]);
   // Nothing is preselected: there is no "top match".
-  const detail = page.locator("aside");
-  await expect(detail).toContainText("Pick a square");
+  // A pair opens in the shell's inspector.
+  const detail = page.getByRole("complementary", { name: "Inspector" });
+  await expect(page.locator('aside[aria-label="Inspector"]')).toBeHidden();
   // Every square is labelled exploratory and named by its LR wording, not a verdict.
   for (const c of await cells.all()) await expect(c).toHaveAttribute("aria-label", /\(exploratory\): /);
   await page.getByRole("button", { name: /^Quiet Q against Cand B/ }).click();
@@ -145,7 +148,7 @@ test("every account: matrix in file order, nothing preselected, a square opens i
 
 test("too many pairs: run is disabled with a reason", async ({ page }) => {
   await mockApi(page, { tooMany: true });
-  await page.goto("/search");
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await expect(page.getByText("More than 2,500 pairs: pick one account.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Run" })).toBeDisabled();
@@ -153,10 +156,11 @@ test("too many pairs: run is disabled with a reason", async ({ page }) => {
 
 test("matrix detail: positive and neutral states in words with population, bench hand-off", async ({ page }) => {
   await mockApi(page);
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await page.getByRole("button", { name: "Run" }).click();
-  const detail = page.locator("aside");
+  // A pair opens in the shell's inspector.
+  const detail = page.getByRole("complementary", { name: "Inspector" });
   await page.getByRole("button", { name: /^Anon Q against Cand B/ }).click();
   // 10^2.6 ≈ 398: a ratio for the proposition it favours, never a probability.
   await expect(detail).toContainText("398 : 1");
@@ -167,9 +171,9 @@ test("matrix detail: positive and neutral states in words with population, bench
   await expect(detail).toContainText("Reference population: synthetic population.");
   await expect(detail).toContainText("Uncalibrated similarity");
   await expect(detail).toContainText("not a probability");
-  await expect(detail.getByRole("link", { name: "Open on the bench" })).toHaveAttribute(
+  await expect(detail.getByRole("link", { name: "Open as Compare draft" })).toHaveAttribute(
     "href",
-    `/?case=${CASE_ID}&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`,
+    `/case/${CASE_ID}/compare?q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`,
   );
   // Neutral: log10 LR 0.2 (LR ≈ 1.6) favours neither; the decision-only reason is not shown.
   await page.getByRole("button", { name: "Quiet Q against Cand A (exploratory): Favours neither proposition (reference: synthetic population)" }).click();
@@ -192,7 +196,7 @@ test("mixed reference populations and unavailable ratios: grouped, never ranked 
       pair("Anon Q", "Cand E", "INCONSISTENT", -0.1, 0.5, "IRC validation authors"),
     ],
   });
-  await page.goto("/search");
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByRole("note")).toContainText(
     "These pairs use 2 reference populations (forum validation authors; IRC validation authors). Likelihood ratios from different populations are not comparable",
@@ -204,20 +208,20 @@ test("mixed reference populations and unavailable ratios: grouped, never ranked 
   ]);
   const group = (name: string) => page.locator("div", { has: page.getByRole("heading", { name, exact: true }) }).last();
   const forum = group("Reference population: forum validation authors");
-  await expect(forum.locator("li")).toHaveCount(1);
+  await expect(forum.locator("tr[data-pair]")).toHaveCount(1);
   await expect(forum).toContainText("Strong support for the same writer over a different writer from forum validation authors");
   const irc = group("Reference population: IRC validation authors");
-  await expect(irc.locator("li")).toHaveCount(2);
-  await expect(irc.locator("li").nth(0)).toContainText("over a different writer from IRC validation authors");
-  await expect(irc.locator("li").nth(1)).toContainText("Favours neither proposition (reference: IRC validation authors)");
+  await expect(irc.locator("tr[data-pair]")).toHaveCount(2);
+  await expect(irc.locator("tr[data-pair]").nth(0)).toContainText("over a different writer from IRC validation authors");
+  await expect(irc.locator("tr[data-pair]").nth(1)).toContainText("Favours neither proposition (reference: IRC validation authors)");
   const none = group("No likelihood ratio");
-  await expect(none.locator("li")).toHaveCount(2);
-  await expect(none.locator("li").nth(0)).toContainText("No likelihood ratio: no calibration for this writing");
+  await expect(none.locator("tr[data-pair]")).toHaveCount(2);
+  await expect(none.locator("tr[data-pair]").nth(0)).toContainText("No likelihood ratio: no calibration for this writing");
   // An LR without a named reference population is not shown as a ratio.
-  await expect(none.locator("li").nth(1)).toContainText("No likelihood ratio: no reference population recorded");
-  for (const li of await page.locator("section ol li").all()) {
+  await expect(none.locator("tr[data-pair]").nth(1)).toContainText("No likelihood ratio: no reference population recorded");
+  for (const li of await page.locator("tr[data-pair]").all()) {
     await expect(li).toContainText("exploratory");
-    await expect(li.getByRole("link", { name: "Bench" })).toBeVisible();
+    await expect(li.getByRole("link", { name: "Open as Compare draft" })).toBeVisible();
   }
   await expectNoIdentityLanguage(page);
 });
@@ -231,11 +235,12 @@ test("matrix with mixed populations and an unavailable ratio", async ({ page }) 
       pair("Quiet Q", "Cand B", "INCONCLUSIVE", 0.1, 0.65, "IRC validation authors"),
     ],
   });
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByRole("note")).toContainText("2 reference populations");
-  const detail = page.locator("aside");
+  // A pair opens in the shell's inspector.
+  const detail = page.getByRole("complementary", { name: "Inspector" });
   await page.getByRole("button", { name: "Anon Q against Cand A (exploratory): No likelihood ratio: possible AI text" }).click();
   await expect(detail).toContainText("No likelihood ratio for this pair.");
   await expect(detail).toContainText("Why: possible AI text");
@@ -252,9 +257,9 @@ test("matrix with mixed populations and an unavailable ratio", async ({ page }) 
 
 test("ranked list shows 12, then all on request", async ({ page }) => {
   await mockApi(page, { many: true });
-  await page.goto("/search");
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByRole("button", { name: "Run" }).click();
-  const rows = page.locator("section ol").first().locator("li");
+  const rows = page.locator("tr[data-pair]");
   await expect(rows).toHaveCount(12);
   await page.getByRole("button", { name: "Show all 14" }).click();
   await expect(rows).toHaveCount(14);
@@ -263,10 +268,10 @@ test("ranked list shows 12, then all on request", async ({ page }) => {
 test("T02: a screened pair goes to the bench as an opaque reference, never by name", async ({ page }) => {
   const ref = `${"5".repeat(32)}.0.1`;
   await mockApi(page, { pairs: [{ ...pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair_ref: ref } as Pair] });
-  await page.goto("/search");
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByRole("button", { name: "Run" }).click();
-  const href = await page.locator("ol li").first().getByRole("link", { name: "Bench" }).getAttribute("href");
-  expect(href).toBe(`/?case=${CASE_ID}&pair=${encodeURIComponent(ref)}`);
+  const href = await page.locator("tr[data-pair]").first().getByRole("link", { name: "Open as Compare draft" }).getAttribute("href");
+  expect(href).toBe(`/case/${CASE_ID}/compare?pair=${encodeURIComponent(ref)}`);
   expect(href).not.toContain("Cand");
 });
 
@@ -302,26 +307,27 @@ test("G4: a screen that finishes after the case changes is dropped; Bench links 
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(screen(refA)) });
   });
 
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   const run = page.getByRole("button", { name: "Run" });
   await expect(page.getByText("1 × 2 accounts")).toBeVisible();
   await run.click();
   await expect(page.getByLabel("Comparing")).toBeVisible();
-  await page.getByLabel("Case", { exact: true }).selectOption(CASE_2);
-  await expect(page).toHaveURL(`/search?case=${CASE_2}`);
+  // The case comes from the shell (its switcher navigates): move to case 2 on the client.
+  await pushUrl(page, `/case/${CASE_2}/cross-compare`);
+  await expect(page).toHaveURL(`/case/${CASE_2}/cross-compare`);
   await expect(page.getByText("1 × 2 accounts")).toBeVisible();
   const late = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/cross-compare`);
   release();
   await late;
   // Let the late response land, then check nothing of case 1's screen is shown under case 2.
   await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
-  await expect(page.getByRole("link", { name: "Bench" })).toHaveCount(0);
-  await expect(page.getByText("Exploratory screening, not a finding.")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Open as Compare draft" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /against every account/ })).toHaveCount(0);
   await expect(run).toBeEnabled();
   // Case 2's own screen links to case 2 with its own reference.
   await run.click();
-  const href = await page.locator("ol li").first().getByRole("link", { name: "Bench" }).getAttribute("href");
-  expect(href).toBe(`/?case=${CASE_2}&pair=${encodeURIComponent(refB)}`);
+  const href = await page.locator("tr[data-pair]").first().getByRole("link", { name: "Open as Compare draft" }).getAttribute("href");
+  expect(href).toBe(`/case/${CASE_2}/compare?pair=${encodeURIComponent(refB)}`);
 });
 
 test("G4: a failed model lookup is shown with a retry instead of counting forever", async ({ page }) => {
@@ -331,7 +337,7 @@ test("G4: a failed model lookup is shown with a retry instead of counting foreve
     if (lookups++ === 0) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ code: "unavailable", message: "x" }) });
     return route.fallback();
   });
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   const failed = page.getByRole("alert").filter({ hasText: "Could not load the comparison models." });
   await expect(failed).toHaveText("Could not load the comparison models. Is the Ryuzaki service running?");
   await expect(page.getByText("Counting…")).toHaveCount(0);
@@ -343,8 +349,6 @@ test("G4: a failed model lookup is shown with a retry instead of counting foreve
 });
 
 // ---- Review round 3 (G4) ----
-const pushUrl = (page: Page, url: string) =>
-  page.evaluate((u) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(u), url);
 
 test("G4: client and history navigation between two case URLs moves Cross-compare to that case", async ({ page }) => {
   const CASE_2 = "fedcba9876543210fedcba9876543210";
@@ -367,22 +371,18 @@ test("G4: client and history navigation between two case URLs moves Cross-compar
     if (id === CASE_ID) return route.fallback();
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(response(false, true)) });
   });
-  const pick = page.getByLabel("Case", { exact: true });
   const questioned = page.getByRole("option", { name: /^Second Q/ });
 
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await expect(page.getByText("1 × 2 accounts")).toBeVisible();
-  await expect(pick).toHaveValue(CASE_ID);
 
   await pushUrl(page, `/search?case=${CASE_2}`);
-  await expect(page).toHaveURL(`/search?case=${CASE_2}`);
-  await expect(pick).toHaveValue(CASE_2);
+  await expect(page).toHaveURL(`/case/${CASE_2}/cross-compare`);
   await expect(questioned.first()).toBeAttached();
   await expect.poll(() => planned.at(-1)).toBe(CASE_2);
 
   await page.goBack();
-  await expect(page).toHaveURL(`/search?case=${CASE_ID}`);
-  await expect(pick).toHaveValue(CASE_ID);
+  await expect(page).toHaveURL(`/case/${CASE_ID}/cross-compare`);
   await expect(questioned).toHaveCount(0);
   await expect.poll(() => planned.at(-1)).toBe(CASE_ID);
 });
@@ -391,10 +391,11 @@ test("G4: a finite likelihood ratio beyond float range is never shown as infinit
   await mockApi(page, {
     pairs: [pair("Anon Q", "Cand A", "SUPPORTS", 400, 0.9), pair("Quiet Q", "Cand B", "INCONSISTENT", -400, 0.4)],
   });
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await page.getByRole("button", { name: "Run" }).click();
-  const detail = page.locator("aside");
+  // A pair opens in the shell's inspector.
+  const detail = page.getByRole("complementary", { name: "Inspector" });
   await page.getByRole("button", { name: /^Anon Q against Cand A/ }).click();
   await expect(detail).toContainText("1.0 × 10^400 : 1");
   await expect(detail).toContainText("for the same writer");
@@ -415,7 +416,7 @@ test("two accounts sharing a display name are two choices, each sent by its exac
   await page.route(`**/v1/cases/${CASE_ID}`, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...CASE, files }) }),
   );
-  await page.goto(`/search?case=${CASE_ID}`);
+  await page.goto(`/case/${CASE_ID}/cross-compare`);
   const account = page.getByLabel("Account", { exact: true });
   await expect(account.getByRole("option", { name: /^Sam Synth \(id …1001\)/ })).toBeAttached();
   await expect(account.getByRole("option", { name: /^Sam Synth \(id …2002\)/ })).toBeAttached();

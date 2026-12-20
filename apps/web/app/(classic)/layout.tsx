@@ -1,15 +1,21 @@
 import type { ReactNode } from "react";
 import "@fontsource-variable/schibsted-grotesk";
-import { SiteNav } from "@/components/site/SiteNav";
+import "./research.css";
+import { AppShell } from "@/components/shell/AppShell";
+import { SettingsFrame } from "@/components/global/frames";
+import { MethodsCrumbs } from "@/components/global/MethodsCrumbs";
 
-/** Layout for the research pages and the original compare flow (/classic, /compare, /demo/*), under the shared site bar. */
+/** The research pages: Settings > Methods and validation, under the global bar. Read-only; every
+ *  number on them names the file under artifacts/ it came from. */
 export default function ClassicLayout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <SiteNav />
-      <main id="main" className="classic-main">
-        {children}
-      </main>
-    </>
+    <AppShell>
+      <SettingsFrame>
+        <main id="main" className="classic-main research-main">
+          <MethodsCrumbs />
+          {children}
+        </main>
+      </SettingsFrame>
+    </AppShell>
   );
 }

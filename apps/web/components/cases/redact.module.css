@@ -28,5 +28,6 @@
 .pick input { margin: 0; width: 14px; height: 14px; accent-color: var(--blue); }
 .redacted { font-size: 12.5px; font-weight: 600; color: var(--muted); }
 
-.draw { pointer-events: auto; cursor: crosshair; touch-action: none; }
+/* Doubled: must beat artifacts.module.css .overlay (pointer-events: none) whatever the load order. */
+.draw.draw { pointer-events: auto; cursor: crosshair; touch-action: none; }
 .draw polygon { fill: rgb(0 0 0 / 0.55); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

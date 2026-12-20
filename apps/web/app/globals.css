@@ -1,17 +1,7 @@
+@import "./tokens.css";
+
 :root {
-  --bg: #e6eaee;
-  --fg: #13213a;
-  --muted: #475467;
-  --card: #ffffff;
-  --border: #c5cdd6;
-  --accent: #1c5fa6;
-  --ok: #166534;
-  --warn: #92400e;
-  --danger: #b91c1c;
-  --demo-bg: #fef3c7;
-  --demo-fg: #78350f;
-  font-family: "Schibsted Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light;
+  font-family: var(--font-sans);
 }
 
 * { box-sizing: border-box; }
@@ -21,11 +11,12 @@
 @media (min-width: 1180px) {
   html[data-reader="open"] body { padding-right: var(--reader-w); }
 }
-body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
+body { margin: 0; background: var(--canvas); color: var(--text); font-size: var(--fs-md); line-height: var(--lh); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .classic-main { max-width: 1120px; margin: 0 auto; padding: 32px max(4vw, 16px) 64px; }
-h1 { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 12px; }
-h2 { font-size: 20px; line-height: 1.2; }
-h3 { font-size: 1.05rem; margin-top: 0; }
+h1 { font-size: 22px; line-height: var(--lh-tight); letter-spacing: -0.01em; font-weight: var(--fw-semibold); margin: 0 0 12px; }
+h2 { font-size: var(--fs-lg); line-height: var(--lh-tight); font-weight: var(--fw-semibold); }
+h3 { font-size: var(--fs-md); font-weight: var(--fw-semibold); margin-top: 0; }
+::selection { background: var(--accent-weak); }
 code { font-size: 0.9em; }
 
 .skip-link { position: absolute; left: -999px; }
@@ -33,7 +24,7 @@ code { font-size: 0.9em; }
 .site-header { border-bottom: 1px solid var(--border); padding: 0.75rem 1rem; font-weight: 600; }
 .site-header a { color: var(--fg); text-decoration: none; }
 
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 24px 28px; margin: 20px 0; }
 .panel { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
@@ -41,10 +32,11 @@ code { font-size: 0.9em; }
 .hint { color: var(--muted); font-size: 0.9rem; }
 .error { color: var(--danger); font-weight: 600; }
 .radio-row { display: flex; gap: 1rem; }
-textarea, select, input[type="file"] { width: 100%; font: inherit; }
-select, input[type="search"], input[type="text"] { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); }
+/* Legacy element defaults, at zero specificity (:where) so a design-system class (.input) wins. */
+:where(textarea, select, input[type="file"]) { width: 100%; font: inherit; }
+:where(select, input[type="search"], input[type="text"]) { font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--fg); }
 a { color: var(--accent); text-underline-offset: 3px; }
-textarea { font-family: ui-monospace, monospace; font-size: 0.85rem; padding: 0.5rem; }
+:where(textarea) { font-family: var(--font-sans); font-size: var(--fs-md); padding: 6px 8px; border: 1px solid var(--line-control); border-radius: var(--r-md); background: var(--surface); color: var(--text); }
 .consent { display: block; margin: 1rem 0; }
 
 .button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
@@ -87,6 +79,6 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid #e1e6eb; vertical-align: top; }
+th, td { text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { color: var(--muted); font-size: 13px; font-weight: 600; }
 .danger-zone { border-color: var(--danger); }

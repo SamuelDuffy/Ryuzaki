@@ -1,23 +1,23 @@
 /* RP04 case search: the header bar, its menus, the sidebar facets, the hit detail. */
-.bar { position: relative; display: grid; gap: 6px; margin: 4px 0 14px; }
+.bar { position: relative; display: grid; gap: 4px; margin: 0; min-width: 0; }
 .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.box { flex: 1; display: flex; align-items: center; min-width: 0; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); }
-.box:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-tint); }
-.box input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 0; background: none; font-size: 14.5px; color: var(--ink); outline: none; }
+.box { flex: 1; display: flex; align-items: center; min-width: 0; border: 1px solid var(--line-control); border-radius: var(--r-md); background: var(--surface-sunken); }
+.box:focus-within { border-color: var(--focus-ring); background: var(--surface); box-shadow: 0 0 0 2px var(--accent-weak); }
+.box input { flex: 1; min-width: 0; height: var(--control-h); padding: 0 10px; border: 0; background: none; font-size: var(--fs-sm); color: var(--ink); outline: none; }
 .box input::-webkit-search-cancel-button { display: none; }
-.clear { border: 0; background: none; padding: 0 12px; height: 38px; color: var(--muted); font-size: 13px; }
+.clear { border: 0; background: none; padding: 0 10px; height: var(--control-h); color: var(--muted); font-size: var(--fs-xs); }
 .clear:hover { color: var(--ink); }
-.btn { min-height: 38px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.btn:hover:not(:disabled) { border-color: var(--ink); }
+.btn { height: var(--control-h); padding: 0 10px; border: 1px solid var(--line-control); border-radius: var(--r-md); background: var(--surface); font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--ink); white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--surface-hover); }
 .btn:disabled { color: var(--off-ink); background: var(--off); }
-.primary { background: var(--ink); border-color: var(--ink); color: var(--surface) !important; }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent) !important; }
 .primary:disabled { background: var(--rule-soft); border-color: var(--rule-soft); color: var(--off-ink) !important; }
 .primary:hover:not(:disabled) { opacity: 0.9; }
-.note { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 13px; color: var(--muted); }
+.note { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: var(--fs-xs); color: var(--muted); }
 .note b { color: var(--ink); font-weight: 600; }
 .refused { margin: 0; font-size: 13.5px; color: var(--orange); }
 .link { border: 0; background: none; padding: 0; color: var(--blue); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
-.pop { position: absolute; z-index: 20; top: 46px; right: 0; width: min(420px, 100%); max-height: 60vh; overflow: auto; display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / 0.12); font-size: 13.5px; }
+.pop { position: absolute; z-index: 40; top: 36px; right: 0; width: min(420px, 100%); max-height: 60vh; overflow: auto; display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); box-shadow: 0 10px 30px rgb(0 0 0 / 0.12); font-size: 13.5px; }
 .pop h3 { margin: 0; font-size: 13.5px; }
 .pop p { margin: 0; color: var(--muted); }
 .syntax { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }

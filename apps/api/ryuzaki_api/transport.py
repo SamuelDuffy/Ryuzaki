@@ -588,6 +588,9 @@ class CaseSummary(_Out):
     delete_after: datetime
     """The case and its files are deleted from this machine at this time."""
     n_files: int
+    """Message files only (the exhibits a comparison can read)."""
+    n_exhibits: int = 0
+    """Every exhibit of the case, message or not (message files plus RP01 artifacts)."""
     n_comparisons: int = 0
     n_links: int = 0
 
@@ -743,6 +746,10 @@ CaseEventName = Literal[
     "correlation_pool_left",
     "correlation_queried",
     "correlation_searched",
+    # Case findings: ids, revisions, counts and hashes only.
+    "finding_saved",
+    "finding_deleted",
+    "findings_report_exported",
 ]
 
 
@@ -894,6 +901,11 @@ class CaseEvent(_Out):
     n_sources: int | None = None
     """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
+    finding_id: str | None = None
+    finding_revision: int | None = None
+    """finding_saved / finding_deleted: the finding and its revision; `n_sources` is its
+    reference count (its SHA-256 stays in the trail; never its text). A findings report export
+    (`findings_report_exported`) carries `snapshot_id`, `export_sha256` and `n_items`."""
     n_originals: int | None = None
     n_previews: int | None = None
     n_redacted: int | None = None

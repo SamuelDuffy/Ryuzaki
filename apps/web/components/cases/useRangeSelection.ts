@@ -7,7 +7,10 @@
 //   The range may cover rows not yet loaded ("Show more"): the server resolves it by the same
 //   order when an action is applied, so its count is exact without reading every page.
 // A plain row click moves the anchor without selecting. The selection never holds row content.
-import { useCallback, useMemo, useState } from "react";
+// A view whose list is complete (Conversations) passes `listed`: a range there is resolved at
+// once into listed items, since the server's order is not the view's. `memo` keeps the selection
+// in memory across sections and Back (ids and refs only; never storage).
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import type { ArtifactRef, ArtifactRow } from "@/lib/api/artifacts";
 
@@ -17,6 +20,8 @@ export type Selection =
   | { mode: "range"; anchor: string; anchorPos: number; focus: string; focusPos: number };
 
 const NONE: Selection = { mode: "none", anchor: null, anchorPos: null };
+/** Selections kept while the examiner visits another section (memory only, per view and query). */
+const kept = new Map<string, Selection>();
 
 export type RangeSelection = {
   sel: Selection;
@@ -36,15 +41,31 @@ export type RangeSelection = {
 };
 
 /** `posOf`: a loaded row's position in the table's whole order (null when it is not listed). */
-export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, onChange?: () => void): RangeSelection {
-  const [sel, setSel] = useState<Selection>(NONE);
+export function useRangeSelection(
+  posOf: (row: ArtifactRow) => number | null,
+  onChange?: () => void,
+  { memo, listed }: { memo?: string; listed?: ArtifactRow[] | null } = {},
+): RangeSelection {
+  const [sel, setSelState] = useState<Selection>(() => (memo && kept.get(memo)) || NONE);
+  // The latest selection, read by the handlers: a Shift-click that lands before React has
+  // rendered the previous click (the anchor) must still see that anchor.
+  const latest = useRef(sel);
+  latest.current = sel;
+  const setSel = useCallback(
+    (next: Selection) => {
+      latest.current = next;
+      setSelState(next);
+      if (memo) kept.set(memo, next);
+    },
+    [memo],
+  );
 
   const change = useCallback(
     (next: Selection) => {
       setSel(next);
       onChange?.();
     },
-    [onChange],
+    [onChange, setSel],
   );
 
   const isSelected = useCallback(
@@ -62,8 +83,15 @@ export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, on
   if (sel.mode === "items") count = sel.items.size;
   else if (sel.mode === "range") count = Math.abs(sel.focusPos - sel.anchorPos) + 1;
 
+  /** The first Shift+Arrow's selection: a range, or two listed items in a complete list. */
+  const start = (here: ArtifactRow, to: ArtifactRow, p: number, q: number): Selection =>
+    listed
+      ? { mode: "items", items: new Map([[here.artifact_id, here.ref], [to.artifact_id, to.ref]]), anchor: here.artifact_id, anchorPos: p }
+      : { mode: "range", anchor: here.artifact_id, anchorPos: p, focus: to.artifact_id, focusPos: q };
+
   return useMemo<RangeSelection>(() => {
     const toggle = (row: ArtifactRow) => {
+      const sel = latest.current;
       const items = new Map(sel.mode === "items" ? sel.items : []);
       if (sel.mode === "range") {
         // A checkbox or Space inside a range starts a new list from that row.
@@ -74,12 +102,23 @@ export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, on
       change(items.size ? { mode: "items", items, anchor: row.artifact_id, anchorPos: posOf(row) } : { mode: "none", anchor: row.artifact_id, anchorPos: posOf(row) });
     };
     const extend = (row: ArtifactRow) => {
+      const sel = latest.current;
       const { anchor, anchorPos } = sel;
       const p = posOf(row);
       if (!anchor || anchorPos === null || p === null) return toggle(row);
+      if (listed) {
+        // A complete list: the range becomes the listed rows between anchor and row.
+        const a = listed.findIndex((r) => r.artifact_id === anchor);
+        const b = listed.findIndex((r) => r.artifact_id === row.artifact_id);
+        if (a < 0 || b < 0) return toggle(row);
+        const items = new Map<string, ArtifactRef>();
+        for (const r of listed.slice(Math.min(a, b), Math.max(a, b) + 1)) items.set(r.artifact_id, r.ref);
+        return change({ mode: "items", items, anchor, anchorPos });
+      }
       change({ mode: "range", anchor, anchorPos, focus: row.artifact_id, focusPos: p });
     };
     const setAnchor = (row: ArtifactRow) => {
+      const sel = latest.current;
       if (sel.mode === "range") return;
       setSel({ ...sel, anchor: row.artifact_id, anchorPos: posOf(row) });
     };
@@ -94,6 +133,7 @@ export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, on
       setItems: (list) =>
         setSel(list.length ? { mode: "items", items: new Map(list.map((x) => [x.artifact_id, x.ref])), anchor: null, anchorPos: null } : NONE),
       onRowKey: (k, i, rows, move) => {
+        const sel = latest.current;
         const here = rows[i];
         if (!here) return false;
         if (k.key === " " && !k.shiftKey) {
@@ -109,7 +149,7 @@ export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, on
             // The first Shift+Arrow starts the range at the row it leaves.
             const p = posOf(here);
             const q = posOf(to);
-            if (p !== null && q !== null) change({ mode: "range", anchor: here.artifact_id, anchorPos: p, focus: to.artifact_id, focusPos: q });
+            if (p !== null && q !== null) change(start(here, to, p, q));
           } else extend(to);
           move(to);
           return true;
@@ -117,5 +157,5 @@ export function useRangeSelection(posOf: (row: ArtifactRow) => number | null, on
         return false;
       },
     };
-  }, [sel, count, isSelected, change, posOf]);
+  }, [sel, count, isSelected, change, posOf, listed, setSel]);
 }

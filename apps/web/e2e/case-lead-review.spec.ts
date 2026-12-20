@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -95,7 +95,7 @@ async function openOriginals(page: Page, lead: string) {
     const link = pane().getByRole("table", { name: "Cited originals" }).locator("tbody tr").nth(i).getByRole("button");
     const label = (await link.textContent()) ?? "";
     await link.click();
-    await expect(page.getByRole("tab", { name: "Evidence" })).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
     const detail = page.getByTestId("evidence-detail");
     const kind = (["message", "record"] as const).find((k) => label.includes(k)) ?? "image";
     const button = detail.getByRole("button", { name: VIEW_BUTTON[kind] });
@@ -103,7 +103,7 @@ async function openOriginals(page: Page, lead: string) {
     await button.click({ timeout: 30_000 });
     await viewed;
     if (i === 0) await shot(page, "AI-3-original-opened");
-    await page.getByRole("tab", { name: "Overview" }).click();
+    await tab(page, "Leads").click();
     await expect(pane().getByRole("table", { name: "Cited originals" }).locator("tbody tr").nth(i)).toHaveAttribute("data-opened", "true");
   }
 }
@@ -114,7 +114,7 @@ let caseId = "";
 
 test("the interpretation shows only after every cited original is opened; verify and promote", async ({ page, request }) => {
   caseId = await seed(request);
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByRole("region", { name: "Drafted leads" });
   const table = panel.getByRole("table", { name: "Drafted leads" });
   await expect(table.locator("tbody tr")).toHaveCount(2);
@@ -165,7 +165,7 @@ test("the interpretation shows only after every cited original is opened; verify
 });
 
 test("a resolving citation can still be rejected, and a changed exhibit reopens the review", async ({ page, request }) => {
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   const table = page.getByRole("table", { name: "Drafted leads" });
   await table.getByRole("button", { name: "L2" }).click();
   const pane = page.getByRole("region", { name: "Review of L2" });

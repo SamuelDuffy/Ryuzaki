@@ -11,6 +11,7 @@ import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
 import { PreviewFacts } from "./PreviewFacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
+import { buttonClass } from "@/components/ui/primitives";
 import { MeasureTool } from "./MeasureTool";
 
 // The row's time is the image reader's EXIF capture time (one reading with the preview facts).
@@ -32,7 +33,7 @@ function failure(err: unknown): string {
   return errorText(err, "The image could not be shown.");
 }
 
-export function ImageView({ caseId, row, openSignal }: { caseId: string; row: ArtifactRow; openSignal: number }) {
+export function ImageView({ caseId, row, openSignal, measureOpen = false }: { caseId: string; row: ArtifactRow; openSignal: number; measureOpen?: boolean }) {
   const [shown, setShown] = useState<Shown>({ status: "idle" });
   const urlRef = useRef<string | null>(null);
   const live = useRef(true);
@@ -99,7 +100,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
       <PreviewFacts caseId={caseId} row={row} />
       {shown.status === "shown" && dims ? (
         <div className={e.text} data-testid="artifact-image">
-          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height}>
+          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height} initiallyOpen={measureOpen}>
             {/* An object URL of the audited bytes: next/image can't take it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shown.url} width={dims.width} height={dims.height} alt={`${row.ref.file_id} image`} />
@@ -119,7 +120,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
         </div>
       ) : (
         <div className={e.openRow}>
-          <button type="button" className={e.action} onClick={() => void show()} disabled={shown.status === "loading"}>
+          <button type="button" className={buttonClass("primary", { small: true })} data-inspector-open="true" onClick={() => void show()} disabled={shown.status === "loading"}>
             {shown.status === "loading" ? "Opening…" : "Show image"}
           </button>
           <span className={e.sub}>Showing is recorded in the case history.</span>

@@ -14,6 +14,8 @@ import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import s from "./measure.module.css";
 import { MeasureResults } from "./MeasureResults";
+import { ExperimentalNotice } from "@/components/ui";
+import { toolById } from "@/components/case/media/tools";
 import { ControlsTable, SegmentsTable, type Check, type Control, type Length, type Px, type Segment } from "./MeasureTables";
 
 type Mode = "control" | "length" | "check";
@@ -159,8 +161,22 @@ const patchById =
   (xs: T[]) =>
     xs.map((x) => (x.id === id ? { ...x, ...patch } : x));
 
-export function MeasureTool({ caseId, row, width, height, children }: { caseId: string; row: ArtifactRow; width: number; height: number; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function MeasureTool({
+  caseId,
+  row,
+  width,
+  height,
+  children,
+  initiallyOpen = false,
+}: {
+  caseId: string;
+  row: ArtifactRow;
+  width: number;
+  height: number;
+  children: ReactNode;
+  initiallyOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(initiallyOpen);
   const [mode, setMode] = useState<Mode>("control");
   const [controls, setControls] = useState<Control[]>([]);
   const [lengths, setLengths] = useState<Length[]>([]);
@@ -229,8 +245,8 @@ export function MeasureTool({ caseId, row, width, height, children }: { caseId: 
         {open && <Layer width={width} height={height} mode={mode} controls={controls} segments={segments} pending={pending} onPlace={place} />}
       </figure>
       <section className={s.tool} aria-label="Measure (experimental)" data-testid="measure-tool">
+        <ExperimentalNotice gate={toolById("plane").gate ?? ""} />
         <div className={s.head}>
-          <span className={m.experimental}>Experimental</span>
           <button type="button" className={e.action} aria-pressed={open} onClick={() => setOpen((v) => !v)}>
             {open ? "Close measure" : "Measure"}
           </button>

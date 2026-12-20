@@ -185,6 +185,10 @@ _CASE_EVENTS = frozenset(
         "correlation_pool_left",
         "correlation_queried",
         "correlation_searched",
+        # Case findings (findings.py): ids, revisions, counts and hashes only, never text.
+        "finding_saved",
+        "finding_deleted",
+        "findings_report_exported",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -947,6 +951,7 @@ def _summary(case: dict[str, Any]) -> CaseSummary:
         retention_days=case["retention_days"],
         delete_after=CaseStore.delete_after(case),
         n_files=len(case["files"]),
+        n_exhibits=len(exhibit_ids(case)),
         n_comparisons=len(case.get("comparisons", [])),
         n_links=len(case.get("links", [])),
     )

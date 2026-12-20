@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1280, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 180_000 });
@@ -67,8 +67,8 @@ test.beforeAll(async ({ request }) => {
   caseId = await seedDemo(request);
 });
 
-test("a job runs from the Overview, its leads are drafts, and a supporting ref opens in Evidence", async ({ page }) => {
-  await page.goto(`/case/${caseId}`);
+test("a job runs from Leads, its leads are drafts withheld until review, and a cited original opens in Evidence", async ({ page }) => {
+  await page.goto(`/case/${caseId}#leads`);
   const panel = page.getByTestId("investigation");
   await expect(panel.getByRole("heading", { name: "Investigation" })).toBeVisible({ timeout: 30_000 });
   await expect(panel.getByText("Experimental")).toBeVisible();
@@ -93,21 +93,25 @@ test("a job runs from the Overview, its leads are drafts, and a supporting ref o
   await expect(lead.getByRole("cell", { name: "Draft, not verified", exact: true })).toBeVisible();
   await shot(page, "AI1-leads");
 
-  await panel.getByText("L1 details · Draft, not verified").click();
-  const supporting = panel.getByRole("list", { name: "L1 supporting" });
-  await expect(supporting.getByRole("button").first()).toBeVisible();
-  await expect(panel.getByRole("list", { name: "L1 contrary" }).getByRole("button").first()).toBeVisible();
+  // Originals first: no lead prose anywhere outside the review pane; the lead is sent to review.
+  await lead.getByRole("cell").first().click();
+  const inspector = page.getByRole("complementary", { name: "Inspector" });
+  await expect(inspector.locator('[data-withheld="true"]')).toContainText("Interpretation withheld");
+  await lead.getByRole("button", { name: "Send to review" }).click();
+  const pane = page.getByRole("region", { name: "Review of L1" });
+  await expect(pane).toBeVisible();
+  await expect(pane.getByRole("table", { name: "Cited originals" })).toContainText("Hidden");
   await shot(page, "AI1-lead-details");
 
-  const first = supporting.getByRole("button").first();
+  const first = pane.getByRole("table", { name: "Cited originals" }).locator("tbody tr").first().getByRole("button");
   const label = (await first.textContent()) ?? "";
   const fileId = label.split(" · ")[0];
   await first.click();
-  await expect(page.getByRole("tab", { name: "Evidence", exact: true })).toHaveAttribute("aria-selected", "true");
-  await expect(page).toHaveURL(new RegExp(`[#&?]m=${fileId}\\.`));
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
+  await expect(page).toHaveURL(new RegExp(`[#&?](m|x)=${fileId}\\.`));
 
   // Reopening keeps the job and its run.
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#leads`);
   await expect(page.getByTestId("investigation").getByRole("table", { name: "Investigation jobs" }).getByRole("row")).toHaveCount(2, {
     timeout: 30_000,
   });

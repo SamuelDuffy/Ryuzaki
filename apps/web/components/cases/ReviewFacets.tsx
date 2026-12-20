@@ -9,8 +9,7 @@ import { useEffect, useState } from "react";
 import { artifactsApi } from "@/lib/api/artifacts";
 import { onReview, REVIEW_STATES, STATE_NAME, type ReviewFacets as Facets, type ReviewStateFilter } from "@/lib/api/review";
 import { scopeBounds } from "@/lib/caseScope";
-import m from "./modules.module.css";
-import r from "./review.module.css";
+import x from "@/components/case/evidence/evidence.module.css";
 import { useWorkspace } from "./workspace";
 
 export function ReviewFacets() {
@@ -47,33 +46,33 @@ export function ReviewFacets() {
   const n = (s: ReviewStateFilter) => (facets ? (facets.states[s] ?? 0).toLocaleString("en-GB") : "–");
 
   return (
-    <section className={m.sideSec} role="group" aria-label="Review" data-testid="review-facets">
-      <p className={m.listHead}>
+    <section className={x.fGroup} role="group" aria-label="Review" data-testid="review-facets">
+      <p className={x.fHead}>
         <span>Review</span>
-        <span className={m.listCount}>{facets ? facets.n_rows.toLocaleString("en-GB") : "–"}</span>
+        <span className={x.fNum}>{facets ? facets.n_rows.toLocaleString("en-GB") : "–"}</span>
       </p>
-      <ul className={m.rows}>
+      <ul className={x.fRows}>
         {REVIEW_STATES.map((s) => (
           <li key={s}>
-            <label className={r.facetRow}>
+            <label className={x.fRow}>
               <input type="checkbox" checked={states.includes(s)} onChange={() => flip(s)} aria-label={STATE_NAME[s]} />
-              <span className={r.facetName}>{STATE_NAME[s]}</span>
-              <span className={r.facetNum} data-review-count={s}>
+              <span className={x.fName}>{STATE_NAME[s]}</span>
+              <span className={x.fNum} data-review-count={s}>
                 {n(s)}
               </span>
             </label>
           </li>
         ))}
         <li>
-          <label className={r.facetRow}>
+          <label className={x.fRow}>
             <input
               type="checkbox"
               checked={loc.params.bm === "1"}
               onChange={() => go({ merge: { bm: loc.params.bm === "1" ? undefined : "1", op: undefined } })}
               aria-label="Bookmarked only"
             />
-            <span className={r.facetName}>Bookmarked</span>
-            <span className={r.facetNum} data-review-count="bookmarked">
+            <span className={x.fName}>Bookmarked</span>
+            <span className={x.fNum} data-review-count="bookmarked">
               {facets ? facets.n_bookmarked.toLocaleString("en-GB") : "–"}
             </span>
           </label>
@@ -81,23 +80,23 @@ export function ReviewFacets() {
       </ul>
       {facets && facets.tags.length > 0 && (
         <>
-          <p className={m.listHead}>
+          <p className={x.fHead}>
             <span>Record tags</span>
-            <span className={m.listCount}>{facets.tags.length}</span>
+            <span className={x.fNum}>{facets.tags.length}</span>
           </p>
-          <ul className={m.rows} aria-label="Record tags">
+          <ul className={x.fRows} aria-label="Record tags">
             <li>
-              <label className={r.facetRow}>
+              <label className={x.fRow}>
                 <input type="radio" name="review-tag" checked={!tg} onChange={() => go({ merge: { tg: undefined, op: undefined } })} />
-                <span className={r.facetName}>Any tag or none</span>
+                <span className={x.fName}>Any tag or none</span>
               </label>
             </li>
             {facets.tags.map((t) => (
               <li key={t.tag_id}>
-                <label className={r.facetRow}>
+                <label className={x.fRow}>
                   <input type="radio" name="review-tag" checked={tg === t.tag_id} onChange={() => go({ merge: { tg: t.tag_id, op: undefined } })} />
-                  <span className={r.facetName}>{t.tag}</span>
-                  <span className={r.facetNum}>{t.n_rows.toLocaleString("en-GB")}</span>
+                  <span className={x.fName}>{t.tag}</span>
+                  <span className={x.fNum}>{t.n_rows.toLocaleString("en-GB")}</span>
                 </label>
               </li>
             ))}

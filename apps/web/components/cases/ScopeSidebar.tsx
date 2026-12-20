@@ -19,6 +19,7 @@ import m from "./modules.module.css";
 import { CoverageDeclarations } from "./CoverageDeclarations";
 import { recordsByFile } from "./useScopeAccounts";
 import { useWorkspace } from "./workspace";
+import { buttonClass } from "@/components/ui";
 
 /** One list's ticks. Nothing narrowed (an empty selection) means every row is included and
  *  ticked. Unticking the header clears the ticks so the examiner can pick rows; the scope only
@@ -283,7 +284,7 @@ export function ScopeSidebar({
     <aside className={m.side} aria-label="Scope" id="scope-side" data-testid="scope-bar">
       <div className={m.sideHead}>
         <h2>Scope</h2>
-        <button type="button" className={m.link} onClick={onToggle} aria-expanded>
+        <button type="button" className={buttonClass("ghost", { small: true })} onClick={onToggle} aria-expanded>
           Hide
         </button>
       </div>

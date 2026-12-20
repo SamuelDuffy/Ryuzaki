@@ -44,7 +44,7 @@ async function open(page: Page, caseId: string, fileId: string, go = true) {
   await expect(tab(page, "Evidence")).toBeVisible({ timeout: 30_000 });
   await page.locator(`[data-artifact^="${fileId}:"]`).first().click({ timeout: 30_000 });
   const section = page.getByTestId("video-timing");
-  await expect(section.getByText("EXPERIMENTAL", { exact: true })).toBeVisible();
+  await expect(section.getByText("Experimental", { exact: true })).toBeVisible();
   await expect(section.getByTestId("timing-notice")).toContainText("no frame is decoded", { timeout: 30_000 });
   return section;
 }
@@ -52,7 +52,7 @@ async function open(page: Page, caseId: string, fileId: string, go = true) {
 test("original: streams, frames in display order with native PTS, gaps, and a frame locator", async ({ page, request }) => {
   const caseId = await seed(request, ["E1", "E2", "E3"]);
   const section = await open(page, caseId, "E1");
-  await expect(page.getByRole("tab", { name: /timing/i })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name: /timing/i })).toHaveCount(0);
 
   const want = EXP.streams.E1!;
   const streams = section.getByRole("table", { name: "Streams" });

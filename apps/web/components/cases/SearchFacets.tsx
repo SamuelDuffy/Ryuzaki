@@ -6,8 +6,8 @@
 // while a search is open (`s`).
 import { searchApi, sourceName } from "@/lib/api/search";
 import v from "./caseView.module.css";
-import m from "./modules.module.css";
 import { useCaseSearch } from "./useCaseSearch";
+import x from "@/components/case/evidence/evidence.module.css";
 import { useWorkspace } from "./workspace";
 
 const KIND: Record<string, string> = { message: "Message", record: "Record", image: "Image", document: "Document", video: "Video", audio: "Audio", unsupported: "File" };
@@ -27,27 +27,27 @@ export function SearchFacets() {
     go({ merge: { s: again.search_id } });
   };
   return (
-    <section className={m.sideSec} role="group" aria-label="Search" data-testid="search-facets">
-      <p className={m.listHead}>
+    <section className={x.fGroup} role="group" aria-label="Search" data-testid="search-facets">
+      <p className={x.fHead}>
         <span>Search</span>
-        <span className={m.listCount} data-testid="search-n-hits">
+        <span className={x.fNum} data-testid="search-n-hits">
           {r.n_hits} in {r.n_artifacts_hit}
         </span>
       </p>
-      <ul className={m.rows} aria-label="Matches by type and source">
+      <ul className={x.fRows} aria-label="Matches by type and source">
         {f.by_source.map((c) => (
           <li key={`${c.kind}|${c.match_source}`}>
-            <label className={m.rowLabel}>
+            <label className={x.fRow}>
               <input
                 type="checkbox"
                 checked={!picked.length || picked.includes(c.match_source)}
                 onChange={() => void flip(c.match_source)}
                 aria-label={`${KIND[c.kind] ?? c.kind}, ${sourceName(c.match_source)}`}
               />
-              <span className={m.rowName}>
+              <span className={x.fName}>
                 {KIND[c.kind] ?? c.kind} · {sourceName(c.match_source)}
               </span>
-              <span className={m.rowNum} data-source-count={c.match_source}>
+              <span className={x.fNum} data-source-count={c.match_source}>
                 {c.n_hits}
               </span>
             </label>
@@ -55,11 +55,11 @@ export function SearchFacets() {
         ))}
       </ul>
       {f.by_exhibit.length > 0 && (
-        <ul className={m.rows} aria-label="Matches by exhibit">
+        <ul className={x.fRows} aria-label="Matches by exhibit">
           {f.by_exhibit.map((c) => (
-            <li key={c.file_id} className={m.rowLabel}>
+            <li key={c.file_id} className={x.fStatic}>
               <span className={v.ex}>{c.file_id}</span>
-              <span className={m.rowNum}>
+              <span className={x.fNum}>
                 {c.n_hits} in {c.n_artifacts}
               </span>
             </li>
@@ -67,16 +67,16 @@ export function SearchFacets() {
         </ul>
       )}
       {f.by_field.length > 0 && (
-        <ul className={m.rows} aria-label="Matches by field">
+        <ul className={x.fRows} aria-label="Matches by field">
           {f.by_field.map((c) => (
-            <li key={`${c.field}|${c.match_source}`} className={m.rowLabel}>
-              <span className={m.rowName}>{c.field}</span>
-              <span className={m.rowNum}>{c.n_hits}</span>
+            <li key={`${c.field}|${c.match_source}`} className={x.fStatic}>
+              <span className={x.fName}>{c.field}</span>
+              <span className={x.fNum}>{c.n_hits}</span>
             </li>
           ))}
         </ul>
       )}
-      {r.facets.n_hits !== r.n_hits && <p className={m.muted}>Counts cover every match; the list shows the ticked sources.</p>}
+      {r.facets.n_hits !== r.n_hits && <p className={x.fNote}>Counts cover every match; the list shows the ticked sources.</p>}
     </section>
   );
 }

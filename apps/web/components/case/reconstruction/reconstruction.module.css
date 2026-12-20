@@ -1,0 +1,25 @@
+/* Event reconstruction: tables that let rows grow (two-line time and status cells are never cut),
+   a key/value counts table, and the inspector's occurrence list. */
+.wrap table td { white-space: normal; text-overflow: clip; height: auto; padding-top: 6px; padding-bottom: 6px; line-height: var(--lh-tight); }
+.tall table td { overflow: visible; }
+.time { display: grid; gap: 2px; }
+.time time, .timeSub { white-space: nowrap; }
+.timeSub { color: var(--text-2); font-size: var(--fs-xs); }
+.occ { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+.show { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-2); }
+.decisions { display: grid; gap: 6px; padding: 2px 0; }
+
+.kv { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.kv th, .kv td { padding: 6px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.kv th { font-weight: 400; color: var(--text-2); }
+.kv td { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); color: var(--text); white-space: nowrap; width: 80px; }
+.kv tr:first-child th, .kv tr:first-child td { color: var(--text); font-weight: var(--fw-semibold); }
+.kv tr:last-child th, .kv tr:last-child td { border-bottom: 0; }
+
+.occList { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.occList li { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-sm); }
+.occList li:last-child { border-bottom: 0; }
+.occList li[aria-current="true"] .occHead { color: var(--accent); }
+.occHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-weight: var(--fw-medium); }
+.occMeta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--text-2); font-size: var(--fs-xs); }
+.occActions { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }

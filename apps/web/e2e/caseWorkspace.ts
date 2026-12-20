@@ -64,7 +64,8 @@ export async function accountRefs(request: APIRequestContext, caseId: string): P
   return out;
 }
 
-export const tab = (page: Page, name: string) => page.getByRole("tab", { name, exact: true });
+/** A case section or module in the section navigation (it was a tab before the redesign). */
+export const tab = (page: Page, name: string) => page.getByRole("navigation", { name: "Case sections" }).getByRole("link", { name, exact: true });
 
 export const SHOTS = process.env.CASE_SHOTS;
 /** A 1440x900 screenshot for the review gallery, when CASE_SHOTS names a folder. `at`: scroll
@@ -79,4 +80,11 @@ export async function shot(page: Page, name: string, at?: Locator) {
   else await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(150);
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: false });
+}
+
+/** Evidence > a facet menu above the list (Review, Mentions, File checks, Search, Fields), open. */
+export async function facet(page: Page, id: string) {
+  const btn = page.locator(`[data-facet="${id}"]`);
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  return page.locator(`#facet-${id}`);
 }

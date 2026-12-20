@@ -25,7 +25,7 @@ test("reuse: anchored search from Evidence and from a pair, instant return to th
   await expect(row).toHaveAttribute("aria-selected", "true");
   await shot(page, "reuse-find-matches-from-evidence", page.getByTestId("evidence-detail"));
   await page.getByTestId("evidence-detail").getByRole("button", { name: "Find matches for this message" }).click();
-  await expect(tab(page, "Reuse")).toHaveAttribute("aria-selected", "true");
+  await expect(tab(page, "Content reuse")).toHaveAttribute("aria-current", "page");
   await expect(page).toHaveURL(/rr=1&ra=E1\.4/);
   const panel = page.getByTestId("reuse");
   await expect(panel.getByTestId("reuse-anchor")).toContainText("Matches for one message: E1 row 4");
@@ -42,7 +42,7 @@ test("reuse: anchored search from Evidence and from a pair, instant return to th
   // Leave for Evidence and come back: the kept answer is shown at once, without a new search.
   await tab(page, "Evidence").click();
   await expect(page.locator('[data-ref="E1:4"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
-  await tab(page, "Reuse").click();
+  await tab(page, "Content reuse").click();
   await expect(pairs.locator("[data-pair]")).toHaveCount(1, { timeout: 2_000 });
   await expect(panel.locator('[data-state="loading"]')).toHaveCount(0);
   await expect(panel.getByTestId("reuse-computed")).toContainText(/Computed .+ for this snapshot/);

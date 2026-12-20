@@ -1,0 +1,76 @@
+/* Settings > Methods and validation: the research pages on the design system's type scale,
+   panels, tables and controls. Scoped to .research-main so nothing else changes. Tokens only. */
+.research-main { max-width: none; margin: 0; padding: 0 24px 40px; font-size: var(--fs-sm); line-height: var(--lh); min-width: 0; }
+.research-main > nav[aria-label="Breadcrumb"] { margin-bottom: 4px; }
+.research-main h1 { font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: -0.005em; margin: 16px 0 4px; display: flex; align-items: center; gap: 10px; }
+.research-main h2 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); margin: 0 0 10px; }
+.research-main h3 { font-size: var(--fs-sm); font-weight: var(--fw-semibold); margin: 0 0 6px; }
+.research-main h4 { font-size: var(--fs-xs); font-weight: var(--fw-semibold); margin: 0 0 6px; color: var(--text-2); }
+.research-main p { max-width: 100ch; }
+.research-main > p, .research-main .hint { color: var(--text-2); font-size: var(--fs-sm); }
+.research-main a { color: var(--accent); text-decoration: none; }
+.research-main a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.research-main code { font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); }
+
+/* Panels */
+.research-main .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 16px; margin: 0 0 16px; min-width: 0; }
+.research-main details { font-size: var(--fs-sm); }
+.research-main summary { cursor: pointer; font-weight: var(--fw-semibold); }
+
+/* Tables: labelled, one item per row, rules full width. */
+.research-main table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.research-main th, .research-main td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.research-main thead th { background: var(--surface-sunken); color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); border-bottom-color: var(--line-strong); white-space: nowrap; }
+.research-main caption { caption-side: top; text-align: left; padding: 0 0 6px; color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.research-main .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+.research-main .table-wrap table tr:last-child > * { border-bottom: 0; }
+
+/* Controls */
+.research-main input:not([type="checkbox"]):not([type="radio"]), .research-main select {
+  height: var(--control-h);
+  padding: 0 8px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  width: auto;
+  max-width: 100%;
+}
+.research-main input[type="checkbox"], .research-main input[type="radio"] { accent-color: var(--accent); }
+.research-main label { font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); }
+.research-main button, .research-main .button-link {
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  display: inline-flex;
+  align-items: center;
+}
+.research-main button:hover:not(:disabled) { background: var(--surface-hover); }
+.research-main .button-row { margin: 8px 0; }
+
+/* EXPERIMENTAL: the outlined treatment of ExperimentalNotice, never a filled or dashed chip. */
+.research-main .tag {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--warn-line);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--warn);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.research-main .error { color: var(--danger); font-weight: var(--fw-medium); }
+.research-main .facts { font-size: var(--fs-sm); gap: 4px 16px; }
+.research-main .facts dt { color: var(--text-3); }

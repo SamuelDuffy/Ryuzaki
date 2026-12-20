@@ -2,8 +2,9 @@
 // the ER10 simulator's synthetic `harbour_review` export (seed 7): E3 re-exports messages of E1
 // (a shared source), E2 has zoneless times. "Review case" in the Overview proposes objections by
 // fixed rules; the shared-source one cites E1 and E3 messages and proposes re-running with E3
-// excluded. The examiner accepts, edits and dismisses with reasons, which survive a reload and
-// never reach the history; a cited exhibit opens in the Evidence tab. The same case without E3
+// excluded. One objection per row; the open one is in the inspector with its grounds, its cited
+// originals and the decision. The examiner accepts, edits and dismisses with reasons, which
+// survive a reload and never reach the history; a cited original opens in Evidence. The same case without E3
 // gets no shared-source objection. With RP_GALLERY=<dir> it writes screenshots.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync } from "node:fs";
@@ -48,10 +49,14 @@ test.beforeAll(() => {
   entries = (JSON.parse(readFileSync(join(dir, "examiner_export", "case_export.json"), "utf8")) as { exhibits: ExportEntry[] }).exhibits;
 });
 
-async function decide(row: ReturnType<Page["locator"]>, action: "Accept" | "Edit" | "Dismiss", reason: string, test?: string) {
-  await row.getByRole("button", { name: action, exact: true }).click();
-  if (test !== undefined) await row.getByLabel("Proposed test").fill(test);
-  const form = row.getByRole("form", { name: "Decision" });
+const inspector = (page: Page) => page.getByRole("complementary", { name: "Inspector" });
+
+async function decide(page: Page, row: ReturnType<Page["locator"]>, action: "Accept" | "Edit" | "Dismiss", reason: string, test?: string) {
+  await row.click();
+  const pane = inspector(page);
+  await pane.getByRole("button", { name: action, exact: true }).click();
+  if (test !== undefined) await pane.getByLabel("Proposed test").fill(test);
+  const form = pane.getByRole("form", { name: "Decision" });
   await form.getByLabel(/^Reason/).fill(reason);
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toHaveCount(0);
@@ -59,7 +64,7 @@ async function decide(row: ReturnType<Page["locator"]>, action: "Accept" | "Edit
 
 test("a shared source grounds an objection with a control test; decisions persist with reasons", async ({ page, request }) => {
   const caseId = await seed(request);
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#objections`);
   const panel = page.getByRole("region", { name: "Objections" });
   await expect(panel.getByText("No review run yet for this case.")).toBeVisible({ timeout: 30_000 });
   await panel.getByRole("button", { name: "Review case" }).click();
@@ -70,21 +75,27 @@ test("a shared source grounds an objection with a control test; decisions persis
   await expect(shared).toContainText("messages of E1 reappear in E3");
   await expect(shared).toContainText("Reuse search");
   await expect(shared).toContainText("with E3 excluded");
-  const cited = shared.getByRole("listitem");
-  await expect(cited.first()).toContainText(/^E[13] · message \d+$/);
-  expect(new Set((await cited.allTextContents()).map((x) => x.split(" ")[0]))).toEqual(new Set(["E1", "E3"]));
+  await expect(shared).toContainText(/\d+ cited originals?/);
+  // The open objection's cited originals are one labelled list in the inspector.
+  await shared.click();
+  await expect(page).toHaveURL(/[?&]ob=[0-9a-f]{32}/);
+  const cited = inspector(page).getByRole("list", { name: "Cited originals" }).getByRole("listitem");
+  await expect(cited.first()).toHaveAttribute("data-ref-label", /^E[13] · message \d+$/);
+  const labels = await cited.evaluateAll((xs) => xs.map((x) => (x as HTMLElement).dataset.refLabel ?? ""));
+  expect(new Set(labels.map((x) => x.split(" ")[0]))).toEqual(new Set(["E1", "E3"]));
   const assumed = table.locator('tr[data-rule="times_assumed"]').filter({ hasText: "messages in E2" });
   await expect(assumed).toContainText("time zone of E2");
-  await expect(assumed).toContainText("Limitation:");
+  await assumed.click();
+  await expect(inspector(page)).toContainText("Limitation:");
   await shot(page, "ER02-01-objections");
 
   // Accept the shared-source objection, edit the assumed-time test, dismiss a coverage one.
-  await decide(shared, "Accept", "E3 looks like a re-export of E1; check before counting it.");
+  await decide(page, shared, "Accept", "E3 looks like a re-export of E1; check before counting it.");
   await expect(shared).toHaveAttribute("data-state", "accepted");
-  await decide(assumed, "Edit", "The device settings are available.", "Read the zone from the E2 device settings and re-run the timeline.");
+  await decide(page, assumed, "Edit", "The device settings are available.", "Read the zone from the E2 device settings and re-run the timeline.");
   await expect(assumed).toHaveAttribute("data-state", "edited");
   const coverage = table.locator('tr[data-rule="coverage_not_declared"]').first();
-  await decide(coverage, "Dismiss", "No activity view is relied on.");
+  await decide(page, coverage, "Dismiss", "No activity view is relied on.");
 
   // A reload (and a new review) keeps every decision and reason.
   await page.reload();
@@ -103,15 +114,16 @@ test("a shared source grounds an objection with a control test; decisions persis
   await page.setViewportSize({ width: 1280, height: 900 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-  // A cited exhibit opens in the Evidence tab.
-  await shared.getByRole("button", { name: /^E3 · message/ }).first().click();
-  await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
+  // A cited original opens in Evidence (Open original in the inspector).
+  await shared.click();
+  await inspector(page).getByRole("button", { name: /^Open original E3\./ }).first().click();
+  await expect(tab(page, "Evidence")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("evidence-detail")).toBeVisible({ timeout: 30_000 });
 });
 
 test("the same case without the re-export gets no shared-source objection", async ({ page, request }) => {
   const caseId = await seed(request, ["E3"]);
-  await page.goto(`/case/${caseId}`);
+  await page.goto(`/case/${caseId}#objections`);
   const panel = page.getByRole("region", { name: "Objections" });
   await panel.getByRole("button", { name: "Review case" }).click({ timeout: 30_000 });
   const table = panel.getByRole("table", { name: "Objections" });

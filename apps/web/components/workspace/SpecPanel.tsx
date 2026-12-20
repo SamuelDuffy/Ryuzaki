@@ -135,7 +135,7 @@ function SpecEvidence({ q }: { q: EvidenceQuality | null | undefined }) {
     <>
       <dt>Evidence checks</dt>
       <dd data-testid="spec-evidence">
-        {q.issues.length ? <EvidenceIssueList issues={q.issues} /> : <span className={b.specMuted}>{NO_ISSUES}</span>}
+        {q.issues.length ? <EvidenceIssueList issues={q.issues} look="ds" /> : <span className={b.specMuted}>{NO_ISSUES}</span>}
         <p className={b.specMuted}>{q.limits}</p>
       </dd>
     </>

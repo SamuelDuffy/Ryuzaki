@@ -1971,8 +1971,58 @@ export interface paths {
         /** Drafted leads under review (interpretation only after the originals are opened) */
         get: operations["list_lead_reviews_v1_cases__case_id__lead_reviews_get"];
         put?: never;
-        /** Queue an agent-drafted lead for original-first review */
+        /**
+         * Queue an agent-drafted lead for original-first review (deprecated: posts the draft)
+         * @deprecated
+         * @description Deprecated for one release: the client sends the whole draft back, so it had to hold the
+         *     agent's prose. Use `POST .../investigations/{job_id}/leads/{lead_id}/review`, which copies
+         *     the stored draft on the server.
+         */
         post: operations["queue_lead_review_v1_cases__case_id__lead_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/leads/{lead_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue a job's stored lead draft for original-first review, by id
+         * @description The server copies the job's stored draft into the review queue: the browser never needs
+         *     the draft's prose. Same checks, events and answers as queueing the draft itself (201 new,
+         *     200 already queued).
+         */
+        post: operations["queue_lead_review_by_id_v1_cases__case_id__investigations__job_id__leads__lead_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/lead-summaries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A job's leads without their interpretation: ids, status, claim kind, review state
+         * @description What the case's lead lists show outside the review pane (originals first): no claim,
+         *     uncertainty, alternative, discriminator, claim subject or observed detail. The review
+         *     state is the current round's, after the same invalidation check as the review reads.
+         */
+        get: operations["list_lead_summaries_v1_cases__case_id__investigations__job_id__lead_summaries_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2450,10 +2500,66 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** A job's lead drafts (every one a draft, not verified) */
+        /**
+         * A job's lead drafts with their prose (deprecated: use lead-summaries)
+         * @deprecated
+         */
         get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's findings (investigator assertions, never computed) */
+        get: operations["list_findings_v1_cases__case_id__findings_get"];
+        put?: never;
+        /** Record a finding (recorded as counts and a hash, never its text) */
+        post: operations["create_finding_v1_cases__case_id__findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/findings/{finding_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a finding's entries (refused if saved elsewhere since) */
+        put: operations["update_finding_v1_cases__case_id__findings__finding_id__put"];
+        post?: never;
+        /** Delete a finding (refused if saved elsewhere since) */
+        delete: operations["delete_finding_v1_cases__case_id__findings__finding_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/findings/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The selected findings as one canonical JSON report (recorded; never message text) */
+        post: operations["findings_report_v1_cases__case_id__findings_report_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2860,6 +2966,23 @@ export interface paths {
         };
         /** Every examination request on this computer, in queue order, with counts */
         get: operations["lab_queue_v1_lab_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/settings/effective": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Effective Settings */
+        get: operations["effective_settings_v1_settings_effective_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4324,7 +4447,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "finding_saved" | "finding_deleted" | "findings_report_exported";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -4476,6 +4599,10 @@ export interface components {
             n_uncertainties?: number | null;
             /** N Sources */
             n_sources?: number | null;
+            /** Finding Id */
+            finding_id?: string | null;
+            /** Finding Revision */
+            finding_revision?: number | null;
             /** N Originals */
             n_originals?: number | null;
             /** N Previews */
@@ -4688,6 +4815,97 @@ export interface components {
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
         };
+        /** CaseFinding */
+        CaseFinding: {
+            /**
+             * Schema Version
+             * @default case-finding-v1
+             * @constant
+             */
+            schema_version: "case-finding-v1";
+            /** Case Id */
+            case_id: string;
+            /** Finding Id */
+            finding_id: string;
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Statement */
+            statement: string;
+            /** Rationale */
+            rationale: string;
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Open Questions
+             * @default
+             */
+            open_questions: string;
+            /** Refs */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** From Lead Review */
+            from_lead_review?: string | null;
+        };
+        /**
+         * CaseFindingIn
+         * @description The investigator's entries; the server adds the case and finding ids and validates the
+         *     whole `CaseFinding` before it is kept.
+         */
+        CaseFindingIn: {
+            /** Statement */
+            statement: string;
+            /** Rationale */
+            rationale: string;
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Open Questions
+             * @default
+             */
+            open_questions: string;
+            /** Refs */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** From Lead Review */
+            from_lead_review?: string | null;
+        };
+        /** CaseFindingOut */
+        CaseFindingOut: {
+            finding: components["schemas"]["CaseFinding"];
+            /** Revision */
+            revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Sources */
+            sources: components["schemas"]["HypothesisSourceStatus"][];
+        };
+        /** CaseFindingUpdate */
+        CaseFindingUpdate: {
+            /** Base Revision */
+            base_revision: number;
+            finding: components["schemas"]["CaseFindingIn"];
+        };
+        /** CaseFindingsResponse */
+        CaseFindingsResponse: {
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Findings */
+            findings: components["schemas"]["CaseFindingOut"][];
+        };
         /**
          * CaseHeatmapResponse
          * @description Weekday x local-hour counts for one scope (Phase 02, handoff 3). Each cell's
@@ -4824,6 +5042,11 @@ export interface components {
             /** N Files */
             n_files: number;
             /**
+             * N Exhibits
+             * @default 0
+             */
+            n_exhibits: number;
+            /**
              * N Comparisons
              * @default 0
              */
@@ -4944,6 +5167,11 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Exhibits
+             * @default 0
+             */
+            n_exhibits: number;
             /**
              * N Comparisons
              * @default 0
@@ -6853,6 +7081,25 @@ export interface components {
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["DependencyPayload"];
         };
+        /** DeploymentOut */
+        DeploymentOut: {
+            /** Api Version */
+            api_version: string;
+            /** Build Id */
+            build_id: string;
+            /** Build Pinned */
+            build_pinned: boolean;
+            /** Audit Persistent */
+            audit_persistent: boolean;
+            /** Audit Controlled By */
+            audit_controlled_by: string;
+            /** Intake Worker */
+            intake_worker: boolean;
+            /** N Model Profiles */
+            n_model_profiles: number;
+            /** Validated Profile Loaded */
+            validated_profile_loaded: boolean;
+        };
         /** DerivativeList */
         DerivativeList: {
             /** Derivatives */
@@ -7261,6 +7508,21 @@ export interface components {
             rate_integer: number;
             /** Rate Fraction */
             rate_fraction: number;
+        };
+        /** EffectiveSettings */
+        EffectiveSettings: {
+            /**
+             * Schema Version
+             * @default effective-settings-v1
+             * @constant
+             */
+            schema_version: "effective-settings-v1";
+            storage: components["schemas"]["StorageOut"];
+            retention: components["schemas"]["RetentionDefaultsOut"];
+            limits: components["schemas"]["LimitsOut"];
+            /** Tools */
+            tools: components["schemas"]["ToolOut"][];
+            deployment: components["schemas"]["DeploymentOut"];
         };
         /**
          * Eligibility
@@ -8851,6 +9113,78 @@ export interface components {
              * @default []
              */
             ordinals: number[];
+        };
+        /**
+         * FindingsReportDocument
+         * @description The findings the examiner selected, as saved, with each reference's status now. A fixed
+         *     function of the case state and the selection: no export time, no examiner.
+         */
+        FindingsReportDocument: {
+            /**
+             * Schema Version
+             * @default findings-report-v1
+             * @constant
+             */
+            schema_version: "findings-report-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Findings */
+            findings: components["schemas"]["CaseFindingOut"][];
+            includes?: components["schemas"]["FindingsReportExclusions"];
+            /**
+             * Limits
+             * @default Investigator findings with their source references. The references identify records in the case; originals, message text, notes and redacted copies are not included and are shared only through the exhibit package or a redacted copy's export.
+             */
+            limits: string;
+        };
+        /**
+         * FindingsReportExclusions
+         * @description What a findings report never carries: it cites references, it does not copy them.
+         */
+        FindingsReportExclusions: {
+            /**
+             * Message Text
+             * @default false
+             * @constant
+             */
+            message_text: false;
+            /**
+             * Note Text
+             * @default false
+             * @constant
+             */
+            note_text: false;
+            /**
+             * Originals
+             * @default false
+             * @constant
+             */
+            originals: false;
+            /**
+             * Redacted Copies
+             * @default false
+             * @constant
+             */
+            redacted_copies: false;
+        };
+        /** FindingsReportRequest */
+        FindingsReportRequest: {
+            /** Finding Ids */
+            finding_ids: string[];
+        };
+        /** FindingsReportResponse */
+        FindingsReportResponse: {
+            document: components["schemas"]["FindingsReportDocument"];
+            /** Document Sha256 */
+            document_sha256: string;
+            audit: components["schemas"]["ExportAuditRef"];
         };
         /** FocusCounts */
         FocusCounts: {
@@ -10617,6 +10951,54 @@ export interface components {
             /** Round */
             round: number;
         };
+        /** LeadSummariesResponse */
+        LeadSummariesResponse: {
+            /** Job Id */
+            job_id: string;
+            /** Current */
+            current: boolean;
+            /** Leads */
+            leads: components["schemas"]["LeadSummary"][];
+        };
+        /**
+         * LeadSummary
+         * @description A drafted lead without its interpretation (originals first, outside the review pane):
+         *     ids, its draft status, the kind of its typed claim, how many distinct originals it cites
+         *     and the state of its review. Never the claim, the uncertainty, the alternative, the
+         *     discriminator, a claim subject or an observed detail.
+         */
+        LeadSummary: {
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /**
+             * Schema Version
+             * @enum {string}
+             */
+            schema_version: "investigation-v1" | "investigation-lead-v2";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
+            /**
+             * Verification
+             * @default Draft, not verified
+             * @constant
+             */
+            verification: "Draft, not verified";
+            /** Claim Kind */
+            claim_kind: ("term_match" | "same_account_activity" | "copied_exhibit" | "timing" | "contact_between" | "handle_role" | "same_person") | null;
+            /** N Cited */
+            n_cited: number;
+            /** Review Id */
+            review_id: string | null;
+            /** Review State */
+            review_state: ("not_started" | "reopened" | "opening_originals" | "interpretation_shown" | "verified" | "rejected" | "unresolved" | "promoted") | null;
+            /** Review Round */
+            review_round: number | null;
+        };
         /**
          * LeakageCheck
          * @description One check of the report: what was looked at, and how many redacted values (or covered
@@ -10694,6 +11076,23 @@ export interface components {
              * @enum {string}
              */
             basis: "calibration_report" | "lens_profile" | "examiner_estimate";
+        };
+        /** LimitsOut */
+        LimitsOut: {
+            /** Max File Bytes */
+            max_file_bytes: number;
+            /** Max Artifact Bytes */
+            max_artifact_bytes: number;
+            /** Max Case Files */
+            max_case_files: number;
+            /** Intake Max Items */
+            intake_max_items: number;
+            /** Intake Max Open Batches */
+            intake_max_open_batches: number;
+            /** Intake Max Batch Bytes */
+            intake_max_batch_bytes: number;
+            /** Intake Idle Abandon Hours */
+            intake_idle_abandon_hours: number;
         };
         /**
          * LocalCell
@@ -13808,6 +14207,15 @@ export interface components {
              */
             declared_by_role: "lab_manager" | "custodian";
         };
+        /** RetentionDefaultsOut */
+        RetentionDefaultsOut: {
+            /** Default Days */
+            default_days: number;
+            /** Max Days */
+            max_days: number;
+            /** Purge */
+            purge: string;
+        };
         /** RetentionOut */
         RetentionOut: {
             /** Case Id */
@@ -15996,6 +16404,20 @@ export interface components {
              */
             reason?: ("completed" | "declined" | "withdrawn" | "duplicate_request") | null;
         };
+        /** StorageOut */
+        StorageOut: {
+            /** Cases Dir */
+            cases_dir: string;
+            /**
+             * Cases Dir Source
+             * @enum {string}
+             */
+            cases_dir_source: "environment" | "default" | "service";
+            /** N Cases */
+            n_cases: number;
+            /** Stored Bytes */
+            stored_bytes: number;
+        };
         /** StreamTiming */
         StreamTiming: {
             /** Stream Index */
@@ -17156,6 +17578,19 @@ export interface components {
             absolute: number;
             /** Unit */
             unit: string;
+        };
+        /** ToolOut */
+        ToolOut: {
+            /** Tool Id */
+            tool_id: string;
+            /** Label */
+            label: string;
+            /** Available */
+            available: boolean;
+            /** Controlled By */
+            controlled_by: string;
+            /** When Absent */
+            when_absent: string;
         };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
@@ -20596,6 +21031,8 @@ export interface operations {
                 mention?: string | null;
                 /** @description file-triage: type mismatches, flag-set matches, hide known good. */
                 file_check?: ("type_mismatch" | "hash_flagged" | "hide_known_good")[] | null;
+                /** @description Only these artifacts, by their URL form `<file_id>.<parse_revision>.<locator key>` (repeat, up to 20). The inspector reads the selected row this way in any section. */
+                item?: string[] | null;
             };
             header?: never;
             path: {
@@ -25844,6 +26281,125 @@ export interface operations {
             };
         };
     };
+    queue_lead_review_by_id_v1_cases__case_id__investigations__job_id__leads__lead_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_lead_summaries_v1_cases__case_id__investigations__job_id__lead_summaries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadSummariesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_lead_review_v1_cases__case_id__lead_reviews__review_id__get: {
         parameters: {
             query?: never;
@@ -27783,6 +28339,322 @@ export interface operations {
             };
         };
     };
+    list_findings_v1_cases__case_id__findings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_finding_v1_cases__case_id__findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseFindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_finding_v1_cases__case_id__findings__finding_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseFindingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseFindingOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_finding_v1_cases__case_id__findings__finding_id__delete: {
+        parameters: {
+            query: {
+                base_revision: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                finding_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    findings_report_v1_cases__case_id__findings_report_post: {
+        parameters: {
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingsReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsReportResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     account_sample_v1_account_sample_post: {
         parameters: {
             query?: never;
@@ -28754,6 +29626,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabQueueResponse"];
+                };
+            };
+        };
+    };
+    effective_settings_v1_settings_effective_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EffectiveSettings"];
                 };
             };
         };

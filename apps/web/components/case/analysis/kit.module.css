@@ -1,0 +1,126 @@
+/* The Analysis lane's module layout: setup above, results, drilldown in the inspector. Every
+   module sizes itself to its own width (container queries): the workspace narrows when the
+   inspector opens, not only with the window. Containment stays on this wrapper only. */
+.view { container-type: inline-size; container-name: analysis; display: grid; gap: var(--sp-4); min-width: 0; }
+
+/* ---------- Setup ---------- */
+.setup { display: grid; gap: var(--sp-3); }
+.controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-4); }
+.control { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); min-width: 0; }
+.control > select, .control > input { min-width: 0; }
+.select {
+  height: var(--control-h);
+  padding: 0 6px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  max-width: 100%;
+}
+.select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; border-color: var(--focus-ring); }
+.runRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.runHint { color: var(--text-3); font-size: var(--fs-xs); }
+.problem { color: var(--danger); font-size: var(--fs-xs); }
+.linkBtn { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; text-align: left; }
+.linkBtn:hover { text-decoration: underline; text-underline-offset: 2px; }
+.linkBtn:disabled { color: var(--text-3); cursor: default; text-decoration: none; }
+
+/* Segmented control: one choice of a few, a group of pressed buttons. */
+.seg { display: inline-flex; border: 1px solid var(--line-control); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+.seg button {
+  height: calc(var(--control-h) - 2px);
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg button:first-child { border-left: 0; }
+.seg button:hover { background: var(--surface-hover); color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--accent-weak); color: var(--accent); }
+.seg button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.toggle[aria-pressed="true"] { background: var(--accent-weak); color: var(--accent); border-color: var(--accent-line); }
+
+/* ---------- Run facts: scope, inputs, status, model, validation ---------- */
+.runFacts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.runFacts > div { padding: 8px 12px; border-left: 1px solid var(--line); min-width: 0; }
+.runFacts > div:first-child { border-left: 0; }
+.runFacts dt {
+  margin: 0 0 3px;
+  color: var(--text-3);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.runFacts dd { margin: 0; font-size: var(--fs-sm); color: var(--text); overflow-wrap: anywhere; line-height: var(--lh); }
+.runFacts dd small { display: block; color: var(--text-3); font-size: var(--fs-xs); }
+.tone[data-tone="ok"] { color: var(--ok); }
+.tone[data-tone="warn"] { color: var(--warn); }
+.tone[data-tone="danger"] { color: var(--danger); }
+.tone[data-tone="muted"] { color: var(--text-3); }
+
+/* ---------- Results ---------- */
+/* Counts: the value first in the DOM (it is read "12 Pairs"), shown under its label. */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.counts > li { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 2px 12px; border-left: 1px solid var(--line); min-width: 0; }
+.counts > li:first-child { border-left: 0; padding-left: 0; }
+.counts span { color: var(--text-3); font-size: var(--fs-xs); }
+.counts b { font-size: var(--fs-lg); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; color: var(--text); }
+.statement { display: grid; gap: 2px; margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
+.statement b { color: var(--text); font-weight: var(--fw-semibold); }
+.line { margin: 0; color: var(--text-2); font-size: var(--fs-xs); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.foot { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--text-3); font-size: var(--fs-xs); }
+.body { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.sub { margin: 0; color: var(--text-3); font-size: var(--fs-xs); }
+.muted { color: var(--text-3); }
+.small { color: var(--text-3); font-size: var(--fs-xs); }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); }
+.nowrap { white-space: nowrap; }
+.tag { margin-left: 6px; color: var(--text-3); font-size: var(--fs-xs); white-space: nowrap; }
+.tag::before { content: "("; }
+.tag::after { content: ")"; }
+.cellMain { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cellSub { display: block; color: var(--text-3); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold { border-top: 1px solid var(--line); }
+.fold > summary { cursor: pointer; padding: 10px 16px; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); list-style-position: inside; }
+.fold > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.fold[open] > summary { border-bottom: 1px solid var(--line); }
+.foldBody { padding: 0; }
+.foldPad { padding: var(--sp-3) var(--sp-4); }
+
+/* Inspector content */
+.insp { display: grid; gap: var(--sp-2); font-size: var(--fs-sm); }
+.inspActions { display: flex; flex-wrap: wrap; gap: 6px; }
+.text { margin: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-sunken); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-sm); line-height: var(--lh); }
+.text mark { background: var(--accent-weak); color: var(--text); border-bottom: 2px solid var(--accent); padding: 0 1px; }
+
+@container analysis (max-width: 900px) {
+  .runFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .runFacts > div { border-left: 0; border-top: 1px solid var(--line); }
+  .runFacts > div:nth-child(-n + 2) { border-top: 0; }
+  .runFacts > div:nth-child(2n) { border-left: 1px solid var(--line); }
+  .counts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 10px; }
+  .counts > li:nth-child(3n + 1) { border-left: 0; padding-left: 0; }
+}
+@container analysis (max-width: 520px) {
+  .runFacts { grid-template-columns: minmax(0, 1fr); }
+  .runFacts > div, .runFacts > div:nth-child(2n) { border-left: 0; border-top: 1px solid var(--line); }
+  .runFacts > div:first-child { border-top: 0; }
+  .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

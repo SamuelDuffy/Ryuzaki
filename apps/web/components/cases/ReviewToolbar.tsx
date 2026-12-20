@@ -2,10 +2,12 @@
 
 // RP05: review on the artifact table. `useReview` gives the Evidence panel its selection and
 // review columns, the row keys (Space, Shift+Arrow), the Shift-click handler and the toolbar:
-// "N selected · Reviewed · Follow-up · Not relevant · Tag… · Bookmark · Clear", then
-// "Previous unreviewed · Next unreviewed · Shortcuts". Results, including partial failures
+// the Evidence selection row: "N selected · Reviewed · Follow-up · Not relevant · Tag… · Bookmark",
+// then the view's own selection actions (export, exhibit, compare, pivots) and Clear, with
+// "Previous unreviewed · Next unreviewed" at the end. Results, including partial failures
 // (conflicts from another tab, changed exhibits, vanished items), are read out in a live region.
-// Shortcuts (r u x b t n ] [ ?) are inactive while typing in a field; each has a button.
+// Shortcuts (r u x b t n j k) are registered with the shell, so the "?" overlay lists them; they
+// are inactive while typing in a field, and each has a button.
 // A bulk action puts its operation id in the URL (`op`), so a reload reopens the same selection.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
@@ -24,21 +26,20 @@ import {
 import type { ArtifactColumn } from "./ArtifactTable";
 import { selectColumn, withReview } from "./reviewColumns";
 import { useRangeSelection, type RangeSelection } from "./useRangeSelection";
-import r from "./review.module.css";
+import { Button, uiClass, useShortcuts, type Shortcut } from "@/components/ui";
+import x from "@/components/case/evidence/evidence.module.css";
 
+/** The review keys, registered with the shell (the "?" overlay lists them with the table's
+ *  row keys). */
 export const SHORTCUTS: [string, string][] = [
-  ["r", "Mark reviewed"],
+  ["r", "Mark reviewed (the selection, else the open item)"],
   ["u", "Mark for follow-up"],
   ["x", "Mark not relevant"],
-  ["b", "Bookmark (or remove the bookmark of the current item)"],
+  ["b", "Bookmark (or remove the bookmark of the open item)"],
   ["t", "Add a tag"],
-  ["n", "Write a note on the current item"],
-  ["]", "Next unreviewed item"],
-  ["[", "Previous unreviewed item"],
-  ["Space", "Select or unselect the current row"],
-  ["Shift + ↑ / ↓", "Extend the selection"],
-  ["Shift + click", "Select a range, across “Show more”"],
-  ["?", "Show or hide this list"],
+  ["n", "Write a note on the open item"],
+  ["j", "Next unreviewed item"],
+  ["k", "Previous unreviewed item"],
 ];
 
 const DONE: Partial<Record<ReviewAction, string>> = {
@@ -52,10 +53,6 @@ const DONE: Partial<Record<ReviewAction, string>> = {
   unbookmark: "unbookmarked",
 };
 const ITEMS_MAX = 500;
-
-/** Whether a key event comes from a field the examiner types in. */
-const typing = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || !!t.closest("input, textarea, select, [contenteditable='true']"));
 
 function failureText(err: unknown): string {
   if (err instanceof ApiError) {
@@ -74,6 +71,8 @@ export type ReviewTable = {
   onRowKey: (k: KeyboardEvent<HTMLTableRowElement>, i: number) => boolean;
   onPick: (row: ArtifactRow, ev: MouseEvent) => void;
   toolbar: ReactNode;
+  /** The row with other selection actions (built after the caller knows the selection). */
+  render: (actions?: ReactNode, persistent?: ReactNode) => ReactNode;
   /** RP09: the selection as listed refs or a server-resolved range (null: nothing selected). */
   picked: () => { items: ArtifactRef[] } | { range: ReviewBulkRequest["range"] & object } | null;
 };
@@ -92,6 +91,9 @@ export function useReview({
   scopeKey,
   searchId,
   actions,
+  idle,
+  memo,
+  listed,
 }: {
   caseId: string;
   /** Every loaded row, in table order. */
@@ -112,13 +114,18 @@ export function useReview({
   searchId: string | null;
   /** RP09: more selection actions, shown after Bookmark while rows are selected. */
   actions?: ReactNode;
+  /** Keep the selection in memory under this name (per query) across sections and Back. */
+  memo?: string;
+  /** A complete list (Conversations): ranges become listed items. */
+  listed?: ArtifactRow[] | null;
+  /** Shown at the end of the row while nothing is selected. */
+  idle?: ReactNode;
 }): ReviewTable {
   const [local, setLocal] = useState<Map<string, ReviewItemState>>(new Map());
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [tagging, setTagging] = useState(false);
   const [tag, setTag] = useState("");
-  const [help, setHelp] = useState(false);
   const ownOp = useRef<string | null>(null);
   const setOpRef = useRef(setOp);
   setOpRef.current = setOp;
@@ -126,7 +133,7 @@ export function useReview({
     ownOp.current = null;
     setOpRef.current(undefined);
   }, []);
-  const sel = useRangeSelection(posOf, dropOp);
+  const sel = useRangeSelection(posOf, dropOp, { memo: memo ? `${caseId}|${memo}|${scopeKey}` : undefined, listed });
 
   const base = useMemo(() => new Map(pageItems.map((x) => [x.artifact_id, x])), [pageItems]);
   /** The newer of the page's record and this page's own updates (revisions only grow). */
@@ -268,79 +275,72 @@ export function useReview({
     setStatus(dir > 0 ? "No unreviewed item after this one in the rows shown." : "No unreviewed item before this one in the rows shown.");
   };
 
-  // Shortcuts: inactive while typing, with a modifier, or while a request runs.
-  const keys = useRef<(k: globalThis.KeyboardEvent) => void>(() => undefined);
-  keys.current = (k) => {
-    if (k.ctrlKey || k.metaKey || k.altKey || typing(k.target)) return;
-    const act: Record<string, () => void> = {
-      r: () => toState("reviewed"),
-      u: () => toState("needs_follow_up"),
-      x: () => toState("not_relevant"),
-      b: bookmark,
-      t: startTag,
-      n: () => {
-        if (!focusById("review-note-body")) setStatus("Choose an item first.");
-      },
-      "]": () => step(1),
-      "[": () => step(-1),
-      "?": () => setHelp((h) => !h),
-    };
-    const f = act[k.key];
-    if (!f) return;
-    k.preventDefault();
-    f();
+  // Shortcuts: listed in the shell's "?" overlay; inactive while typing or while a request runs.
+  const act = useRef<Record<string, () => void>>({});
+  act.current = {
+    r: () => toState("reviewed"),
+    u: () => toState("needs_follow_up"),
+    x: () => toState("not_relevant"),
+    b: bookmark,
+    t: startTag,
+    n: () => {
+      if (!focusById("review-note-body")) setStatus("Choose an item first.");
+    },
+    j: () => step(1),
+    k: () => step(-1),
   };
-  useEffect(() => {
-    const h = (k: globalThis.KeyboardEvent) => keys.current(k);
-    document.addEventListener("keydown", h);
-    return () => document.removeEventListener("keydown", h);
-  }, []);
+  const shortcuts = useMemo<Shortcut[]>(
+    () => SHORTCUTS.map(([k, label]) => ({ keys: k, label, group: "Evidence review", run: () => act.current[k]?.() })),
+    [],
+  );
+  useShortcuts(shortcuts);
 
-  const toolbar = (
-    <div className={r.toolbar} data-testid="review-toolbar">
-      <div className={r.bar} role="group" aria-label="Review selection">
-        <span className={r.count} data-testid="review-count">
+  const render = (actions?: ReactNode, persistent?: ReactNode) => (
+    <div>
+      <div className={x.selRow} data-active={sel.count > 0 || undefined} data-testid="review-toolbar" role="group" aria-label="Review selection">
+        <span className={x.selCount} data-testid="review-count">
           {sel.count ? `${sel.count.toLocaleString("en-GB")} selected` : "Nothing selected"}
         </span>
         {sel.count > 0 && (
           <>
-            <button type="button" className={r.btn} disabled={busy} onClick={() => void run("reviewed")}>
+            <Button small disabled={busy} onClick={() => void run("reviewed")}>
               Reviewed
-            </button>
-            <button type="button" className={r.btn} disabled={busy} onClick={() => void run("needs_follow_up")}>
+            </Button>
+            <Button small disabled={busy} onClick={() => void run("needs_follow_up")}>
               Follow-up
-            </button>
-            <button type="button" className={r.btn} disabled={busy} onClick={() => void run("not_relevant")}>
+            </Button>
+            <Button small disabled={busy} onClick={() => void run("not_relevant")}>
               Not relevant
-            </button>
-            <button type="button" className={r.btn} disabled={busy} aria-expanded={tagging} onClick={startTag}>
+            </Button>
+            <Button small icon="tag" disabled={busy} aria-expanded={tagging} onClick={startTag}>
               Tag…
-            </button>
-            <button type="button" className={r.btn} disabled={busy} onClick={() => void run("bookmark")}>
+            </Button>
+            <Button small icon="bookmark" disabled={busy} onClick={() => void run("bookmark")}>
               Bookmark
-            </button>
+            </Button>
+            {actions && <span className={x.selSep} aria-hidden="true" />}
             {actions}
-            <button type="button" className={r.btnQuiet} onClick={() => sel.clear()}>
+            <Button variant="ghost" small icon="close" onClick={() => sel.clear()}>
               Clear
-            </button>
+            </Button>
           </>
         )}
-        <span className={r.spacer} />
-        <button type="button" className={r.btnQuiet} onClick={() => step(-1)}>
+        {persistent && <span className={x.selSep} aria-hidden="true" />}
+        {persistent}
+        <span className={x.selSpacer} />
+        {!sel.count && idle}
+        <Button variant="ghost" small onClick={() => step(-1)} title="Previous unreviewed item (k)">
           Previous unreviewed
-        </button>
-        <button type="button" className={r.btnQuiet} onClick={() => step(1)}>
+        </Button>
+        <Button variant="ghost" small onClick={() => step(1)} title="Next unreviewed item (j)">
           Next unreviewed
-        </button>
-        <button type="button" className={r.btnQuiet} aria-expanded={help} aria-controls="review-shortcuts" onClick={() => setHelp((h) => !h)}>
-          Shortcuts
-        </button>
+        </Button>
       </div>
       {tagging && sel.count > 0 && (
         <form
-          className={r.tagForm}
-          onSubmit={(x) => {
-            x.preventDefault();
+          className={x.tagForm}
+          onSubmit={(ev) => {
+            ev.preventDefault();
             if (!tag.trim()) return;
             void run("tag", { tag }).then(() => {
               setTag("");
@@ -348,51 +348,33 @@ export function useReview({
             });
           }}
         >
-          <label className={r.field}>
+          <label className={uiClass.field}>
             <span>Tag for the {sel.count.toLocaleString("en-GB")} selected</span>
             <input
               id="review-tag-input"
+              className={uiClass.input}
               value={tag}
               maxLength={40}
-              onChange={(x) => setTag(x.target.value)}
-              onKeyDown={(x) => {
-                if (x.key === "Escape") setTagging(false);
+              onChange={(ev) => setTag(ev.target.value)}
+              onKeyDown={(ev) => {
+                if (ev.key === "Escape") setTagging(false);
               }}
             />
           </label>
-          <button type="submit" className={r.btn} disabled={busy || !tag.trim()}>
+          <Button type="submit" variant="primary" small disabled={busy || !tag.trim()}>
             Add tag
-          </button>
-          <button type="button" className={r.btnQuiet} onClick={() => setTagging(false)}>
+          </Button>
+          <Button variant="ghost" small onClick={() => setTagging(false)}>
             Cancel
-          </button>
+          </Button>
         </form>
       )}
-      <p className={r.live} role="status" aria-live="polite" data-testid="review-status">
+      <p className={x.live} role="status" aria-live="polite" data-testid="review-status">
         {status}
       </p>
-      {help && (
-        <table className={r.keys} id="review-shortcuts" aria-label="Review keyboard shortcuts">
-          <thead>
-            <tr>
-              <th scope="col">Key</th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SHORTCUTS.map(([k, what]) => (
-              <tr key={k}>
-                <td>
-                  <kbd>{k}</kbd>
-                </td>
-                <td>{what}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
     </div>
   );
+  const toolbar = render(actions);
 
   return {
     sel,
@@ -406,6 +388,7 @@ export function useReview({
       } else sel.setAnchor(row);
     },
     toolbar,
+    render,
     picked: () => {
       const s = sel.sel;
       if (s.mode === "items") return { items: [...s.items.values()] };

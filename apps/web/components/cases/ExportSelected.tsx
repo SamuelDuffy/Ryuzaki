@@ -9,6 +9,8 @@
 import { useRef, useState, type ReactNode } from "react";
 import { api, errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
+import { Button, buttonClass } from "@/components/ui";
+import f from "./retentionAck.module.css";
 import e from "./evidence.module.css";
 
 type ExportItemIn = CaseExportRequest["items"][number];
@@ -40,6 +42,8 @@ export function ExportSelected({
   choices,
   onDone,
   children,
+  open: openProp,
+  onClose,
 }: {
   caseId: string;
   /** The snapshot the results were computed on (omitted for hypothesis matrices: ER04). */
@@ -48,8 +52,18 @@ export function ExportSelected({
   onDone: (note: string) => void;
   /** RP09: other export actions beside the button ("Build exhibit"). */
   children?: ReactNode;
+  /** Controlled (Evidence opens it from its bar or the selection row; no toggle button here). */
+  open?: boolean;
+  onClose?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openLocal, setOpenLocal] = useState(false);
+  const controlled = openProp !== undefined;
+  const open = controlled ? openProp : openLocal;
+  const setOpen = (v: boolean) => {
+    if (controlled) {
+      if (!v) onClose?.();
+    } else setOpenLocal(v);
+  };
   const toggle = useRef<HTMLButtonElement>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -91,15 +105,18 @@ export function ExportSelected({
         }
       }}
     >
+      {!controlled && (
       <div className={e.exportRow}>
-        <button ref={toggle} type="button" className={e.action} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
+        <button ref={toggle} type="button" className={buttonClass("secondary", { small: true })} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
           Export selected
         </button>
         {children}
       </div>
+      )}
       {open && (
         <fieldset id="ev-export" className={e.exportBox} aria-describedby="ev-export-note">
           <legend className={e.exportLegend}>Export</legend>
+          {controlled && children && <div className={e.exportRow}>{children}</div>}
           {choices.map((c, i) => (
             <div key={c.key}>
               <label className={e.exportPick}>
@@ -127,24 +144,33 @@ export function ExportSelected({
           <p id="ev-export-note" className={e.utc}>
             No message text. Recorded in the case history.
           </p>
-          {error && (
+          {error && !needsAck && (
             <p className={e.warn} role="alert">
               {error}
             </p>
           )}
-          <div className={e.exportActions}>
-            <button type="button" className={e.action} onClick={() => void run()} disabled={busy || !chosen.length}>
-              {busy ? "Exporting…" : "Download"}
-            </button>
-            {needsAck && (
-              <button type="button" className={e.clear} onClick={() => void run(true)} disabled={busy || !chosen.length}>
-                Acknowledge the warning and download (recorded)
-              </button>
-            )}
-            <button type="button" className={e.clear} onClick={close}>
-              Cancel
-            </button>
-          </div>
+          {needsAck ? (
+            <div className={f.ack} role="alert">
+              <p>{error}</p>
+              <div className={f.actions}>
+                <Button variant="primary" onClick={() => void run(true)} disabled={busy || !chosen.length}>
+                  Acknowledge and download (recorded)
+                </Button>
+                <Button variant="ghost" onClick={close}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className={f.actions}>
+              <Button variant="primary" onClick={() => void run()} disabled={busy || !chosen.length}>
+                {busy ? "Exporting…" : "Download"}
+              </Button>
+              <Button variant="ghost" onClick={close}>
+                Cancel
+              </Button>
+            </div>
+          )}
         </fieldset>
       )}
     </div>

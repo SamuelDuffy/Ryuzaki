@@ -1,16 +1,8 @@
-import "@fontsource-variable/schibsted-grotesk";
-import { Suspense } from "react";
-import { CrossCompare } from "@/components/search/CrossCompare";
+import { redirect } from "next/navigation";
+import { searchRedirect } from "@/lib/legacyRoutes";
 
-export const metadata = {
-  title: "Cross-compare · Ryuzaki",
-  description: "Every account in one case file against every account in another.",
-};
-
-export default function CrossComparePage() {
-  return (
-    <Suspense>
-      <CrossCompare />
-    </Suspense>
-  );
+/** Legacy Cross-compare link: into the case's Analysis > Authorship > Cross-compare, or Cases
+ *  with a prompt to choose a case. */
+export default async function LegacySearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  redirect(searchRedirect(await searchParams));
 }

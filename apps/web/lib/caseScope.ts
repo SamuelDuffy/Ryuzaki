@@ -8,8 +8,32 @@
 // each with its own pattern; anything that doesn't match is dropped. Only exhibit ids, opaque
 // refs, digests, dates and numbers go here: never a label or any message text.
 
-export type CaseTab = "overview" | "evidence" | "timeline" | "communications" | "reuse" | "writing" | "style";
-export const CASE_TABS: CaseTab[] = ["overview", "evidence", "timeline", "communications", "reuse", "writing", "style"];
+// The hash tab is a module id of the case shell's registry (lib/modules/registry.ts). The first
+// seven are the pre-redesign tabs; their bookmarks keep working unchanged.
+export const CASE_TABS = [
+  "overview",
+  "evidence",
+  "timeline",
+  "communications",
+  "reuse",
+  "writing",
+  "style",
+  "analysis",
+  "authorship",
+  "fragility",
+  "reconstruction",
+  "clocks",
+  "media",
+  "hypotheses",
+  "leads",
+  "objections",
+  "acquisitions",
+  "dependencies",
+  "pool",
+  "reports",
+  "findings",
+] as const;
+export type CaseTab = (typeof CASE_TABS)[number];
 
 export type CaseScope = {
   fileIds: string[];
@@ -97,10 +121,31 @@ const PARAMS: [string, RegExp][] = [
   ["mn", /^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$/],
   // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.
   ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
-  // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
-  ["vw", /^(map|gallery)$/],
+  // Evidence views (absent = All artifacts): Conversations, Media, Files, Locations. A view never
+  // changes the shared type scope (`k`); Files and Conversations narrow the kinds in their own query.
+  ["vw", /^(map|gallery|conv|files)$/],
+  // Evidence: a complete list's sort (column.dir) and the open conversation (its exhibit,
+  // revision and lowest message row: refs only, never the conversation's native id).
+  ["es", /^[a-z]{1,12}\.(asc|desc)$/],
+  ["cv", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
+  // Analysis (analysis-media lane): Multimedia examination tool and record exhibit, the
+  // reconstruction's record filter, a clock source row (exhibit:row), a fragility run.
+  ["mt", /^(video|plane|sectors|metadata)$/],
+  ["mx", /^E[1-9][0-9]{0,3}$/],
+  ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
+  ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],
+  ["fr", DIGEST],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
+  // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
+  ["fd", DIGEST],
+  ["lj", DIGEST],
+  // Findings: the open hypothesis question (shared by Hypotheses and Acquisition planning), its
+  // open entry (H1, O2, T1, U1), the open objection and the open acquisition candidate (ids only).
+  ["hq", DIGEST],
+  ["he", /^[HOTU][1-9][0-9]{0,2}$/],
+  ["ob", DIGEST],
+  ["ac", /^A[1-9][0-9]{0,2}$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
   // ref (exhibit.parse_revision.row), kept as before so older links still open.
@@ -128,7 +173,7 @@ export function validZone(tz: string): boolean {
 export function parseCaseHash(hash: string): CaseLocation {
   const h = hash.replace(/^#/, "");
   const [tabPart = "", query = ""] = h.split("?", 2);
-  const tab = (CASE_TABS as string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
+  const tab = (CASE_TABS as readonly string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
   // A "+" in the hash is literal (a UTC offset such as ev=...+01:00), not a space.
   const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
   const day = (k: string) => (DAY.test(q.get(k) ?? "") ? (q.get(k) as string) : "");

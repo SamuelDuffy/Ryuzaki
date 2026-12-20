@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { LIVE_API } from "./liveApi";
-import { FIX } from "./caseWorkspace";
+import { FIX, tab } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ mode: "serial", timeout: 240_000 });
@@ -126,7 +126,7 @@ test("phrase hits across message, record and OCR, with spans, provenance and the
   for (const src of new Set(PHRASE.hits.map((h) => h.match_source))) {
     await expect(facets.locator(`[data-source-count="${src}"]`)).toHaveText(String(PHRASE.hits.filter((h) => h.match_source === src).length));
   }
-  await expect(page.getByRole("columnheader", { name: "Hits" }).first()).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Match" }).first()).toBeVisible();
   await shot(page, "rp04-01-search-results");
   await noTextOutsideTheCase(page);
 
@@ -199,7 +199,7 @@ test("save, reload with s=, breadcrumb; revoke the OCR derivative; another case'
   await page.keyboard.press("Escape");
 
   // Other tabs say the search applies to Evidence.
-  await page.getByRole("tab", { name: "Timeline", exact: true }).click();
+  await tab(page, "Timeline").click();
   await expect(page.getByTestId("search-applies")).toBeVisible();
   await page.getByRole("button", { name: "Show the results" }).click();
 

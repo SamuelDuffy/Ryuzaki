@@ -52,15 +52,15 @@ test("live workflow: import, screen, hand off, pin, confirm, compare, report, pr
   await page.getByLabel("Compare against", { exact: true }).selectOption("E2");
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByText("Exploratory screening, not a finding.")).toBeVisible({ timeout: 60_000 });
-  const row = page.locator("ol li").filter({ hasText: "Bob" }).first();
+  const row = page.locator("tr[data-pair]").filter({ hasText: "Bob" }).first();
   await expect(row).toContainText("FIXTURE SMOKE");
-  const href = await row.getByRole("link", { name: "Bench" }).getAttribute("href");
-  expect(href).toMatch(new RegExp(`^/\\?case=${caseId}&pair=[0-9a-f]{32}\\.\\d+\\.\\d+$`));
+  const href = await row.getByRole("link", { name: "Open as Compare draft" }).getAttribute("href");
+  expect(href).toMatch(new RegExp(`^/case/${caseId}/compare\\?pair=[0-9a-f]{32}\\.\\d+\\.\\d+$`));
   expect(href).not.toContain("Bob");
 
   // Hand-off: the Bench pins a spec from what was screened, with its evidence checks.
-  await row.getByRole("link", { name: "Bench" }).click();
-  await expect(page).toHaveURL(new RegExp(`\\?case=${caseId}&spec=[0-9a-f]{32}$`));
+  await row.getByRole("link", { name: "Open as Compare draft" }).click();
+  await expect(page).toHaveURL(new RegExp(`/case/${caseId}/compare\\?spec=[0-9a-f]{32}$`));
   const spec = page.getByRole("region", { name: "Comparison specification" });
   await expect(spec).toContainText("exploratory Cross-compare screen");
   await expect(spec.getByTestId("spec-evidence")).toContainText("could not be read as messages");
@@ -75,7 +75,7 @@ test("live workflow: import, screen, hand off, pin, confirm, compare, report, pr
   await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible({ timeout: 60_000 });
 
   // View: the full report.
-  await page.getByRole("link", { name: "Full report →" }).click();
+  await page.getByRole("link", { name: "Full report" }).click();
   await expect(page).toHaveURL(new RegExp(`/report/${job}`));
   await expect(page.getByTestId("ws-decision")).toBeVisible();
   const shown = await facts(page);

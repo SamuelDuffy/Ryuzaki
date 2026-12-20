@@ -8,8 +8,7 @@
 // examiner's own; mention values are never shown here.
 import { useCallback, useEffect, useState } from "react";
 import { entitiesApi, onEntities, TYPE_NAME, type EntitiesOverview } from "@/lib/api/entities";
-import m from "./modules.module.css";
-import r from "./review.module.css";
+import x from "@/components/case/evidence/evidence.module.css";
 import { useWorkspace } from "./workspace";
 
 function groupText(g: EntitiesOverview["groups"][number]): string {
@@ -43,48 +42,48 @@ export function MentionFacets() {
   const total = types.reduce((a, t) => a + t.n_mentions, 0);
   const row = (key: string, value: string | undefined, name: string, n: number | null) => (
     <li key={key}>
-      <label className={r.facetRow}>
+      <label className={x.fRow}>
         <input type="radio" name="mention-filter" checked={mn === (value ?? "")} onChange={() => pick(value)} />
-        <span className={r.facetName}>{name}</span>
-        {n !== null && <span className={r.facetNum}>{n.toLocaleString("en-GB")}</span>}
+        <span className={x.fName}>{name}</span>
+        {n !== null && <span className={x.fNum}>{n.toLocaleString("en-GB")}</span>}
       </label>
     </li>
   );
 
   return (
-    <section className={m.sideSec} role="group" aria-label="Mentions" data-testid="mention-facets">
-      <p className={m.listHead}>
+    <section className={x.fGroup} role="group" aria-label="Mentions" data-testid="mention-facets">
+      <p className={x.fHead}>
         <span>Mentions</span>
-        <span className={m.listCount}>{ov ? total.toLocaleString("en-GB") : "–"}</span>
+        <span className={x.fNum}>{ov ? total.toLocaleString("en-GB") : "–"}</span>
       </p>
-      <ul className={m.rows} aria-label="Mention types">
+      <ul className={x.fRows} aria-label="Mention types">
         {row("any", undefined, "Any or none", null)}
         {types.map((t) => row(t.type, t.type, TYPE_NAME[t.type], t.n_messages))}
       </ul>
       {ov && ov.entities.length > 0 && (
         <>
-          <p className={m.listHead}>
+          <p className={x.fHead}>
             <span>Entities</span>
-            <span className={m.listCount}>{ov.entities.length}</span>
+            <span className={x.fNum}>{ov.entities.length}</span>
           </p>
-          <ul className={m.rows} aria-label="Entities">
+          <ul className={x.fRows} aria-label="Entities">
             {ov.entities.map((e) => row(e.entity_id, `e.${e.entity_id}`, e.label, e.links.length))}
           </ul>
         </>
       )}
       {ov && ov.groups.length > 0 && (
         <>
-          <p className={m.listHead}>
+          <p className={x.fHead}>
             <span>Needs attention</span>
-            <span className={m.listCount}>{ov.groups.length}</span>
+            <span className={x.fNum}>{ov.groups.length}</span>
           </p>
-          <ul className={m.rows} aria-label="Strings that need attention">
+          <ul className={x.fRows} aria-label="Strings that need attention">
             {ov.groups.map((g) => row(g.group_id, `g.${g.group_id}`, groupText(g), null))}
           </ul>
         </>
       )}
       {mn.startsWith("g.") && !ov?.groups.some((g) => `g.${g.group_id}` === mn) && (
-        <ul className={m.rows}>{row(mn, mn, "Same string as the selected mention", null)}</ul>
+        <ul className={x.fRows}>{row(mn, mn, "Same string as the selected mention", null)}</ul>
       )}
     </section>
   );

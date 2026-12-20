@@ -10,6 +10,8 @@ import type { EvidenceIssue, EvidenceQuality, EvidenceReviewIn, PairInput } from
 import { BASIS_TEXT, refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
 import { TECHNICAL_EMAIL, canDeclareTechnical, type Ctx, type Pair } from "@/lib/caseWorkspace";
 import { linkedAccounts, poolProblem, type PooledRef } from "@/lib/pooling";
+import { Icon } from "@/components/ui";
+import ds from "./evidenceChecks.module.css";
 import s from "./workspace.module.css";
 
 type Side = "known" | "questioned";
@@ -224,15 +226,26 @@ export function evidenceBlockText(e: EvidenceChecksState): string {
   return "Review the evidence checks above to compare.";
 }
 
-function IssueItem({ issue }: { issue: EvidenceIssue }) {
+/** The design-system look (Compare) or the older /workspace one. */
+type Look = "ds" | "workspace";
+const css = (look: Look) => (look === "ds" ? ds : s);
+
+function IssueItem({ issue, look }: { issue: EvidenceIssue; look: Look }) {
   const review = issue.severity === "review";
+  const c = css(look);
   return (
-    <li className={review ? s.check : `${s.check} ${s.checkMuted}`} data-testid={`evidence-${issue.code}`}>
-      <span className={s[review ? "dot_problem" : "dot_todo"]} aria-hidden="true" />
+    <li className={review ? c.check : `${c.check} ${c.checkMuted}`} data-testid={`evidence-${issue.code}`}>
+      {look === "ds" ? (
+        <span className={ds.icon} data-tone={review ? "review" : "note"} aria-hidden="true">
+          <Icon name={review ? "warning" : "info"} size={14} />
+        </span>
+      ) : (
+        <span className={s[review ? "dot_problem" : "dot_todo"]} aria-hidden="true" />
+      )}
       <span>
-        <span className={s.srOnly}>{review ? "Needs review: " : "Note: "}</span>
+        <span className={c.srOnly}>{review ? "Needs review: " : "Note: "}</span>
         {issue.message}
-        <details className={s.more}>
+        <details className={c.more}>
           <summary>How this affects the result</summary>
           <p>{issue.effect_text}</p>
         </details>
@@ -243,18 +256,19 @@ function IssueItem({ issue }: { issue: EvidenceIssue }) {
 
 export const NO_ISSUES = "Evidence checks: no shared, repeated, thin or undated material found.";
 
-export function EvidenceIssueList({ issues }: { issues: EvidenceIssue[] }) {
+export function EvidenceIssueList({ issues, look = "workspace" }: { issues: EvidenceIssue[]; look?: Look }) {
   return (
-    <ul className={s.checks} aria-label="Evidence checks">
+    <ul className={css(look).checks} aria-label="Evidence checks">
       {issues.map((i) => (
-        <IssueItem key={`${i.code}:${i.side}`} issue={i} />
+        <IssueItem key={`${i.code}:${i.side}`} issue={i} look={look} />
       ))}
     </ul>
   );
 }
 
 /** The evidence checks of the chosen pair, with the review they need. */
-export function EvidenceChecks({ e, onStatus }: { e: EvidenceChecksState; onStatus: (text: string) => void }) {
+export function EvidenceChecks({ e, onStatus, look = "workspace" }: { e: EvidenceChecksState; onStatus: (text: string) => void; look?: Look }) {
+  const s = css(look);
   const st = e.state;
   if (!st) return null;
   if (st.kind !== "done")
@@ -274,7 +288,7 @@ export function EvidenceChecks({ e, onStatus }: { e: EvidenceChecksState; onStat
     );
   return (
     <div className={s.linkPool} data-testid="evidence-checks">
-      <EvidenceIssueList issues={q.issues} />
+      <EvidenceIssueList issues={q.issues} look={look} />
       {e.notComparable ? (
         <p className={s.linkPoolProblem} role="alert">
           The two sides are largely the same text, so Compare is off for this pair.
