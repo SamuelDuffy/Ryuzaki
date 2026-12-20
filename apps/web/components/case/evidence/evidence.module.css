@@ -306,24 +306,25 @@
 
 /* file-triage (#86): where the table is narrow the "File checks" column is hidden and the Notes
    cell carries the same labels (nothing may hide evidence). Wider, the column shows and Notes
-   does not repeat them. `display: none` also hides the unused copy from screen readers. */
+   does not repeat them. A hidden column collapses to zero width (not `display: none`, which
+   would leave the day rows' colspan an empty slot) and `visibility: hidden` keeps its copy from
+   screen readers, so each label is heard once. */
 .fcInNotes { display: none; }
 @container evidence (max-width: 1020px) {
-  .table .cFileChecks { display: none; }
+  .table .cFileChecks, .table .cConv { width: 0 !important; min-width: 0; padding: 0 !important; visibility: hidden; white-space: nowrap; font-size: 0; }
   .fcInNotes { display: inline; }
-  .cConv { display: none; }
   .cSource { width: 140px; }
 }
 @container evidence (max-width: 760px) {
   .cTime { width: 132px; }
   .cWho { width: 104px; }
-  .cType, .cHash, .cMedia { display: none; }
+  .table .cType, .table .cHash, .table .cMedia { width: 0 !important; padding: 0 !important; visibility: hidden; font-size: 0; }
 }
 
 /* ---------- Conversations ---------- */
 .convLayout { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 @container evidence (min-width: 900px) {
-  .convLayout { grid-template-columns: minmax(300px, 38%) minmax(0, 1fr); }
+  .convLayout { grid-template-columns: minmax(340px, 42%) minmax(0, 1fr); }
   .convLayout > :first-child { border-right: 1px solid var(--line); }
 }
 .convPane { min-width: 0; }
@@ -331,10 +332,10 @@
 .convPaneHead h3 { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
 .convTable td, .convTable th { white-space: nowrap; }
 .cConvName { width: auto; }
-.cCount { width: 76px; }
-.cWhen { width: 150px; }
+.cCount { width: 72px; }
+.cWhen { width: 104px; }
 @container evidence (max-width: 1180px) {
-  .convTable .cWhenFirst { display: none; }
+  .convTable .cWhenFirst, .convTable .cAccounts { width: 0 !important; padding: 0 !important; visibility: hidden; font-size: 0; }
 }
 
 /* Hash-set import form (brief item 10: one field width, one button style). */

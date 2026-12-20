@@ -212,7 +212,7 @@ test("case search results carry type, source, time and match location, and Back 
   await box.press("Enter");
   await expect(page).toHaveURL(/s=[0-9a-f]{32}/);
   await expect(list(page).getByRole("heading", { name: "Search results" })).toBeVisible({ timeout: 30_000 });
-  const head = list(page).locator("thead").first();
+  const head = page.getByTestId("evidence-table").first().locator("thead");
   for (const h of ["Time", "Type", "Source", "Match"]) await expect(head.getByRole("columnheader", { name: h })).toBeVisible();
   await expect(page.getByTestId("match-location").first()).toBeVisible();
   await expect(page.getByTestId("search-scope-note")).toContainText("narrow only this list");

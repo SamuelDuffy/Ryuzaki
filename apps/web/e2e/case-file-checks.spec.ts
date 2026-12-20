@@ -156,8 +156,9 @@ test("hash sets: import in the sidebar, flag and hide known good, matches in the
   expect(history.map((e) => e.event).filter((e) => e.startsWith("hash_set_"))).toEqual(["hash_set_imported", "hash_set_imported", "hash_set_removed"]);
 });
 
-// Owner decision: nothing may hide evidence. Between 1101 and 1360 px the "File checks" column
-// is hidden and the labels sit in the Notes cell; wider, the column shows. Either way, with the
+// Owner decision: nothing may hide evidence. Where the Evidence list itself is 1020 px wide or
+// less (a container query: the section nav, filters column and inspector take their share), the
+// "File checks" column is hidden and the labels sit in the Notes cell; wider, the column shows. Either way, with the
 // detail pane open, the table has no sideways scroll and the labels are seen and heard. Runs
 // after the hash-set test, so the known-good set is still imported and the flag set removed.
 for (const width of [1280, 1440, 1920]) {
@@ -169,7 +170,8 @@ for (const width of [1280, 1440, 1920]) {
     await expect(page.getByTestId("file-check-detail")).toBeVisible();
 
     const head = page.getByRole("columnheader", { name: "File checks" });
-    if (width <= 1360) await expect(head).toHaveCount(0);
+    const listWidth = await page.locator("[data-view]").evaluate((el) => el.getBoundingClientRect().width);
+    if (listWidth <= 1020) await expect(head).toHaveCount(0);
     else await expect(head.first()).toBeVisible();
 
     const labels: [string, string, string][] = [

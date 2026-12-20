@@ -679,7 +679,9 @@ export default function EvidenceView() {
     ref: scrollBox,
     className: x.scroll,
     "data-scroll": true,
-    onScroll: (e: React.UIEvent<HTMLDivElement>) => scrollAt.set(scrollKey, e.currentTarget.scrollTop),
+    // One element per view and query (keyed below), so a list that is replaced never writes its
+    // scroll position under the next one's key.
+    onScroll: ((key: string) => (e: React.UIEvent<HTMLDivElement>) => scrollAt.set(key, e.currentTarget.scrollTop))(scrollKey),
   };
 
   const unavailable = data?.sources.filter((s) => s.status === "unavailable") ?? [];
@@ -731,7 +733,7 @@ export default function EvidenceView() {
         onPick={(c) => go({ merge: { cv: c.key, m: undefined, x: undefined } })}
       >
         {convSelected ? (
-          <div {...scrollProps}>{table(sortedRows, conversationColumns({ tz: sel.tz, hits }), tableGroups(sortedRows, false), { label: "Messages of the conversation", withSort: true })}</div>
+          <div key={scrollKey} {...scrollProps}>{table(sortedRows, conversationColumns({ tz: sel.tz, hits }), tableGroups(sortedRows, false), { label: "Messages of the conversation", withSort: true })}</div>
         ) : (
           <AvailabilityState kind="empty" title="Choose a conversation." inline>
             Its messages are listed here in time order, with the same review, export and compare actions.
@@ -742,7 +744,7 @@ export default function EvidenceView() {
   else if (view === "files")
     body = (
       <>
-        <div {...scrollProps}>{table(sortedRows, fileColumns({ tz: sel.tz, sources, noteExtra, hits }), tableGroups(sortedRows, false), { label: "Files in this selection", withSort: sortable })}</div>
+        <div key={scrollKey} {...scrollProps}>{table(sortedRows, fileColumns({ tz: sel.tz, sources, noteExtra, hits }), tableGroups(sortedRows, false), { label: "Files in this selection", withSort: sortable })}</div>
         {(data.dated.next || data.undated.next) && (
           <div className={x.more}>
             <Button small onClick={() => void pages.more(data.dated.next ? "dated" : "undated")}>
@@ -759,7 +761,7 @@ export default function EvidenceView() {
         <h3 id="ev-dated" className={x.srOnly}>
           {mixed ? "Evidence" : "Messages"} in time order
         </h3>
-        <div {...scrollProps}>
+        <div key={scrollKey} {...scrollProps}>
           {data.dated.rows.length > 0 ? (
             table(all, allColumns({ tz: sel.tz, mixed, undated: false, noteExtra, hits, sources }), tableGroups(data.dated.rows, true), { label: "Dated evidence", labelledBy: "ev-dated" })
           ) : (
@@ -1046,7 +1048,7 @@ function ConversationsBody({
               <tr>
                 {head("name", "Exhibit · conversation", x.cConvName)}
                 {head("n", "Messages", `${x.cCount} ${x.end}`)}
-                {head("accounts", "Accounts", `${x.cCount} ${x.end}`)}
+                {head("accounts", "Accounts", `${x.cCount} ${x.cAccounts} ${x.end}`)}
                 {head("first", "First", `${x.cWhen} ${x.cWhenFirst}`)}
                 {head("last", "Last", x.cWhen)}
               </tr>
@@ -1067,9 +1069,9 @@ function ConversationsBody({
                     <span className={x.ex}>{c.fileId}</span> {c.native ?? <span className={x.muted}>no conversation id</span>}
                   </td>
                   <td className={x.end}>{c.rows.length}</td>
-                  <td className={x.end}>{c.accounts.size}</td>
-                  <td className={`${x.cWhen} ${x.cWhenFirst}`}>{c.first ? <Timestamp value={c.first} zone={tz} /> : <span className={x.muted}>Undated</span>}</td>
-                  <td className={x.cWhen}>{c.last ? <Timestamp value={c.last} zone={tz} /> : <span className={x.muted}>Undated</span>}</td>
+                  <td className={`${x.cAccounts} ${x.end}`}>{c.accounts.size}</td>
+                  <td className={`${x.cWhen} ${x.cWhenFirst}`}>{c.first ? <Timestamp value={c.first} zone={tz} style="date" /> : <span className={x.muted}>Undated</span>}</td>
+                  <td className={x.cWhen}>{c.last ? <Timestamp value={c.last} zone={tz} style="date" /> : <span className={x.muted}>Undated</span>}</td>
                 </tr>
               ))}
             </tbody>
