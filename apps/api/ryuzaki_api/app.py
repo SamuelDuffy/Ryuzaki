@@ -117,6 +117,9 @@ from .boundary_review import get_boundary_review as _boundaries  # noqa: F401  (
 from .cross_platform import cross_platform_overview as _xplat  # noqa: F401  (Phase 10)
 from .research_phase06 import research_phase06_router  # Phase 06 research view, read-only
 
+# isort: split
+from .citations import resolve_citations as _citations  # noqa: F401  (shared citation resolver)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 

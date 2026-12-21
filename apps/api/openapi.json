@@ -14281,6 +14281,80 @@
         }
       }
     },
+    "/v1/cases/{case_id}/citations/resolve": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Resolve cited refs in this case and say whether their originals were opened",
+        "description": "Metadata only: each citation's status, reason, position and opening view, and (with\n`opened_since_seq`) whether its original was viewed after that trail position. Nothing is\nrecorded and no content is returned.",
+        "operationId": "resolve_citations_v1_cases__case_id__citations_resolve_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CitationResolveIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitationGate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/lead-reviews": {
       "get": {
         "tags": [
@@ -16146,6 +16220,89 @@
         }
       }
     },
+    "/v1/cases/{case_id}/sectors/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Check carrier sector records against a dated site inventory (experimental)",
+        "operationId": "check_sector_records_v1_cases__case_id__sectors_check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectorCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSectorsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/search/chunks/jobs": {
       "post": {
         "tags": [
@@ -16415,89 +16572,6 @@
           },
           "500": {
             "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/sectors/check": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Check carrier sector records against a dated site inventory (experimental)",
-        "operationId": "check_sector_records_v1_cases__case_id__sectors_check_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SectorCheckRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseSectorsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -18928,7 +19002,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "A job's lead drafts with their prose (deprecated: use lead-summaries)",
+        "summary": "A job's lead drafts, prose only once revealed in review (deprecated)",
         "operationId": "list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get",
         "deprecated": true,
         "parameters": [
@@ -32366,6 +32440,71 @@
         "title": "ChunkingConfig",
         "description": "How units are cut: windows of `window_tokens` tokens, each `stride_tokens` after the last\n(so consecutive windows share `window_tokens - stride_tokens` tokens). A unit no longer\nthan one window is one chunk."
       },
+      "CitationGate": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "citation-v1",
+            "title": "Schema Version",
+            "default": "citation-v1"
+          },
+          "satisfied": {
+            "type": "boolean",
+            "title": "Satisfied"
+          },
+          "blocked_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_citations",
+                  "citation_unavailable",
+                  "not_openable",
+                  "originals_not_opened"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked By"
+          },
+          "n_cited": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Cited"
+          },
+          "n_available": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Available"
+          },
+          "n_opened": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Opened"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "satisfied",
+          "blocked_by",
+          "n_cited",
+          "n_available",
+          "n_opened",
+          "citations"
+        ],
+        "title": "CitationGate",
+        "description": "Whether assisted interpretation that rests on these citations may be shown now."
+      },
       "CitationObservation": {
         "properties": {
           "artifact_id": {
@@ -32428,6 +32567,35 @@
         ],
         "title": "CitationObservation",
         "description": "What the draft says one cited artifact shows: one field and its value or digest."
+      },
+      "CitationResolveIn": {
+        "properties": {
+          "citations": {
+            "items": {},
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Citations"
+          },
+          "opened_since_seq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened Since Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "citations"
+        ],
+        "title": "CitationResolveIn"
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -49738,6 +49906,13 @@
             },
             "type": "array",
             "title": "Leads"
+          },
+          "withheld_lead_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Withheld Lead Ids"
           }
         },
         "additionalProperties": false,
@@ -51727,6 +51902,30 @@
               "locator_out_of_range"
             ],
             "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_malformed",
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "locator_out_of_range",
+                  "derivative_not_found",
+                  "derivative_changed",
+                  "derivative_not_approved",
+                  "derivative_revoked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
           },
           "opened": {
             "type": "boolean",
@@ -62632,6 +62831,134 @@
           "runs"
         ],
         "title": "ResearchRunsResponse"
+      },
+      "ResolvedCitation": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "citation-v1",
+            "title": "Schema Version",
+            "default": "citation-v1"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_malformed",
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "locator_out_of_range",
+                  "derivative_not_found",
+                  "derivative_changed",
+                  "derivative_not_approved",
+                  "derivative_revoked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "artifact_kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Kind"
+          },
+          "opens_with": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "evidence_message",
+                  "artifact_record",
+                  "artifact_image",
+                  "artifact_audio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens With"
+          },
+          "opened": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "status"
+        ],
+        "title": "ResolvedCitation",
+        "description": "One citation as the server resolved it now."
       },
       "RestoreOut": {
         "properties": {
