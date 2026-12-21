@@ -27,6 +27,8 @@ import { EXCLUDED, REPLY, timeBasis } from "@/components/cases/evidenceText";
 import { AudioOriginal } from "@/components/cases/AudioOriginal";
 import { FileCheckDetail, useRowChecks } from "@/components/cases/FileChecks";
 import { CustodySection } from "@/components/cases/CustodySection";
+import { DocumentView } from "@/components/cases/DocumentView";
+import { unitText } from "@/lib/api/documents";
 import { ImageView } from "@/components/cases/ImageView";
 import { LinkToHypothesis } from "@/components/cases/LinkToHypothesis";
 import { MarkedText } from "@/components/cases/MarkedText";
@@ -87,6 +89,7 @@ function itemTitle(kind: string, message: SelectedRef | null, row: ArtifactRow |
   if (!row) return "Selected item";
   const loc = row.ref.locator;
   const name = KIND[kind]?.name ?? "Item";
+  if (row.document) return `${name} ${unitText(row.document)} · ${row.ref.file_id}`;
   if (loc.kind === "record") return `${name} ${loc.record_index} · ${row.ref.file_id}`;
   if (loc.kind === "page") return `${name} page ${loc.page_index + 1} · ${row.ref.file_id}`;
   return `${name} · ${row.ref.file_id}`;
@@ -329,7 +332,8 @@ export function ItemInspector(p: ItemInspectorProps) {
                 </a>
               </>
             )}
-            {!message && row && row.kind !== "image" && row.kind !== "record" && row.kind !== "audio" && <FileContent row={row} />}
+            {!message && row?.document && <DocumentView key={rowKey} caseId={caseId} row={row} openSignal={openSignal} />}
+            {!message && row && !row.document && row.kind !== "image" && row.kind !== "record" && row.kind !== "audio" && <FileContent row={row} />}
           </InspectorSection>
         )}
 

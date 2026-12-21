@@ -1994,6 +1994,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/documents/{file_id}/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A document exhibit's units, processing status, issues and page OCR state (no text) */
+        get: operations["document_structure_v1_cases__case_id__documents__file_id__structure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/documents/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One document unit's original text layer (recorded as viewed before it is returned) */
+        post: operations["document_view_v1_cases__case_id__documents_view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/documents/ocr": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A page's OCR derivative words and polygons (a derivative; recorded as viewed) */
+        post: operations["document_ocr_v1_cases__case_id__documents_ocr_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/documents/page-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The primary image a PDF page draws (recorded as viewed before it is returned) */
+        post: operations["document_page_image_v1_cases__case_id__documents_page_image_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/documents/original": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A document exhibit's original bytes, unchanged (recorded as viewed first) */
+        post: operations["document_original_v1_cases__case_id__documents_original_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/footwear": {
         parameters: {
             query?: never;
@@ -4815,6 +4900,7 @@ export interface components {
             /** File Sha256 */
             file_sha256: string;
             event?: components["schemas"]["EvidenceEvent"] | null;
+            document?: components["schemas"]["DocumentUnitInfo"] | null;
         };
         /**
          * ArtifactScope
@@ -5336,7 +5422,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "document_pdf" | "document_ooxml" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -9432,6 +9518,8 @@ export interface components {
             approved_seq?: number | null;
             /** Revoked Seq */
             revoked_seq?: number | null;
+            /** Page Index */
+            page_index?: number | null;
         };
         /**
          * DerivativeRef
@@ -9704,6 +9792,234 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DocumentImageInfo */
+        DocumentImageInfo: {
+            /** Obj */
+            obj: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Encoding */
+            encoding: string;
+            /** Box */
+            box: number[];
+            /** Extractable */
+            extractable: boolean;
+        };
+        /** DocumentIssueText */
+        DocumentIssueText: {
+            /** Code */
+            code: string;
+            /** Text */
+            text: string;
+        };
+        /** DocumentLine */
+        DocumentLine: {
+            /** Text */
+            text: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Size */
+            size: number;
+        };
+        /**
+         * DocumentOcrView
+         * @description The audited view of a page's approved OCR derivative: a derivative, not the original.
+         */
+        DocumentOcrView: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Source
+             * @default derivative_ocr
+             * @constant
+             */
+            source: "derivative_ocr";
+            /** Derivative Id */
+            derivative_id: string;
+            /** Derivative Sha256 */
+            derivative_sha256: string;
+            /** Engine */
+            engine: string;
+            /** Engine Version */
+            engine_version: string;
+            /** Approved Seq */
+            approved_seq: number | null;
+            /** Status */
+            status: string;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Words */
+            words: components["schemas"]["OcrWord"][];
+        };
+        /** DocumentPartFailure */
+        DocumentPartFailure: {
+            /** Part */
+            part: string;
+            /** Code */
+            code: string;
+        };
+        /**
+         * DocumentStructure
+         * @description A document exhibit's units and processing outcome: metadata only, never text.
+         */
+        DocumentStructure: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "pdf" | "docx" | "xlsx" | "pptx" | "office_encrypted";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "partial" | "encrypted" | "unreadable";
+            /** Issues */
+            issues: string[];
+            /** Failures */
+            failures: components["schemas"]["DocumentPartFailure"][];
+            /** Units */
+            units: components["schemas"]["DocumentUnitMeta"][];
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Issue Text */
+            issue_text: components["schemas"]["DocumentIssueText"][];
+        };
+        /**
+         * DocumentUnitInfo
+         * @description What a document row is (no text): its format, unit, position, processing status and
+         *     issues (fixed codes).
+         */
+        DocumentUnitInfo: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "pdf" | "docx" | "xlsx" | "pptx" | "office_encrypted";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "page" | "slide" | "paragraph" | "cell" | "whole";
+            /** Number */
+            number?: number | null;
+            /** Address */
+            address?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "text" | "image_only" | "empty" | "failed" | "encrypted" | "unreadable";
+            /** Issues */
+            issues?: string[];
+            /**
+             * Document Status
+             * @enum {string}
+             */
+            document_status: "read" | "partial" | "encrypted" | "unreadable";
+        };
+        /** DocumentUnitMeta */
+        DocumentUnitMeta: {
+            /** Index */
+            index: number;
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "page" | "slide" | "paragraph" | "cell" | "whole";
+            /** Number */
+            number?: number | null;
+            /** Address */
+            address?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "text" | "image_only" | "empty" | "failed" | "encrypted" | "unreadable";
+            /** Issues */
+            issues?: string[];
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /**
+             * N Chars
+             * @default 0
+             */
+            n_chars: number;
+            image?: components["schemas"]["DocumentImageInfo"] | null;
+            /**
+             * Ocr
+             * @default none
+             * @enum {string}
+             */
+            ocr: "none" | "pending" | "approved" | "revoked";
+            /** Ocr Derivative Id */
+            ocr_derivative_id?: string | null;
+        };
+        /**
+         * DocumentView
+         * @description The audited view of one unit's ORIGINAL text layer (never OCR). Recorded as viewed
+         *     before it is returned; never cached or logged.
+         */
+        DocumentView: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Source
+             * @default original_text_layer
+             * @constant
+             */
+            source: "original_text_layer";
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "page" | "slide" | "paragraph" | "cell" | "whole";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "text" | "image_only" | "empty" | "failed" | "encrypted" | "unreadable";
+            /** Text */
+            text: string;
+            /** Lines */
+            lines: components["schemas"]["DocumentLine"][];
+            /** Truncated */
+            truncated: boolean;
+            /** Formula */
+            formula?: string | null;
+            /** Fonts Missing */
+            fonts_missing?: string[];
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** View Sha256 */
+            view_sha256: string;
+        };
+        /** DocumentViewRequest */
+        DocumentViewRequest: {
+            ref: components["schemas"]["ArtifactRef"];
         };
         /**
          * DriftEstimate
@@ -13230,7 +13546,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "document_pdf" | "document_ooxml" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -13312,7 +13628,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "document_pdf" | "document_ooxml" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -16016,6 +16332,15 @@ export interface components {
             timestamp: components["schemas"]["Timestamp"];
             /** Reply To */
             reply_to?: string | null;
+        };
+        /** OcrWord */
+        OcrWord: {
+            /** Text */
+            text: string;
+            /** Polygon */
+            polygon: {
+                [key: string]: number;
+            }[];
         };
         /**
          * OrderConflict
@@ -19696,7 +20021,7 @@ export interface components {
             /** Word Indexes */
             word_indexes?: number[] | null;
             /** Regions */
-            regions?: components["schemas"]["ImageLocator"][] | null;
+            regions?: (components["schemas"]["ImageLocator"] | components["schemas"]["PageLocator"])[] | null;
             derivative?: components["schemas"]["DerivativeProvenance"] | null;
         };
         /** SearchRequest */
@@ -30753,6 +31078,350 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    document_structure_v1_cases__case_id__documents__file_id__structure_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentStructure"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    document_view_v1_cases__case_id__documents_view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    document_ocr_v1_cases__case_id__documents_ocr_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOcrView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    document_page_image_v1_cases__case_id__documents_page_image_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentViewRequest"];
+            };
+        };
+        responses: {
+            /** @description The page image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    document_original_v1_cases__case_id__documents_original_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentViewRequest"];
+            };
+        };
+        responses: {
+            /** @description The original file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

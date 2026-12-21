@@ -56,7 +56,11 @@ export function boundingRegion(polys: Polygon[]): Polygon | null {
 
 /** The selected row with its chosen OCR hit's region in its ref, so the image view draws it. */
 export function withRegion(row: ArtifactRow | null, region: Polygon | null): ArtifactRow | null {
-  if (!row || !region || row.ref.locator.kind !== "image") return row;
+  if (!row || !region) return row;
+  const loc = row.ref.locator;
+  // FF04: a document page's OCR hit lies on the page's image grid.
+  if (loc.kind === "page") return { ...row, ref: { ...row.ref, locator: { kind: "page", page_index: loc.page_index, region } } };
+  if (loc.kind !== "image") return row;
   return { ...row, ref: { ...row.ref, locator: { kind: "image", region } } };
 }
 

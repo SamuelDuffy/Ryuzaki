@@ -6,6 +6,7 @@
 // messages of one conversation). Times go through the one formatter with their zone.
 import { Fragment, type ReactNode } from "react";
 import type { ArtifactRow, ArtifactSourceStatus } from "@/lib/api/artifacts";
+import { documentFlags, unitText } from "@/lib/api/documents";
 import { sourceName, type RowHits } from "@/lib/api/search";
 import { Timestamp } from "@/components/ui";
 import type { ArtifactColumn } from "@/components/cases/ArtifactTable";
@@ -45,6 +46,7 @@ export function rowFlags(r: ArtifactRow): string[] {
       ev.reply ? REPLY[ev.reply.status] : null,
       ev.text.eligible ? null : `not scored: ${EXCLUDED[ev.text.exclusion_reason ?? ""] ?? ev.text.exclusion_reason ?? "excluded"}`,
     ].filter((f): f is string => !!f);
+  if (r.document) return documentFlags(r);
   if (r.kind === "record")
     return [r.native_id ? `id ${r.native_id}` : "no id", r.native_id_status === "duplicate" ? "id repeated" : null, RECORD_TIME[r.time_status] ?? null].filter(
       (f): f is string => !!f,
@@ -56,6 +58,7 @@ export function rowFlags(r: ArtifactRow): string[] {
 /** The item inside its exhibit, in words. */
 export function itemText(r: ArtifactRow): string {
   const l = r.ref.locator;
+  if (r.document) return unitText(r.document);
   if (l.kind === "message") return String(l.row_index);
   if (l.kind === "record") return `record ${l.record_index}`;
   if (l.kind === "image") return "image";
