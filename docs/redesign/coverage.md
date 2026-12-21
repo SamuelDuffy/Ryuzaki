@@ -97,6 +97,7 @@ Reachability proof, besides the per-item specs:
 | Mentions | Inspector > Mentions | case-entities |
 | Seen in other cases | Inspector > Seen in other cases (full length, no inner scroll) | case-correlation |
 | SQLite inspect | Inspector > Examination tools (wide mode) | case-sqlite-inspect, redesign-inspector |
+| Exported artifact parsing (gap 6) | Inspector > Examination tools (wide mode) | case-exported-artifacts |
 | Sector check (BT05) | Analysis > Multimedia examination > Sector check, and the record inspector | case-sectors, redesign-analysis-media |
 | Parser comparison (BT07) | Inspector > Examination tools | case-parser-compare |
 | Video timing (BT02) | Analysis > Multimedia examination > Video timing, and the video inspector | case-video-timing, redesign-analysis-media |

@@ -108,6 +108,7 @@ accounts, evidence types, `CoverageDeclarations`, plus the `sections` slot), `Ad
 | Mentions | `MentionsSection` | Mentions in the message, link to entities. | `m` | `/entities/mentions`, `/entities/mentions/review` | case-entities | descriptive |
 | Seen in other cases (XCASE) | `SeenInOtherCases` | Same hash/value in pooled cases. | `x`, `m` | `/correlations` | case-correlation | descriptive |
 | SQLite inspect (LOWLEVEL) | `SqliteInspect`, `SqlitePageBytes` | Pages, freelist, page bytes of a SQLite exhibit. | `x` | `/exhibits/{id}/sqlite-inspect`, `/exhibits/{id}/sqlite-page` | case-sqlite-inspect | experimental |
+| Exported artifact parsing (gap 6) | `ExportedArtifactInspect`, `ArtifactBytes` | Plist, registry hive and $MFT export entries, offsets, time basis, parse errors, audited bytes. | `x` | `/exhibits/{id}/artifact-parse`, `/exhibits/{id}/artifact-bytes` | case-exported-artifacts | experimental |
 | Sector check (BT05) | `SectorCheck` | Sector-level checks on a record. | `x` | `/sectors/check` | case-sectors | experimental |
 | Parser comparison (BT07) | `ParserCompare` | Two parsers over an SMS-backup XML. | `x` | `/exhibits/{id}/parser-compare` | case-parser-compare | experimental |
 | Video timing (BT02) | `VideoTiming`, `VideoCorrespondence` | Timing map of a video exhibit. | `x` | `/exhibits/{id}/video-timing`, `/artifacts/resolve` | case-video-timing | experimental |
