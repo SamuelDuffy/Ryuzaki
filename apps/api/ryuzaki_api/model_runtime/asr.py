@@ -124,7 +124,7 @@ class WhisperCliRuntime:
             str(out_prefix),
         ]
         try:
-            done = subprocess.run(  # noqa: S603 - fixed argv, no shell
+            done = subprocess.run(
                 args,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,

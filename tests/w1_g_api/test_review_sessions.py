@@ -520,6 +520,13 @@ def _probes(
                 ("POST", "/exhibits/{file_id}/audio-marks", {"json": {}}),
                 ("DELETE", "/exhibits/{file_id}/audio-marks/{mark_id}", snap),
                 ("PUT", "/exhibits/{file_id}/audio-conditions", {"json": {}}),
+                # LE10 speech: transcripts and translations are derived from original audio.
+                ("GET", "/speech", snap),
+                ("POST", "/exhibits/{file_id}/transcribe", {"json": {}}),
+                ("POST", "/speech/{derivative_id}/translate", {"json": {}}),
+                ("POST", "/speech/{derivative_id}/view", {"json": {}}),
+                ("POST", "/speech/{derivative_id}/redactions", {"json": {}}),
+                ("POST", "/speech/{derivative_id}/export", snap),
                 # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
                 ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
                 ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),

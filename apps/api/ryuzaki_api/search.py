@@ -287,7 +287,7 @@ class _Reader:
             for aid, (_, row) in wanted.items()
             if isinstance(loc := row.ref.locator, MessageLocator)
         }
-        out: dict[tuple[str, str], Doc] = {}
+        out: dict[tuple[str, str, int], Doc] = {}
         for m in parsed.messages:
             aid = rows.get(m.index)
             if aid is not None and "text" in wanted[aid][0]:
@@ -309,7 +309,7 @@ class _Reader:
         header, rows = _csv_rows(data)
         time_column = (a.get("declaration") or {}).get("time_column")
         position = {r.record_index: i for i, r in enumerate(read.records)}
-        out: dict[tuple[str, str], Doc] = {}
+        out: dict[tuple[str, str, int], Doc] = {}
         for aid, (want, row) in wanted.items():
             loc = row.ref.locator
             i = position.get(loc.record_index) if isinstance(loc, RecordLocator) else None

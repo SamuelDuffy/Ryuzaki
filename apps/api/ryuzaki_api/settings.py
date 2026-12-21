@@ -128,7 +128,9 @@ class Settings:
     # machine with a registry-pinned model revision; translation is a loopback chat runtime with
     # its own registry-pinned revision.
     asr_cli: Path | None = field(default_factory=lambda: _env_path(ASR_CLI_ENV))
-    asr_revision: str | None = field(default_factory=lambda: os.environ.get(ASR_REVISION_ENV) or None)
+    asr_revision: str | None = field(
+        default_factory=lambda: os.environ.get(ASR_REVISION_ENV) or None
+    )
     asr_timeout_s: float = 600.0
     translation_endpoint: str | None = field(
         default_factory=lambda: os.environ.get(TRANSLATION_ENDPOINT_ENV) or None

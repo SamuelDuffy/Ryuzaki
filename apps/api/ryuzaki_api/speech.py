@@ -263,7 +263,9 @@ def _redactions(store: CaseStore, case_id: str, derivative_id: str) -> list[Spee
 
 def _sidecar_bytes(store: CaseStore, case_id: str, rec: DerivativeRecord) -> bytes | None:
     try:
-        data = (derivatives.derivatives_dir(store, case_id) / f"{rec.derivative_id}.json").read_bytes()
+        data = (
+            derivatives.derivatives_dir(store, case_id) / f"{rec.derivative_id}.json"
+        ).read_bytes()
     except OSError:
         return None
     return data if sha256_hex(data) == rec.derivative_sha256 else None
@@ -329,6 +331,10 @@ def _record_gap(
         }
     )
     _write_atomic(d / "attempts.json", json.dumps(kept[-ATTEMPTS_KEPT:]).encode())
+
+
+def _pairs() -> str:
+    return ", ".join(f"{a} to {b}" for a, b in TRANSLATION_PAIRS)
 
 
 def _gap_error(gaps: list[CoverageGap]) -> ApiError:
@@ -465,8 +471,7 @@ def format_gaps(fmt: AudioFormat) -> list[CoverageGap]:
         out.append(
             CoverageGap(
                 code="channels_unsupported",
-                detail=f"Speech-to-text reads one channel only; this recording has "
-                f"{fmt.channels}.",
+                detail=f"Speech-to-text reads one channel only; this recording has {fmt.channels}.",
             )
         )
     if not out and not fmt.n_frames:
@@ -680,7 +685,9 @@ def _summary(store: CaseStore, case_id: str, rec: DerivativeRecord) -> SpeechTra
     )
 
 
-def _translation_summary(rec: DerivativeRecord, tsc: TranslationSidecar) -> SpeechTranslationSummary:
+def _translation_summary(
+    rec: DerivativeRecord, tsc: TranslationSidecar
+) -> SpeechTranslationSummary:
     return SpeechTranslationSummary(
         record=rec,
         source_language=tsc.source_language,
@@ -751,9 +758,7 @@ def speech_status(
         newest = max((t.record.added_seq for t in transcripts), default=-1)
         if last is not None and last["seq"] > newest:
             known = {g.code for g in gaps}
-            gaps += [
-                CoverageGap.model_validate(g) for g in last["gaps"] if g["code"] not in known
-            ]
+            gaps += [CoverageGap.model_validate(g) for g in last["gaps"] if g["code"] not in known]
         for t in transcripts:
             if t.n_dropped and t.record.status != "revoked":
                 gaps.append(
@@ -800,7 +805,9 @@ def _segments(out: AsrOutput, n_frames: int) -> tuple[list[TranscriptSegment], i
         if start >= n_frames or end <= start or not text or len(segs) >= SEGMENTS_MAX:
             dropped += 1
             continue
-        segs.append(TranscriptSegment(index=len(segs), sample_start=start, sample_end=end, text=text))
+        segs.append(
+            TranscriptSegment(index=len(segs), sample_start=start, sample_end=end, text=text)
+        )
     return segs, dropped
 
 
@@ -927,8 +934,9 @@ def translate(
     rec = _speech_record(store, case_id, derivative_id)
     if rec.status != "approved" or not _current(case, rec):
         raise ApiError(
-            409, "derivative_state", "Only an approved transcript of the current recording can "
-            "be translated."
+            409,
+            "derivative_state",
+            "Only an approved transcript of the current recording can be translated.",
         )
     ld = load(store, case_id, rec)
     if ld is None:
@@ -937,11 +945,13 @@ def translate(
     if pair not in TRANSLATION_PAIRS:
         gap = CoverageGap(
             code="language_pair_unsupported",
-            detail=f"Translation is declared for {', '.join('-'.join(p) for p in TRANSLATION_PAIRS)}"
-            f" only; this transcript is {pair[0]} and {pair[1]} was asked.",
+            detail=f"Translation is declared for {_pairs()} only; this transcript is "
+            f"{pair[0]} and {pair[1]} was asked.",
             derivative_id=rec.derivative_id,
         )
-        _record_gap(store, case_id, rec.file_id, rec.file_sha256, [gap], derivative_id=derivative_id)
+        _record_gap(
+            store, case_id, rec.file_id, rec.file_sha256, [gap], derivative_id=derivative_id
+        )
         raise _gap_error([gap])
     try:
         tr = translator(svc.settings, case_id)
@@ -1023,7 +1033,9 @@ def view_transcript(
         else (live[-1] if live else None)
     )
     if body.translation_id and chosen is None:
-        raise ApiError(404, "derivative_not_found", "No translation of this transcript has that id.")
+        raise ApiError(
+            404, "derivative_not_found", "No translation of this transcript has that id."
+        )
     tsc = translation_sidecar(store, case_id, chosen.record) if chosen else None
     by_index = {t.index: t for t in tsc.segments} if tsc else {}
     untranslated = set(tsc.untranslated) if tsc else set()
@@ -1154,8 +1166,9 @@ def export_transcript(
     rec = _speech_record(store, case_id, derivative_id)
     if rec.status != "approved" or not _current(case, rec):
         raise ApiError(
-            409, "derivative_state", "Only an approved transcript of the current recording is "
-            "exported."
+            409,
+            "derivative_state",
+            "Only an approved transcript of the current recording is exported.",
         )
     ld = load(store, case_id, rec)
     if ld is None:
@@ -1207,11 +1220,7 @@ def export_transcript(
                 {
                     "index": s.index,
                     "ref": clip_ref(whole, ld.transcript, s.index).model_dump(mode="json"),
-                    **(
-                        {"withheld": "redacted"}
-                        if s.index in ld.redacted
-                        else {"text": s.text}
-                    ),
+                    **({"withheld": "redacted"} if s.index in ld.redacted else {"text": s.text}),
                 }
                 for s in ld.transcript.segments
             ],

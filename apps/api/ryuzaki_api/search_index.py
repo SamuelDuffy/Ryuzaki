@@ -288,7 +288,7 @@ def candidates(db: sqlite3.Connection, sql: str, params: list[str]) -> list[DocR
         f"FROM docs WHERE rowid IN ({sql}) ORDER BY rowid",
         params,
     )
-    return [DocRow(*r[:6], unit=unit_of(json.loads(r[6]))) for r in rows]
+    return [DocRow(r[0], r[1], r[2], r[3], r[4], r[5], unit_of(json.loads(r[6]))) for r in rows]
 
 
 # -- stored runs and saved queries ------------------------------------------------------------
