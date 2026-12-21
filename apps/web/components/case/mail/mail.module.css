@@ -1,6 +1,7 @@
 /* Evidence > Mail and containers: plain labelled tables, no colour coding. */
 .root { display: grid; gap: var(--sp-4); min-width: 0; }
 .note { color: var(--text-2); font-size: var(--fs-sm); margin: var(--sp-2) var(--sp-3); }
+.strong { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
 .sub { display: block; color: var(--text-2); font-size: var(--fs-xs); }
 .mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-xs); }
 .tree { display: inline-block; overflow-wrap: anywhere; }

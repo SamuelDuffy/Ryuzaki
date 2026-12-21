@@ -27,7 +27,6 @@ import { AvailabilityState, Button, DataTable, Facts, HelpTip, Inspector, Inspec
 import s from "./mail.module.css";
 
 const n = (x: number) => x.toLocaleString("en-GB");
-const bytes = (x: number | null | undefined) => (x == null ? "not read" : `${n(x)} B`);
 const PROFILE: Record<string, string> = {
   mbox: "mbox mailbox",
   eml: "Single message (eml)",
@@ -165,43 +164,33 @@ function ArchiveTable({
       header: "Member",
       cell: (r) => (
         <span className={s.tree} style={{ paddingInlineStart: `${r.depth * 16}px` }}>
-          {r.m.name || "(empty name)"}
+          <span className={s.strong}>{r.m.name || "(empty name)"}</span>
+          <span className={s.sub}>{r.m.issues.length ? `Unsafe name: ${r.m.issues.map((i) => ISSUE[i] ?? i).join(", ")}` : "Name safe to list"}</span>
         </span>
       ),
     },
     {
-      id: "issues",
-      header: "Name issues",
-      cell: (r) => (r.m.issues.length ? r.m.issues.map((i) => ISSUE[i] ?? i).join(", ") : "none"),
-    },
-    {
       id: "state",
       header: "Read",
-      cell: (r) => STATE[r.m.read_state] ?? r.m.read_state,
+      cell: (r) => (
+        <>
+          {STATE[r.m.read_state] ?? r.m.read_state}
+          <span className={s.sub}>
+            {n(r.m.declared_size)} B declared, {n(r.m.compressed_size)} B stored ({r.m.method})
+          </span>
+        </>
+      ),
     },
     {
-      id: "size",
-      header: "Size",
-      cell: (r) => `${n(r.m.declared_size)} B declared, ${n(r.m.compressed_size)} B stored`,
-      align: "end",
-    },
-    {
-      id: "at",
-      header: "Header offset",
-      cell: (r) => n(r.m.local_header_offset),
-      align: "end",
-      mono: true,
-    },
-    {
-      id: "sha",
-      header: "SHA-256",
-      cell: (r) => (r.m.sha256 ? r.m.sha256.slice(0, 16) : "not read"),
-      mono: true,
-    },
-    {
-      id: "get",
+      id: "bytes",
       header: "Bytes",
-      cell: (r) => (r.m.read_state === "read" ? <Download caseId={caseId} sha={sha} ptr={r.ptr} name={r.m.name} /> : "unavailable"),
+      cell: (r) => (
+        <>
+          <span className={`${s.sub} ${s.mono}`}>{r.m.sha256 ? `SHA-256 ${r.m.sha256.slice(0, 16)}` : "not hashed"}</span>
+          <span className={`${s.sub} ${s.mono}`}>header at {n(r.m.local_header_offset)}</span>
+          {r.m.read_state === "read" && <Download caseId={caseId} sha={sha} ptr={r.ptr} name={r.m.name} />}
+        </>
+      ),
     },
   ];
   return (
@@ -319,10 +308,7 @@ function RecordInspector({ caseId, ex, rec, tz, onClose }: { caseId: string; ex:
             <thead>
               <tr>
                 <th scope="col">Part</th>
-                <th scope="col">Type and role</th>
-                <th scope="col">Name</th>
-                <th scope="col">Decoded</th>
-                <th scope="col">Body bytes in exhibit</th>
+                <th scope="col">Content</th>
                 <th scope="col">Bytes</th>
               </tr>
             </thead>
@@ -333,34 +319,20 @@ function RecordInspector({ caseId, ex, rec, tz, onClose }: { caseId: string; ex:
                     {p.path}
                   </td>
                   <td>
-                    {p.content_type}
+                    <span className={s.strong}>{p.filename ?? ROLE[p.role]}</span>
                     <span className={s.sub}>
-                      {ROLE[p.role]}
+                      {p.content_type}
+                      {p.filename ? `, ${ROLE[p.role]?.toLowerCase()}` : ""}
                       {p.content_id ? `, Content-ID ${p.content_id}` : ""}
                     </span>
                   </td>
-                  <td>{p.filename ?? "none"}</td>
                   <td>
-                    {bytes(p.n_bytes)}
-                    {p.sha256 && <span className={`${s.sub} ${s.mono}`}>{p.sha256.slice(0, 16)}</span>}
-                  </td>
-                  <td className={s.mono}>{p.body_span ? `${n(p.body_span.start)}–${n(p.body_span.end)}${p.transfer_encoding ? ` (${p.transfer_encoding})` : ""}` : "withheld"}</td>
-                  <td>
-                    {p.n_bytes != null ? (
-                      <Download
-                        caseId={caseId}
-                        sha={sha}
-                        ptr={{
-                          file_id: fid,
-                          item: rec.item,
-                          part: p.path,
-                          members: [],
-                        }}
-                        name={p.filename ?? null}
-                      />
-                    ) : (
-                      "structure"
-                    )}
+                    {p.n_bytes != null ? `${n(p.n_bytes)} B decoded` : "structure"}
+                    {p.sha256 && <span className={`${s.sub} ${s.mono}`}>SHA-256 {p.sha256.slice(0, 16)}</span>}
+                    <span className={`${s.sub} ${s.mono}`}>
+                      {p.body_span ? `at ${n(p.body_span.start)}–${n(p.body_span.end)}${p.transfer_encoding ? `, ${p.transfer_encoding}` : ""}` : "span withheld"}
+                    </span>
+                    {p.n_bytes != null && <Download caseId={caseId} sha={sha} ptr={{ file_id: fid, item: rec.item, part: p.path, members: [] }} name={p.filename ?? null} />}
                   </td>
                 </tr>
               ))}
@@ -485,7 +457,7 @@ export default function MailView() {
     {
       id: "support",
       header: "Status",
-      cell: (c) => (c.support === "read" ? "Read" : `Not read: ${c.reason}`),
+      cell: (c) => (c.support === "read" ? "Read" : `Not read: ${c.profile === "pst" || c.profile === "ost" ? "no PST reader in this build" : "not opened by this build"}`),
     },
     {
       id: "size",
