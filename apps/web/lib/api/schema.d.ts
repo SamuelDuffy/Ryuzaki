@@ -3165,6 +3165,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/investigations/{job_id}/notes-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A job's frozen evidence pass, notes authorization and reconciliation (no text) */
+        get: operations["get_notes_review_v1_cases__case_id__investigations__job_id__notes_review_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/notes-authorization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Authorize the second pass to read notes for a stated purpose and scope */
+        put: operations["put_notes_authorization_v1_cases__case_id__investigations__job_id__notes_authorization_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reconcile the frozen evidence pass with the authorized notes, once */
+        post: operations["reconcile_notes_v1_cases__case_id__investigations__job_id__reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -6029,7 +6080,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -10523,6 +10574,49 @@ export interface components {
         EvidenceMessageViewRequest: {
             ref: components["schemas"]["MessageRef"];
         };
+        /**
+         * EvidencePassFreeze
+         * @description The first pass's cited findings, search scope and snapshot, frozen before any note is
+         *     read. `freeze_digest` is the digest of every other field except `frozen_at`.
+         */
+        EvidencePassFreeze: {
+            /**
+             * Schema Version
+             * @default investigation-notes-v1
+             * @constant
+             */
+            schema_version: "investigation-notes-v1";
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Authorized Exhibits */
+            authorized_exhibits: string[];
+            agent: components["schemas"]["AgentSpec"];
+            /**
+             * Queries Sha256
+             * @default []
+             */
+            queries_sha256: string[];
+            /**
+             * Run Status
+             * @enum {string}
+             */
+            run_status: "created" | "completed" | "inconclusive" | "budget_exhausted" | "failed";
+            /** Tool Calls Sha256 */
+            tool_calls_sha256: string;
+            /**
+             * Leads
+             * @default []
+             */
+            leads: components["schemas"]["FrozenLead"][];
+            /** Frozen At */
+            frozen_at: string;
+            /** Freeze Digest */
+            freeze_digest: string;
+        };
         /** EvidenceQuality */
         EvidenceQuality: {
             /**
@@ -12188,6 +12282,31 @@ export interface components {
              */
             status: "possible_remnants";
         };
+        /**
+         * FrozenLead
+         * @description One lead of the evidence pass as frozen: its digest and the refs it cites.
+         */
+        FrozenLead: {
+            /** Lead Id */
+            lead_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
+            /** Draft Digest */
+            draft_digest: string;
+            /**
+             * Cited
+             * @default []
+             */
+            cited: components["schemas"]["ArtifactRef"][];
+            /**
+             * Contrary
+             * @default []
+             */
+            contrary: components["schemas"]["ArtifactRef"][];
+        };
         /** FusionArm */
         FusionArm: {
             /** Arm Id */
@@ -13371,6 +13490,16 @@ export interface components {
             verification: "Draft, not verified";
             /** Leads */
             leads: (components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"])[];
+        };
+        /** InvestigationNotesReviewOut */
+        InvestigationNotesReviewOut: {
+            /** Job Id */
+            job_id: string;
+            freeze: components["schemas"]["EvidencePassFreeze"] | null;
+            /** Freeze Intact */
+            freeze_intact: boolean;
+            authorization: components["schemas"]["NotesAuthorization"] | null;
+            reconciliation: components["schemas"]["NotesReconciliation"] | null;
         };
         /**
          * InvestigationObjective
@@ -15645,6 +15774,140 @@ export interface components {
             same_author: components["schemas"]["DecisionRates"] | null;
             different_author: components["schemas"]["DecisionRates"] | null;
         };
+        /**
+         * NotesAuthorization
+         * @description The examiner's explicit, recorded permission for the second pass to read notes.
+         */
+        NotesAuthorization: {
+            /**
+             * Schema Version
+             * @default investigation-notes-v1
+             * @constant
+             */
+            schema_version: "investigation-notes-v1";
+            /** Authorization Id */
+            authorization_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "reconcile_with_notes";
+            /**
+             * Role
+             * @constant
+             */
+            role: "case_examiner";
+            /** Sources */
+            sources: ("case_notes" | "artifact_notes" | "findings" | "hypotheses")[];
+            /** Exhibits */
+            exhibits: string[];
+            /** Authorized At */
+            authorized_at: string;
+        };
+        /** NotesAuthorizationIn */
+        NotesAuthorizationIn: {
+            /**
+             * Purpose
+             * @constant
+             */
+            purpose: "reconcile_with_notes";
+            /** Sources */
+            sources: ("case_notes" | "artifact_notes" | "findings" | "hypotheses")[];
+            /** Exhibits */
+            exhibits?: string[];
+        };
+        /**
+         * NotesReconciliation
+         * @description The second pass: the comparisons, both tool-call logs and what was read, by digest.
+         */
+        NotesReconciliation: {
+            /**
+             * Schema Version
+             * @default investigation-notes-v1
+             * @constant
+             */
+            schema_version: "investigation-notes-v1";
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Freeze Digest */
+            freeze_digest: string;
+            /** Authorization Id */
+            authorization_id: string;
+            agent: components["schemas"]["AgentSpec"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "completed" | "inconclusive" | "failed";
+            /** Reason */
+            reason?: ("snapshot_changed" | "budget_exhausted" | "agent_unavailable") | null;
+            /**
+             * Evidence Tool Calls
+             * @default []
+             */
+            evidence_tool_calls: components["schemas"]["InvestigationToolCall"][];
+            /**
+             * Notes Tool Calls
+             * @default []
+             */
+            notes_tool_calls: components["schemas"]["NotesToolCall"][];
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["ReconciliationRow"][];
+            /** N Prior Records */
+            n_prior_records: number;
+            /** Prior Records Digest */
+            prior_records_digest?: string | null;
+            /** Reconciled At */
+            reconciled_at: string;
+        };
+        /**
+         * NotesToolCall
+         * @description One logged notes tool call: counts and digests only, never a query or note text.
+         */
+        NotesToolCall: {
+            /** Seq */
+            seq: number;
+            /**
+             * Tool
+             * @enum {string}
+             */
+            tool: "prior_records" | "notes_search";
+            /**
+             * Tool Schema Version
+             * @default investigation-notes-tools-v1
+             * @constant
+             */
+            tool_schema_version: "investigation-notes-tools-v1";
+            /** Params Sha256 */
+            params_sha256: string;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: ("case_notes" | "artifact_notes" | "findings" | "hypotheses")[];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "refused_phase" | "refused_purpose" | "refused_out_of_scope" | "refused_snapshot_changed" | "refused_budget" | "invalid_request" | "unavailable";
+            /** N Records Returned */
+            n_records_returned: number;
+            /** N Bytes Returned */
+            n_bytes_returned: number;
+            /** Result Digest */
+            result_digest?: string | null;
+        };
         /** Objection */
         Objection: {
             /**
@@ -17017,6 +17280,32 @@ export interface components {
             /** Support */
             support?: components["schemas"]["ImageFormatSupport"][];
         };
+        /**
+         * PriorRecordRef
+         * @description One prior record as the notes tools return it: ids, refs and hashes, never its text.
+         */
+        PriorRecordRef: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "case_notes" | "artifact_note" | "finding" | "hypothesis_observation";
+            /** Record Id */
+            record_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Refs
+             * @default []
+             */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** Content Sha256 */
+            content_sha256: string;
+            /** Span Start */
+            span_start?: number | null;
+            /** Span End */
+            span_end?: number | null;
+        };
         /** ProcessingRun */
         ProcessingRun: {
             /** Run Id */
@@ -17305,6 +17594,37 @@ export interface components {
             n_duplicate_entries: number;
             /** N Self Addressed */
             n_self_addressed: number;
+        };
+        /**
+         * ReconciliationRow
+         * @description One comparison of a frozen evidence finding with a prior record.
+         */
+        ReconciliationRow: {
+            /** Row Id */
+            row_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "already_recorded" | "independently_supported" | "contradicted" | "not_addressed";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "shared_citation" | "copies_counted_independent" | "cites_contrary_record" | "other_matching_record" | "note_mentions_query" | "no_prior_record" | "no_evidence_finding";
+            /** Lead Id */
+            lead_id?: string | null;
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["ArtifactRef"][];
+            prior?: components["schemas"]["PriorRecordRef"] | null;
+            /**
+             * Prior Refs
+             * @default []
+             */
+            prior_refs: components["schemas"]["ArtifactRef"][];
         };
         /** ReconstructedRecord */
         ReconstructedRecord: {
@@ -35325,6 +35645,187 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_notes_review_v1_cases__case_id__investigations__job_id__notes_review_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationNotesReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_notes_authorization_v1_cases__case_id__investigations__job_id__notes_authorization_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotesAuthorizationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationNotesReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reconcile_notes_v1_cases__case_id__investigations__job_id__reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationNotesReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
