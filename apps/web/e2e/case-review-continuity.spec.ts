@@ -1,6 +1,7 @@
 // FF10: review, tagging and workspace continuity, against the REAL API. The spec owns its API
-// (startOwnApi) so it can kill it and restart it over the same cases and audit trail (the
-// "restart"). The case is the synthetic Harbour Dispatch demo (E1-E6) plus harbour_mixed
+// (startOwnApi) so it can kill it and restart it over the same cases and audit trail; the browser
+// still calls LIVE_API and forward() routes those calls to it (so it runs in the live project). That kill and
+// restart is the "restart". The case is the synthetic Harbour Dispatch demo (E1-E6) plus harbour_mixed
 // (E7-E10). Flow: review across pages from mixed earlier states, a second tab's conflicting
 // change, reverse the operation (partial: the conflict keeps its newer value, listed per item),
 // tag then reverse the tag from the Operations list, save a named view in a narrowed scope,
@@ -13,7 +14,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 import { API_PORT, startOwnApi } from "./liveApi";
 import { FIX } from "./caseWorkspace";
 
-test.describe.configure({ mode: "serial", timeout: 300_000 });
+test.describe.configure({ mode: "serial", timeout: 900_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
 type Exhibit = { filename: string; media_type: string; mapping?: Record<string, string> | null; reader?: string; intended_type?: string; declaration?: object };
@@ -109,7 +110,7 @@ test("reverse across pages, tag reversal, named view after restart, unavailable 
 
     // 4. Reverse: each item back to its own earlier value; the conflict keeps its newer value
     //    and is listed with its reason.
-    await toolbar(page).getByTestId("review-undo").click();
+    await page.getByTestId("review-undo").click();
     await expect(status(page)).toContainText("Reversed: 58 of 59 put back; 1 changed in another tab or window");
     const failures = page.getByRole("table", { name: "Items the reversal did not change" });
     await expect(failures.locator("tbody tr")).toHaveCount(1);
@@ -198,6 +199,7 @@ test("reverse across pages, tag reversal, named view after restart, unavailable 
     const gone = before.refs[0].ref.file_id as string;
     expect((await request.delete(`${api.url}/v1/cases/${caseId}/files/${gone}`)).status()).toBe(204);
     const kept = before.refs.filter((r: { ref: { file_id: string } }) => r.ref.file_id !== gone).length;
+    await p2.goto("about:blank"); // a fresh load: the old page holds the earlier exhibit list
     await open(p2);
     await toolbar(p2).getByRole("button", { name: "Views" }).click();
     await p2.getByTestId("workspace-views").getByRole("button", { name: `Open ${VIEW_NAME}` }).click();

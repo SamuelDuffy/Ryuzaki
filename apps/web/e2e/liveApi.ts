@@ -24,7 +24,9 @@ export async function startOwnApi(port: number) {
     const args = ["run", "--frozen", "--offline", "python", "../../scripts/e2e_live_api.py", "--port", String(port)];
     args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []));
     child = spawn("uv", args, { detached: true, stdio: "ignore" });
-    for (let k = 0; k < 600; k++) {
+    // E2E_OWN_API_WAIT_S: a longer start-up wait on a loaded machine (default 150 s).
+    const tries = Number(process.env.E2E_OWN_API_WAIT_S ?? 150) * 4;
+    for (let k = 0; k < tries; k++) {
       try {
         if ((await fetch(`${url}/v1/health/live`)).ok) return;
       } catch {
