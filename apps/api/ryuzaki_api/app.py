@@ -83,6 +83,7 @@ from .plane_measure import measure_plane_route as _plane_measure  # noqa: F401  
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
 from .review_sessions import start_review_session as _review  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
+from .semantic_search import hybrid_search as _hybrid_search  # noqa: F401  (SR02 chunks + Hybrid)
 from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_router)
 
 # isort: split

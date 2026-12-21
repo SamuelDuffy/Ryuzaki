@@ -115,6 +115,16 @@ class Settings:
         default_factory=lambda: _deployment(os.environ.get(MODEL_DEPLOYMENT_ENV))
     )
 
+    # SR02: the text embedding chunks are vectorized with (`synthetic-hash-v1` only, a
+    # deterministic lexical stand-in) and the development switch for Hybrid mode. Hybrid case
+    # results stay off until the SR01 v1.0 release gate passes.
+    chunk_embedder: str | None = field(
+        default_factory=lambda: os.environ.get("RYUZAKI_CHUNK_EMBEDDER") or None
+    )
+    hybrid_development: bool = field(
+        default_factory=lambda: os.environ.get("RYUZAKI_HYBRID_DEVELOPMENT") == "1"
+    )
+
     @property
     def max_request_bytes(self) -> int:
         # Two files plus multipart framing and small form fields.
