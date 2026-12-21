@@ -307,7 +307,7 @@ def test_resume_registers_the_run_a_stopped_process_did_not(
     case_id = _case_in_progress(jc)
     folder = _folder(tmp_path, _files())
     spec = _submit_and_approve(jc, capsys, case_id, folder)
-    real = job_specs_module.create_lab_run
+    real = job_specs_module.create_lab_run  # type: ignore[attr-defined]
 
     def stops(*a: Any, **kw: Any) -> Any:
         raise RuntimeError("stopped")
