@@ -136,9 +136,9 @@ def offline(loopback_port: int | None = None) -> Iterator[None]:
     def create_connection(address: Any, *a: Any, **kw: Any) -> Any:
         return saved[2](address, *a, **kw) if allowed(tuple(address)) else refuse()
 
-    socket.socket.connect = connect  # type: ignore[method-assign]
+    socket.socket.connect = connect  # type: ignore[method-assign,assignment]
     socket.socket.connect_ex = refuse  # type: ignore[method-assign]
-    socket.create_connection = create_connection  # type: ignore[assignment]
+    socket.create_connection = create_connection
     try:
         yield
     finally:
