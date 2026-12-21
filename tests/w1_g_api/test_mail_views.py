@@ -264,6 +264,10 @@ def test_bytes_by_pointer_are_exact_audited_and_store_nothing(
     viewed = [e for e in events if e["event"] == "content_viewed" and e["kind"] == "mail_bytes"]
     assert len(viewed) == 6
     assert viewed[-1]["pointer"] == {"file_id": "E2", "item": None, "part": None, "members": [2]}
+    history = cc.get(f"/v1/cases/{case_id}/history")
+    assert history.status_code == 200, history.text
+    shown = [e for e in history.json()["events"] if e.get("kind") == "mail_bytes"]
+    assert len(shown) == 6 and shown[-1]["file_id"] == "E2"
 
 
 @pytest.mark.parametrize(

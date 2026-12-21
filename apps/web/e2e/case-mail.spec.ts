@@ -130,7 +130,7 @@ test("bytes by pointer: exact, audited, one original copy", async ({ page, reque
   await expect(row).toContainText("Recorded in the case history");
   const after = await history(request, caseId);
   expect(after.length).toBe(before + 1);
-  expect(after.at(-1)).toMatchObject({ kind: "mail_bytes", file_id: "E1", pointer: { item: 1, part: "2", members: [] } });
+  expect(after.at(-1)).toMatchObject({ kind: "mail_bytes", file_id: "E1", file_sha256: EXP.sha256["E1-inbox.mbox"] });
   // The case still holds exactly the four exhibits as added.
   const manifest = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/manifest`)).json();
   const kept = (manifest.exhibits as { source: { file_id: string; file_sha256: string } }[]).map((x) => [x.source.file_id, x.source.file_sha256]);
