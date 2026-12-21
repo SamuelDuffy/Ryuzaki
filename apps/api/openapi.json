@@ -19120,6 +19120,229 @@
         }
       }
     },
+    "/v1/cases/{case_id}/backups": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "What a backup of the case would carry, its kept backups and prior trails",
+        "operationId": "get_backups_v1_cases__case_id__backups_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBackupsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Make a verified portable backup of the whole case",
+        "operationId": "create_backup_v1_cases__case_id__backups_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseBackupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseBackupCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/backups/{backup_id}/content": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Download a kept backup of the case (recorded)",
+        "operationId": "backup_content_v1_cases__case_id__backups__backup_id__content_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "backup_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Backup Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/findings": {
       "get": {
         "tags": [
@@ -21973,6 +22196,205 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HoldsQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/backups": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Every case with its kept backups and whether it was restored from one",
+        "operationId": "backups_queue_v1_lab_backups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupsQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/backups/uploads": {
+      "post": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Receive a case backup and check it before any restore (nothing is restored)",
+        "operationId": "upload_backup_v1_lab_backups_uploads_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_backup_v1_lab_backups_uploads_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupUploadOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/backups/uploads/{upload_id}": {
+      "delete": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Discard a received backup",
+        "operationId": "discard_upload_v1_lab_backups_uploads__upload_id__delete",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/backups/uploads/{upload_id}/restore": {
+      "post": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Restore a received backup into this store, all or nothing",
+        "operationId": "restore_backup_v1_lab_backups_uploads__upload_id__restore_post",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackupRestoreRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackupRestoreOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -25647,6 +26069,820 @@
         "title": "AudioReviewRange",
         "description": "A sample range with an RP05 review record (state, bookmark, tags or notes)."
       },
+      "BackupCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "altered",
+                  "incomplete",
+                  "moved_prefix",
+                  "duplicate_id",
+                  "unsupported_version",
+                  "out_of_policy",
+                  "not_recorded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "BackupCheck"
+      },
+      "BackupExcluded": {
+        "properties": {
+          "rule": {
+            "type": "string",
+            "enum": [
+              "earlier_backups",
+              "sqlite_transient"
+            ],
+            "title": "Rule"
+          },
+          "n_files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rule",
+          "n_files",
+          "n_bytes"
+        ],
+        "title": "BackupExcluded",
+        "description": "Files never carried, by rule (counted, not listed)."
+      },
+      "BackupOptional": {
+        "properties": {
+          "item": {
+            "type": "string",
+            "const": "previews",
+            "title": "Item"
+          },
+          "included": {
+            "type": "boolean",
+            "title": "Included"
+          },
+          "n_files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "effect": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Effect",
+            "description": "What leaving it out means after restore."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item",
+          "included",
+          "n_files",
+          "n_bytes",
+          "effect"
+        ],
+        "title": "BackupOptional"
+      },
+      "BackupPrerequisites": {
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "case_version": {
+            "type": "string",
+            "title": "Case Version"
+          },
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "search_index_revision": {
+            "type": "string",
+            "title": "Search Index Revision"
+          },
+          "lifecycle_event_schema": {
+            "type": "string",
+            "title": "Lifecycle Event Schema"
+          },
+          "custody_event_schema": {
+            "type": "string",
+            "title": "Custody Event Schema"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "api_version",
+          "case_version",
+          "parser_version",
+          "search_index_revision",
+          "lifecycle_event_schema",
+          "custody_event_schema"
+        ],
+        "title": "BackupPrerequisites",
+        "description": "What the target must read: the versions of the stored formats in the case folder."
+      },
+      "BackupProtection": {
+        "properties": {
+          "encrypted": {
+            "type": "boolean",
+            "const": false,
+            "title": "Encrypted",
+            "default": false
+          },
+          "contains_original_evidence": {
+            "type": "boolean",
+            "title": "Contains Original Evidence"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "contains_examiner_text": {
+            "type": "boolean",
+            "title": "Contains Examiner Text"
+          },
+          "handling": {
+            "type": "string",
+            "maxLength": 400,
+            "title": "Handling"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contains_original_evidence",
+          "contains_message_text",
+          "contains_examiner_text",
+          "handling"
+        ],
+        "title": "BackupProtection",
+        "description": "How the copy must be handled. A backup is not encrypted: it holds the original evidence\nand the examiner's records as stored, so it is handled as evidence."
+      },
+      "BackupRecordOut": {
+        "properties": {
+          "backup_id": {
+            "type": "string",
+            "title": "Backup Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "routine",
+              "before_transfer",
+              "before_migration",
+              "court_disclosure",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "package_bytes": {
+            "type": "integer",
+            "title": "Package Bytes"
+          },
+          "n_files": {
+            "type": "integer",
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_trail_entries": {
+            "type": "integer",
+            "title": "N Trail Entries"
+          },
+          "previews_included": {
+            "type": "boolean",
+            "title": "Previews Included"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "backup_id",
+          "case_id",
+          "file_name",
+          "created_at",
+          "actor_role",
+          "reason",
+          "manifest_sha256",
+          "package_sha256",
+          "package_bytes",
+          "n_files",
+          "n_bytes",
+          "n_trail_entries",
+          "previews_included"
+        ],
+        "title": "BackupRecordOut"
+      },
+      "BackupRestoreOut": {
+        "properties": {
+          "restored": {
+            "type": "boolean",
+            "title": "Restored"
+          },
+          "upload_id": {
+            "type": "string",
+            "title": "Upload Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Sha256"
+          },
+          "refusal_codes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "altered",
+                "incomplete",
+                "moved_prefix",
+                "duplicate_id",
+                "unsupported_version",
+                "out_of_policy",
+                "not_recorded"
+              ]
+            },
+            "type": "array",
+            "title": "Refusal Codes"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/BackupCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "verified": {
+            "items": {
+              "$ref": "#/components/schemas/BackupCheck"
+            },
+            "type": "array",
+            "title": "Verified"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "restored",
+          "upload_id",
+          "case_id",
+          "manifest_sha256",
+          "refusal_codes",
+          "checks",
+          "verified"
+        ],
+        "title": "BackupRestoreOut",
+        "description": "The outcome. A refusal (`restored` false) names every failed check; nothing of the case\nwas written. After a restore, `verified` re-reads the restored case: files, exhibits,\ncounts, the custody and lifecycle chains and the prior audit trail."
+      },
+      "BackupRestoreRequest": {
+        "properties": {
+          "confirm_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Confirm Name"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "lab_manager",
+              "custodian",
+              "examiner"
+            ],
+            "title": "Actor Role"
+          },
+          "expect_manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expect Manifest Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_name",
+          "actor_role"
+        ],
+        "title": "BackupRestoreRequest"
+      },
+      "BackupScopeOut": {
+        "properties": {
+          "n_files": {
+            "type": "integer",
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "areas": {
+            "items": {
+              "$ref": "#/components/schemas/PurgeArea"
+            },
+            "type": "array",
+            "title": "Areas"
+          },
+          "optional": {
+            "items": {
+              "$ref": "#/components/schemas/BackupOptional"
+            },
+            "type": "array",
+            "title": "Optional"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/BackupExcluded"
+            },
+            "type": "array",
+            "title": "Excluded"
+          },
+          "n_open_intake": {
+            "type": "integer",
+            "title": "N Open Intake"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_files",
+          "n_bytes",
+          "areas",
+          "optional",
+          "excluded",
+          "n_open_intake",
+          "contains_message_text"
+        ],
+        "title": "BackupScopeOut",
+        "description": "What a backup of the case would carry now."
+      },
+      "BackupSummary": {
+        "properties": {
+          "n_exhibits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Exhibits"
+          },
+          "n_message_files": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Message Files"
+          },
+          "n_findings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Findings"
+          },
+          "n_review_items": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Review Items"
+          },
+          "n_review_notes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Review Notes"
+          },
+          "n_saved_searches": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Saved Searches"
+          },
+          "n_custody_events": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Custody Events"
+          },
+          "n_lifecycle_events": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Lifecycle Events"
+          },
+          "note_revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Note Revision"
+          },
+          "n_open_intake": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Open Intake"
+          },
+          "retention_days": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Retention Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_exhibits",
+          "n_message_files",
+          "n_findings",
+          "n_review_items",
+          "n_review_notes",
+          "n_saved_searches",
+          "n_custody_events",
+          "n_lifecycle_events",
+          "note_revision",
+          "n_open_intake",
+          "retention_days"
+        ],
+        "title": "BackupSummary",
+        "description": "Counts read from the case at backup time, compared again after a restore."
+      },
+      "BackupUploadOut": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "title": "Upload Id"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "package_bytes": {
+            "type": "integer",
+            "title": "Package Bytes"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "refusal_codes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "altered",
+                "incomplete",
+                "moved_prefix",
+                "duplicate_id",
+                "unsupported_version",
+                "out_of_policy",
+                "not_recorded"
+              ]
+            },
+            "type": "array",
+            "title": "Refusal Codes"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/BackupCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Sha256"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "case_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Name"
+          },
+          "backup_created_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Created At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "routine",
+                  "before_transfer",
+                  "before_migration",
+                  "court_disclosure",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_files": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "n_trail_entries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Trail Entries"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BackupSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optional": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BackupOptional"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optional"
+          },
+          "excluded": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BackupExcluded"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded"
+          },
+          "prerequisites": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BackupPrerequisites"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "protection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BackupProtection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "upload_id",
+          "package_sha256",
+          "package_bytes",
+          "ok",
+          "refusal_codes",
+          "checks"
+        ],
+        "title": "BackupUploadOut",
+        "description": "A backup received for restore, checked offline and against this store's policy. Nothing\nis restored and nothing of a case is written until it is confirmed."
+      },
+      "BackupsQueueResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BackupsQueueRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_backups": {
+            "type": "integer",
+            "title": "N Backups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "n_backups"
+        ],
+        "title": "BackupsQueueResponse"
+      },
+      "BackupsQueueRow": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "blinded": {
+            "type": "boolean",
+            "title": "Blinded"
+          },
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits"
+          },
+          "n_backups": {
+            "type": "integer",
+            "title": "N Backups"
+          },
+          "last_backup_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Backup At"
+          },
+          "restored_from_backup": {
+            "type": "boolean",
+            "title": "Restored From Backup"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "case_name",
+          "blinded",
+          "n_exhibits",
+          "n_backups",
+          "last_backup_at",
+          "restored_from_backup"
+        ],
+        "title": "BackupsQueueRow"
+      },
       "Body_account_messages_v1_account_messages_post": {
         "properties": {
           "file": {
@@ -26786,6 +28022,20 @@
         ],
         "title": "Body_removed_sample_v1_removed_sample_post"
       },
+      "Body_upload_backup_v1_lab_backups_uploads_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_backup_v1_lab_backups_uploads_post"
+      },
       "Body_verify_manifest_route_v1_manifests_verify_post": {
         "properties": {
           "manifest": {
@@ -27581,6 +28831,185 @@
         ],
         "title": "CaseAudioOverviewResponse"
       },
+      "CaseBackupCreated": {
+        "properties": {
+          "backup_id": {
+            "type": "string",
+            "title": "Backup Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "routine",
+              "before_transfer",
+              "before_migration",
+              "court_disclosure",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "package_bytes": {
+            "type": "integer",
+            "title": "Package Bytes"
+          },
+          "n_files": {
+            "type": "integer",
+            "title": "N Files"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_trail_entries": {
+            "type": "integer",
+            "title": "N Trail Entries"
+          },
+          "previews_included": {
+            "type": "boolean",
+            "title": "Previews Included"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/BackupCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "backup_id",
+          "case_id",
+          "file_name",
+          "created_at",
+          "actor_role",
+          "reason",
+          "manifest_sha256",
+          "package_sha256",
+          "package_bytes",
+          "n_files",
+          "n_bytes",
+          "n_trail_entries",
+          "previews_included",
+          "checks"
+        ],
+        "title": "CaseBackupCreated"
+      },
+      "CaseBackupRequest": {
+        "properties": {
+          "confirm_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Confirm Name",
+            "description": "The case name, typed again."
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "lab_manager",
+              "custodian",
+              "examiner"
+            ],
+            "title": "Actor Role"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "routine",
+              "before_transfer",
+              "before_migration",
+              "court_disclosure",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "include_previews": {
+            "type": "boolean",
+            "title": "Include Previews",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm_name",
+          "actor_role",
+          "reason"
+        ],
+        "title": "CaseBackupRequest"
+      },
+      "CaseBackupsOut": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/BackupScopeOut"
+          },
+          "backups": {
+            "items": {
+              "$ref": "#/components/schemas/BackupRecordOut"
+            },
+            "type": "array",
+            "title": "Backups"
+          },
+          "prior_trails": {
+            "items": {
+              "$ref": "#/components/schemas/PriorTrailOut"
+            },
+            "type": "array",
+            "title": "Prior Trails"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "case_name",
+          "scope",
+          "backups",
+          "prior_trails"
+        ],
+        "title": "CaseBackupsOut"
+      },
       "CaseChoice": {
         "properties": {
           "file_id": {
@@ -28008,7 +29437,11 @@
               "case_purged",
               "case_restore_refused",
               "case_restored",
-              "purged_case_destroyed"
+              "purged_case_destroyed",
+              "case_backup_created",
+              "case_backup_downloaded",
+              "case_backup_restored",
+              "case_backup_restore_refused"
             ],
             "title": "Event"
           },
@@ -29735,6 +31168,75 @@
               }
             ],
             "title": "N Unexpected"
+          },
+          "backup_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Id"
+          },
+          "package_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Sha256"
+          },
+          "backup_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Reason"
+          },
+          "n_trail_entries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Trail Entries"
+          },
+          "prior_head_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Head Sha256"
+          },
+          "refusal_codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Codes"
           }
         },
         "additionalProperties": false,
@@ -58319,6 +59821,75 @@
           "max_side"
         ],
         "title": "PreviewsResponse"
+      },
+      "PriorTrailOut": {
+        "properties": {
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "n_entries": {
+            "type": "integer",
+            "title": "N Entries"
+          },
+          "first_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seq"
+          },
+          "last_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seq"
+          },
+          "head_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Sha256"
+          },
+          "intact": {
+            "type": "boolean",
+            "title": "Intact"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "manifest_sha256",
+          "n_entries",
+          "first_seq",
+          "last_seq",
+          "head_sha256",
+          "intact",
+          "problems"
+        ],
+        "title": "PriorTrailOut",
+        "description": "A restored backup's audit entries from the deployment it came from (kept in the case)."
       },
       "ProcessingRun": {
         "properties": {

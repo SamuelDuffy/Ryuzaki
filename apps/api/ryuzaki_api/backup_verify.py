@@ -40,7 +40,9 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from .exhibit_verify import _canonical, _parse_sums, _safe, _sha
+from .exhibit_verify import _canonical, _parse_sums, _safe
+
+canonical = _canonical
 
 MANIFEST = "backup.json"
 SUMS = "SHA256SUMS"
@@ -231,7 +233,9 @@ def _check_files(r: _Read, m: dict[str, Any]) -> _Check:
     have = {n[len(CASE_PREFIX) :]: e for n, e in r.entries.items() if n.startswith(CASE_PREFIX)}
     missing = sorted(p for p in named if p not in have)
     changed = sorted(
-        p for p, (size, sha) in named.items() if p in have and (have[p].size, have[p].sha256) != (size, sha)
+        p
+        for p, (size, sha) in named.items()
+        if p in have and (have[p].size, have[p].sha256) != (size, sha)
     )
     extra = sorted(p for p in have if p not in named)
     rows = [(p, int(s), str(h)) for p, (s, h) in named.items() if isinstance(s, int)]
@@ -303,8 +307,10 @@ def check_trail_entries(entries: list[dict[str, Any]], case_id: str) -> list[str
         seq = x.get("seq")
         if not isinstance(seq, int) or (prev is not None and seq <= prev["seq"]):
             bad.append(f"entry {i}: out of sequence")
-        elif prev is not None and seq == prev["seq"] + 1 and x.get("prev_sha256") != prev.get(
-            "entry_sha256"
+        elif (
+            prev is not None
+            and seq == prev["seq"] + 1
+            and x.get("prev_sha256") != prev.get("entry_sha256")
         ):
             bad.append(f"entry {i}: does not follow the entry before it")
         elif seq == 0 and x.get("prev_sha256") != _GENESIS:

@@ -581,6 +581,10 @@ def _probes(
                 ("POST", "/holds/{hold_id}/release", {"json": {}}),
                 ("GET", "/purge-scope", snap),
                 ("POST", "/purge", {"json": {}}),
+                # FF11 portable backup: carries every exhibit and record of the case.
+                ("GET", "/backups", snap),
+                ("POST", "/backups", {"json": {}}),
+                ("GET", "/backups/{backup_id}/content", snap),
                 # file-triage: file checks read every exhibit's bytes; hash sets their storage.
                 ("GET", "/file-checks", snap),
                 ("GET", "/hash-sets", snap),

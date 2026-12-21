@@ -2942,6 +2942,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a backup of the case would carry, its kept backups and prior trails */
+        get: operations["get_backups_v1_cases__case_id__backups_get"];
+        put?: never;
+        /** Make a verified portable backup of the whole case */
+        post: operations["create_backup_v1_cases__case_id__backups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/backups/{backup_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a kept backup of the case (recorded) */
+        get: operations["backup_content_v1_cases__case_id__backups__backup_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/findings": {
         parameters: {
             query?: never;
@@ -3703,6 +3738,74 @@ export interface paths {
         get: operations["holds_queue_v1_lab_holds_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every case with its kept backups and whether it was restored from one */
+        get: operations["backups_queue_v1_lab_backups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/backups/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive a case backup and check it before any restore (nothing is restored) */
+        post: operations["upload_backup_v1_lab_backups_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/backups/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Discard a received backup */
+        delete: operations["discard_upload_v1_lab_backups_uploads__upload_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/backups/uploads/{upload_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a received backup into this store, all or nothing */
+        post: operations["restore_backup_v1_lab_backups_uploads__upload_id__restore_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5200,6 +5303,278 @@ export interface components {
             /** Stale */
             stale: boolean;
         };
+        /** BackupCheck */
+        BackupCheck: {
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+            /** Detail */
+            detail: string;
+            /** Code */
+            code?: ("altered" | "incomplete" | "moved_prefix" | "duplicate_id" | "unsupported_version" | "out_of_policy" | "not_recorded") | null;
+        };
+        /**
+         * BackupExcluded
+         * @description Files never carried, by rule (counted, not listed).
+         */
+        BackupExcluded: {
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "earlier_backups" | "sqlite_transient";
+            /** N Files */
+            n_files: number;
+            /** N Bytes */
+            n_bytes: number;
+        };
+        /** BackupOptional */
+        BackupOptional: {
+            /**
+             * Item
+             * @constant
+             */
+            item: "previews";
+            /** Included */
+            included: boolean;
+            /** N Files */
+            n_files: number;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Effect
+             * @description What leaving it out means after restore.
+             */
+            effect: string;
+        };
+        /**
+         * BackupPrerequisites
+         * @description What the target must read: the versions of the stored formats in the case folder.
+         */
+        BackupPrerequisites: {
+            /** Api Version */
+            api_version: string;
+            /** Case Version */
+            case_version: string;
+            /** Parser Version */
+            parser_version: string;
+            /** Search Index Revision */
+            search_index_revision: string;
+            /** Lifecycle Event Schema */
+            lifecycle_event_schema: string;
+            /** Custody Event Schema */
+            custody_event_schema: string;
+        };
+        /**
+         * BackupProtection
+         * @description How the copy must be handled. A backup is not encrypted: it holds the original evidence
+         *     and the examiner's records as stored, so it is handled as evidence.
+         */
+        BackupProtection: {
+            /**
+             * Encrypted
+             * @default false
+             * @constant
+             */
+            encrypted: false;
+            /** Contains Original Evidence */
+            contains_original_evidence: boolean;
+            /** Contains Message Text */
+            contains_message_text: boolean;
+            /** Contains Examiner Text */
+            contains_examiner_text: boolean;
+            /** Handling */
+            handling: string;
+        };
+        /** BackupRecordOut */
+        BackupRecordOut: {
+            /** Backup Id */
+            backup_id: string;
+            /** Case Id */
+            case_id: string;
+            /** File Name */
+            file_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "routine" | "before_transfer" | "before_migration" | "court_disclosure" | "other";
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Package Sha256 */
+            package_sha256: string;
+            /** Package Bytes */
+            package_bytes: number;
+            /** N Files */
+            n_files: number;
+            /** N Bytes */
+            n_bytes: number;
+            /** N Trail Entries */
+            n_trail_entries: number;
+            /** Previews Included */
+            previews_included: boolean;
+        };
+        /**
+         * BackupRestoreOut
+         * @description The outcome. A refusal (`restored` false) names every failed check; nothing of the case
+         *     was written. After a restore, `verified` re-reads the restored case: files, exhibits,
+         *     counts, the custody and lifecycle chains and the prior audit trail.
+         */
+        BackupRestoreOut: {
+            /** Restored */
+            restored: boolean;
+            /** Upload Id */
+            upload_id: string;
+            /** Case Id */
+            case_id: string | null;
+            /** Manifest Sha256 */
+            manifest_sha256: string | null;
+            /** Refusal Codes */
+            refusal_codes: ("altered" | "incomplete" | "moved_prefix" | "duplicate_id" | "unsupported_version" | "out_of_policy" | "not_recorded")[];
+            /** Checks */
+            checks: components["schemas"]["BackupCheck"][];
+            /** Verified */
+            verified: components["schemas"]["BackupCheck"][];
+        };
+        /** BackupRestoreRequest */
+        BackupRestoreRequest: {
+            /** Confirm Name */
+            confirm_name: string;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "lab_manager" | "custodian" | "examiner";
+            /** Expect Manifest Sha256 */
+            expect_manifest_sha256?: string | null;
+        };
+        /**
+         * BackupScopeOut
+         * @description What a backup of the case would carry now.
+         */
+        BackupScopeOut: {
+            /** N Files */
+            n_files: number;
+            /** N Bytes */
+            n_bytes: number;
+            /** Areas */
+            areas: components["schemas"]["PurgeArea"][];
+            /** Optional */
+            optional: components["schemas"]["BackupOptional"][];
+            /** Excluded */
+            excluded: components["schemas"]["BackupExcluded"][];
+            /** N Open Intake */
+            n_open_intake: number;
+            /** Contains Message Text */
+            contains_message_text: boolean;
+        };
+        /**
+         * BackupSummary
+         * @description Counts read from the case at backup time, compared again after a restore.
+         */
+        BackupSummary: {
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Message Files */
+            n_message_files: number;
+            /** N Findings */
+            n_findings: number;
+            /** N Review Items */
+            n_review_items: number;
+            /** N Review Notes */
+            n_review_notes: number;
+            /** N Saved Searches */
+            n_saved_searches: number;
+            /** N Custody Events */
+            n_custody_events: number;
+            /** N Lifecycle Events */
+            n_lifecycle_events: number;
+            /** Note Revision */
+            note_revision: number;
+            /** N Open Intake */
+            n_open_intake: number;
+            /** Retention Days */
+            retention_days: number;
+        };
+        /**
+         * BackupUploadOut
+         * @description A backup received for restore, checked offline and against this store's policy. Nothing
+         *     is restored and nothing of a case is written until it is confirmed.
+         */
+        BackupUploadOut: {
+            /** Upload Id */
+            upload_id: string;
+            /** Package Sha256 */
+            package_sha256: string;
+            /** Package Bytes */
+            package_bytes: number;
+            /** Ok */
+            ok: boolean;
+            /** Refusal Codes */
+            refusal_codes: ("altered" | "incomplete" | "moved_prefix" | "duplicate_id" | "unsupported_version" | "out_of_policy" | "not_recorded")[];
+            /** Checks */
+            checks: components["schemas"]["BackupCheck"][];
+            /** Manifest Sha256 */
+            manifest_sha256?: string | null;
+            /** Case Id */
+            case_id?: string | null;
+            /** Case Name */
+            case_name?: string | null;
+            /** Backup Created At */
+            backup_created_at?: string | null;
+            /** Reason */
+            reason?: ("routine" | "before_transfer" | "before_migration" | "court_disclosure" | "other") | null;
+            /** N Files */
+            n_files?: number | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** N Trail Entries */
+            n_trail_entries?: number | null;
+            summary?: components["schemas"]["BackupSummary"] | null;
+            /** Optional */
+            optional?: components["schemas"]["BackupOptional"][] | null;
+            /** Excluded */
+            excluded?: components["schemas"]["BackupExcluded"][] | null;
+            prerequisites?: components["schemas"]["BackupPrerequisites"] | null;
+            protection?: components["schemas"]["BackupProtection"] | null;
+            /** Notes */
+            notes?: string[];
+        };
+        /** BackupsQueueResponse */
+        BackupsQueueResponse: {
+            /** Rows */
+            rows: components["schemas"]["BackupsQueueRow"][];
+            /** N Backups */
+            n_backups: number;
+        };
+        /** BackupsQueueRow */
+        BackupsQueueRow: {
+            /** Case Id */
+            case_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Blinded */
+            blinded: boolean;
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Backups */
+            n_backups: number;
+            /** Last Backup At */
+            last_backup_at: string | null;
+            /** Restored From Backup */
+            restored_from_backup: boolean;
+        };
         /** Body_account_messages_v1_account_messages_post */
         Body_account_messages_v1_account_messages_post: {
             /** File */
@@ -5608,6 +5983,11 @@ export interface components {
              */
             file_id?: string | null;
         };
+        /** Body_upload_backup_v1_lab_backups_uploads_post */
+        Body_upload_backup_v1_lab_backups_uploads_post: {
+            /** File */
+            file: string;
+        };
         /** Body_verify_manifest_route_v1_manifests_verify_post */
         Body_verify_manifest_route_v1_manifests_verify_post: {
             /**
@@ -5901,6 +6281,81 @@ export interface components {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["AudioOverviewResult"];
         };
+        /** CaseBackupCreated */
+        CaseBackupCreated: {
+            /** Backup Id */
+            backup_id: string;
+            /** Case Id */
+            case_id: string;
+            /** File Name */
+            file_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "routine" | "before_transfer" | "before_migration" | "court_disclosure" | "other";
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Package Sha256 */
+            package_sha256: string;
+            /** Package Bytes */
+            package_bytes: number;
+            /** N Files */
+            n_files: number;
+            /** N Bytes */
+            n_bytes: number;
+            /** N Trail Entries */
+            n_trail_entries: number;
+            /** Previews Included */
+            previews_included: boolean;
+            /** Checks */
+            checks: components["schemas"]["BackupCheck"][];
+        };
+        /** CaseBackupRequest */
+        CaseBackupRequest: {
+            /**
+             * Confirm Name
+             * @description The case name, typed again.
+             */
+            confirm_name: string;
+            /**
+             * Actor Role
+             * @enum {string}
+             */
+            actor_role: "lab_manager" | "custodian" | "examiner";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "routine" | "before_transfer" | "before_migration" | "court_disclosure" | "other";
+            /**
+             * Include Previews
+             * @default true
+             */
+            include_previews: boolean;
+        };
+        /** CaseBackupsOut */
+        CaseBackupsOut: {
+            /** Case Id */
+            case_id: string;
+            /** Case Name */
+            case_name: string;
+            scope: components["schemas"]["BackupScopeOut"];
+            /** Backups */
+            backups: components["schemas"]["BackupRecordOut"][];
+            /** Prior Trails */
+            prior_trails: components["schemas"]["PriorTrailOut"][];
+        };
         /** CaseChoice */
         CaseChoice: {
             /** File Id */
@@ -6028,7 +6483,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed" | "case_backup_created" | "case_backup_downloaded" | "case_backup_restored" | "case_backup_restore_refused";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6330,6 +6785,18 @@ export interface components {
             n_changed?: number | null;
             /** N Unexpected */
             n_unexpected?: number | null;
+            /** Backup Id */
+            backup_id?: string | null;
+            /** Package Sha256 */
+            package_sha256?: string | null;
+            /** Backup Reason */
+            backup_reason?: string | null;
+            /** N Trail Entries */
+            n_trail_entries?: number | null;
+            /** Prior Head Sha256 */
+            prior_head_sha256?: string | null;
+            /** Refusal Codes */
+            refusal_codes?: string[] | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -16911,6 +17378,26 @@ export interface components {
             preview_revision: string;
             /** Max Side */
             max_side: number;
+        };
+        /**
+         * PriorTrailOut
+         * @description A restored backup's audit entries from the deployment it came from (kept in the case).
+         */
+        PriorTrailOut: {
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** N Entries */
+            n_entries: number;
+            /** First Seq */
+            first_seq: number | null;
+            /** Last Seq */
+            last_seq: number | null;
+            /** Head Sha256 */
+            head_sha256: string | null;
+            /** Intact */
+            intact: boolean;
+            /** Problems */
+            problems: string[];
         };
         /** ProcessingRun */
         ProcessingRun: {
@@ -34324,6 +34811,176 @@ export interface operations {
             };
         };
     };
+    get_backups_v1_cases__case_id__backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseBackupsOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_backup_v1_cases__case_id__backups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseBackupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseBackupCreated"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    backup_content_v1_cases__case_id__backups__backup_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                backup_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_findings_v1_cases__case_id__findings_get: {
         parameters: {
             query?: never;
@@ -36462,6 +37119,168 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HoldsQueueResponse"];
+                };
+            };
+        };
+    };
+    backups_queue_v1_lab_backups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupsQueueResponse"];
+                };
+            };
+        };
+    };
+    upload_backup_v1_lab_backups_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_backup_v1_lab_backups_uploads_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupUploadOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    discard_upload_v1_lab_backups_uploads__upload_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_backup_v1_lab_backups_uploads__upload_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BackupRestoreRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BackupRestoreOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

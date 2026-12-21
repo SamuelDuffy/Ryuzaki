@@ -88,7 +88,9 @@ class CaseBackupsOut(_Out):
 
 
 class CaseBackupRequest(_In):
-    confirm_name: str = Field(min_length=1, max_length=200, description="The case name, typed again.")
+    confirm_name: str = Field(
+        min_length=1, max_length=200, description="The case name, typed again."
+    )
     actor_role: BackupRole
     reason: BackupReason
     include_previews: bool = True

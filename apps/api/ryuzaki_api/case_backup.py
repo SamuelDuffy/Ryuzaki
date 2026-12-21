@@ -179,7 +179,7 @@ def _count(db: Path, table: str) -> int:
         return 0
     conn = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
     try:
-        return int(conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0])  # noqa: S608
+        return int(conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0])
     except sqlite3.Error:
         return 0
     finally:
@@ -649,8 +649,8 @@ def _target_checks(
     if m is None:
         return checks, notes
     problems: list[str] = []
-    s = m.get("summary") if isinstance(m.get("summary"), dict) else {}
-    pre = m.get("prerequisites") if isinstance(m.get("prerequisites"), dict) else {}
+    s: dict[str, Any] = m["summary"] if isinstance(m.get("summary"), dict) else {}
+    pre: dict[str, Any] = m["prerequisites"] if isinstance(m.get("prerequisites"), dict) else {}
     if size > settings.max_backup_bytes:
         problems.append("larger than this store's backup limit")
     if int(s.get("retention_days") or 0) > settings.max_case_retention_days:
@@ -698,7 +698,7 @@ def _target_checks(
             code="duplicate_id" if taken else None,
         )
     )
-    opt = m.get("optional") if isinstance(m.get("optional"), list) else []
+    opt: list[Any] = m["optional"] if isinstance(m.get("optional"), list) else []
     for o in opt:
         if isinstance(o, dict) and o.get("included") is False:
             notes.append(f"Left out: {o.get('item')}. {o.get('effect')}")
@@ -897,9 +897,7 @@ def _sha_of_manifest(man: CaseBackupManifest) -> str:
     return sha256_hex(canonical(man.model_dump(mode="json")))
 
 
-def _refused(
-    store: CaseStore, upload_id: str, out: BackupUploadOut, role: str
-) -> BackupRestoreOut:
+def _refused(store: CaseStore, upload_id: str, out: BackupUploadOut, role: str) -> BackupRestoreOut:
     fields: dict[str, Any] = {
         "actor_role": role,
         "refusal_codes": out.refusal_codes or ["altered"],
