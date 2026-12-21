@@ -31,7 +31,10 @@ from ryuzaki_core.identifiers import (
     sms_backup_identifiers,
     telegram_contact_identifiers,
 )
+from ryuzaki_core.ingest.cdr_records import CdrReadError, read_cdr
+from ryuzaki_core.number_links import cdr_identifiers
 from ryuzaki_core.schemas.artifacts import ArtifactRef
+from ryuzaki_core.schemas.cdr import CdrDeclaration
 from ryuzaki_core.schemas.evidence import SnapshotSource
 from ryuzaki_core.schemas.identifiers import (
     IDENTIFIER_PARSER_VERSION,
@@ -107,7 +110,8 @@ def _record_entry(case: dict[str, Any], file_id: str) -> dict[str, Any]:
 @dataclass(frozen=True)
 class ExhibitIdentifiers:
     """What `ident-v1` reads from one exhibit revision. `kind`: `message` (Telegram contacts),
-    `sms_backup`, `record` (declared columns) or `none` (no reader parses identifiers here)."""
+    `sms_backup`, `record` (declared columns), `cdr` (a carrier CDR export's served and other-party
+    numbers, gap 11) or `none` (no reader parses identifiers here)."""
 
     source: SnapshotSource
     kind: str
@@ -137,6 +141,8 @@ def _source_kind(entry: dict[str, Any], src: SnapshotSource, *, message: bool) -
         return "message" if src.importer == "telegram" else "none"
     if entry["reader"] == "device_log_csv":
         return "record"
+    if entry["reader"] == "carrier_cdr_csv":
+        return "cdr"
     if entry["reader"] == "unsupported" and entry.get("filename", "").lower().endswith(".xml"):
         return "sms_backup"
     return "none"
@@ -157,6 +163,8 @@ def exhibit_identifiers(
     if kind == "record" and declared is None:
         return ExhibitIdentifiers(src, kind, "not_declared")
     decl, decl_sha = declared if declared is not None else (None, None)
+    if kind == "cdr":  # the profile declaration is part of the reading
+        decl_sha = sha256_hex(canonical(entry.get("declaration")))
     key = (
         case_id,
         src.file_id,
@@ -177,6 +185,13 @@ def exhibit_identifiers(
         found = telegram_contact_identifiers(data)
     elif kind == "sms_backup":
         found = sms_backup_identifiers(data)
+    elif kind == "cdr":
+        try:
+            found = cdr_identifiers(
+                read_cdr(data, CdrDeclaration.model_validate(entry.get("declaration"))).records
+            )
+        except CdrReadError:
+            return ExhibitIdentifiers(src, kind, "unavailable")
     else:
         assert decl is not None
         try:
@@ -204,7 +219,7 @@ def ref_identifiers(
         return ExhibitIdentifiers(ex.source, "none", "not_parsed"), ()
     if loc.kind == "whole":
         return ex, ex.identifiers
-    if ex.kind != "record":
+    if ex.kind not in ("record", "cdr"):
         return ExhibitIdentifiers(ex.source, "none", "not_parsed"), ()
     return ex, tuple(i for i in ex.identifiers if i.item == loc.record_index)
 

@@ -202,6 +202,7 @@ def test_native_account_matches_and_same_name_collides(cc: TestClient) -> None:
         "namespace": "telegram",
         "value": "user1001",
         "field": "sender_native_id",
+        "link_id": None,
     }
     matches = [h for h in acct["hits"] if h["relation"] == "match"]
     collisions = [h for h in acct["hits"] if h["relation"] == "collision"]

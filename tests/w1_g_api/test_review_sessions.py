@@ -554,6 +554,11 @@ def _probes(
                 # Gap 5 carrier CDRs: profiles and normalized rows (refused by default).
                 ("GET", "/cdr/profiles", snap),
                 ("POST", "/cdr/events", {"json": {}}),
+                # Gap 11 number-to-alias links: examiner records (refused by default).
+                ("GET", "/number-links", snap),
+                ("POST", "/number-links", {"json": {}}),
+                ("POST", "/number-links/{link_id}/decisions", {"json": {}}),
+                ("POST", "/number-links/export", {"json": {}}),
                 # Optional 11 entity mentions: the examiner's records in their own storage.
                 ("POST", "/entities/mentions", {"json": {}}),
                 ("POST", "/entities/mentions/review", {"json": {}}),

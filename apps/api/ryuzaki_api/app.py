@@ -107,6 +107,7 @@ from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 from .lifecycle import get_holds as _holds  # noqa: F401  (LE03, cases and lab routers)
 from .model_runtime.service import models_router  # Settings > Models: local model runtime
+from .number_links import list_number_links as _number_links  # noqa: F401  (gap 11)
 from .system_settings import settings_router  # Settings: effective settings, read-only
 
 # isort: split

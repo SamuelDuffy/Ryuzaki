@@ -300,6 +300,15 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared the identifier columns of ${e.file_id ?? "a record exhibit"}`;
     case "identifier_columns_cleared":
       return `You withdrew the identifier columns of ${e.file_id ?? "a record exhibit"}`;
+    // Gap 11: number-to-alias links (ids and codes; the number, the alias and notes stay out).
+    case "number_link_proposed":
+      return `You proposed a number-to-alias link ${(e.number_link_id ?? "").slice(0, 8)} for an account in ${e.a_file_id ?? "an exhibit"} (${plural(e.n_items ?? 0, "call record")} cited; not an assertion)`;
+    case "number_link_confirmed":
+      return `You confirmed number-to-alias link ${(e.number_link_id ?? "").slice(0, 8)}: now your assertion`;
+    case "number_link_rejected":
+      return `You rejected proposed number-to-alias link ${(e.number_link_id ?? "").slice(0, 8)}`;
+    case "number_link_revoked":
+      return `You revoked number-to-alias link ${(e.number_link_id ?? "").slice(0, 8)}${e.number_link_reason ? ` (${words(e.number_link_reason)})` : ""}; earlier exports holding it are invalidated`;
     // Optional 11: mention reviews and entities (ids only; never a value or a label).
     case "entity_mention_reviewed":
       return `You ${MENTION_ACTION[e.action ?? ""] ?? "reviewed"} a mention in ${e.file_id ?? "an exhibit"}`;
@@ -405,6 +414,7 @@ export function describeEvent(e: CaseEvent): string {
       if (e.kind === "artifact_audio") return `Played the original recording${where}`;
       if (e.kind === "artifact_audio_overview") return `Viewed a waveform overview of a recording${where}`;
       if (e.kind === "artifact_cdr") return `Viewed ${plural(n, "carrier call record")} (numbers, times, cells)${where}`;
+      if (e.kind === "number_links") return `Viewed ${plural(n, "number-to-alias link")} (numbers and account names)`;
       if (e.kind === "artifact_identifiers") return `Viewed ${plural(n, "parsed identifier")} (phone numbers, device ids)${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
@@ -434,6 +444,8 @@ export function describeEvent(e: CaseEvent): string {
     case "case_exported":
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+      if (e.export_kind === "number_links")
+        return `Exported ${plural(e.n_items ?? 0, "confirmed number-to-alias link")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       if (e.export_kind === "entities")
         return `Exported ${plural(e.n_items ?? 0, "mention")}, ${e.contains_message_text ? "with their values (message text)" : "no values"}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;

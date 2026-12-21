@@ -34,6 +34,7 @@ export const CASE_TABS = [
   "dependencies",
   "pool",
   "calls",
+  "number-links",
   "reports",
   "findings",
   "channels",

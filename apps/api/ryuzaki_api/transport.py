@@ -754,6 +754,11 @@ CaseEventName = Literal[
     # XCASE-PHONE: the examiner's identifier-column declaration of a record exhibit.
     "identifier_columns_declared",
     "identifier_columns_cleared",
+    # Gap 11: reviewed number-to-alias links (ids, codes and hashes only).
+    "number_link_proposed",
+    "number_link_confirmed",
+    "number_link_rejected",
+    "number_link_revoked",
     # Case findings: ids, revisions, counts and hashes only.
     "finding_saved",
     "finding_deleted",
@@ -831,6 +836,7 @@ class CaseEvent(_Out):
             "search_context",
             "artifact_identifiers",
             "artifact_cdr",
+            "number_links",
         ]
         | None
     ) = None
@@ -997,9 +1003,14 @@ class CaseEvent(_Out):
     """correlation_queried (in the querying case: pool cases searched and hits found) and
     correlation_searched (in each searched pool case: which case asked, and its hits there).
     One query_id pairs them. Identifiers themselves are never in the trail."""
+    number_link_id: str | None = None
+    number_link_basis: str | None = None
+    number_link_reason: str | None = None
+    """number_link_* (gap 11): the link, its basis code and (revoked) the revoke reason code.
+    The number and the alias are in the trail as SHA-256 only; the examiner's notes never."""
     mention_id: str | None = None
     entity_id: str | None = None
-    export_kind: Literal["entities"] | None = None
+    export_kind: Literal["entities", "number_links"] | None = None
     """entity_mention_reviewed / entity_saved (optional 11): the mention and the entity (the
     entity's label stays in the trail as SHA-256 and length; never a mention's value).
     case_exported from the entity export: `export_kind` is `entities`."""

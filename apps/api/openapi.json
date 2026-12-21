@@ -17641,6 +17641,356 @@
         }
       }
     },
+    "/v1/cases/{case_id}/number-links": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Reviewed number-to-alias links, their controls and exports (gap 11)",
+        "operationId": "list_number_links_v1_cases__case_id__number_links_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberLinksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Propose a number-to-alias link from cited call record rows (not an assertion)",
+        "operationId": "propose_number_link_v1_cases__case_id__number_links_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberLinkProposeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/number-links/{link_id}/decisions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Confirm or reject a proposed link, or revoke a confirmed one (audited)",
+        "operationId": "decide_number_link_v1_cases__case_id__number_links__link_id__decisions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "link_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Link Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberLinkDecideRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/number-links/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export the confirmed number-to-alias links (audited; revoked links never)",
+        "operationId": "export_number_links_v1_cases__case_id__number_links_export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberLinkExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberLinkExportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/correlation-pool": {
       "get": {
         "tags": [
@@ -28387,6 +28737,10 @@
               "correlation_searched",
               "identifier_columns_declared",
               "identifier_columns_cleared",
+              "number_link_proposed",
+              "number_link_confirmed",
+              "number_link_rejected",
+              "number_link_revoked",
               "finding_saved",
               "finding_deleted",
               "findings_report_exported",
@@ -28644,7 +28998,8 @@
                   "artifact_locations",
                   "search_context",
                   "artifact_identifiers",
-                  "artifact_cdr"
+                  "artifact_cdr",
+                  "number_links"
                 ]
               },
               {
@@ -29690,6 +30045,39 @@
             ],
             "title": "N Collisions"
           },
+          "number_link_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Link Id"
+          },
+          "number_link_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Link Basis"
+          },
+          "number_link_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Link Reason"
+          },
           "mention_id": {
             "anyOf": [
               {
@@ -29716,7 +30104,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "const": "entities"
+                "enum": [
+                  "entities",
+                  "number_links"
+                ]
               },
               {
                 "type": "null"
@@ -36074,7 +36465,8 @@
               "sender_display_name",
               "sms_address",
               "shared_contact_phone",
-              "record_column"
+              "record_column",
+              "confirmed_number_link"
             ],
             "title": "Field"
           },
@@ -36117,6 +36509,42 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "N Refs"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          },
+          "link_valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Valid From"
+          },
+          "link_valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Valid To"
           }
         },
         "additionalProperties": false,
@@ -36167,9 +36595,22 @@
               "sender_display_name",
               "sms_address",
               "shared_contact_phone",
-              "record_column"
+              "record_column",
+              "confirmed_number_link"
             ],
             "title": "Field"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
           }
         },
         "additionalProperties": false,
@@ -36261,9 +36702,9 @@
         "properties": {
           "schema_version": {
             "type": "string",
-            "const": "xcase-v2",
+            "const": "xcase-v3",
             "title": "Schema Version",
-            "default": "xcase-v2"
+            "default": "xcase-v3"
           },
           "query_id": {
             "type": "string",
@@ -44368,6 +44809,69 @@
           "kind"
         ],
         "title": "ExportTimelineIn"
+      },
+      "ExportedNumberLink": {
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "title": "Link Id"
+          },
+          "number": {
+            "$ref": "#/components/schemas/CdrNumberKey"
+          },
+          "alias": {
+            "$ref": "#/components/schemas/NumberLinkAlias"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/NumberLinkScope"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLinkSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "subscriber_record",
+              "contact_card",
+              "number_stated_in_chat",
+              "call_and_message_timing",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "limited",
+              "moderate",
+              "strong"
+            ],
+            "title": "Confidence"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Confirmed At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "link_id",
+          "number",
+          "alias",
+          "scope",
+          "sources",
+          "basis",
+          "confidence",
+          "confirmed_at"
+        ],
+        "title": "ExportedNumberLink"
       },
       "FailureCorpusInfo": {
         "properties": {
@@ -56593,6 +57097,559 @@
         ],
         "title": "NotesToolCall",
         "description": "One logged notes tool call: counts and digests only, never a query or note text."
+      },
+      "NumberLink": {
+        "properties": {
+          "link_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Link Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "confirmed",
+              "rejected",
+              "revoked"
+            ],
+            "title": "Status"
+          },
+          "assertion": {
+            "type": "boolean",
+            "title": "Assertion"
+          },
+          "number": {
+            "$ref": "#/components/schemas/CdrNumberKey"
+          },
+          "alias": {
+            "$ref": "#/components/schemas/NumberLinkAlias"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/NumberLinkScope"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLinkSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/NumberLinkRationale"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLinkOp"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLinkControl"
+            },
+            "type": "array",
+            "title": "Controls",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "link_id",
+          "status",
+          "assertion",
+          "number",
+          "alias",
+          "scope",
+          "sources",
+          "rationale",
+          "history"
+        ],
+        "title": "NumberLink"
+      },
+      "NumberLinkAlias": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "account": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "account"
+        ],
+        "title": "NumberLinkAlias",
+        "description": "One account of one message exhibit, exactly as its parse preview names it."
+      },
+      "NumberLinkControl": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "shared_number",
+              "recycled_number",
+              "same_label_other_exhibit",
+              "number_not_e164",
+              "source_unresolved"
+            ],
+            "title": "Kind"
+          },
+          "link_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Id"
+          },
+          "alias": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NumberLinkAlias"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "NumberLinkControl"
+      },
+      "NumberLinkDecideRequest": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "confirm",
+              "reject",
+              "revoke"
+            ],
+            "title": "Op"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "entered_in_error",
+                  "new_information",
+                  "number_recycled",
+                  "number_shared",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "title": "NumberLinkDecideRequest"
+      },
+      "NumberLinkExport": {
+        "properties": {
+          "export_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Export Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "export_sha256": {
+            "type": "string",
+            "title": "Export Sha256"
+          },
+          "link_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Link Ids"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "invalidated"
+            ],
+            "title": "State"
+          },
+          "invalidated_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Invalidated By",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "export_id",
+          "at",
+          "export_sha256",
+          "link_ids",
+          "state"
+        ],
+        "title": "NumberLinkExport",
+        "description": "An earlier export: which confirmed links it held, and whether it still stands."
+      },
+      "NumberLinkExportRequest": {
+        "properties": {
+          "link_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Link Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NumberLinkExportRequest"
+      },
+      "NumberLinkExportResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "number-link-v1",
+            "title": "Version",
+            "default": "number-link-v1"
+          },
+          "export_id": {
+            "type": "string",
+            "title": "Export Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ExportedNumberLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "n_not_exported": {
+            "type": "integer",
+            "title": "N Not Exported"
+          },
+          "export_sha256": {
+            "type": "string",
+            "title": "Export Sha256"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "export_id",
+          "case_id",
+          "at",
+          "links",
+          "n_not_exported",
+          "export_sha256",
+          "limits"
+        ],
+        "title": "NumberLinkExportResponse"
+      },
+      "NumberLinkOp": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "enum": [
+              "propose",
+              "confirm",
+              "reject",
+              "revoke"
+            ],
+            "title": "Op"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "entered_in_error",
+                  "new_information",
+                  "number_recycled",
+                  "number_shared",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op",
+          "at"
+        ],
+        "title": "NumberLinkOp",
+        "description": "One append-only operation on a link."
+      },
+      "NumberLinkProposeRequest": {
+        "properties": {
+          "alias": {
+            "$ref": "#/components/schemas/NumberLinkAlias"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Number"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/NumberLinkScope",
+            "default": {}
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/NumberLinkRationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alias",
+          "sources",
+          "number",
+          "rationale"
+        ],
+        "title": "NumberLinkProposeRequest"
+      },
+      "NumberLinkRationale": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "subscriber_record",
+              "contact_card",
+              "number_stated_in_chat",
+              "call_and_message_timing",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "limited",
+              "moderate",
+              "strong"
+            ],
+            "title": "Confidence"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basis",
+          "confidence"
+        ],
+        "title": "NumberLinkRationale"
+      },
+      "NumberLinkScope": {
+        "properties": {
+          "valid_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NumberLinkScope",
+        "description": "When the link is said to hold (UTC instants; None = not limited on that side)."
+      },
+      "NumberLinkSource": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "served",
+              "other_party"
+            ],
+            "title": "Role"
+          },
+          "written": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Written"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "role",
+          "written"
+        ],
+        "title": "NumberLinkSource",
+        "description": "One CDR row the number appears in, and on which side."
+      },
+      "NumberLinksResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "number-link-v1",
+            "title": "Version",
+            "default": "number-link-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLink"
+            },
+            "type": "array",
+            "title": "Links"
+          },
+          "exports": {
+            "items": {
+              "$ref": "#/components/schemas/NumberLinkExport"
+            },
+            "type": "array",
+            "title": "Exports"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "links",
+          "exports",
+          "limits"
+        ],
+        "title": "NumberLinksResponse"
       },
       "Objection": {
         "properties": {

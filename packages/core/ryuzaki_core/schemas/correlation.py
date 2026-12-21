@@ -41,7 +41,7 @@ from .artifacts import ArtifactRef
 from .evidence import DIGEST_ID_PATTERN, EVIDENCE_CASE_ID_PATTERN, _Frozen
 from .identifiers import IDENTIFIER_PARSER_VERSION
 
-CORRELATION_SCHEMA_VERSION: Literal["xcase-v2"] = "xcase-v2"
+CORRELATION_SCHEMA_VERSION: Literal["xcase-v3"] = "xcase-v3"
 CORRELATION_POOL_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$"
 """A pool name: letters, digits, space, dot, underscore or hyphen; up to 60 characters."""
 CORRELATION_REFS_MAX = 20
@@ -59,11 +59,15 @@ IdentifierField = Literal[
     "sms_address",
     "shared_contact_phone",
     "record_column",
+    "confirmed_number_link",
 ]
 """Where a value sits in an artifact: the exhibit's intake hash, the sender's native account
 id, the email sender address, an email To/Cc/Bcc address, or (collisions only, never an
 identifier) the sender's display name; xcase-v2: an SMS-backup row's address, a Telegram shared
-contact card's number, or a declared identifier column of a record exhibit."""
+contact card's number, or a declared identifier column of a record exhibit (a carrier CDR
+export's served and other-party columns are read under its profile). xcase-v3 (gap 11): a phone
+number an examiner-confirmed number-to-alias link attaches to the alias's messages
+(`confirmed_number_link`); proposals, rejected and revoked links are never read."""
 KindStatus = Literal["extracted", "not_in_artifact", "not_declared", "not_parsed"]
 """`extracted`: the queried artifact has this identifier; `not_in_artifact`: a reader parses it
 but this artifact has none; `not_declared`: a record exhibit whose identifier columns the examiner
@@ -114,6 +118,8 @@ class CorrelationIdentifier(_Frozen):
     `advertising_id`)."""
     value: str = Field(min_length=1, max_length=320)
     field: IdentifierField
+    link_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
+    """`confirmed_number_link`: the querying case's confirmed link that gives this number."""
 
 
 class CorrelationHit(_Frozen):
@@ -132,6 +138,11 @@ class CorrelationHit(_Frozen):
     exhibit: ArtifactRef
     refs: tuple[ArtifactRef, ...] = ()
     n_refs: int = Field(ge=0)
+    link_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
+    link_valid_from: datetime | None = None
+    link_valid_to: datetime | None = None
+    """`confirmed_number_link` (xcase-v3): the other case's confirmed link that attaches the
+    number to the alias in `exhibit`, and the window it is said to hold for."""
 
 
 class IdentifierCorrelation(_Frozen):
@@ -162,7 +173,7 @@ class PoolMemberStatus(_Frozen):
 
 
 class CorrelationResponse(_Frozen):
-    schema_version: Literal["xcase-v2"] = CORRELATION_SCHEMA_VERSION
+    schema_version: Literal["xcase-v3"] = CORRELATION_SCHEMA_VERSION
     query_id: str = Field(pattern=DIGEST_ID_PATTERN)
     """Pairs the audit entries this query left in the querying case and in each member."""
     case_id: str = Field(pattern=EVIDENCE_CASE_ID_PATTERN)
