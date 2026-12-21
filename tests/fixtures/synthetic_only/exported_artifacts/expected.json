@@ -1,0 +1,495 @@
+{
+ "files": {
+  "harbour-prefs.plist": {
+   "sha256": "06d423ebe46874da005a76fc08caabe2f0416d9382e21f934ea68ca4ab95b7b4",
+   "n_bytes": 235,
+   "format": "plist_binary",
+   "entries": {
+    "/": {
+     "offset": 8,
+     "length": 17,
+     "kind": "dict",
+     "n_children": 8
+    },
+    "/name": {
+     "offset": 77,
+     "length": 28,
+     "kind": "string",
+     "value_bytes": 25,
+     "value_digest": "e5b3309a28326bcb",
+     "decoded": "Synthetic harbour profile",
+     "data_offset": 80
+    },
+    "/count": {
+     "offset": 105,
+     "length": 2,
+     "kind": "integer",
+     "value": 42
+    },
+    "/ratio": {
+     "offset": 107,
+     "length": 9,
+     "kind": "real",
+     "value": 0.25
+    },
+    "/enabled": {
+     "offset": 116,
+     "length": 1,
+     "kind": "boolean",
+     "value": true
+    },
+    "/created": {
+     "offset": 117,
+     "length": 9,
+     "kind": "date",
+     "time": {
+      "raw": 794059200.0,
+      "basis": "apple_absolute_2001_utc",
+      "utc": "2026-03-01T12:00:00.000000Z",
+      "offset": 118
+     }
+    },
+    "/avatar": {
+     "offset": 126,
+     "length": 5,
+     "kind": "data",
+     "value_bytes": 4,
+     "value_digest": "5f78c33274e43fa9",
+     "decoded": "deadbeef"
+    },
+    "/tags": {
+     "offset": 131,
+     "length": 3,
+     "kind": "array",
+     "n_children": 2
+    },
+    "/tags/0": {
+     "offset": 137,
+     "length": 9,
+     "kind": "string",
+     "decoded": "café",
+     "value_digest": "5a3af6f3e983b0af"
+    },
+    "/tags/1": {
+     "offset": 146,
+     "length": 9,
+     "kind": "integer",
+     "value": -3
+    },
+    "/nested": {
+     "offset": 134,
+     "length": 3,
+     "kind": "dict",
+     "n_children": 1
+    },
+    "/nested/uid": {
+     "offset": 155,
+     "length": 2,
+     "kind": "uid",
+     "value": 7
+    }
+   },
+   "n_entries": 12,
+   "errors": []
+  },
+  "harbour-prefs-xml.plist": {
+   "sha256": "92a96059bf298d0f1103c6543dcd58fbcf102c7a58e3582a0d55d8c0aa0bb4d8",
+   "n_bytes": 550,
+   "format": "plist_xml",
+   "entries": {
+    "/name": {
+     "offset": 189,
+     "length": 54,
+     "data_offset": 197,
+     "data_length": 37,
+     "kind": "string",
+     "decoded": "Synthetic harbour profile & notes",
+     "value_digest": "03a7dff47b6c2a11"
+    },
+    "/count": {
+     "offset": 263,
+     "length": 21,
+     "data_offset": 272,
+     "data_length": 2,
+     "kind": "integer",
+     "value": 42
+    },
+    "/ratio": {
+     "offset": 304,
+     "length": 17,
+     "data_offset": 310,
+     "data_length": 4,
+     "kind": "real",
+     "value": 0.25
+    },
+    "/enabled": {
+     "offset": 343,
+     "length": 7,
+     "kind": "boolean",
+     "value": true
+    },
+    "/created": {
+     "offset": 372,
+     "length": 33,
+     "data_offset": 378,
+     "data_length": 20,
+     "kind": "date",
+     "time": {
+      "raw": "2026-03-01T12:00:00Z",
+      "basis": "iso8601_utc_as_written",
+      "utc": "2026-03-01T12:00:00Z"
+     }
+    },
+    "/avatar": {
+     "offset": 426,
+     "length": 21,
+     "data_offset": 432,
+     "data_length": 8,
+     "kind": "data",
+     "value_bytes": 4,
+     "decoded": "deadbeef"
+    },
+    "/tags/0": {
+     "offset": 476,
+     "length": 22,
+     "data_offset": 484,
+     "data_length": 5,
+     "kind": "string",
+     "decoded": "café"
+    },
+    "/tags/1": {
+     "offset": 501,
+     "length": 21,
+     "data_offset": 510,
+     "data_length": 2,
+     "kind": "integer",
+     "value": -3
+    },
+    "/tags": {
+     "offset": 466,
+     "length": 66,
+     "kind": "array",
+     "n_children": 2
+    },
+    "/": {
+     "offset": 164,
+     "length": 376,
+     "kind": "dict",
+     "n_children": 7
+    }
+   },
+   "n_entries": 10,
+   "errors": []
+  },
+  "NTUSER-synthetic.DAT": {
+   "sha256": "aa45c4ca7571b673c9bece65ce480959bb0594b23f678c740d85d76e2501ac7f",
+   "n_bytes": 8192,
+   "format": "registry_hive",
+   "entries": {
+    "ROOT": {
+     "offset": 4128,
+     "kind": "key",
+     "n_children": 1,
+     "time": {
+      "raw": 134169138000000000,
+      "utc": "2026-03-02T08:30:00.000000Z",
+      "offset": 4136
+     }
+    },
+    "ROOT\\Software": {
+     "offset": 4216,
+     "kind": "key"
+    },
+    "ROOT\\Software\\Harbour": {
+     "offset": 4304,
+     "kind": "key",
+     "n_children": 6
+    },
+    "ROOT\\Software\\Harbour:LastUser": {
+     "offset": 4576,
+     "kind": "value",
+     "data_length": 38,
+     "data_offset": 4428,
+     "value_digest": "1ca432e1df0c2ee5",
+     "type_name": "REG_SZ",
+     "decoded": "Synthetic Examiner"
+    },
+    "ROOT\\Software\\Harbour:Count": {
+     "offset": 4608,
+     "kind": "value",
+     "data_length": 4,
+     "data_offset": 4620,
+     "type_name": "REG_DWORD",
+     "value": 3
+    },
+    "ROOT\\Software\\Harbour:InstallTime": {
+     "offset": 4640,
+     "kind": "value",
+     "data_length": 8,
+     "data_offset": 4476,
+     "type_name": "REG_QWORD",
+     "value": 134168400000000000
+    },
+    "ROOT\\Software\\Harbour:Blob": {
+     "offset": 4680,
+     "kind": "value",
+     "data_length": 6,
+     "data_offset": 4492,
+     "value_digest": "723c8592004b2a13",
+     "type_name": "REG_BINARY",
+     "decoded": "0102030405ff"
+    },
+    "ROOT\\Software\\Harbour:Recent": {
+     "offset": 4712,
+     "kind": "value",
+     "data_length": 24,
+     "data_offset": 4508,
+     "value_digest": "439cc9942287eb64",
+     "type_name": "REG_MULTI_SZ",
+     "decoded": "alpha\nbeta"
+    },
+    "ROOT\\Software\\Harbour:(default)": {
+     "offset": 4744,
+     "kind": "value",
+     "data_length": 36,
+     "data_offset": 4540,
+     "value_digest": "38dcf9f78047603b",
+     "type_name": "REG_SZ",
+     "decoded": "Synthetic default"
+    },
+    "unallocated@704": {
+     "offset": 4800,
+     "kind": "unallocated_cell",
+     "type_name": "vk"
+    }
+   },
+   "header": {
+    "root_cell_offset": 32,
+    "minor_version": 5,
+    "last_written_raw": 134169138000000000
+   },
+   "harbour_nk_offset": 4304,
+   "errors": []
+  },
+  "MFT-synthetic.bin": {
+   "sha256": "4e5bae543a97c9c8808abeb29a183f7fd3896007a4d2faf9ec6ba7ed6433017e",
+   "n_bytes": 6144,
+   "format": "ntfs_mft",
+   "entries": {
+    "#0": {
+     "offset": 0,
+     "state": "in_use",
+     "name": "$MFT"
+    },
+    "#2": {
+     "offset": 2048,
+     "state": "in_use",
+     "type_name": "FILE (directory)",
+     "name": "Harbour"
+    },
+    "#3": {
+     "offset": 3072,
+     "state": "not_in_use",
+     "name": "notes.txt"
+    },
+    "#4": {
+     "offset": 4096,
+     "state": "bad_signature"
+    },
+    "#5": {
+     "offset": 5120,
+     "state": "in_use",
+     "name": "report.docx"
+    },
+    "#0/$DATA[0]": {
+     "offset": 264,
+     "state": "non_resident",
+     "real_size": 4096
+    },
+    "#3/$STANDARD_INFORMATION[0]": {
+     "offset": 3128,
+     "times": {
+      "created": {
+       "raw": 134168400000000000,
+       "utc": "2026-03-01T12:00:00.000000Z",
+       "offset": 3152
+      },
+      "modified": {
+       "raw": 134169138000000000,
+       "utc": "2026-03-02T08:30:00.000000Z",
+       "offset": 3160
+      }
+     }
+    },
+    "#3/$FILE_NAME[0]": {
+     "offset": 3232,
+     "parent": "2-2",
+     "namespace": "Win32",
+     "times": {
+      "created": {
+       "raw": 134081037000000000,
+       "utc": "2025-11-20T09:15:00.000000Z",
+       "offset": 3264
+      }
+     }
+    },
+    "#3/$DATA[0]": {
+     "offset": 3344,
+     "data_offset": 3368,
+     "data_length": 480,
+     "value_digest": "0386e454a10a7d3f",
+     "decoded": "53796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e746865746963207265736964656e74206e6f74652e2053796e7468",
+     "state": "resident"
+    },
+    "#5/$FILE_NAME[0]": {
+     "offset": 5280,
+     "namespace": "DOS",
+     "name": "REPORT~1.DOC"
+    },
+    "#5/$FILE_NAME[1]": {
+     "offset": 5400,
+     "namespace": "Win32",
+     "name": "report.docx"
+    }
+   },
+   "entry_size": 1024,
+   "all_zero_entries": 1,
+   "sector_tail_offset": 3582,
+   "usn_hex": "2a00",
+   "errors": []
+  },
+  "bad-truncated.plist": {
+   "sha256": "9067c15f284e8b4ddf6b284d9910b118af67fd0627f633d9437d4c94d76255a5",
+   "n_bytes": 215,
+   "format": "plist_binary",
+   "change": "cut to 215 bytes (the trailer is lost)",
+   "errors": [
+    {
+     "code": "trailer_invalid"
+    }
+   ]
+  },
+  "bad-cycle.plist": {
+   "sha256": "5ae3b8db397082bf59f9072791f2d57d701e8388428912a63424b25a170a3c9d",
+   "n_bytes": 48,
+   "format": "plist_binary",
+   "entries": {
+    "/": {
+     "offset": 8,
+     "length": 2,
+     "kind": "array"
+    },
+    "/0": {
+     "offset": 10,
+     "length": 2,
+     "kind": "array"
+    }
+   },
+   "errors": [
+    {
+     "code": "reference_cycle",
+     "offset": 8
+    }
+   ],
+   "change": "object 1 (an array) references object 0, its own parent"
+  },
+  "bad-syntax.plist": {
+   "sha256": "7e28fbb07702a13faf5a839483f1721256e409c78e51777b9a545b3034e81b71",
+   "n_bytes": 549,
+   "format": "plist_xml",
+   "change": "</integer> replaced by </string> at byte 274",
+   "errors": [
+    {
+     "code": "xml_syntax",
+     "tag_offset": 274,
+     "tag_length": 9
+    }
+   ],
+   "entries_before_error": [
+    "/",
+    "/name"
+   ]
+  },
+  "bad-entity.plist": {
+   "sha256": "721a9ce17ac07c3f636b7c2bfa8a66da0f1e24f6310020f18019ef6b81f9685f",
+   "n_bytes": 136,
+   "format": "plist_xml",
+   "change": "an internal entity declaration",
+   "errors": [
+    {
+     "code": "entity_refused",
+     "doctype_offset": 39,
+     "doctype_end": 83
+    }
+   ]
+  },
+  "bad-checksum.DAT": {
+   "sha256": "cbbf250a547c3e3343083ea9557e8421d8ef623872d57b3b35e66e2ba9f46b2d",
+   "n_bytes": 8192,
+   "format": "registry_hive",
+   "change": "secondary sequence set to 8, checksum not updated",
+   "errors": [
+    {
+     "code": "checksum_invalid",
+     "offset": 508
+    },
+    {
+     "code": "sequence_mismatch",
+     "offset": 4
+    }
+   ]
+  },
+  "bad-cell.DAT": {
+   "sha256": "d1b4154f07889e64d7c64aa4e0b38be35524b1e1cbea6cd113fe01d67e9d7fbd",
+   "n_bytes": 8192,
+   "format": "registry_hive",
+   "change": "the Harbour key's 'nk' signature at byte 4308 replaced by 'xx'",
+   "errors": [
+    {
+     "code": "cell_signature",
+     "offset": 4308
+    }
+   ],
+   "missing": "ROOT\\Software\\Harbour"
+  },
+  "bad-truncated.DAT": {
+   "sha256": "eaec7768d41c805ddd552df6592f45498ee3604c8b6cf346be22a2bf4c11b8c1",
+   "n_bytes": 6144,
+   "format": "registry_hive",
+   "change": "cut inside the first hive bin",
+   "errors": [
+    {
+     "code": "bins_truncated"
+    },
+    {
+     "code": "cell_not_found"
+    }
+   ]
+  },
+  "bad-fixup-MFT.bin": {
+   "sha256": "796ea414649a6d2acb166254f692551e0b474948f8a140616b1dca95dbb291e2",
+   "n_bytes": 6144,
+   "format": "ntfs_mft",
+   "change": "byte 2558 (entry 2, sector 1 tail) flipped",
+   "errors": [
+    {
+     "code": "fixup_mismatch",
+     "offset": 2558
+    }
+   ]
+  },
+  "bad-truncated-MFT.bin": {
+   "sha256": "5330255a377b1b398d7a5820394b23438325bf27bc27442f46a04d0c57c227e5",
+   "n_bytes": 3172,
+   "format": "ntfs_mft",
+   "change": "cut 100 bytes into entry 3",
+   "errors": [
+    {
+     "code": "trailing_bytes",
+     "offset": 3072,
+     "length": 100
+    }
+   ]
+  }
+ }
+}

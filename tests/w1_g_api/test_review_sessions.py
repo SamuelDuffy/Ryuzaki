@@ -523,6 +523,9 @@ def _probes(
                 # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
                 ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
                 ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),
+                # Gap 6 exported artifacts (plist, hive, $MFT): whole-exhibit reads, refused.
+                ("POST", "/exhibits/{file_id}/artifact-parse", {"json": {}}),
+                ("POST", "/exhibits/{file_id}/artifact-bytes", {"json": {"offset": 0}}),
                 ("POST", "/measure/plane", {"json": {}}),
                 # BT06 footwear review: examiner declarations in their own storage, refused.
                 ("GET", "/footwear", snap),

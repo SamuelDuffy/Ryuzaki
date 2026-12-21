@@ -91,6 +91,7 @@ from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09,
 # isort: split
 from .audio_review import audio_overview as _audio_overview  # noqa: F401  (BT03, on cases_router)
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+from .exported_artifacts import artifact_parse as _artifact_parse  # noqa: F401  (gap 6, cases_router)
 from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
 from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LOWLEVEL, on cases_router)
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
