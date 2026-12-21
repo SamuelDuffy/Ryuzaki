@@ -252,7 +252,7 @@ def _scope(store: CaseStore, runner: Any, case: dict[str, Any]) -> BackupScopeOu
     return BackupScopeOut(
         n_files=n,
         n_bytes=sum(v[1] for v in by.values()),
-        areas=[PurgeArea(area=a, n_files=v[0], n_bytes=v[1]) for a, v in by.items()],  # type: ignore[arg-type]
+        areas=[PurgeArea(area=a, n_files=v[0], n_bytes=v[1]) for a, v in by.items()],
         optional=[
             BackupOptional(
                 item="previews",
@@ -263,7 +263,7 @@ def _scope(store: CaseStore, runner: Any, case: dict[str, Any]) -> BackupScopeOu
             )
         ],
         excluded=[
-            BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])  # type: ignore[arg-type]
+            BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])
             for r, v in sorted(excl.items())
         ],
         n_open_intake=_open_batches(runner, case["case_id"]),
@@ -503,7 +503,7 @@ def _write_zip(
                 ),
             ),
             excluded=tuple(
-                BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])  # type: ignore[arg-type]
+                BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])
                 for r, v in sorted(excl.items())
             ),
             prerequisites=BackupPrerequisites(

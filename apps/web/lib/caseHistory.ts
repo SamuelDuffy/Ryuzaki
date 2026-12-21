@@ -346,6 +346,15 @@ export function describeEvent(e: CaseEvent): string {
       return `Case restored by the ${role(e.actor_role)}: every file matched its purge manifest`;
     case "purged_case_destroyed":
       return `Purged case destroyed by the ${role(e.actor_role)}`;
+    // FF11 portable backup (export) and restore.
+    case "case_backup_created":
+      return `Backup made by the ${role(e.actor_role)} and verified (${plural(e.n_items ?? 0, "file")}, ${`${e.n_trail_entries ?? 0} audit ${e.n_trail_entries === 1 ? "entry" : "entries"}`}; manifest ${(e.export_sha256 ?? "").slice(0, 12)})`;
+    case "case_backup_downloaded":
+      return `Backup ${(e.backup_id ?? "").slice(0, 8)} downloaded`;
+    case "case_backup_restored":
+      return `Case restored from a backup by the ${role(e.actor_role)}: ${plural(e.n_items ?? 0, "file")} matched its manifest, ${`${e.n_trail_entries ?? 0} earlier audit ${e.n_trail_entries === 1 ? "entry" : "entries"}`} kept`;
+    case "case_backup_restore_refused":
+      return `Restore from a backup refused (${(e.refusal_codes ?? []).join(", ").replaceAll("_", " ")}); nothing was written`;
     // file-triage: hash sets (id, use and count; never the set's name).
     case "hash_set_imported":
       return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
