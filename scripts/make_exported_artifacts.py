@@ -106,14 +106,45 @@ def make_bplist() -> tuple[bytes, dict[str, Any]]:
     assert back["nested"]["uid"] == plistlib.UID(7) and back["avatar"] == bytes.fromhex("deadbeef")
     ent = {
         "/": {"offset": off[0], "length": 17, "kind": "dict", "n_children": 8},
-        "/name": {"offset": off[9], "length": 3 + len(name), "kind": "string", "value_bytes": len(name), "value_digest": d16(name.encode()), "decoded": name, "data_offset": off[9] + 3},
+        "/name": {
+            "offset": off[9],
+            "length": 3 + len(name),
+            "kind": "string",
+            "value_bytes": len(name),
+            "value_digest": d16(name.encode()),
+            "decoded": name,
+            "data_offset": off[9] + 3,
+        },
         "/count": {"offset": off[10], "length": 2, "kind": "integer", "value": 42},
         "/ratio": {"offset": off[11], "length": 9, "kind": "real", "value": 0.25},
         "/enabled": {"offset": off[12], "length": 1, "kind": "boolean", "value": True},
-        "/created": {"offset": off[13], "length": 9, "kind": "date", "time": {"raw": created, "basis": "apple_absolute_2001_utc", "utc": iso(T_CREATED), "offset": off[13] + 1}},
-        "/avatar": {"offset": off[14], "length": 5, "kind": "data", "value_bytes": 4, "value_digest": d16(bytes.fromhex("deadbeef")), "decoded": "deadbeef"},
+        "/created": {
+            "offset": off[13],
+            "length": 9,
+            "kind": "date",
+            "time": {
+                "raw": created,
+                "basis": "apple_absolute_2001_utc",
+                "utc": iso(T_CREATED),
+                "offset": off[13] + 1,
+            },
+        },
+        "/avatar": {
+            "offset": off[14],
+            "length": 5,
+            "kind": "data",
+            "value_bytes": 4,
+            "value_digest": d16(bytes.fromhex("deadbeef")),
+            "decoded": "deadbeef",
+        },
         "/tags": {"offset": off[15], "length": 3, "kind": "array", "n_children": 2},
-        "/tags/0": {"offset": off[17], "length": 9, "kind": "string", "decoded": "café", "value_digest": d16("café".encode("utf-16-be"))},
+        "/tags/0": {
+            "offset": off[17],
+            "length": 9,
+            "kind": "string",
+            "decoded": "café",
+            "value_digest": d16("café".encode("utf-16-be")),
+        },
         "/tags/1": {"offset": off[18], "length": 9, "kind": "integer", "value": -3},
         "/nested": {"offset": off[16], "length": 3, "kind": "dict", "n_children": 1},
         "/nested/uid": {"offset": off[19], "length": 2, "kind": "uid", "value": 7},
@@ -125,7 +156,10 @@ def make_bplist_cycle() -> tuple[bytes, dict[str, Any]]:
     data, off = bplist([blen(0xA, 1) + bytes([1]), blen(0xA, 1) + bytes([0])])
     return data, {
         "format": "plist_binary",
-        "entries": {"/": {"offset": off[0], "length": 2, "kind": "array"}, "/0": {"offset": off[1], "length": 2, "kind": "array"}},
+        "entries": {
+            "/": {"offset": off[0], "length": 2, "kind": "array"},
+            "/0": {"offset": off[1], "length": 2, "kind": "array"},
+        },
         "errors": [{"code": "reference_cycle", "offset": off[0]}],
         "change": "object 1 (an array) references object 0, its own parent",
     }
@@ -160,12 +194,25 @@ def make_xml() -> tuple[bytes, dict[str, Any]]:
         put(text)
         c1 = len(buf)
         put(f"</{tag}>")
-        ent[path] = {"offset": at, "length": len(buf) - at, "data_offset": c0, "data_length": c1 - c0, **extra}
+        ent[path] = {
+            "offset": at,
+            "length": len(buf) - at,
+            "data_offset": c0,
+            "data_length": c1 - c0,
+            **extra,
+        }
 
     name = "Synthetic harbour profile &amp; notes"
     dict_at = put("<dict>\n")
     put("\t<key>name</key>\n\t")
-    value("/name", "string", name, kind="string", decoded="Synthetic harbour profile & notes", value_digest=d16(b"Synthetic harbour profile & notes"))
+    value(
+        "/name",
+        "string",
+        name,
+        kind="string",
+        decoded="Synthetic harbour profile & notes",
+        value_digest=d16(b"Synthetic harbour profile & notes"),
+    )
     put("\n\t<key>count</key>\n\t")
     value("/count", "integer", "42", kind="integer", value=42)
     put("\n\t<key>ratio</key>\n\t")
@@ -173,7 +220,17 @@ def make_xml() -> tuple[bytes, dict[str, Any]]:
     put("\n\t<key>enabled</key>\n\t")
     value("/enabled", "true", None, kind="boolean", value=True)
     put("\n\t<key>created</key>\n\t")
-    value("/created", "date", "2026-03-01T12:00:00Z", kind="date", time={"raw": "2026-03-01T12:00:00Z", "basis": "iso8601_utc_as_written", "utc": "2026-03-01T12:00:00Z"})
+    value(
+        "/created",
+        "date",
+        "2026-03-01T12:00:00Z",
+        kind="date",
+        time={
+            "raw": "2026-03-01T12:00:00Z",
+            "basis": "iso8601_utc_as_written",
+            "utc": "2026-03-01T12:00:00Z",
+        },
+    )
     put("\n\t<key>avatar</key>\n\t")
     value("/avatar", "data", "3q2+7w==", kind="data", value_bytes=4, decoded="deadbeef")
     put("\n\t<key>tags</key>\n\t")
@@ -189,7 +246,9 @@ def make_xml() -> tuple[bytes, dict[str, Any]]:
     data = bytes(buf)
     back = plistlib.loads(data)
     assert back["name"] == "Synthetic harbour profile & notes" and back["tags"] == ["café", -3]
-    assert back["created"] == datetime(2026, 3, 1, 12, 0, 0) and back["avatar"] == bytes.fromhex("deadbeef")
+    assert back["created"] == datetime(2026, 3, 1, 12, 0, 0) and back["avatar"] == bytes.fromhex(
+        "deadbeef"
+    )
     return data, {"format": "plist_xml", "entries": ent, "n_entries": 10, "errors": []}
 
 
@@ -200,7 +259,9 @@ class Bin:
     """One 4096-byte hive bin; `alloc` returns the cell's offset relative to the bins start."""
 
     def __init__(self) -> None:
-        self.buf = bytearray(b"hbin" + (0).to_bytes(4, "little") + (4096).to_bytes(4, "little") + bytes(8))
+        self.buf = bytearray(
+            b"hbin" + (0).to_bytes(4, "little") + (4096).to_bytes(4, "little") + bytes(8)
+        )
         self.buf += filetime(T_MODIFIED).to_bytes(8, "little") + bytes(4)
 
     def cell(self, body: bytes, allocated: bool = True) -> int:
@@ -227,7 +288,12 @@ def nk(name: str, flags: int, parent: int) -> bytes:
     b = b"nk" + flags.to_bytes(2, "little") + filetime(T_MODIFIED).to_bytes(8, "little")
     b += bytes(4) + parent.to_bytes(4, "little")
     b += bytes(4) + bytes(4) + NONE.to_bytes(4, "little") + NONE.to_bytes(4, "little")
-    b += bytes(4) + NONE.to_bytes(4, "little") + NONE.to_bytes(4, "little") + NONE.to_bytes(4, "little")
+    b += (
+        bytes(4)
+        + NONE.to_bytes(4, "little")
+        + NONE.to_bytes(4, "little")
+        + NONE.to_bytes(4, "little")
+    )
     b += bytes(16) + bytes(4) + len(name).to_bytes(2, "little") + bytes(2) + name.encode("latin-1")
     return b
 
@@ -235,8 +301,14 @@ def nk(name: str, flags: int, parent: int) -> bytes:
 def vk(name: str, vtype: int, size: int, doff: int) -> bytes:
     flags = 1 if name else 0
     return (
-        b"vk" + len(name).to_bytes(2, "little") + size.to_bytes(4, "little") + doff.to_bytes(4, "little")
-        + vtype.to_bytes(4, "little") + flags.to_bytes(2, "little") + bytes(2) + name.encode("latin-1")
+        b"vk"
+        + len(name).to_bytes(2, "little")
+        + size.to_bytes(4, "little")
+        + doff.to_bytes(4, "little")
+        + vtype.to_bytes(4, "little")
+        + flags.to_bytes(2, "little")
+        + bytes(2)
+        + name.encode("latin-1")
     )
 
 
@@ -286,7 +358,12 @@ def make_hive() -> tuple[bytes, dict[str, Any]]:
     data = bytes(base) + bins
     A = 4096
     ent: dict[str, Any] = {
-        "ROOT": {"offset": A + root, "kind": "key", "n_children": 1, "time": {"raw": filetime(T_MODIFIED), "utc": iso(T_MODIFIED), "offset": A + root + 8}},
+        "ROOT": {
+            "offset": A + root,
+            "kind": "key",
+            "n_children": 1,
+            "time": {"raw": filetime(T_MODIFIED), "utc": iso(T_MODIFIED), "offset": A + root + 8},
+        },
         "ROOT\\Software": {"offset": A + soft, "kind": "key"},
         "ROOT\\Software\\Harbour": {"offset": A + harb, "kind": "key", "n_children": len(vals)},
     }
@@ -296,17 +373,31 @@ def make_hive() -> tuple[bytes, dict[str, Any]]:
         if t not in (4, 11):
             e["value_digest"] = d16(raw)
         ent[f"ROOT\\Software\\Harbour:{n or '(default)'}"] = e
-    ent["ROOT\\Software\\Harbour:LastUser"] |= {"type_name": "REG_SZ", "decoded": "Synthetic Examiner"}
+    ent["ROOT\\Software\\Harbour:LastUser"] |= {
+        "type_name": "REG_SZ",
+        "decoded": "Synthetic Examiner",
+    }
     ent["ROOT\\Software\\Harbour:Count"] |= {"type_name": "REG_DWORD", "value": 3}
     ent["ROOT\\Software\\Harbour:InstallTime"] |= {"type_name": "REG_QWORD", "value": qword}
     ent["ROOT\\Software\\Harbour:Blob"] |= {"type_name": "REG_BINARY", "decoded": blob.hex()}
     ent["ROOT\\Software\\Harbour:Recent"] |= {"type_name": "REG_MULTI_SZ", "decoded": "alpha\nbeta"}
-    ent["ROOT\\Software\\Harbour:(default)"] |= {"type_name": "REG_SZ", "decoded": "Synthetic default"}
-    ent[f"unallocated@{stale}"] = {"offset": A + stale, "kind": "unallocated_cell", "type_name": "vk"}
+    ent["ROOT\\Software\\Harbour:(default)"] |= {
+        "type_name": "REG_SZ",
+        "decoded": "Synthetic default",
+    }
+    ent[f"unallocated@{stale}"] = {
+        "offset": A + stale,
+        "kind": "unallocated_cell",
+        "type_name": "vk",
+    }
     return data, {
         "format": "registry_hive",
         "entries": ent,
-        "header": {"root_cell_offset": root, "minor_version": 5, "last_written_raw": filetime(T_MODIFIED)},
+        "header": {
+            "root_cell_offset": root,
+            "minor_version": 5,
+            "last_written_raw": filetime(T_MODIFIED),
+        },
         "harbour_nk_offset": A + harb,
         "errors": [],
     }
@@ -332,17 +423,27 @@ def nonresident(atype: int, real: int, aid: int) -> bytes:
 
 
 def si(t: list[datetime]) -> bytes:
-    return b"".join(filetime(x).to_bytes(8, "little") for x in t) + (0x20).to_bytes(4, "little") + bytes(44)
+    return (
+        b"".join(filetime(x).to_bytes(8, "little") for x in t)
+        + (0x20).to_bytes(4, "little")
+        + bytes(44)
+    )
 
 
 def fn(parent: tuple[int, int], name: str, ns: int, t: list[datetime], size: int) -> bytes:
     ref = parent[0] | parent[1] << 48
     b = ref.to_bytes(8, "little") + b"".join(filetime(x).to_bytes(8, "little") for x in t)
-    b += struct.pack("<QQII", size, size, 0x20, 0) + bytes([len(name), ns]) + name.encode("utf-16-le")
+    b += (
+        struct.pack("<QQII", size, size, 0x20, 0)
+        + bytes([len(name), ns])
+        + name.encode("utf-16-le")
+    )
     return b
 
 
-def mft_entry(n: int, flags: int, seq: int, attrs: list[bytes], sig: bytes = b"FILE") -> tuple[bytes, list[int]]:
+def mft_entry(
+    n: int, flags: int, seq: int, attrs: list[bytes], sig: bytes = b"FILE"
+) -> tuple[bytes, list[int]]:
     """One entry with fixups applied for storage, and each attribute's offset in the entry."""
     rec = bytearray(ENTRY)
     first = 56
@@ -355,7 +456,24 @@ def mft_entry(n: int, flags: int, seq: int, attrs: list[bytes], sig: bytes = b"F
     rec[a : a + 8] = b"\xff\xff\xff\xff" + bytes(4)
     used = a + 8
     rec[0:4] = sig
-    struct.pack_into("<HHQHHHHIIQHHI", rec, 4, 48, 3, 0x1000 + n, seq, 1, first, flags, used, ENTRY, 0, len(attrs), 0, n)
+    struct.pack_into(
+        "<HHQHHHHIIQHHI",
+        rec,
+        4,
+        48,
+        3,
+        0x1000 + n,
+        seq,
+        1,
+        first,
+        flags,
+        used,
+        ENTRY,
+        0,
+        len(attrs),
+        0,
+        n,
+    )
     usa = USN + bytes(rec[510:512]) + bytes(rec[1022:1024])
     rec[48:54] = usa
     rec[510:512] = USN
@@ -367,17 +485,57 @@ def make_mft() -> tuple[bytes, dict[str, Any]]:
     times = [T_CREATED, T_MODIFIED, T_MODIFIED, T_MODIFIED]
     fn_times = [T_FN, T_FN, T_FN, T_FN]
     note = ("Synthetic resident note. " * 20).encode("ascii")[:480]
-    e0, o0 = mft_entry(0, 0x1, 1, [resident(0x10, si(times), 0), resident(0x30, fn((5, 5), "$MFT", 3, fn_times, 4096), 1), nonresident(0x80, 4096, 2)])
-    e2, o2 = mft_entry(2, 0x3, 2, [resident(0x10, si(times), 0), resident(0x30, fn((5, 5), "Harbour", 1, fn_times, 0), 1)])
-    e3, o3 = mft_entry(3, 0x0, 4, [resident(0x10, si(times), 0), resident(0x30, fn((2, 2), "notes.txt", 1, fn_times, len(note)), 1), resident(0x80, note, 2)])
+    e0, o0 = mft_entry(
+        0,
+        0x1,
+        1,
+        [
+            resident(0x10, si(times), 0),
+            resident(0x30, fn((5, 5), "$MFT", 3, fn_times, 4096), 1),
+            nonresident(0x80, 4096, 2),
+        ],
+    )
+    e2, _ = mft_entry(
+        2,
+        0x3,
+        2,
+        [resident(0x10, si(times), 0), resident(0x30, fn((5, 5), "Harbour", 1, fn_times, 0), 1)],
+    )
+    e3, o3 = mft_entry(
+        3,
+        0x0,
+        4,
+        [
+            resident(0x10, si(times), 0),
+            resident(0x30, fn((2, 2), "notes.txt", 1, fn_times, len(note)), 1),
+            resident(0x80, note, 2),
+        ],
+    )
     e4 = b"BAAD" + bytes(ENTRY - 4)
-    e5, o5 = mft_entry(5, 0x1, 1, [resident(0x10, si(times), 0), resident(0x30, fn((2, 2), "REPORT~1.DOC", 2, fn_times, 9000), 1), resident(0x30, fn((2, 2), "report.docx", 1, fn_times, 9000), 2), nonresident(0x80, 9000, 3)])
+    e5, o5 = mft_entry(
+        5,
+        0x1,
+        1,
+        [
+            resident(0x10, si(times), 0),
+            resident(0x30, fn((2, 2), "REPORT~1.DOC", 2, fn_times, 9000), 1),
+            resident(0x30, fn((2, 2), "report.docx", 1, fn_times, 9000), 2),
+            nonresident(0x80, 9000, 3),
+        ],
+    )
     data = e0 + bytes(ENTRY) + e2 + e3 + e4 + e5
     data_at = 3 * ENTRY + o3[2] + 24
-    assert data_at < 3 * ENTRY + 510 < data_at + len(note), "the note must cross the sector boundary"
+    assert data_at < 3 * ENTRY + 510 < data_at + len(note), (
+        "the note must cross the sector boundary"
+    )
     ent: dict[str, Any] = {
         "#0": {"offset": 0, "state": "in_use", "name": "$MFT"},
-        "#2": {"offset": 2 * ENTRY, "state": "in_use", "type_name": "FILE (directory)", "name": "Harbour"},
+        "#2": {
+            "offset": 2 * ENTRY,
+            "state": "in_use",
+            "type_name": "FILE (directory)",
+            "name": "Harbour",
+        },
         "#3": {"offset": 3 * ENTRY, "state": "not_in_use", "name": "notes.txt"},
         "#4": {"offset": 4 * ENTRY, "state": "bad_signature"},
         "#5": {"offset": 5 * ENTRY, "state": "in_use", "name": "report.docx"},
@@ -385,19 +543,48 @@ def make_mft() -> tuple[bytes, dict[str, Any]]:
         "#3/$STANDARD_INFORMATION[0]": {
             "offset": 3 * ENTRY + o3[0],
             "times": {
-                "created": {"raw": filetime(T_CREATED), "utc": iso(T_CREATED), "offset": 3 * ENTRY + o3[0] + 24},
-                "modified": {"raw": filetime(T_MODIFIED), "utc": iso(T_MODIFIED), "offset": 3 * ENTRY + o3[0] + 32},
+                "created": {
+                    "raw": filetime(T_CREATED),
+                    "utc": iso(T_CREATED),
+                    "offset": 3 * ENTRY + o3[0] + 24,
+                },
+                "modified": {
+                    "raw": filetime(T_MODIFIED),
+                    "utc": iso(T_MODIFIED),
+                    "offset": 3 * ENTRY + o3[0] + 32,
+                },
             },
         },
         "#3/$FILE_NAME[0]": {
             "offset": 3 * ENTRY + o3[1],
             "parent": "2-2",
             "namespace": "Win32",
-            "times": {"created": {"raw": filetime(T_FN), "utc": iso(T_FN), "offset": 3 * ENTRY + o3[1] + 24 + 8}},
+            "times": {
+                "created": {
+                    "raw": filetime(T_FN),
+                    "utc": iso(T_FN),
+                    "offset": 3 * ENTRY + o3[1] + 24 + 8,
+                }
+            },
         },
-        "#3/$DATA[0]": {"offset": 3 * ENTRY + o3[2], "data_offset": data_at, "data_length": len(note), "value_digest": d16(note), "decoded": note.hex(), "state": "resident"},
-        "#5/$FILE_NAME[0]": {"offset": 5 * ENTRY + o5[1], "namespace": "DOS", "name": "REPORT~1.DOC"},
-        "#5/$FILE_NAME[1]": {"offset": 5 * ENTRY + o5[2], "namespace": "Win32", "name": "report.docx"},
+        "#3/$DATA[0]": {
+            "offset": 3 * ENTRY + o3[2],
+            "data_offset": data_at,
+            "data_length": len(note),
+            "value_digest": d16(note),
+            "decoded": note.hex(),
+            "state": "resident",
+        },
+        "#5/$FILE_NAME[0]": {
+            "offset": 5 * ENTRY + o5[1],
+            "namespace": "DOS",
+            "name": "REPORT~1.DOC",
+        },
+        "#5/$FILE_NAME[1]": {
+            "offset": 5 * ENTRY + o5[2],
+            "namespace": "Win32",
+            "name": "report.docx",
+        },
     }
     return data, {
         "format": "ntfs_mft",
@@ -426,34 +613,107 @@ def main() -> None:
     files["MFT-synthetic.bin"] = (mf, mfe)
 
     cut = len(bp) - 20
-    files["bad-truncated.plist"] = (bp[:cut], {"format": "plist_binary", "change": f"cut to {cut} bytes (the trailer is lost)", "errors": [{"code": "trailer_invalid"}]})
+    files["bad-truncated.plist"] = (
+        bp[:cut],
+        {
+            "format": "plist_binary",
+            "change": f"cut to {cut} bytes (the trailer is lost)",
+            "errors": [{"code": "trailer_invalid"}],
+        },
+    )
     files["bad-cycle.plist"] = make_bplist_cycle()
     at = xp.index(b"</integer>")
     bad = xp[:at] + b"</string>" + xp[at + len(b"</integer>") :]
-    files["bad-syntax.plist"] = (bad, {"format": "plist_xml", "change": f"</integer> replaced by </string> at byte {at}", "errors": [{"code": "xml_syntax", "tag_offset": at, "tag_length": len(b"</string>")}], "entries_before_error": ["/", "/name"]})
+    files["bad-syntax.plist"] = (
+        bad,
+        {
+            "format": "plist_xml",
+            "change": f"</integer> replaced by </string> at byte {at}",
+            "errors": [{"code": "xml_syntax", "tag_offset": at, "tag_length": len(b"</string>")}],
+            "entries_before_error": ["/", "/name"],
+        },
+    )
     ent = b'<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist [<!ENTITY big "Synthetic">]>\n'
     ent += b'<plist version="1.0"><string>&big;</string></plist>\n'
-    files["bad-entity.plist"] = (ent, {"format": "plist_xml", "change": "an internal entity declaration", "errors": [{"code": "entity_refused", "doctype_offset": ent.index(b"<!DOCTYPE"), "doctype_end": ent.index(b"]>") + 2}]})
+    files["bad-entity.plist"] = (
+        ent,
+        {
+            "format": "plist_xml",
+            "change": "an internal entity declaration",
+            "errors": [
+                {
+                    "code": "entity_refused",
+                    "doctype_offset": ent.index(b"<!DOCTYPE"),
+                    "doctype_end": ent.index(b"]>") + 2,
+                }
+            ],
+        },
+    )
     hb = bytearray(hv)
     hb[8:12] = (8).to_bytes(4, "little")
-    files["bad-checksum.DAT"] = (bytes(hb), {"format": "registry_hive", "change": "secondary sequence set to 8, checksum not updated", "errors": [{"code": "checksum_invalid", "offset": 508}, {"code": "sequence_mismatch", "offset": 4}]})
+    files["bad-checksum.DAT"] = (
+        bytes(hb),
+        {
+            "format": "registry_hive",
+            "change": "secondary sequence set to 8, checksum not updated",
+            "errors": [
+                {"code": "checksum_invalid", "offset": 508},
+                {"code": "sequence_mismatch", "offset": 4},
+            ],
+        },
+    )
     hc = bytearray(hv)
     harb = hve["harbour_nk_offset"]
     hc[harb + 4 : harb + 6] = b"xx"
-    files["bad-cell.DAT"] = (bytes(hc), {"format": "registry_hive", "change": f"the Harbour key's 'nk' signature at byte {harb + 4} replaced by 'xx'", "errors": [{"code": "cell_signature", "offset": harb + 4}], "missing": "ROOT\\Software\\Harbour"})
-    files["bad-truncated.DAT"] = (hv[: 4096 + 2048], {"format": "registry_hive", "change": "cut inside the first hive bin", "errors": [{"code": "bins_truncated"}, {"code": "cell_not_found"}]})
+    files["bad-cell.DAT"] = (
+        bytes(hc),
+        {
+            "format": "registry_hive",
+            "change": f"the Harbour key's 'nk' signature at byte {harb + 4} replaced by 'xx'",
+            "errors": [{"code": "cell_signature", "offset": harb + 4}],
+            "missing": "ROOT\\Software\\Harbour",
+        },
+    )
+    files["bad-truncated.DAT"] = (
+        hv[: 4096 + 2048],
+        {
+            "format": "registry_hive",
+            "change": "cut inside the first hive bin",
+            "errors": [{"code": "bins_truncated"}, {"code": "cell_not_found"}],
+        },
+    )
     mb = bytearray(mf)
     tail = 2 * ENTRY + 510
     mb[tail] ^= 0xFF
-    files["bad-fixup-MFT.bin"] = (bytes(mb), {"format": "ntfs_mft", "change": f"byte {tail} (entry 2, sector 1 tail) flipped", "errors": [{"code": "fixup_mismatch", "offset": tail}]})
+    files["bad-fixup-MFT.bin"] = (
+        bytes(mb),
+        {
+            "format": "ntfs_mft",
+            "change": f"byte {tail} (entry 2, sector 1 tail) flipped",
+            "errors": [{"code": "fixup_mismatch", "offset": tail}],
+        },
+    )
     mt = mf[: 3 * ENTRY + 100]
-    files["bad-truncated-MFT.bin"] = (mt, {"format": "ntfs_mft", "change": "cut 100 bytes into entry 3", "errors": [{"code": "trailing_bytes", "offset": 3 * ENTRY, "length": 100}]})
+    files["bad-truncated-MFT.bin"] = (
+        mt,
+        {
+            "format": "ntfs_mft",
+            "change": "cut 100 bytes into entry 3",
+            "errors": [{"code": "trailing_bytes", "offset": 3 * ENTRY, "length": 100}],
+        },
+    )
 
     oracle: dict[str, Any] = {"files": {}}
     for name, (data, exp) in files.items():
         (OUT / name).write_bytes(data)
-        oracle["files"][name] = {"sha256": hashlib.sha256(data).hexdigest(), "n_bytes": len(data), **exp}
-    (OUT / "expected.json").write_text(json.dumps(oracle, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        oracle["files"][name] = {
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "n_bytes": len(data),
+            **exp,
+        }
+    (OUT / "expected.json").write_text(
+        json.dumps(oracle, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(f"wrote {len(files)} files to {OUT.relative_to(ROOT)}")
 
 

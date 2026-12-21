@@ -78,7 +78,8 @@ def _load(
         raise ApiError(
             422,
             "unsupported_format",
-            "The file is not a property list, registry hive or $MFT export (checked by its first bytes).",
+            "The file is not a property list, registry hive or $MFT export "
+            "(checked by its first bytes).",
         )
     return snapshot, data, parsed
 
@@ -152,14 +153,14 @@ def artifact_parse(
         ),
         payload=payload,
     )
-    return CaseExportedArtifactResponse(snapshot=snapshot, result=result)  # type: ignore[arg-type]
+    return CaseExportedArtifactResponse(snapshot=snapshot, result=result)
 
 
 @cases_router.post(
     "/{case_id}/exhibits/{file_id}/artifact-bytes",
     response_model=ExportedArtifactBytes,
     responses=error_responses(400, 404, 409, 422, 500),
-    summary="A window of an exported artifact's bytes with an entry's decoded value (audited first)",
+    summary="A window of an exported artifact's bytes and an entry's decoded value (audited)",
 )
 def artifact_bytes(
     case_id: CaseIdPath,

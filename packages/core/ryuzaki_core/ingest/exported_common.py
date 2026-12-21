@@ -86,10 +86,17 @@ class Parsed:
             raise Budget
 
     def error(
-        self, code: str, message: str, offset: int, length: int | None = None, entry: int | None = None
+        self,
+        code: str,
+        message: str,
+        offset: int,
+        length: int | None = None,
+        entry: int | None = None,
     ) -> None:
         self.errors.append(
-            ParseIssue(code=code, message=message, offset=max(0, offset), length=length, entry=entry)
+            ParseIssue(
+                code=code, message=message, offset=max(0, offset), length=length, entry=entry
+            )
         )
 
     def add(self, **kw: object) -> int:
@@ -98,7 +105,7 @@ class Parsed:
         idx = self.n_entries_seen
         self.n_entries_seen += 1
         if idx < ENTRY_MAX:
-            self.entries.append(ParsedEntry(index=idx, **kw))  # type: ignore[arg-type]
+            self.entries.append(ParsedEntry(index=idx, **kw))  # type: ignore[arg-type,unused-ignore]
         return idx
 
     def keep(self, idx: int, value: Scalar, kind: ValueKind, note: str) -> None:

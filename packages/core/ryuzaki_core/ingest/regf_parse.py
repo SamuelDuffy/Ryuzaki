@@ -64,6 +64,17 @@ def _u32(d: bytes, o: int) -> int:
     return int.from_bytes(d[o : o + 4], "little")
 
 
+def _typed(vtype: int, data: bytes | None) -> tuple[ValueKind, Scalar]:
+    """The value's kind and, for integer types, its value (text and bytes are withheld)."""
+    if data is None:
+        return "none", None
+    if vtype in (4, 5) and len(data) >= 4:
+        return "integer", int.from_bytes(data[:4], "little" if vtype == 4 else "big")
+    if vtype == 11 and len(data) >= 8:
+        return "integer", int.from_bytes(data[:8], "little")
+    return ("text" if vtype in _TEXT_TYPES else "bytes"), None
+
+
 @dataclass(frozen=True)
 class _Cell:
     at: int
@@ -93,9 +104,15 @@ class _Hive:
             out.error("truncated", "The file ends inside the 4096-byte base block.", len(d))
             return
         names = (
-            ("primary_sequence", 4), ("secondary_sequence", 8), ("major_version", 20),
-            ("minor_version", 24), ("file_type", 28), ("file_format", 32),
-            ("root_cell_offset", 36), ("hive_bins_data_size", 40), ("clustering_factor", 44),
+            ("primary_sequence", 4),
+            ("secondary_sequence", 8),
+            ("major_version", 20),
+            ("minor_version", 24),
+            ("file_type", 28),
+            ("file_format", 32),
+            ("root_cell_offset", 36),
+            ("hive_bins_data_size", 40),
+            ("clustering_factor", 44),
         )
         vals = {n: _u32(d, o) for n, o in names}
         out.header.append(raw_field("signature", d, 0, 4, "regf"))
@@ -111,15 +128,24 @@ class _Hive:
             x ^= _u32(d, i * 4)
         x = 1 if x == 0 else (0xFFFFFFFE if x == 0xFFFFFFFF else x)
         if x != stored:
-            out.error("checksum_invalid", "The base block checksum does not match its bytes.", 508, 4)
+            out.error(
+                "checksum_invalid", "The base block checksum does not match its bytes.", 508, 4
+            )
         if vals["primary_sequence"] != vals["secondary_sequence"]:
             out.error(
                 "sequence_mismatch",
-                "The sequence numbers differ: changes may sit in transaction logs, which are not applied.",
-                4, 8,
+                "The sequence numbers differ: changes may sit in transaction logs, "
+                "which are not applied.",
+                4,
+                8,
             )
         if vals["major_version"] != 1 or vals["file_type"] != 0:
-            out.error("unsupported_version", "Only primary hive files of major version 1 are read.", 20, 12)
+            out.error(
+                "unsupported_version",
+                "Only primary hive files of major version 1 are read.",
+                20,
+                12,
+            )
             return
         try:
             self.bins(vals["hive_bins_data_size"])
@@ -139,21 +165,38 @@ class _Hive:
         while at + 32 <= end:
             out.step()
             if d[at : at + 4] != b"hbin":
-                out.error("hbin_signature", "A hive bin does not start with 'hbin'; the rest is not read.", at, 4)
+                out.error(
+                    "hbin_signature",
+                    "A hive bin does not start with 'hbin'; the rest is not read.",
+                    at,
+                    4,
+                )
                 return
             size = _u32(d, at + 8)
             if size < 4096 or size % 4096 or at + size > end:
-                out.error("hbin_size", "A hive bin's size is impossible; the rest is not read.", at + 8, 4)
+                out.error(
+                    "hbin_size", "A hive bin's size is impossible; the rest is not read.", at + 8, 4
+                )
                 return
             if _u32(d, at + 4) != at - BASE_BLOCK:
-                out.error("hbin_offset", "A hive bin's stored offset differs from its position.", at + 4, 4)
+                out.error(
+                    "hbin_offset",
+                    "A hive bin's stored offset differs from its position.",
+                    at + 4,
+                    4,
+                )
             c = at + 32
             while c + 4 <= at + size:
                 out.step()
                 raw = int.from_bytes(d[c : c + 4], "little", signed=True)
                 n = -raw if raw < 0 else raw
                 if n < 8 or n % 8 or c + n > at + size:
-                    out.error("cell_size", "A cell's size is impossible; the rest of its bin is not read.", c, 4)
+                    out.error(
+                        "cell_size",
+                        "A cell's size is impossible; the rest of its bin is not read.",
+                        c,
+                        4,
+                    )
                     break
                 self.cells[c - BASE_BLOCK] = _Cell(c, n, raw < 0)
                 c += n
@@ -162,26 +205,47 @@ class _Hive:
     def cell(self, rel: int, want: bytes | None, parent: int | None) -> _Cell | None:
         c = self.cells.get(rel)
         if c is None:
-            self.out.error("cell_not_found", f"Offset {rel} is not the start of a cell.", min(BASE_BLOCK + rel, len(self.d)), entry=parent)
+            self.out.error(
+                "cell_not_found",
+                f"Offset {rel} is not the start of a cell.",
+                min(BASE_BLOCK + rel, len(self.d)),
+                entry=parent,
+            )
             return None
         if not c.allocated:
-            self.out.error("cell_not_allocated", "A reference points at an unallocated cell.", c.at, 4, parent)
+            self.out.error(
+                "cell_not_allocated", "A reference points at an unallocated cell.", c.at, 4, parent
+            )
             return None
         if want is not None and self.d[c.data : c.data + 2] != want:
-            self.out.error("cell_signature", f"Expected a '{want.decode()}' cell.", c.data, 2, parent)
+            self.out.error(
+                "cell_signature", f"Expected a '{want.decode()}' cell.", c.data, 2, parent
+            )
             return None
         return c
 
     # -- keys and values --------------------------------------------------------------------
 
-    def key(self, rel: int, parent: int | None, base: str, depth: int, expect_root: bool = False) -> None:
+    def key(
+        self, rel: int, parent: int | None, base: str, depth: int, expect_root: bool = False
+    ) -> None:
         out, d = self.out, self.d
         out.step()
         if rel in self.seen:
-            out.error("key_loop", "A key is referenced twice; it is listed once.", BASE_BLOCK + rel, entry=parent)
+            out.error(
+                "key_loop",
+                "A key is referenced twice; it is listed once.",
+                BASE_BLOCK + rel,
+                entry=parent,
+            )
             return
         if depth >= DEPTH_MAX:
-            out.error("depth_exceeded", "Key nesting deeper than the parser's limit.", BASE_BLOCK + rel, entry=parent)
+            out.error(
+                "depth_exceeded",
+                "Key nesting deeper than the parser's limit.",
+                BASE_BLOCK + rel,
+                entry=parent,
+            )
             return
         c = self.cell(rel, b"nk", parent)
         if c is None:
@@ -189,14 +253,24 @@ class _Hive:
         self.seen.add(rel)
         k = c.data
         if c.size < 4 + 76:
-            out.error("cell_truncated", "The key node is shorter than its fixed fields.", c.at, c.size, parent)
+            out.error(
+                "cell_truncated",
+                "The key node is shorter than its fixed fields.",
+                c.at,
+                c.size,
+                parent,
+            )
             return
         flags = _u16(d, k + 2)
         nlen = _u16(d, k + 72)
         raw_name = d[k + 76 : k + 76 + nlen]
         if k + 76 + nlen > c.at + c.size:
             out.error("name_truncated", "The key name runs past its cell.", k + 76, nlen, parent)
-        name = raw_name.decode("latin-1") if flags & KEY_COMP_NAME else raw_name.decode("utf-16-le", "replace")
+        name = (
+            raw_name.decode("latin-1")
+            if flags & KEY_COMP_NAME
+            else raw_name.decode("utf-16-le", "replace")
+        )
         path = name if not base else f"{base}\\{name}"
         n_sub, n_val = _u32(d, k + 20), _u32(d, k + 36)
         fields = (
@@ -212,19 +286,39 @@ class _Hive:
             RawField(name="name", offset=k + 76, length=nlen, value=name),
         )
         idx = out.add(
-            parent=parent, path=path, kind="key", type_name="nk", offset=c.at, length=c.size,
-            value_kind="container", n_children=n_sub + n_val, state="allocated",
-            times=(filetime_field("last_written", d, k + 4),), fields=fields,
+            parent=parent,
+            path=path,
+            kind="key",
+            type_name="nk",
+            offset=c.at,
+            length=c.size,
+            value_kind="container",
+            n_children=n_sub + n_val,
+            state="allocated",
+            times=(filetime_field("last_written", d, k + 4),),
+            fields=fields,
         )
         if expect_root and not flags & 0x0004:
-            out.error("root_flag_missing", "The root cell is not flagged as the hive's root key.", k + 2, 2, idx)
+            out.error(
+                "root_flag_missing",
+                "The root cell is not flagged as the hive's root key.",
+                k + 2,
+                2,
+                idx,
+            )
         if n_val:
             self.values(_u32(d, k + 40), n_val, idx, path)
         if n_sub:
             kids: list[int] = []
             self.subkeys(_u32(d, k + 28), idx, kids, 0)
             if len(kids) != n_sub:
-                out.error("subkey_count_mismatch", f"The key lists {len(kids)} subkeys; it declares {n_sub}.", k + 20, 4, idx)
+                out.error(
+                    "subkey_count_mismatch",
+                    f"The key lists {len(kids)} subkeys; it declares {n_sub}.",
+                    k + 20,
+                    4,
+                    idx,
+                )
             for r in kids:
                 self.key(r, idx, path, depth + 1)
 
@@ -239,10 +333,14 @@ class _Hive:
         at = c.data + 4
         width = 8 if sig in (b"lf", b"lh") else 4
         if sig not in (b"lf", b"lh", b"li", b"ri"):
-            out.error("cell_signature", "Expected a subkey list (lf, lh, li or ri).", c.data, 2, parent)
+            out.error(
+                "cell_signature", "Expected a subkey list (lf, lh, li or ri).", c.data, 2, parent
+            )
             return
         if at + n * width > c.at + c.size:
-            out.error("list_truncated", "The subkey list runs past its cell.", c.data + 2, 2, parent)
+            out.error(
+                "list_truncated", "The subkey list runs past its cell.", c.data + 2, 2, parent
+            )
             n = max(0, (c.at + c.size - at) // width)
         for i in range(n):
             r = _u32(d, at + i * width)
@@ -260,7 +358,9 @@ class _Hive:
         if c is None:
             return
         if c.data + 4 * n > c.at + c.size:
-            out.error("list_truncated", "The value list runs past its cell.", c.data, c.size - 4, parent)
+            out.error(
+                "list_truncated", "The value list runs past its cell.", c.data, c.size - 4, parent
+            )
             n = (c.size - 4) // 4
         for i in range(n):
             self.value(_u32(d, c.data + 4 * i), parent, path)
@@ -273,11 +373,27 @@ class _Hive:
             return
         v = c.data
         if c.size < 4 + 20:
-            out.error("cell_truncated", "The value key is shorter than its fixed fields.", c.at, c.size, parent)
+            out.error(
+                "cell_truncated",
+                "The value key is shorter than its fixed fields.",
+                c.at,
+                c.size,
+                parent,
+            )
             return
-        nlen, size_raw, doff, vtype, flags = _u16(d, v + 2), _u32(d, v + 4), _u32(d, v + 8), _u32(d, v + 12), _u16(d, v + 16)
+        nlen, size_raw, doff, vtype, flags = (
+            _u16(d, v + 2),
+            _u32(d, v + 4),
+            _u32(d, v + 8),
+            _u32(d, v + 12),
+            _u16(d, v + 16),
+        )
         raw_name = d[v + 20 : v + 20 + nlen]
-        name = raw_name.decode("latin-1") if flags & VALUE_COMP_NAME else raw_name.decode("utf-16-le", "replace")
+        name = (
+            raw_name.decode("latin-1")
+            if flags & VALUE_COMP_NAME
+            else raw_name.decode("utf-16-le", "replace")
+        )
         resident = bool(size_raw & 0x80000000)
         size = size_raw & 0x7FFFFFFF
         tname = VALUE_TYPES.get(vtype, f"REG_UNKNOWN_{vtype}")
@@ -291,25 +407,22 @@ class _Hive:
             RawField(name="name", offset=v + 20, length=nlen, value=name),
             RawField(name="data_storage", offset=v + 4, length=4, value=note),
         )
-        vk: ValueKind
-        value: Scalar = None
-        if data is None:
-            vk = "none"
-        elif vtype in (4, 5) and len(data) >= 4:
-            vk, value = "integer", int.from_bytes(data[:4], "little" if vtype == 4 else "big")
-        elif vtype == 11 and len(data) >= 8:
-            vk, value = "integer", int.from_bytes(data[:8], "little")
-        elif vtype in _TEXT_TYPES:
-            vk = "text"
-        else:
-            vk = "bytes"
+        vk, value = _typed(vtype, data)
         idx = out.add(
-            parent=parent, path=f"{path}:{name or '(default)'}", kind="value", type_name=tname,
-            offset=c.at, length=c.size, data_offset=data_at,
-            data_length=len(data) if data is not None else None, value_kind=vk, value=value,
+            parent=parent,
+            path=f"{path}:{name or '(default)'}",
+            kind="value",
+            type_name=tname,
+            offset=c.at,
+            length=c.size,
+            data_offset=data_at,
+            data_length=len(data) if data is not None else None,
+            value_kind=vk,
+            value=value,
             value_bytes=len(data) if data is not None and vk in ("text", "bytes") else None,
             value_digest=digest16(data) if data is not None and vk in ("text", "bytes") else None,
-            state="allocated", fields=fields,
+            state="allocated",
+            fields=fields,
         )
         if data is None:
             return
@@ -317,11 +430,22 @@ class _Hive:
             parts = data.decode("utf-16-le", "replace").split("\x00")
             if vtype == 7:
                 strings = [p for p in parts if p]
-                out.keep(idx, "\n".join(strings), "text", f"UTF-16LE, {len(strings)} strings, one per line")
+                out.keep(
+                    idx,
+                    "\n".join(strings),
+                    "text",
+                    f"UTF-16LE, {len(strings)} strings, one per line",
+                )
             else:
                 out.keep(idx, parts[0], "text", "UTF-16LE up to the first NUL")
             if len(data) % 2:
-                out.error("string_odd_length", "A UTF-16 string has an odd byte count.", data_at or v, len(data), idx)
+                out.error(
+                    "string_odd_length",
+                    "A UTF-16 string has an odd byte count.",
+                    data_at or v,
+                    len(data),
+                    idx,
+                )
         elif vk == "bytes":
             out.keep(idx, data.hex(), "bytes", "value bytes in hex")
         elif vk == "integer":
@@ -333,7 +457,9 @@ class _Hive:
         d, out = self.d, self.out
         if resident:
             if size > 4:
-                out.error("resident_size", "A resident value is larger than 4 bytes.", v + 4, 4, parent)
+                out.error(
+                    "resident_size", "A resident value is larger than 4 bytes.", v + 4, 4, parent
+                )
                 size = 4
             return d[v + 8 : v + 8 + size], v + 8, "resident"
         if size == 0:
@@ -346,7 +472,9 @@ class _Hive:
         if c is None:
             return None, None, "unreadable"
         if size > c.size - 4:
-            out.error("data_truncated", "The value data is larger than its cell.", c.at, c.size, parent)
+            out.error(
+                "data_truncated", "The value data is larger than its cell.", c.at, c.size, parent
+            )
             size = c.size - 4
         return d[c.data : c.data + size], c.data, "cell"
 
@@ -364,7 +492,13 @@ class _Hive:
             chunks.append(d[seg.data : seg.data + min(BIG_DATA_SEGMENT, seg.size - 4)])
         data = b"".join(chunks)[:size]
         if len(data) < size:
-            self.out.error("data_truncated", "The big-data segments hold less than the value size.", c.at, c.size, parent)
+            self.out.error(
+                "data_truncated",
+                "The big-data segments hold less than the value size.",
+                c.at,
+                c.size,
+                parent,
+            )
         return data, c.data, f"big data, {n} segments (offset is the db cell)"
 
     def unallocated(self) -> None:
@@ -373,11 +507,23 @@ class _Hive:
                 continue
             self.out.step()
             sig = self.d[c.data : c.data + 2]
-            word = sig.decode("latin-1") if sig in (b"nk", b"vk", b"sk", b"lf", b"lh", b"li", b"ri", b"db") else "none"
+            word = (
+                sig.decode("latin-1")
+                if sig in (b"nk", b"vk", b"sk", b"lf", b"lh", b"li", b"ri", b"db")
+                else "none"
+            )
             self.out.add(
-                path=f"unallocated@{rel}", kind="unallocated_cell", type_name=word, offset=c.at,
-                length=c.size, value_kind="none", state="unallocated_status_unknown",
-                fields=(raw_field("cell_size", self.d, c.at, 4, c.size), RawField(name="signature_bytes", offset=c.data, length=2, value=word)),
+                path=f"unallocated@{rel}",
+                kind="unallocated_cell",
+                type_name=word,
+                offset=c.at,
+                length=c.size,
+                value_kind="none",
+                state="unallocated_status_unknown",
+                fields=(
+                    raw_field("cell_size", self.d, c.at, 4, c.size),
+                    RawField(name="signature_bytes", offset=c.data, length=2, value=word),
+                ),
             )
 
 

@@ -25,6 +25,7 @@ import re
 import struct
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 from xml.parsers import expat
 
 from ..schemas.exported_artifacts import RawField, ValueKind
@@ -40,7 +41,10 @@ from .exported_common import (
 
 PLIST_PARSE_VERSION = "plist-parse-1"
 BPLIST_MAGIC = b"bplist00"
-_XML_HEAD = re.compile(rb"^\s*(<\?xml[^>]*\?>)?\s*(<!--.*?-->\s*)*(<!DOCTYPE\s+plist[^\[>]*(\[.*?\])?\s*>\s*)?<plist[\s>]", re.S)
+_XML_HEAD = re.compile(
+    rb"^\s*(<\?xml[^>]*\?>)?\s*(<!--.*?-->\s*)*(<!DOCTYPE\s+plist[^\[>]*(\[.*?\])?\s*>\s*)?<plist[\s>]",
+    re.S,
+)
 
 
 def is_binary_plist(data: bytes) -> bool:
@@ -58,11 +62,33 @@ def _esc(key: str) -> str:
 # -- binary ------------------------------------------------------------------------------------
 
 
+class _Bad(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(code)
+        self.code = code
+        self.message = message
+
+
+_WORDS: dict[int, tuple[str, ValueKind, bool | None]] = {
+    0x0: ("null", "none", None),
+    0x8: ("false", "boolean", False),
+    0x9: ("true", "boolean", True),
+    0xF: ("fill", "none", None),
+}
+_BLOBS: dict[int, tuple[str, str, str | None]] = {
+    0x4: ("data", "data", None),
+    0x5: ("string", "ascii_string", "ascii"),
+    0x6: ("string", "utf16be_string", "utf-16-be"),
+}
+
+
 class _Binary:
     def __init__(self, data: bytes, out: Parsed) -> None:
         self.d = data
         self.out = out
         self.n = len(data)
+        self.visits = 0
+        self.visit_cap = 0
 
     def run(self) -> None:
         d, out, n = self.d, self.out, self.n
@@ -89,7 +115,9 @@ class _Binary:
             out.error("trailer_invalid", "Offset or reference size is not 1 to 8 bytes.", t + 6, 2)
             return
         if self.count == 0 or self.count > n:
-            out.error("trailer_invalid", "The object count is impossible for the file size.", t + 8, 8)
+            out.error(
+                "trailer_invalid", "The object count is impossible for the file size.", t + 8, 8
+            )
             return
         if self.table < 8 or self.table + self.count * self.osz > t:
             out.error("trailer_invalid", "The offset table lies outside the file.", t + 24, 8)
@@ -97,6 +125,8 @@ class _Binary:
         if top >= self.count:
             out.error("trailer_invalid", "The top object is not in the object table.", t + 16, 8)
             return
+        # Shared objects are listed where referenced; this caps the visits sharing allows.
+        self.visit_cap = max(10 * self.count, 100_000)
         try:
             self.obj(top, "", None, (), None)
         except Budget:
@@ -125,128 +155,188 @@ class _Binary:
         r = self.rsz
         return [int.from_bytes(self.d[at + i * r : at + (i + 1) * r], "big") for i in range(k)]
 
+    def locate(self, ref: int, parent: int | None, stack: tuple[int, ...]) -> int | None:
+        """The object's offset, or None after recording why it can't be read."""
+        out = self.out
+        if ref >= self.count:
+            msg = f"Reference {ref} is not in the object table."
+            out.error("reference_out_of_range", msg, self.table, entry=parent)
+            return None
+        o = self.offset_of(ref)
+        if ref in stack:
+            out.error("reference_cycle", f"Object {ref} contains itself.", o, entry=parent)
+            return None
+        if len(stack) >= DEPTH_MAX:
+            out.error("depth_exceeded", "Nesting deeper than the parser's limit.", o, entry=parent)
+            return None
+        if o < 8 or o >= self.table:
+            at = self.table + ref * self.osz
+            msg = f"Object {ref} starts outside the object area."
+            out.error("object_offset_out_of_range", msg, at, self.osz, parent)
+            return None
+        return o
+
     def obj(
         self, ref: int, path: str, parent: int | None, stack: tuple[int, ...], key_at: int | None
     ) -> None:
-        out, d = self.out, self.d
-        out.step()
-        shown = path or "/"
-        if ref >= self.count:
-            out.error("reference_out_of_range", f"Reference {ref} is not in the object table.", self.table, entry=parent)
+        self.out.step()
+        self.visits += 1
+        if self.visits > self.visit_cap:
+            raise Budget
+        o = self.locate(ref, parent, stack)
+        if o is None:
             return
-        if ref in stack:
-            out.error("reference_cycle", f"Object {ref} contains itself.", self.offset_of(ref), entry=parent)
-            return
-        if len(stack) >= DEPTH_MAX:
-            out.error("depth_exceeded", "Nesting deeper than the parser's limit.", self.offset_of(ref), entry=parent)
-            return
-        o = self.offset_of(ref)
-        if o < 8 or o >= self.table:
-            out.error("object_offset_out_of_range", f"Object {ref} starts outside the object area.", self.table + ref * self.osz, self.osz, parent)
-            return
-        marker = d[o]
-        hi, lo = marker >> 4, marker & 0xF
+        marker = self.d[o]
         fields: list[RawField] = [
             RawField(name="object", offset=self.table + ref * self.osz, length=self.osz, value=ref),
-            raw_field("marker", d, o, 1, marker),
+            raw_field("marker", self.d, o, 1, marker),
         ]
         if key_at is not None:
             fields.append(RawField(name="key_object_offset", offset=key_at, length=1, value=key_at))
-        base = dict(parent=parent, path=shown, offset=o, fields=tuple(fields))
-
-        def bad(code: str, msg: str) -> None:
-            out.error(code, msg, o, 1, parent)
-
-        if hi == 0x0:
-            words = {0x0: ("null", "none", None), 0x8: ("false", "boolean", False), 0x9: ("true", "boolean", True), 0xF: ("fill", "none", None)}
-            if lo not in words:
-                return bad("unknown_marker", f"Marker 0x{marker:02x} is not defined.")
-            name, vk, val = words[lo]
-            out.add(**base, kind="boolean" if vk == "boolean" else name, type_name=name, length=1, value_kind=vk, value=val)
-            return
-        if hi in (0x1, 0x2, 0x3):
-            size = 1 << lo if hi != 0x3 else 8
-            if (hi == 0x3 and lo != 0x3) or (hi == 0x1 and lo > 4) or (hi == 0x2 and lo not in (2, 3)):
-                return bad("unknown_marker", f"Marker 0x{marker:02x} is not defined.")
-            if o + 1 + size > self.table:
-                return bad("object_truncated", "The value runs into the offset table.")
-            raw = d[o + 1 : o + 1 + size]
-            if hi == 0x1:
-                ival = int.from_bytes(raw, "big", signed=size >= 8)
-                out.add(**base, kind="integer", type_name=f"int{size * 8}", length=1 + size, value_kind="integer", value=ival)
-                return
-            fval = struct.unpack(">f" if size == 4 else ">d", raw)[0]
-            if hi == 0x2:
-                out.add(**base, kind="real", type_name=f"real{size * 8}", length=1 + size, value_kind="real", value=fval)
-                return
-            tf = time_field("date", fval, "apple_absolute_2001_utc", apple_utc(fval), o + 1, 8)
-            out.add(**base, kind="date", type_name="date", length=9, value_kind="time", value=None, times=(tf,))
-            return
-        if hi in (0x4, 0x5, 0x6, 0x8):
-            if hi == 0x8:
-                count, extra = lo + 1, 0
+        base: dict[str, Any] = dict(parent=parent, path=path or "/", offset=o, fields=tuple(fields))
+        hi = marker >> 4
+        try:
+            if hi == 0x0:
+                self.simple(o, base)
+            elif hi in (0x1, 0x2, 0x3):
+                self.number(o, base)
+            elif hi in (0x4, 0x5, 0x6, 0x8):
+                self.blob(o, base)
+            elif hi in (0xA, 0xD):
+                self.container(o, base, path, (*stack, ref))
             else:
-                try:
-                    count, extra = self.length(o, lo)
-                except ValueError as e:
-                    return bad(str(e), "The length after the marker is not readable.")
-            nbytes = count * 2 if hi == 0x6 else count
-            start = o + 1 + extra
-            if start + nbytes > self.table:
-                return bad("object_truncated", "The value runs into the offset table.")
-            raw = d[start : start + nbytes]
-            if hi == 0x8:
-                uid = int.from_bytes(raw, "big")
-                out.add(**base, kind="uid", type_name="uid", length=1 + nbytes, value_kind="integer", value=uid)
-                return
-            kind = {0x4: "data", 0x5: "string", 0x6: "string"}[hi]
-            tname = {0x4: "data", 0x5: "ascii_string", 0x6: "utf16be_string"}[hi]
-            vk: ValueKind = "bytes" if hi == 0x4 else "text"
-            idx = out.add(
-                **base, kind=kind, type_name=tname, length=1 + extra + nbytes, data_offset=start,
-                data_length=nbytes, value_kind=vk, value_bytes=nbytes, value_digest=digest16(raw),
+                raise _Bad("unknown_marker", f"Marker 0x{marker:02x} is not defined.")
+        except _Bad as e:
+            self.out.error(e.code, e.message, o, 1, parent)
+
+    def simple(self, o: int, base: dict[str, Any]) -> None:
+        lo = self.d[o] & 0xF
+        if lo not in _WORDS:
+            raise _Bad("unknown_marker", f"Marker 0x{self.d[o]:02x} is not defined.")
+        name, vk, val = _WORDS[lo]
+        kind = "boolean" if vk == "boolean" else name
+        self.out.add(**base, kind=kind, type_name=name, length=1, value_kind=vk, value=val)
+
+    def number(self, o: int, base: dict[str, Any]) -> None:
+        hi, lo = self.d[o] >> 4, self.d[o] & 0xF
+        if (hi == 0x3 and lo != 0x3) or (hi == 0x1 and lo > 4) or (hi == 0x2 and lo not in (2, 3)):
+            raise _Bad("unknown_marker", f"Marker 0x{self.d[o]:02x} is not defined.")
+        size = 1 << lo if hi != 0x3 else 8
+        if o + 1 + size > self.table:
+            raise _Bad("object_truncated", "The value runs into the offset table.")
+        raw = self.d[o + 1 : o + 1 + size]
+        common = dict(base, length=1 + size)
+        if hi == 0x1:
+            ival = int.from_bytes(raw, "big", signed=size >= 8)
+            self.out.add(
+                **common,
+                kind="integer",
+                type_name=f"int{size * 8}",
+                value_kind="integer",
+                value=ival,
             )
-            if hi == 0x4:
-                out.keep(idx, raw.hex(), "bytes", "data bytes in hex")
-            else:
-                enc = "ascii" if hi == 0x5 else "utf-16-be"
-                try:
-                    out.keep(idx, raw.decode(enc), "text", f"decoded as {enc}")
-                except UnicodeDecodeError:
-                    out.keep(idx, raw.decode(enc, "replace"), "text", f"not valid {enc}; undecodable bytes replaced")
-                    out.error("string_undecodable", f"The string is not valid {enc}.", start, nbytes, idx)
             return
-        if hi in (0xA, 0xD):
-            try:
-                count, extra = self.length(o, lo)
-            except ValueError as e:
-                return bad(str(e), "The length after the marker is not readable.")
-            nrefs = count * (2 if hi == 0xD else 1)
-            at = o + 1 + extra
-            if at + nrefs * self.rsz > self.table:
-                return bad("object_truncated", "The references run into the offset table.")
-            kind = "array" if hi == 0xA else "dict"
-            idx = out.add(**base, kind=kind, type_name=kind, length=1 + extra + nrefs * self.rsz, value_kind="container", n_children=count)
-            inner = (*stack, ref)
-            if hi == 0xA:
-                for i, r in enumerate(self.refs(at, count)):
-                    self.obj(r, f"{path}/{i}", idx, inner, None)
-                return
-            keys = self.refs(at, count)
-            vals = self.refs(at + count * self.rsz, count)
-            for i, (kr, vr) in enumerate(zip(keys, vals, strict=True)):
-                name, key_at = self.key(kr, idx)
-                self.obj(vr, f"{path}/{_esc(name if name is not None else f'[key {i}]')}", idx, inner, key_at)
+        fval = struct.unpack(">f" if size == 4 else ">d", raw)[0]
+        if hi == 0x2:
+            self.out.add(
+                **common, kind="real", type_name=f"real{size * 8}", value_kind="real", value=fval
+            )
             return
-        bad("unknown_marker", f"Marker 0x{marker:02x} is not defined.")
+        tf = time_field("date", fval, "apple_absolute_2001_utc", apple_utc(fval), o + 1, 8)
+        self.out.add(**common, kind="date", type_name="date", value_kind="time", times=(tf,))
+
+    def counted(self, o: int) -> tuple[int, int]:
+        try:
+            return self.length(o, self.d[o] & 0xF)
+        except ValueError as e:
+            raise _Bad(str(e), "The length after the marker is not readable.") from None
+
+    def blob(self, o: int, base: dict[str, Any]) -> None:
+        out, hi = self.out, self.d[o] >> 4
+        count, extra = ((self.d[o] & 0xF) + 1, 0) if hi == 0x8 else self.counted(o)
+        nbytes = count * 2 if hi == 0x6 else count
+        start = o + 1 + extra
+        if start + nbytes > self.table:
+            raise _Bad("object_truncated", "The value runs into the offset table.")
+        raw = self.d[start : start + nbytes]
+        if hi == 0x8:
+            uid = int.from_bytes(raw, "big")
+            out.add(
+                **base,
+                kind="uid",
+                type_name="uid",
+                length=1 + nbytes,
+                value_kind="integer",
+                value=uid,
+            )
+            return
+        kind, tname, enc = _BLOBS[hi]
+        idx = out.add(
+            **base,
+            kind=kind,
+            type_name=tname,
+            length=1 + extra + nbytes,
+            data_offset=start,
+            data_length=nbytes,
+            value_kind="bytes" if enc is None else "text",
+            value_bytes=nbytes,
+            value_digest=digest16(raw),
+        )
+        if enc is None:
+            out.keep(idx, raw.hex(), "bytes", "data bytes in hex")
+            return
+        try:
+            out.keep(idx, raw.decode(enc), "text", f"decoded as {enc}")
+        except UnicodeDecodeError:
+            note = f"not valid {enc}; undecodable bytes replaced"
+            out.keep(idx, raw.decode(enc, "replace"), "text", note)
+            out.error("string_undecodable", f"The string is not valid {enc}.", start, nbytes, idx)
+
+    def container(self, o: int, base: dict[str, Any], path: str, inner: tuple[int, ...]) -> None:
+        is_dict = self.d[o] >> 4 == 0xD
+        count, extra = self.counted(o)
+        nrefs = count * (2 if is_dict else 1)
+        at = o + 1 + extra
+        if at + nrefs * self.rsz > self.table:
+            raise _Bad("object_truncated", "The references run into the offset table.")
+        kind = "dict" if is_dict else "array"
+        idx = self.out.add(
+            **base,
+            kind=kind,
+            type_name=kind,
+            length=1 + extra + nrefs * self.rsz,
+            value_kind="container",
+            n_children=count,
+        )
+        if not is_dict:
+            for i, r in enumerate(self.refs(at, count)):
+                self.obj(r, f"{path}/{i}", idx, inner, None)
+            return
+        keys = self.refs(at, count)
+        vals = self.refs(at + count * self.rsz, count)
+        for i, (kr, vr) in enumerate(zip(keys, vals, strict=True)):
+            name, key_at = self.key(kr, idx)
+            label = _esc(name) if name is not None else f"[key {i}]"
+            self.obj(vr, f"{path}/{label}", idx, inner, key_at)
 
     def key(self, ref: int, parent: int) -> tuple[str | None, int | None]:
         if ref >= self.count:
-            self.out.error("reference_out_of_range", f"Key reference {ref} is not in the object table.", self.table, entry=parent)
+            self.out.error(
+                "reference_out_of_range",
+                f"Key reference {ref} is not in the object table.",
+                self.table,
+                entry=parent,
+            )
             return None, None
         o = self.offset_of(ref)
         if o < 8 or o >= self.table:
-            self.out.error("object_offset_out_of_range", f"Key object {ref} starts outside the object area.", self.table + ref * self.osz, self.osz, parent)
+            self.out.error(
+                "object_offset_out_of_range",
+                f"Key object {ref} starts outside the object area.",
+                self.table + ref * self.osz,
+                self.osz,
+                parent,
+            )
             return None, None
         m = self.d[o]
         if m >> 4 not in (0x5, 0x6):
@@ -283,36 +373,62 @@ class _Frame:
     children: int = 0
 
 
-def _xml(data: bytes, out: Parsed) -> None:
-    head = data[:200].lower()
-    m = re.search(rb"encoding\s*=\s*[\"']([^\"']+)[\"']", head)
+def _utf8_only(data: bytes, out: Parsed) -> bool:
+    m = re.search(rb"encoding\s*=\s*[\"']([^\"']+)[\"']", data[:200].lower())
     enc = m.group(1).decode("ascii", "replace") if m else "utf-8"
-    if data.startswith((b"\xff\xfe", b"\xfe\xff")) or enc.replace("_", "-") not in ("utf-8", "utf8"):
-        out.header.append(RawField(name="encoding", offset=0, length=0, value=enc))
+    ok = not data.startswith((b"\xff\xfe", b"\xfe\xff")) and enc.replace("_", "-") in (
+        "utf-8",
+        "utf8",
+    )
+    out.header.append(RawField(name="encoding", offset=0, length=0, value=enc))
+    if not ok:
         out.error("unsupported_encoding", "Only UTF-8 XML property lists are read.", 0)
-        return
-    out.header.append(RawField(name="encoding", offset=0, length=0, value="utf-8"))
-    p = expat.ParserCreate()
-    p.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+    return ok
 
-    def refuse(*_: object) -> None:
-        raise _Refused
 
-    p.EntityDeclHandler = refuse
-    p.ExternalEntityRefHandler = refuse  # type: ignore[assignment]
-    stack: list[_Frame] = []
-    text: list[str] = []
-    content_at = 0
+def _refuse(*_: object) -> None:
+    raise _Refused
 
-    def tag_end(at: int) -> int:
-        gt = data.find(b">", at)
-        return gt + 1 if gt >= 0 else len(data)
 
-    def place(name: str) -> tuple[str, int | None]:
+class _Xml:
+    def __init__(self, data: bytes, out: Parsed) -> None:
+        self.d = data
+        self.out = out
+        self.stack: list[_Frame] = []
+        self.text: list[str] = []
+        self.content_at = 0
+        self.p = expat.ParserCreate()
+        self.p.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+        self.p.EntityDeclHandler = _refuse
+        self.p.ExternalEntityRefHandler = _refuse  # type: ignore[assignment]
+        self.p.StartElementHandler = self.start
+        self.p.EndElementHandler = self.end
+        self.p.CharacterDataHandler = self.text.append
+
+    def run(self) -> None:
+        out, p = self.out, self.p
+        try:
+            p.Parse(self.d, True)
+        except _Refused:
+            msg = "Entity declarations and external entities are not read."
+            out.error("entity_refused", msg, max(0, p.CurrentByteIndex))
+        except Budget:
+            out.budget_exhausted = True
+            msg = "The parse stopped at its work budget."
+            out.error("budget_exhausted", msg, max(0, p.CurrentByteIndex))
+        except expat.ExpatError as e:
+            msg = f"XML error: {expat.ErrorString(e.code)}."
+            out.error("xml_syntax", msg, max(0, p.ErrorByteIndex))
+
+    def tag_end(self, at: int) -> int:
+        gt = self.d.find(b">", at)
+        return gt + 1 if gt >= 0 else len(self.d)
+
+    def place(self, name: str) -> tuple[str, int | None]:
         """Path and parent entry of a new value in the current container (consumes its key)."""
-        if not stack or stack[-1].tag not in _CONTAINERS:
+        if not self.stack or self.stack[-1].tag not in _CONTAINERS:
             return "/", None
-        top = stack[-1]
+        top = self.stack[-1]
         base = "" if top.path == "/" else top.path
         n = top.children
         top.children += 1
@@ -320,109 +436,126 @@ def _xml(data: bytes, out: Parsed) -> None:
             return f"{base}/{n}", top.entry
         key, top.key = top.key, None
         if key is None:
-            out.error("value_without_key", f"A <{name}> in a dict has no <key>.", p.CurrentByteIndex, entry=top.entry)
+            msg = f"A <{name}> in a dict has no <key>."
+            self.out.error("value_without_key", msg, self.p.CurrentByteIndex, entry=top.entry)
             key = f"[no key {n}]"
         return f"{base}/{_esc(key)}", top.entry
 
-    def start(name: str, attrs: dict[str, str]) -> None:
-        nonlocal content_at
+    def start(self, name: str, attrs: dict[str, str]) -> None:
+        out, stack = self.out, self.stack
         out.step()
-        at = p.CurrentByteIndex
+        at = self.p.CurrentByteIndex
         if len(stack) >= DEPTH_MAX:
             raise Budget
-        text.clear()
-        content_at = tag_end(at)
+        self.text.clear()
+        self.content_at = self.tag_end(at)
         if name == "plist":
-            out.header.append(RawField(name="plist_version", offset=at, length=0, value=attrs.get("version")))
+            version = attrs.get("version")
+            out.header.append(RawField(name="plist_version", offset=at, length=0, value=version))
             stack.append(_Frame("plist", at))
-        elif name == "key":
-            if not stack or stack[-1].tag != "dict":
-                out.error("unexpected_element", "A <key> outside a dict.", at)
-            stack.append(_Frame("key", at))
-        elif name not in _SCALARS | _CONTAINERS:
+            return
+        if name not in _SCALARS | _CONTAINERS | {"key"}:
             out.error("unexpected_element", f"<{name}> is not a property list element.", at)
+        elif name == "key" and (not stack or stack[-1].tag != "dict"):
+            out.error("unexpected_element", "A <key> outside a dict.", at)
+        if name == "key" or name not in _SCALARS | _CONTAINERS:
             stack.append(_Frame(name, at))
-        else:
-            path, parent = place(name)
-            entry = parent
-            if name in _CONTAINERS:
-                entry = out.add(parent=parent, path=path, kind=name, type_name=name, offset=at, length=0, value_kind="container", n_children=0)
-            stack.append(_Frame(name, at, path, entry))
-
-    def end(name: str) -> None:
-        f = stack.pop()
-        at = p.CurrentByteIndex
-        if data[at : at + 2] != b"</":  # an empty-element tag (<true/>): expat reports past it
-            at = stop = tag_end(f.begin)
-        else:
-            stop = tag_end(at)
-        body = "".join(text)
-        text.clear()
-        c0 = content_at
-        clen = max(0, at - c0)
-        if name == "key":
-            if stack and stack[-1].tag == "dict":
-                if stack[-1].key is not None:
-                    out.error("key_without_value", "A <key> is followed by another <key>.", f.begin, entry=stack[-1].entry)
-                stack[-1].key = body
             return
+        path, entry = self.place(name)
         if name in _CONTAINERS:
-            if name == "dict" and f.key is not None:
-                out.error("key_without_value", "The dict ends after a <key> with no value.", at, entry=f.entry)
-            if f.entry is not None and f.entry < len(out.entries):
-                e = out.entries[f.entry]
-                out.entries[f.entry] = e.model_copy(update={"length": stop - f.begin, "n_children": f.children})
-            return
-        if name not in _SCALARS:
-            return
-        _scalar(out, name, body, f, stop, c0, clen)
+            entry = out.add(
+                parent=entry,
+                path=path,
+                kind=name,
+                type_name=name,
+                offset=at,
+                length=0,
+                value_kind="container",
+                n_children=0,
+            )
+        stack.append(_Frame(name, at, path, entry))
 
-    p.StartElementHandler = start
-    p.EndElementHandler = end
-    p.CharacterDataHandler = text.append
+    def end(self, name: str) -> None:
+        f = self.stack.pop()
+        at = self.p.CurrentByteIndex
+        if self.d[at : at + 2] != b"</":  # an empty-element tag (<true/>): expat reports past it
+            at = stop = self.tag_end(f.begin)
+        else:
+            stop = self.tag_end(at)
+        body = "".join(self.text)
+        self.text.clear()
+        if name == "key":
+            self.end_key(f, body)
+        elif name in _CONTAINERS:
+            self.end_container(f, at, stop)
+        elif name in _SCALARS:
+            c0 = self.content_at
+            _scalar(self.out, name, body, f, stop, c0, max(0, at - c0))
+
+    def end_key(self, f: _Frame, body: str) -> None:
+        if not self.stack or self.stack[-1].tag != "dict":
+            return
+        top = self.stack[-1]
+        if top.key is not None:
+            msg = "A <key> is followed by another <key>."
+            self.out.error("key_without_value", msg, f.begin, entry=top.entry)
+        top.key = body
+
+    def end_container(self, f: _Frame, at: int, stop: int) -> None:
+        out = self.out
+        if f.tag == "dict" and f.key is not None:
+            msg = "The dict ends after a <key> with no value."
+            out.error("key_without_value", msg, at, entry=f.entry)
+        if f.entry is not None and f.entry < len(out.entries):
+            e = out.entries[f.entry]
+            update = {"length": stop - f.begin, "n_children": f.children}
+            out.entries[f.entry] = e.model_copy(update=update)
+
+
+def _xml_date(raw: str) -> str | None:
     try:
-        p.Parse(data, True)
-    except _Refused:
-        out.error("entity_refused", "Entity declarations and external entities are not read.", max(0, p.CurrentByteIndex))
-    except Budget:
-        out.budget_exhausted = True
-        out.error("budget_exhausted", "The parse stopped at its work budget.", max(0, p.CurrentByteIndex))
-    except expat.ExpatError as e:
-        out.error("xml_syntax", f"XML error: {expat.ErrorString(e.code)}.", max(0, p.ErrorByteIndex))
+        dt = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+    return dt.isoformat().replace("+00:00", "Z")
+
+
+def _number(out: Parsed, name: str, raw: str, common: dict[str, Any], c0: int, clen: int) -> None:
+    try:
+        if name == "integer":
+            value: int | float = int(raw, 16) if raw.lower().startswith("0x") else int(raw)
+        else:
+            value = float(raw)
+    except ValueError:
+        idx = out.add(**common, value_kind="none")
+        out.error(f"invalid_{name}", f"The <{name}> text is not a number.", c0, clen, idx)
+        return
+    out.add(**common, value_kind=name, value=value)
 
 
 def _scalar(out: Parsed, name: str, body: str, f: _Frame, stop: int, c0: int, clen: int) -> None:
-    kind = "boolean" if name in ("true", "false") else name
-    common: dict[str, object] = dict(parent=f.entry, path=f.path, kind=kind, type_name=name, offset=f.begin, length=stop - f.begin)
-    if name not in ("true", "false"):
-        common |= {"data_offset": c0, "data_length": clen}
-    raw = body.strip()
+    common: dict[str, Any] = dict(
+        parent=f.entry,
+        path=f.path,
+        kind=name,
+        type_name=name,
+        offset=f.begin,
+        length=stop - f.begin,
+    )
     if name in ("true", "false"):
-        out.add(**common, value_kind="boolean", value=name == "true")
+        out.add(**(common | {"kind": "boolean"}), value_kind="boolean", value=name == "true")
         return
+    common |= {"data_offset": c0, "data_length": clen}
+    raw = body.strip()
     if name in ("integer", "real", "date"):
         common["fields"] = (RawField(name="text_as_written", offset=c0, length=clen, value=raw),)
-    if name == "integer":
-        try:
-            out.add(**common, value_kind="integer", value=int(raw, 16) if raw.lower().startswith("0x") else int(raw))
-        except ValueError:
-            idx = out.add(**common, value_kind="none")
-            out.error("invalid_integer", "The <integer> text is not an integer.", c0, clen, idx)
-        return
-    if name == "real":
-        try:
-            out.add(**common, value_kind="real", value=float(raw))
-        except ValueError:
-            idx = out.add(**common, value_kind="none")
-            out.error("invalid_real", "The <real> text is not a number.", c0, clen, idx)
+    if name in ("integer", "real"):
+        _number(out, name, raw, common, c0, clen)
         return
     if name == "date":
-        utc = None
-        try:
-            utc = datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC).isoformat().replace("+00:00", "Z")
-        except ValueError:
-            pass
-        idx = out.add(**common, value_kind="time", times=(time_field("date", raw, "iso8601_utc_as_written", utc, c0, clen),))
+        utc = _xml_date(raw)
+        tf = time_field("date", raw, "iso8601_utc_as_written", utc, c0, clen)
+        idx = out.add(**common, value_kind="time", times=(tf,))
         if utc is None:
             out.error("invalid_date", "The <date> text is not YYYY-MM-DDTHH:MM:SSZ.", c0, clen, idx)
         return
@@ -447,5 +580,6 @@ def parse_plist(data: bytes) -> Parsed:
         _Binary(data, out).run()
         return out
     out = Parsed("plist_xml", "plist_parse", PLIST_PARSE_VERSION)
-    _xml(data, out)
+    if _utf8_only(data, out):
+        _Xml(data, out).run()
     return out
