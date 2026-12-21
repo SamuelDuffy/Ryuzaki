@@ -44,6 +44,11 @@ PreviewErrorCode = Literal[
     "pixels_exceeded",
     "inflate_exceeded",
     "interlaced_unsupported",
+    # FF02 raster formats (ingest.image_render)
+    "codec_unavailable",
+    "codec_unsupported",
+    "mode_unsupported",
+    "animated_unsupported",
 ]
 
 _CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
@@ -230,18 +235,18 @@ def _encode(width: int, height: int, gray: bool, rows: list[bytes]) -> bytes:
     )
 
 
-def preview_size(width: int, height: int) -> tuple[int, int]:
-    """The preview's size: the longer side at most `PREVIEW_MAX_SIDE`, never enlarged."""
+def preview_size(width: int, height: int, max_side: int = PREVIEW_MAX_SIDE) -> tuple[int, int]:
+    """The preview's size: the longer side at most `max_side`, never enlarged."""
     side = max(width, height)
-    if side <= PREVIEW_MAX_SIDE:
+    if side <= max_side:
         return width, height
     return (
-        max(1, (width * PREVIEW_MAX_SIDE + side // 2) // side),
-        max(1, (height * PREVIEW_MAX_SIDE + side // 2) // side),
+        max(1, (width * max_side + side // 2) // side),
+        max(1, (height * max_side + side // 2) // side),
     )
 
 
-def make_preview(data: bytes) -> Preview:
+def make_preview(data: bytes, max_side: int = PREVIEW_MAX_SIDE) -> Preview:
     """A bounded, deterministic PNG preview of a PNG original (raises `PreviewError`)."""
     png = _chunks(data)
     if png.interlace:
@@ -252,7 +257,7 @@ def make_preview(data: bytes) -> Preview:
     bpp = max(1, bits // 8)
     raw = _inflate(png.idat, png.height * (stride + 1))
     rows = _unfilter(raw, png.height, stride, bpp)
-    ow, oh = preview_size(png.width, png.height)
+    ow, oh = preview_size(png.width, png.height, max_side)
     gray = png.colour == 0
     out: list[bytes] = []
     for oy in range(oh):

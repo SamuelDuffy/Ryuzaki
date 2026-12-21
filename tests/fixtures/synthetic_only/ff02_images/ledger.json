@@ -1,0 +1,289 @@
+{
+ "files": [
+  {
+   "file": "jpeg-minimal.jpg",
+   "height": 6,
+   "n_bytes": 687,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "f3327ffc263bcc4e244d1dbe5d6072ed3242913fc5a85c8d6f9e7e0346cc7766",
+   "width": 8
+  },
+  {
+   "codec": "progressive_dct",
+   "file": "jpeg-progressive.jpg",
+   "height": 24,
+   "n_bytes": 674,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "fca99d55c5b69cdb6bc99c8445a41a97df158e83b388a9d158be28bf5775074b",
+   "width": 48
+  },
+  {
+   "capture_time": "2026-03-12T21:40:12",
+   "file": "jpeg-capture-time.jpg",
+   "height": 24,
+   "n_bytes": 879,
+   "offset": "+01:00",
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "569c13b90d94f87a192ad7e826ea4bb1d98828e7d521d3cf1aece19a051a3a5d",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-1.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 1,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "ff1218c397aa197c7032c3391233312315e58f8def390c60ba294c86f49f0aa1",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-2.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 2,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "0f10712c3bc23e853f3af35943babb75db976eaee213e08c61b9fc6e9bf415b4",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-3.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 3,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "6c26ad34af6c70cd1e5afd7bb2b49665b3c37832cf0e1a9c4667321ceb77bcc3",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-4.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 4,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "6bbee7b6112a1ae3e5f9eb8b04aac6addd0bcbe497dfb7d20132a7fffae6e06f",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-5.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 5,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "9b8b6173bab0da3d9568667d855f0a3612ce8aee4b436453c2c2e89503841606",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-6.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 6,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "f8226a1613b8e8abbec1ec4333c9aa815d0997c72aa709e22c8a2440362ef026",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-7.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 7,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "956b6d19a07d894d29bd5b3ed9a9927246e70500c75b3a097dcd3d59b8efae2c",
+   "width": 48
+  },
+  {
+   "file": "jpeg-orientation-8.jpg",
+   "height": 24,
+   "n_bytes": 821,
+   "orientation": 8,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "478cd6c9aa2d21a4a003f99288aa01eb1cf07ce647e66502ec8170ad83d66e66",
+   "width": 48
+  },
+  {
+   "file": "jpeg-cmyk.jpg",
+   "height": 24,
+   "n_bytes": 529,
+   "preview": "ready",
+   "reader": "image_jpeg",
+   "sha256": "5f09528a751aef16c9607d47f227e94de6249513b053f27b0a0a3a3daaa6d200",
+   "width": 48
+  },
+  {
+   "file": "jpeg-truncated.jpg",
+   "height": 128,
+   "n_bytes": 15298,
+   "preview": "unavailable",
+   "reader": "image_jpeg",
+   "reason": "corrupt",
+   "sha256": "4828e991874bfa7177a2879e87c7063e68e400c66dc7c15126fa2e3938a10094",
+   "width": 256
+  },
+  {
+   "file": "jpeg-no-frame.jpg",
+   "intake": "failed",
+   "n_bytes": 22,
+   "reader": "image_jpeg",
+   "sha256": "d20f6ffd523b78a86cd2f916fa34af5d1918d75f7b142237c752ad6b254213ab"
+  },
+  {
+   "codec": "vp8",
+   "file": "webp-lossy.webp",
+   "height": 24,
+   "n_bytes": 136,
+   "preview": "ready",
+   "reader": "image_webp",
+   "sha256": "9695fdf5ffc6e12c21f63a122574d0beb7b50452e4d4f5cf4c1750e66cc5be01",
+   "width": 48
+  },
+  {
+   "file": "webp-lossless-alpha.webp",
+   "height": 24,
+   "n_bytes": 52,
+   "preview": "ready",
+   "reader": "image_webp",
+   "sha256": "9d144f00f0c9404491970592b7f195593e0e392a66e60b943df65bbdf66be7bb",
+   "width": 48
+  },
+  {
+   "file": "webp-orientation-3.webp",
+   "height": 24,
+   "n_bytes": 188,
+   "orientation": 3,
+   "preview": "ready",
+   "reader": "image_webp",
+   "sha256": "99ba29e4deba9d76d0673494c28b1450126095eb52a65a03014c6a51a40328f3",
+   "width": 48
+  },
+  {
+   "file": "webp-animated.webp",
+   "height": 16,
+   "n_bytes": 214,
+   "preview": "unavailable",
+   "reader": "image_webp",
+   "reason": "animated_unsupported",
+   "sha256": "ab5c32d6f7d43c49594cca90f4e470ca47e2f74f1a5e26147cf3c9ce5eb4ed74",
+   "width": 16
+  },
+  {
+   "file": "webp-truncated.webp",
+   "intake": "failed",
+   "n_bytes": 68,
+   "reader": "image_webp",
+   "sha256": "9006c71fd6347d48db1658696bbfec706b03d1e42d28d03f305441e12aecf769"
+  },
+  {
+   "codec": "lzw",
+   "file": "tiff-lzw.tif",
+   "height": 24,
+   "n_bytes": 376,
+   "pages": 1,
+   "preview": "ready",
+   "reader": "image_tiff",
+   "sha256": "acc5dab76ed51100b0f33eefeafb889ecd2158bbad446cf40fbe2fae505d0627",
+   "width": 48
+  },
+  {
+   "file": "tiff-three-pages.tif",
+   "height": 24,
+   "n_bytes": 10560,
+   "page_sizes": [
+    [
+     48,
+     24
+    ],
+    [
+     30,
+     40
+    ],
+    [
+     64,
+     16
+    ]
+   ],
+   "pages": 3,
+   "preview": "ready",
+   "reader": "image_tiff",
+   "sha256": "5a8f1991a0f2d5601037f00d4402f0a31d902993251938b1db6b9b6eeee69b50",
+   "width": 48
+  },
+  {
+   "file": "tiff-orientation-8.tif",
+   "height": 24,
+   "n_bytes": 3608,
+   "orientation": 8,
+   "pages": 1,
+   "preview": "ready",
+   "reader": "image_tiff",
+   "sha256": "97a63eabc06d23b137467c266ff6013d5c9c191b67c9952a47a9a76699aee970",
+   "width": 48
+  },
+  {
+   "file": "tiff-gray16.tif",
+   "height": 24,
+   "n_bytes": 2426,
+   "pages": 1,
+   "preview": "ready",
+   "reader": "image_tiff",
+   "sha256": "57ec714e412702514fb857d242284623b3818db3e9f12107e9eec7c2373d276d",
+   "width": 48
+  },
+  {
+   "file": "tiff-float.tif",
+   "height": 24,
+   "n_bytes": 4742,
+   "pages": 1,
+   "preview": "unavailable",
+   "reader": "image_tiff",
+   "reason": "mode_unsupported",
+   "sha256": "984f286b6392799bb92044703c2ac6f244239a3a528ebf56936e25f46f4f0aca",
+   "width": 48
+  },
+  {
+   "file": "tiff-ifd-loop.tif",
+   "intake": "failed",
+   "n_bytes": 332,
+   "reader": "image_tiff",
+   "sha256": "083c99b0426b4014f4ccf151c988e49fc2cf74d3dd209a117ab807302a710473"
+  },
+  {
+   "file": "tiff-big.tif",
+   "n_bytes": 32,
+   "reader": "unsupported",
+   "reason": "bigtiff_unsupported",
+   "sha256": "f5061ac468fd38c66b35522283b1e26e023f15a81041d42f7af3bb0814449ab5"
+  },
+  {
+   "capture_time": "2026-03-12T21:41:00",
+   "file": "heic-rotated.heic",
+   "height": 32,
+   "n_bytes": 345,
+   "orientation": 6,
+   "preview": "unavailable",
+   "reader": "image_heic",
+   "reason": "codec_unavailable",
+   "sha256": "e7efc69fb255ebe7d4b9ee45a3d4a1d61e8bc204f3df029337f3215bf70bd491",
+   "width": 64
+  },
+  {
+   "file": "heic-truncated.heic",
+   "intake": "failed",
+   "n_bytes": 202,
+   "reader": "image_heic",
+   "sha256": "0d0d43c77228a47b038e32e61cc8a1ff55017cc81cdc74c83094b346c9901970"
+  }
+ ],
+ "fixture_version": "ff02-images-v1",
+ "generator": "scripts/ff02_image_fixtures.py",
+ "synthetic_only": true
+}

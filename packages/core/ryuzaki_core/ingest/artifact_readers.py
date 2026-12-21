@@ -24,6 +24,11 @@ declaration give another revision, so refs to the old one stop resolving.
 - `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
   Each record is a point with its coordinates, accuracy, source, datum and time as written.
   Location points are records with the `location` field, not a locator kind.
+- `image_jpeg`, `image_webp`, `image_tiff`, `image_heic` (FF02, version 1): the container header
+  through `ingest.image_formats` (stored grid, codec, orientation, TIFF pages), stdlib only, and
+  the EXIF through the same image-metadata reader as PNG (`read_exif`). No pixel is decoded. A
+  ref names the image, a polygon on its original (stored, unturned) grid, or (TIFF) one page by
+  its 0-based index in IFD order. A BigTIFF is kept as `unsupported`.
 - `unsupported`: any other file. Only the whole exhibit can be named; its hash and size are
   kept.
 
@@ -53,9 +58,18 @@ from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
 from ..schemas.video_timing import VideoLinkDeclaration
 from .device_records import DeviceLogError, read_device_log
+from .image_formats import (
+    ImageFormat,
+    ImageHeader,
+    ImageHeaderError,
+    read_header,
+    sniff,
+)
 from .image_metadata import (
     IMAGE_METADATA_VERSION,
     ImageMetadata,
+    TimeReading,
+    read_exif,
     read_image_metadata,
 )
 from .image_metadata import PNG_SIGNATURE as PNG_SIGNATURE
@@ -68,8 +82,25 @@ ARTIFACT_PROJECTION_REVISION = "1"
 PNG_MAX_SIDE = 1 << 31
 
 ReaderName = Literal[
-    "image_png", "device_log_csv", "location_csv", "mp4_timing", "audio_wav", "unsupported"
+    "image_png",
+    "image_jpeg",
+    "image_webp",
+    "image_tiff",
+    "image_heic",
+    "device_log_csv",
+    "location_csv",
+    "mp4_timing",
+    "audio_wav",
+    "unsupported",
 ]
+IMAGE_FORMAT_READERS: dict[str, ImageFormat] = {
+    "image_jpeg": "jpeg",
+    "image_webp": "webp",
+    "image_tiff": "tiff",
+    "image_heic": "heic",
+}
+"""FF02: the header-read image readers and the format each one reads."""
+IMAGE_READER_VERSION = "1"
 
 
 class ArtifactReadError(ValueError):
@@ -110,6 +141,8 @@ class ArtifactRead:
     audio: tuple[int, int, int] | None = None
     """audio_wav: (stream_index, sample_rate, n_frames) an audio range locator can name inside;
     None when the samples are not decoded (no range resolves)."""
+    header: ImageHeader | None = None
+    """FF02 image readers: the container header (grid, codec, pages, declared orientation)."""
 
 
 @dataclass(frozen=True)
@@ -131,6 +164,12 @@ class Reader:
 
 READERS: dict[ReaderName, Reader] = {
     "image_png": Reader("image_png", IMAGE_METADATA_VERSION, "image", ("whole", "image"), False),
+    "image_jpeg": Reader("image_jpeg", IMAGE_READER_VERSION, "image", ("whole", "image"), False),
+    "image_webp": Reader("image_webp", IMAGE_READER_VERSION, "image", ("whole", "image"), False),
+    "image_tiff": Reader(
+        "image_tiff", IMAGE_READER_VERSION, "image", ("whole", "image", "page"), False
+    ),
+    "image_heic": Reader("image_heic", IMAGE_READER_VERSION, "image", ("whole", "image"), False),
     "device_log_csv": Reader("device_log_csv", "1", "record", ("whole", "record"), True),
     "mp4_timing": Reader(
         "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
@@ -141,6 +180,10 @@ READERS: dict[ReaderName, Reader] = {
 }
 MEDIA_TYPES: dict[ReaderName, str | None] = {
     "image_png": "image/png",
+    "image_jpeg": "image/jpeg",
+    "image_webp": "image/webp",
+    "image_tiff": "image/tiff",
+    "image_heic": "image/heic",
     "device_log_csv": "text/csv",
     "mp4_timing": "video/mp4",
     "location_csv": "text/csv",
@@ -179,6 +222,12 @@ def unknown_fields(reader: Reader) -> tuple[FieldCapability, ...]:
 def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
     if reader.name == "image_png":
         return field_table(dimensions="provided", time="unknown", location="unknown")
+    if reader.name == "image_tiff":
+        return field_table(
+            dimensions="provided", time="unknown", location="unknown", pages="provided"
+        )
+    if reader.name in IMAGE_FORMAT_READERS:
+        return field_table(dimensions="provided", time="unknown", location="unknown")
     if reader.name == "device_log_csv":
         return field_table(time="unknown", native_id="unknown")
     if reader.name in ("mp4_timing", "audio_wav"):
@@ -204,6 +253,14 @@ def detect_reader(data: bytes) -> Reader:
     A device log needs a declaration, so it is never detected."""
     if data.startswith(PNG_SIGNATURE):
         return READERS["image_png"]
+    fmt = sniff(data)
+    if fmt is not None:
+        try:
+            read_header(fmt, data)
+        except ImageHeaderError as e:
+            if e.code == "bigtiff_unsupported":
+                return READERS["unsupported"]
+        return READERS[f"image_{fmt}"]  # type: ignore[index]
     if is_wav(data):
         return READERS["audio_wav"]
     return READERS["mp4_timing" if is_mp4_video(data) else "unsupported"]
@@ -244,6 +301,8 @@ def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> Art
             dimensions="provided", time=meta.time.field, location=meta.location_field
         )
         return ArtifactRead(1, fields, dimensions=dims, image=meta)
+    if reader.name in IMAGE_FORMAT_READERS:
+        return read_image(reader, data)
     if reader.name == "location_csv":
         records = read_location_records(data)
         return ArtifactRead(len(records), _location_fields(records), records=records)
@@ -289,6 +348,37 @@ def png_dimensions(data: bytes) -> ImageDimensions:
     if not (0 < width < PNG_MAX_SIDE and 0 < height < PNG_MAX_SIDE):
         raise ArtifactReadError("unusable_content", "The PNG dimensions are not valid.")
     return ImageDimensions(width=width, height=height)
+
+
+# -- image_jpeg, image_webp, image_tiff, image_heic (FF02) ------------------------------------
+
+NO_EXIF = ImageMetadata(TimeReading("absent"), None)
+
+
+def image_header(fmt: ImageFormat, data: bytes) -> ImageHeader:
+    """The header of an image of format `fmt` (ArtifactReadError when it does not read)."""
+    if sniff(data) != fmt:
+        raise ArtifactReadError("unusable_content", f"The file is not a {fmt.upper()} image.")
+    try:
+        return read_header(fmt, data)
+    except ImageHeaderError as e:
+        raise ArtifactReadError(
+            "unusable_content" if e.code == "corrupt" else e.code,
+            "The image header is not valid or not supported.",
+        ) from None
+
+
+def read_image(reader: Reader, data: bytes) -> ArtifactRead:
+    header = image_header(IMAGE_FORMAT_READERS[reader.name], data)
+    meta = NO_EXIF if header.exif is None else read_exif(header.exif)
+    fields = field_table(
+        dimensions="provided",
+        time=meta.time.field,
+        location=meta.location_field,
+        pages="provided" if header.format == "tiff" else "unsupported_by_reader",
+    )
+    dims = ImageDimensions(width=header.width, height=header.height)
+    return ArtifactRead(1, fields, dimensions=dims, image=meta, header=header)
 
 
 # -- device_log_csv ---------------------------------------------------------------------------
