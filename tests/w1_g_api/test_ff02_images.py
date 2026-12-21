@@ -50,7 +50,9 @@ def case(app: Callable[[], TestClient]) -> tuple[TestClient, str, dict[str, str]
     for e in LEDGER:
         r = c.post(
             f"/v1/cases/{cid}/exhibits",
-            files={"file": (e["file"], (MATRIX / e["file"]).read_bytes(), "application/octet-stream")},
+            files={
+                "file": (e["file"], (MATRIX / e["file"]).read_bytes(), "application/octet-stream")
+            },
         )
         if e.get("intake") == "failed":
             assert r.status_code == 422, (e["file"], r.text)
@@ -81,7 +83,7 @@ def _preview_bytes(c: TestClient, cid: str, p: dict[str, Any], size: str = "thum
     )
     assert r.status_code == 200, r.text
     assert r.headers["content-type"] == "image/png"
-    return r.content
+    return bytes(r.content)
 
 
 def test_matrix_rows_previews_and_reasons(case: tuple[TestClient, str, dict[str, str]]) -> None:
@@ -99,7 +101,10 @@ def test_matrix_rows_previews_and_reasons(case: tuple[TestClient, str, dict[str,
     for p in out["previews"]:
         e = images[p["ref"]["file_id"]]
         row = rows[p["ref"]["file_id"]]
-        assert (row["dimensions"]["width"], row["dimensions"]["height"]) == (e["width"], e["height"])
+        assert (row["dimensions"]["width"], row["dimensions"]["height"]) == (
+            e["width"],
+            e["height"],
+        )
         assert row["image"]["format"] == e["reader"].removeprefix("image_")
         if "orientation" in e:
             assert row["image"]["orientation"] == e["orientation"]
@@ -115,7 +120,10 @@ def _red(png: bytes) -> np.ndarray[Any, Any]:
     a = np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)
     h, w = a.shape[:2]
     return np.array(
-        [[int(a[(2 * i + 1) * h // 4, (2 * j + 1) * w // 4][0] > 150) for j in range(2)] for i in range(2)]
+        [
+            [int(a[(2 * i + 1) * h // 4, (2 * j + 1) * w // 4][0] > 150) for j in range(2)]
+            for i in range(2)
+        ]
     )
 
 
@@ -129,7 +137,9 @@ def test_orientation_turns_previews_not_originals(
         row = rows[ids[name]]
         p = _previews(c, cid, [row["ref"]])["previews"][0]
         assert p["orientation_applied"] == o
-        assert (_red(_preview_bytes(c, cid, p)) == EXIF_DISPLAY[o](np.array([[1, 0], [0, 0]]))).all()
+        assert (
+            _red(_preview_bytes(c, cid, p)) == EXIF_DISPLAY[o](np.array([[1, 0], [0, 0]]))
+        ).all()
         # The original is returned byte for byte (audited), never turned or re-encoded.
         r = c.post(f"/v1/cases/{cid}/artifacts/content", json={"ref": row["ref"]})
         assert r.status_code == 200
@@ -142,7 +152,9 @@ def test_webp_original_is_served_and_tiff_heic_originals_are_not(
 ) -> None:
     c, cid, ids = case
     rows = _rows(c, cid)
-    r = c.post(f"/v1/cases/{cid}/artifacts/content", json={"ref": rows[ids["webp-lossy.webp"]]["ref"]})
+    r = c.post(
+        f"/v1/cases/{cid}/artifacts/content", json={"ref": rows[ids["webp-lossy.webp"]]["ref"]}
+    )
     assert r.status_code == 200 and r.headers["content-type"] == "image/webp"
     for name in ("tiff-lzw.tif", "heic-rotated.heic"):
         r = c.post(f"/v1/cases/{cid}/artifacts/content", json={"ref": rows[ids[name]]["ref"]})
@@ -155,7 +167,11 @@ def test_tiff_pages_resolve_and_preview_from_their_page(
     c, cid, ids = case
     row = _rows(c, cid)[ids["tiff-three-pages.tif"]]
     assert row["image"]["n_pages"] == 3
-    assert [[p["width"], p["height"]] for p in row["image"]["pages"]] == [[48, 24], [30, 40], [64, 16]]
+    assert [[p["width"], p["height"]] for p in row["image"]["pages"]] == [
+        [48, 24],
+        [30, 40],
+        [64, 16],
+    ]
     refs = [{**row["ref"], "locator": {"kind": "page", "page_index": i}} for i in range(3)]
     out = _previews(c, cid, refs, "view")["previews"]
     assert [(p["width"], p["height"], p["page_index"]) for p in out] == [

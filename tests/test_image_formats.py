@@ -3,6 +3,7 @@ matrix (tests/fixtures/synthetic_only/ff02_images, ledger.json). Synthetic only.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
 import struct
@@ -125,7 +126,9 @@ def test_jpeg_orientation_is_applied_to_the_preview_only(o: int) -> None:
     assert (r.preview.source_width, r.preview.source_height) == (48, 24)
 
 
-@pytest.mark.parametrize(("name", "o"), [("tiff-orientation-8.tif", 8), ("webp-orientation-3.webp", 3)])
+@pytest.mark.parametrize(
+    ("name", "o"), [("tiff-orientation-8.tif", 8), ("webp-orientation-3.webp", 3)]
+)
 def test_tiff_and_webp_orientation(name: str, o: int) -> None:
     r = _render(next(x for x in LEDGER if x["file"] == name))
     assert r.orientation_applied == o
@@ -170,10 +173,8 @@ def test_every_truncation_fails_closed(e: dict[str, Any]) -> None:
     fmt = sniff(data)
     assert fmt is not None
     for cut in range(0, len(data), max(1, len(data) // 97)):
-        try:
+        with contextlib.suppress(ImageHeaderError):
             read_header(fmt, data[:cut])
-        except ImageHeaderError:
-            pass
 
 
 def test_tiff_page_limit_and_loop() -> None:

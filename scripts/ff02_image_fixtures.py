@@ -40,7 +40,9 @@ def marker_image(w: int = 48, h: int = 24) -> Image.Image:
     return Image.fromarray(a)
 
 
-def exif_bytes(orientation: int | None = None, when: str | None = None, offset: str | None = None) -> bytes:
+def exif_bytes(
+    orientation: int | None = None, when: str | None = None, offset: str | None = None
+) -> bytes:
     ex = Image.Exif()
     if orientation is not None:
         ex[274] = orientation
@@ -88,7 +90,9 @@ def heic(width: int, height: int, irot: int | None, exif_tiff: bytes | None) -> 
     def meta(mdat_start: int) -> bytes:
         hdlr = full(b"hdlr", b"\x00" * 4 + b"pict" + b"\x00" * 12 + b"\x00")
         pitm = full(b"pitm", struct.pack(">H", 1))
-        infe = b"".join(full(b"infe", struct.pack(">HH", i, 0) + t + b"\x00", 2) for i, t, _ in items)
+        infe = b"".join(
+            full(b"infe", struct.pack(">HH", i, 0) + t + b"\x00", 2) for i, t, _ in items
+        )
         iinf = full(b"iinf", struct.pack(">H", len(items)) + infe)
         body, at = b"\x44\x00" + struct.pack(">H", len(items)), mdat_start
         for i, _, data in items:
@@ -129,37 +133,181 @@ def matrix() -> dict[str, tuple[bytes, dict[str, Any]]]:
 
     m = marker_image()
     when = exif_bytes(None, "2026:03:12 21:40:12", "+01:00")
-    add("jpeg-minimal.jpg", jpeg(marker_image(8, 6)), reader="image_jpeg", width=8, height=6, preview="ready")
-    add("jpeg-progressive.jpg", jpeg(m, progressive=True), reader="image_jpeg", width=48, height=24, preview="ready", codec="progressive_dct")
-    add("jpeg-capture-time.jpg", jpeg(m, exif=when), reader="image_jpeg", width=48, height=24, preview="ready", capture_time="2026-03-12T21:40:12", offset="+01:00")
+    add(
+        "jpeg-minimal.jpg",
+        jpeg(marker_image(8, 6)),
+        reader="image_jpeg",
+        width=8,
+        height=6,
+        preview="ready",
+    )
+    add(
+        "jpeg-progressive.jpg",
+        jpeg(m, progressive=True),
+        reader="image_jpeg",
+        width=48,
+        height=24,
+        preview="ready",
+        codec="progressive_dct",
+    )
+    add(
+        "jpeg-capture-time.jpg",
+        jpeg(m, exif=when),
+        reader="image_jpeg",
+        width=48,
+        height=24,
+        preview="ready",
+        capture_time="2026-03-12T21:40:12",
+        offset="+01:00",
+    )
     for o in range(1, 9):
-        add(f"jpeg-orientation-{o}.jpg", jpeg(m, exif=exif_bytes(o)), reader="image_jpeg", width=48, height=24, preview="ready", orientation=o)
-    add("jpeg-cmyk.jpg", jpeg(m.convert("CMYK")), reader="image_jpeg", width=48, height=24, preview="ready")
-    noise = Image.fromarray(np.random.default_rng(7).integers(0, 255, (128, 256, 3), dtype=np.uint8))
+        add(
+            f"jpeg-orientation-{o}.jpg",
+            jpeg(m, exif=exif_bytes(o)),
+            reader="image_jpeg",
+            width=48,
+            height=24,
+            preview="ready",
+            orientation=o,
+        )
+    add(
+        "jpeg-cmyk.jpg",
+        jpeg(m.convert("CMYK")),
+        reader="image_jpeg",
+        width=48,
+        height=24,
+        preview="ready",
+    )
+    noise = Image.fromarray(
+        np.random.default_rng(7).integers(0, 255, (128, 256, 3), dtype=np.uint8)
+    )
     good = jpeg(noise)
     sos = good.index(b"\xff\xda")
-    add("jpeg-truncated.jpg", good[: sos + (len(good) - sos) // 2], reader="image_jpeg", width=256, height=128, preview="unavailable", reason="corrupt")
-    add("jpeg-no-frame.jpg", b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9", reader="image_jpeg", intake="failed")
-    add("webp-lossy.webp", webp(m, quality=80), reader="image_webp", width=48, height=24, preview="ready", codec="vp8")
+    add(
+        "jpeg-truncated.jpg",
+        good[: sos + (len(good) - sos) // 2],
+        reader="image_jpeg",
+        width=256,
+        height=128,
+        preview="unavailable",
+        reason="corrupt",
+    )
+    add(
+        "jpeg-no-frame.jpg",
+        b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9",
+        reader="image_jpeg",
+        intake="failed",
+    )
+    add(
+        "webp-lossy.webp",
+        webp(m, quality=80),
+        reader="image_webp",
+        width=48,
+        height=24,
+        preview="ready",
+        codec="vp8",
+    )
     rgba = m.convert("RGBA")
-    add("webp-lossless-alpha.webp", webp(rgba, lossless=True), reader="image_webp", width=48, height=24, preview="ready")
-    add("webp-orientation-3.webp", webp(m, quality=80, exif=exif_bytes(3)), reader="image_webp", width=48, height=24, preview="ready", orientation=3)
+    add(
+        "webp-lossless-alpha.webp",
+        webp(rgba, lossless=True),
+        reader="image_webp",
+        width=48,
+        height=24,
+        preview="ready",
+    )
+    add(
+        "webp-orientation-3.webp",
+        webp(m, quality=80, exif=exif_bytes(3)),
+        reader="image_webp",
+        width=48,
+        height=24,
+        preview="ready",
+        orientation=3,
+    )
     frames = [marker_image(16, 16), marker_image(16, 16).transpose(Image.Transpose.ROTATE_90)]
-    add("webp-animated.webp", webp(frames[0], save_all=True, append_images=frames[1:], duration=100), reader="image_webp", width=16, height=16, preview="unavailable", reason="animated_unsupported")
+    add(
+        "webp-animated.webp",
+        webp(frames[0], save_all=True, append_images=frames[1:], duration=100),
+        reader="image_webp",
+        width=16,
+        height=16,
+        preview="unavailable",
+        reason="animated_unsupported",
+    )
     w = webp(m, quality=80)
     add("webp-truncated.webp", w[: len(w) // 2], reader="image_webp", intake="failed")
-    add("tiff-lzw.tif", tiff(m, compression="tiff_lzw"), reader="image_tiff", width=48, height=24, preview="ready", pages=1, codec="lzw")
+    add(
+        "tiff-lzw.tif",
+        tiff(m, compression="tiff_lzw"),
+        reader="image_tiff",
+        width=48,
+        height=24,
+        preview="ready",
+        pages=1,
+        codec="lzw",
+    )
     pages = [marker_image(48, 24), marker_image(30, 40), marker_image(64, 16)]
-    add("tiff-three-pages.tif", tiff(pages[0], save_all=True, append_images=pages[1:]), reader="image_tiff", width=48, height=24, preview="ready", pages=3, page_sizes=[[48, 24], [30, 40], [64, 16]])
-    add("tiff-orientation-8.tif", tiff(m, tiffinfo={274: 8}), reader="image_tiff", width=48, height=24, preview="ready", orientation=8, pages=1)
-    g16 = Image.fromarray((np.arange(24 * 48, dtype=np.uint16).reshape(24, 48) * 50))
-    add("tiff-gray16.tif", tiff(g16), reader="image_tiff", width=48, height=24, preview="ready", pages=1)
+    add(
+        "tiff-three-pages.tif",
+        tiff(pages[0], save_all=True, append_images=pages[1:]),
+        reader="image_tiff",
+        width=48,
+        height=24,
+        preview="ready",
+        pages=3,
+        page_sizes=[[48, 24], [30, 40], [64, 16]],
+    )
+    add(
+        "tiff-orientation-8.tif",
+        tiff(m, tiffinfo={274: 8}),
+        reader="image_tiff",
+        width=48,
+        height=24,
+        preview="ready",
+        orientation=8,
+        pages=1,
+    )
+    g16 = Image.fromarray(np.arange(24 * 48, dtype=np.uint16).reshape(24, 48) * 50)
+    add(
+        "tiff-gray16.tif",
+        tiff(g16),
+        reader="image_tiff",
+        width=48,
+        height=24,
+        preview="ready",
+        pages=1,
+    )
     fl = Image.fromarray(np.ones((24, 48), dtype=np.float32))
-    add("tiff-float.tif", tiff(fl), reader="image_tiff", width=48, height=24, preview="unavailable", reason="mode_unsupported", pages=1)
+    add(
+        "tiff-float.tif",
+        tiff(fl),
+        reader="image_tiff",
+        width=48,
+        height=24,
+        preview="unavailable",
+        reason="mode_unsupported",
+        pages=1,
+    )
     add("tiff-ifd-loop.tif", tiff_with_loop(), reader="image_tiff", intake="failed")
-    add("tiff-big.tif", b"II+\x00\x08\x00\x00\x00" + b"\x10\x00\x00\x00\x00\x00\x00\x00" + b"\x00" * 16, reader="unsupported", reason="bigtiff_unsupported")
+    add(
+        "tiff-big.tif",
+        b"II+\x00\x08\x00\x00\x00" + b"\x10\x00\x00\x00\x00\x00\x00\x00" + b"\x00" * 16,
+        reader="unsupported",
+        reason="bigtiff_unsupported",
+    )
     ex = exif_bytes(None, "2026:03:12 21:41:00", None)[6:]
-    add("heic-rotated.heic", heic(64, 32, 3, ex), reader="image_heic", width=64, height=32, preview="unavailable", reason="codec_unavailable", orientation=6, capture_time="2026-03-12T21:41:00")
+    add(
+        "heic-rotated.heic",
+        heic(64, 32, 3, ex),
+        reader="image_heic",
+        width=64,
+        height=32,
+        preview="unavailable",
+        reason="codec_unavailable",
+        orientation=6,
+        capture_time="2026-03-12T21:41:00",
+    )
     h = heic(64, 32, None, None)
     add("heic-truncated.heic", h[: len(h) - 30], reader="image_heic", intake="failed")
     return out
@@ -170,14 +318,23 @@ def write_matrix() -> None:
     ledger = []
     for name, (data, expect) in matrix().items():
         (OUT / name).write_bytes(data)
-        ledger.append({"file": name, "sha256": hashlib.sha256(data).hexdigest(), "n_bytes": len(data), **expect})
+        ledger.append(
+            {
+                "file": name,
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "n_bytes": len(data),
+                **expect,
+            }
+        )
     doc = {
         "fixture_version": "ff02-images-v1",
         "synthetic_only": True,
         "generator": "scripts/ff02_image_fixtures.py",
         "files": ledger,
     }
-    (OUT / "ledger.json").write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (OUT / "ledger.json").write_text(
+        json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 def batch_photo(i: int) -> tuple[str, bytes]:
@@ -187,13 +344,16 @@ def batch_photo(i: int) -> tuple[str, bytes]:
     a[: 8 + i % 32, : 8 + i % 48] = RED
     im = Image.fromarray(a, "RGB")
     minute = i % (60 * 24)
-    exif = exif_bytes(1 + i % 8, f"2026:03:{1 + i // 1440:02d} {minute // 60:02d}:{minute % 60:02d}:00", "+00:00")
+    exif = exif_bytes(
+        1 + i % 8, f"2026:03:{1 + i // 1440:02d} {minute // 60:02d}:{minute % 60:02d}:00", "+00:00"
+    )
     kind = i % 10
     if kind < 7:
         return f"photo-{i:05d}.jpg", jpeg(im, exif=exif)
     if kind < 9:
         return f"photo-{i:05d}.webp", webp(im, quality=70, exif=exif)
-    return f"photo-{i:05d}.tif", tiff(im, compression="tiff_lzw", exif=exif)
+    # A TIFF's tags are its own IFD0 (no capture time written here: libtiff refuses the EXIF IFD).
+    return f"photo-{i:05d}.tif", tiff(im, compression="tiff_lzw", tiffinfo={274: 1 + i % 8})
 
 
 def main() -> int:
