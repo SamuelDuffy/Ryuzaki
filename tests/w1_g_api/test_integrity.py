@@ -125,7 +125,9 @@ def test_original_logs_pass_and_report_is_self_hashed(c: TestClient, cases_dir: 
     _no_markers(json.dumps(dep) + json.dumps(rep))
 
 
-def test_parity_with_existing_chain_checks(c: TestClient, audit_path: Path, cases_dir: Path) -> None:
+def test_parity_with_existing_chain_checks(
+    c: TestClient, audit_path: Path, cases_dir: Path
+) -> None:
     case_id = _case(c)
     entries = [json.loads(x) for x in _lines(audit_path)]
     assert iv.check_chain("audit_trail", entries)["status"] == "intact"
@@ -246,7 +248,9 @@ def test_changed_original(c: TestClient, cases_dir: Path) -> None:
 # -- persistence labels and the checkpoint ----------------------------------------------------
 
 
-def test_in_memory_launch_is_labelled(make_client: Callable[..., TestClient], clock: FakeClock) -> None:
+def test_in_memory_launch_is_labelled(
+    make_client: Callable[..., TestClient], clock: FakeClock
+) -> None:
     c = make_client(audit=AuditLog(clock))
     rep = _ok(c.get("/v1/integrity"))
     p = rep["persistence"]
@@ -292,7 +296,12 @@ def test_case_package_verifies_offline(c: TestClient, tmp_path: Path, audit_path
     out = iv.verify(pkg, extra={"audit_trail": audit_path})
     assert out["ok"], out
     assert out["report_sha256"] == report["report_sha256"]
-    assert {c["check"] for c in out["checks"]} >= {"report", "custody", "custody_head", "case_trail"}
+    assert {c["check"] for c in out["checks"]} >= {
+        "report",
+        "custody",
+        "custody_head",
+        "case_trail",
+    }
 
     # A report edited after download fails; so does a truncated custody log.
     bad = tmp_path / "bad.zip"
