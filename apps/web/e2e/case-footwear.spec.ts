@@ -175,7 +175,12 @@ test("declare, check quality, link a format copy, compare with synchronized view
   await expect(gallery.getByRole("table", { name: "Declared references" }).locator("tbody tr")).toHaveCount(2);
   await gallery.getByLabel("Missing designs").fill("C");
   await gallery.getByLabel("Missing sizes").fill("11");
+  // Regression: the panel is keyed by the note's declared_seq, so the refetch after the save
+  // remounts it. Wait until that refetch has landed (only the refetched payload says "Declared.")
+  // and only then require the confirmation, which must survive the remount.
+  await expect(gallery.getByTestId("footwear-gallery-form")).toContainText("Not declared yet");
   await gallery.getByRole("button", { name: "Save gallery note" }).click();
+  await expect(gallery.getByTestId("footwear-gallery-form")).toContainText("Declared. Saving again replaces the note.");
   await expect(gallery).toContainText("Gallery note saved");
   await expect(page.getByTestId("footwear-reasons")).toHaveCount(0);
   await shot(page, "gallery");
