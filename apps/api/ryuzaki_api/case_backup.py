@@ -280,14 +280,16 @@ def _backups_dir(store: CaseStore, case_id: str) -> Path:
 
 def _records(store: CaseStore, case_id: str) -> list[BackupRecordOut]:
     d = _backups_dir(store, case_id)
-    out: list[BackupRecordOut] = []
+    found: list[tuple[BackupRecordOut, int]] = []
     if d.is_dir():
         for p in sorted(d.glob("*.json")):
             with contextlib.suppress(OSError, ValueError):
                 rec = BackupRecordOut.model_validate_json(p.read_bytes())
                 if (d / f"{rec.backup_id}.zip").exists():
-                    out.append(rec)
-    out.sort(key=lambda r: r.created_at, reverse=True)
+                    found.append((rec, p.stat().st_mtime_ns))
+    # Newest first; two backups made in the same instant keep the order they were written in.
+    found.sort(key=lambda x: (x[0].created_at, x[1]), reverse=True)
+    out = [r for r, _ in found]
     return out
 
 
