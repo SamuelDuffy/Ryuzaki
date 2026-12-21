@@ -48,6 +48,7 @@ from fastapi.responses import Response
 from ryuzaki_core.ingest import artifact_readers
 from ryuzaki_core.ingest.artifact_readers import ArtifactReadError
 from ryuzaki_core.ingest.mp4_timing import is_mp4_video as _is_mp4_video
+from ryuzaki_core.ingest.wav_audio import is_wav as _is_wav
 from starlette.datastructures import Headers
 from starlette.requests import ClientDisconnect
 
@@ -536,6 +537,8 @@ class IntakeRunner:
             reader = "image_png"
         if reader is None and detected == "binary" and _is_mp4_video(data):
             reader = "mp4_timing"  # BT02: an MP4 container with a video track
+        if reader is None and detected == "binary" and _is_wav(data):
+            reader = "audio_wav"  # BT03: a RIFF/WAVE recording
         if reader is None and detected == "text" and _suffix(item["client_name"]) in _SUFFIXES:
             return self._read_message(item, data)
         if reader is None or reader == "unsupported":
@@ -801,6 +804,7 @@ class IntakeRunner:
                     409, "not_retryable", "A duplicate is added only as a separate exhibit."
                 )
             self._apply_retry(item, body, sent)
+            item["retries"] = int(item.get("retries", 0)) + 1  # LE04 jobs view: attempts
             staged = self._staged(case_id, batch_id, item_id, "bin").exists()
             item["state"] = "stored" if staged else "pending_upload"
             self._save(batch)

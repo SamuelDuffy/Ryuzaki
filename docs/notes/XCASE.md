@@ -32,7 +32,7 @@ Competitor gap: Autopsy Central Repository (`docs/roadmap/competitive-landscape.
   | `file_sha256` | Intake SHA-256 of any exhibit kind (message, image, record, unsupported) | Exact |
   | `native_account` | `RawMessage.speaker_id` (Telegram `from_id`, Discord `author.id`) | Exact, namespaced by importer. A Telegram id never equals a Discord id |
   | `email_address` | Email sender address and To/Cc/Bcc recipients | Case-folded. A sender address matches a recipient address |
-  | `phone_number`, `device_id` | No reader parses these | Reported as `not_parsed` and never compared |
+  | `phone_number`, `device_id` | SMS-backup addresses, Telegram shared contacts, declared record columns (see `XCASE-PHONE.md`) | E.164 or typed device id; other normalizations are collisions |
 
 - **Collisions.** These reuse the native-account-keys rule: an account is (platform, native
   id), and display names are never identifiers.
@@ -114,8 +114,8 @@ styles.
 
 ## Known limits
 
-- Phone numbers and device ids are not compared, because no reader parses them yet. The
-  device-log declaration has no device id column. They are shown as `not_parsed`.
+- Superseded by `XCASE-PHONE.md` (xcase-v2): phone numbers and device ids are now parsed
+  (`ident-v1`) and compared.
 - Email addresses are compared case-folded. No other normalization is applied: plus-tags,
   dots and aliases are not merged.
 - Each query re-reads every member case's exhibits. The per-revision identifier cache makes

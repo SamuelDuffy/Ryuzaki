@@ -8,6 +8,8 @@
 //            and basis, hash; Go to (source, Timeline, Communications, Find matches)
 //   then labelled, collapsible sections in this fixed order, each with contextual help:
 //   Content > Search matches > Thread > Mentions > Review > File checks > Examination tools
+//   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses > Custody
+//   Content > Parsed identifiers > Search matches > Thread > Mentions > Review > File checks > Examination tools
 //   (EXPERIMENTAL) > Redaction > Seen in other cases > Hypotheses
 //
 // Content opens only through the audited routes ("Open message", "Show record", "Show image"),
@@ -22,11 +24,14 @@ import type { SelectedRef } from "@/lib/evidenceView";
 import { Button, EvidenceRef, HelpTip, Icon, Inspector, InspectorSection, Timestamp, useInspectorState, useShortcuts, type IconName } from "@/components/ui";
 import { useWorkspace } from "@/components/cases/workspace";
 import { EXCLUDED, REPLY, timeBasis } from "@/components/cases/evidenceText";
+import { AudioOriginal } from "@/components/cases/AudioOriginal";
 import { FileCheckDetail, useRowChecks } from "@/components/cases/FileChecks";
+import { CustodySection } from "@/components/cases/CustodySection";
 import { ImageView } from "@/components/cases/ImageView";
 import { LinkToHypothesis } from "@/components/cases/LinkToHypothesis";
 import { MarkedText } from "@/components/cases/MarkedText";
 import { MentionsSection, useMessageMentions } from "@/components/cases/MentionsSection";
+import { ParsedIdentifiers } from "@/components/cases/ParsedIdentifiers";
 import { ParserCompare } from "@/components/cases/ParserCompare";
 import { RecordView } from "@/components/cases/RecordView";
 import { RedactPanel, redactKind } from "@/components/cases/RedactPanel";
@@ -58,6 +63,8 @@ const KIND: Record<string, { name: string; icon: IconName }> = {
 export const SECTION_HELP = {
   content:
     "The item as the source holds it. Text, cells and pixels are fetched only when you ask, through an audited view recorded in the case history, and are dropped when you choose another item.",
+  identifiers:
+    "Phone numbers and device ids this item holds, each with the original as written and its normalized form. A number without a stated country stays ambiguous; record columns are read only once you declare them.",
   search: "Where the open search matched this item. OCR matches come from a derivative, never from the original pixels.",
   thread:
     "Messages linked to this one by native reply and thread ids inside the same exhibit. Nothing is matched by name or time and a thread never crosses an exhibit.",
@@ -69,8 +76,10 @@ export const SECTION_HELP = {
     "Specialist readers of this exhibit. They are experimental: their output is a lead to verify against the original, never a finding on its own.",
   redaction: "Redacted copies of this item with leakage checks; the original is never changed. Approve before any export uses a copy.",
   xcase:
-    "Looks up this item's identifiers (file hash, account id, address) in the other cases of this case's correlation pool. Each lookup is audited in every case it searches.",
+    "Looks up this item's identifiers (file hash, account id, address, phone number, device id) in the other cases of this case's correlation pool. Each lookup is audited in every case it searches.",
   hypotheses: "Adds this item as a source of an observation or test in one of the case's hypothesis matrices. A link records your assertion only.",
+  custody:
+    "The custody items linked to this item's exhibit: who holds each, where, and a transfer still awaiting receipt; and whether a legal hold keeps the case from deletion. Recorded in Processing > Custody and Holds.",
 } as const;
 
 function itemTitle(kind: string, message: SelectedRef | null, row: ArtifactRow | null): string {
@@ -312,7 +321,21 @@ export function ItemInspector(p: ItemInspectorProps) {
             {message && <MessageContent opened={opened} onOpen={onOpen} marks={mentions.marks} />}
             {!message && row?.kind === "image" && <ImageView key={rowKey} caseId={caseId} row={row} openSignal={openSignal} />}
             {!message && row?.kind === "record" && <RecordView key={rowKey} caseId={caseId} row={row} openSignal={openSignal} />}
-            {!message && row && row.kind !== "image" && row.kind !== "record" && <FileContent row={row} />}
+            {!message && row?.kind === "audio" && (
+              <>
+                <AudioOriginal key={rowKey} caseId={caseId} row={row} />
+                <a href={`/case/${caseId}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [row.ref.file_id] }, params: { mt: "audio", x: artifactParam(row.ref) } })}`}>
+                  Open in Multimedia examination: Audio
+                </a>
+              </>
+            )}
+            {!message && row && row.kind !== "image" && row.kind !== "record" && row.kind !== "audio" && <FileContent row={row} />}
+          </InspectorSection>
+        )}
+
+        {row && (row.kind === "record" || xml) && (
+          <InspectorSection id="identifiers" title="Parsed identifiers" collapsible help={help("Parsed identifiers", SECTION_HELP.identifiers)}>
+            <ParsedIdentifiers key={`ids-${rowKey}`} caseId={caseId} row={row} />
           </InspectorSection>
         )}
 
@@ -393,6 +416,12 @@ export function ItemInspector(p: ItemInspectorProps) {
         {row && (
           <InspectorSection id="hypotheses" title="Hypotheses" collapsible help={help("Hypotheses", SECTION_HELP.hypotheses)}>
             <LinkToHypothesis key={`link-${rowKey}`} caseId={caseId} artifactRef={row.ref} />
+          </InspectorSection>
+        )}
+
+        {(row || message) && (
+          <InspectorSection id="custody" title="Custody" collapsible help={help("Custody", SECTION_HELP.custody)}>
+            <CustodySection key={`custody-${row?.ref.file_id ?? message?.fileId}`} caseId={caseId} fileId={row?.ref.file_id ?? message?.fileId ?? ""} tz={tz} />
           </InspectorSection>
         )}
       </div>

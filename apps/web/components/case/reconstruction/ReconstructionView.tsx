@@ -89,10 +89,16 @@ const ORDER: Record<string, string> = {
 };
 const NAMESPACE: Record<string, string> = {
   grounded: "Conversation id read from the export",
-  no_conversation_id: "No conversation id in the export",
-  format_not_supported: "Format not reconciled yet",
+  no_conversation_id: "Message ids not tied to a stated conversation",
+  format_not_supported: "No message ids to join on",
   unavailable: "Can't be read",
 };
+// Per-format wording of the identity rule (ryuzaki_core.reconstruction.read_namespaces).
+const NAMESPACE_BY_FORMAT: Record<string, Partial<Record<string, string>>> = {
+  email: { grounded: "Thread read from each message's headers" },
+  telegram: { no_conversation_id: "Ids numbered per account in this chat type" },
+};
+const namespaceText = (e: { state: string; importer: string }) => NAMESPACE_BY_FORMAT[e.importer]?.[e.state] ?? NAMESPACE[e.state] ?? e.state;
 const at = (m: MessageRef) => `${m.file_id} row ${m.row_index}`;
 const n = (v: number) => v.toLocaleString("en-GB");
 
@@ -219,7 +225,7 @@ const EXPORT_COLS: Column<ExportRow>[] = [
     header: "Conversation",
     cell: (e) => (
       <>
-        {NAMESPACE[e.state]}
+        {namespaceText(e)}
         {e.namespace && <span className={x.sub}>{e.namespace}</span>}
       </>
     ),
@@ -238,8 +244,9 @@ function ExportsPanel({ p }: { p: ReconstructionPayload }) {
       flush
       help={
         <HelpTip title="Exports read">
-          The message exhibits in the scope. Exports are joined only by the same message id inside the same conversation, with the conversation id read
-          from the export (Discord exports for now). Narrow the exhibits in the filters column to reconcile fewer.
+          The message exhibits in the scope. Exports are joined only by the same message id inside the same conversation, read from the export: a
+          Discord channel id, a Telegram supergroup or channel id, or an email thread root from the message headers. Telegram personal chats and
+          basic groups number their ids per account, and WhatsApp text exports have no message ids, so they join nothing. Narrow the exhibits in the filters column to reconcile fewer.
         </HelpTip>
       }
     >
@@ -373,7 +380,7 @@ export default function ReconstructionView() {
         <Inconclusive testId="reconstruction-inconclusive">
           {res.reasons.includes("no_message_exhibits")
             ? "No message exhibit is in scope."
-            : "No two exports in scope share a conversation id read from the export, so nothing was joined. Each record below is one export's own observation."}
+            : "No two exports in scope share a conversation read from the export, so nothing was joined. Each record below is one export's own observation."}
         </Inconclusive>
       )}
       {res?.status === "partial" && (
