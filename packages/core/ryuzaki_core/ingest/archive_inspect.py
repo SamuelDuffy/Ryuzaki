@@ -21,7 +21,7 @@ import re
 import struct
 import zipfile
 import zlib
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from ..file_checks import detect_type
 from ..schemas.mail import (
@@ -36,6 +36,7 @@ from ..schemas.mail import (
 _METHODS = {0: "stored", 8: "deflate", 9: "deflate64", 12: "bzip2", 14: "lzma", 99: "aes"}
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _LOCAL = b"PK\x03\x04"
+_DEPTH = "Not opened: nesting depth limit."
 
 
 def is_zip(data: bytes) -> bool:
@@ -47,7 +48,6 @@ class Budget:
     limits: MailLimits
     read_bytes: int = 0
     members: int = 0
-    hits: set[str] = field(default_factory=set)
 
 
 def _display(name: str) -> str:
@@ -190,7 +190,6 @@ def inspect_zip(data: bytes, budget: Budget, depth: int = 0) -> ArchiveListing:
     for i, e in enumerate(entries):
         if len(members) >= lim.max_members_per_archive or budget.members >= lim.max_members_total:
             not_listed = len(entries) - i
-            budget.hits.add("member_count_limit")
             break
         budget.members += 1
         members.append(_member(i, e, data, budget, depth, seen))
@@ -201,8 +200,20 @@ def inspect_zip(data: bytes, budget: Budget, depth: int = 0) -> ArchiveListing:
         n_members_declared=declared,
         members=members,
         n_not_listed=not_listed,
-        limits_hit=sorted(budget.hits),
+        limits_hit=_hits(members, not_listed),
     )
+
+
+_NOT_LIMITS = ("read", "directory", "encrypted", "truncated", "crc_mismatch", "unsupported_method")
+
+
+def _hits(members: list[ArchiveMember], not_listed: int) -> list[str]:
+    """The limits that stopped reading in this listing (not in nested ones)."""
+    hits = {m.read_state for m in members if m.read_state not in _NOT_LIMITS}
+    hits |= {"depth_limit" for m in members if m.archive and m.archive.reason == _DEPTH}
+    if not_listed:
+        hits.add("member_count_limit")
+    return sorted(hits)
 
 
 def _member(
@@ -217,15 +228,12 @@ def _member(
             budget.read_bytes += len(res)
         else:
             state = res
-    if state not in ("read", "directory", "encrypted", "truncated", "crc_mismatch"):
-        budget.hits.add(state)
     nested = None
     if got is not None and is_zip(got):
         if depth + 1 >= budget.limits.max_depth:
-            budget.hits.add("depth_limit")
             nested = ArchiveListing(
                 status="unreadable",
-                reason="Not opened: nesting depth limit.",
+                reason=_DEPTH,
                 depth=depth + 1,
                 n_members_declared=None,
                 members=[],

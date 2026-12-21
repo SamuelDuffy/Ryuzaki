@@ -1,0 +1,178 @@
+{
+ "exhibits": {
+  "E1": {
+   "filename": "E1-inbox.mbox",
+   "kind": "message",
+   "profile": "mbox"
+  },
+  "E2": {
+   "filename": "E2-bundle.zip",
+   "kind": "artifact",
+   "profile": "zip"
+  },
+  "E3": {
+   "filename": "E3-truncated.zip",
+   "kind": "artifact",
+   "profile": "zip"
+  },
+  "E4": {
+   "filename": "E4-mailbox.pst",
+   "kind": "artifact",
+   "profile": "pst"
+  }
+ },
+ "sha256": {
+  "E1-inbox.mbox": "414d74be2a04a4f6cae74e8b0ee885f167ed7b8645f47daedd2fe64f77c5a89c",
+  "E2-bundle.zip": "33cb7ed2eeb9c19e9fe3ecfd5b61ab3be3cde1664317a65ca03b42af768c1753",
+  "E3-truncated.zip": "4b42bf08f9a3743466858f8a1436ed635d1be39837efdc47003bee8212631b62",
+  "E4-mailbox.pst": "5efcf59f4f7c381946eb189e1135efd0af82ed6a5137eb9f67a14e09deec1957"
+ },
+ "records": [
+  {
+   "item": 0,
+   "row": 0,
+   "parts": [
+    [
+     "1",
+     null,
+     "multipart/related",
+     "other"
+    ],
+    [
+     "1.1",
+     "1",
+     "multipart/alternative",
+     "other"
+    ],
+    [
+     "1.1.1",
+     "1.1",
+     "text/plain",
+     "body_plain"
+    ],
+    [
+     "1.1.2",
+     "1.1",
+     "text/html",
+     "body_html"
+    ],
+    [
+     "1.2",
+     "1",
+     "image/png",
+     "inline"
+    ],
+    [
+     "2",
+     null,
+     "application/zip",
+     "attachment"
+    ],
+    [
+     "3",
+     null,
+     "text/plain",
+     "attachment"
+    ]
+   ],
+   "html": {
+    "inline_resolved": 1,
+    "inline_unresolved": 1,
+    "scripts_removed": 1,
+    "links_disabled": 1,
+    "remote_host": "tracker.invalid"
+   }
+  },
+  {
+   "item": 1,
+   "row": 1,
+   "not_imported": null
+  },
+  {
+   "item": 2,
+   "row": null,
+   "not_imported": "no_plain_body"
+  },
+  {
+   "item": 3,
+   "row": null,
+   "not_imported": "no_plain_body",
+   "encrypted_body": true
+  }
+ ],
+ "attachments": {
+  "notes.txt": {
+   "sha256": "e8a5aafc61d8ff86ff6dd2c698135e0744b2da6bb27f265ec2bf83658d7ed51d",
+   "n_bytes": 85
+  },
+  "report.zip": {
+   "sha256": "30cdb0b15f14e231a88dece50b7cd1c082d3848373c296b6dc26c77ce0419adb",
+   "n_bytes": 4389
+  },
+  "logo.png": {
+   "sha256": "4371149be76808ede2e39736bd07c9a9209f1d6207cfb3a530c7a2e84ab1a5a2",
+   "n_bytes": 69
+  }
+ },
+ "notes_occurrences_in_E1": [
+  {
+   "item": 0,
+   "part": "2",
+   "members": [
+    0
+   ]
+  },
+  {
+   "item": 0,
+   "part": "3",
+   "members": []
+  },
+  {
+   "item": 1,
+   "part": "2",
+   "members": []
+  },
+  {
+   "item": 2,
+   "part": "2",
+   "members": []
+  }
+ ],
+ "report_zip": {
+  "issues": {
+   "../escape.txt": [
+    "parent_traversal"
+   ],
+   "/etc/abs.txt": [
+    "absolute"
+   ],
+   "C:\\win\\drive.txt": [
+    "backslash",
+    "drive_letter"
+   ],
+   "dup.txt#5": [
+    "duplicate_name"
+   ]
+  },
+  "read_state": {
+   "locked.txt": "encrypted",
+   "zeros.bin": "over_ratio_limit",
+   "docs/notes.txt": "read"
+  },
+  "nesting": {
+   "opened": "inner.zip",
+   "depth_limited": "level2.zip"
+  }
+ },
+ "truncated_zip": {
+  "listed": [
+   "a.txt",
+   "b.txt",
+   "c.bin"
+  ],
+  "c.bin": "truncated"
+ },
+ "pst": {
+  "variant": "Unicode, compressible encryption"
+ }
+}
