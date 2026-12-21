@@ -11,6 +11,7 @@ import errno
 import hashlib
 import io
 import json
+import os
 import tracemalloc
 import zipfile
 from collections.abc import Callable
@@ -373,7 +374,7 @@ def test_copy_fallback_when_links_are_unsupported(
     def no_link(a: Any, b: Any) -> None:
         raise OSError(errno.EPERM, "links not supported")
 
-    monkeypatch.setattr(intake_mod.os, "link", no_link)
+    monkeypatch.setattr(os, "link", no_link)
     runner(cc).run_until_idle()
     assert originals(tmp_path / "store", case_id) == {"E1": sha(data)}
 

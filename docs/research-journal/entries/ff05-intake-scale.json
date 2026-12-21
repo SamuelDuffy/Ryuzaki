@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-21",
+  "family": "",
+  "group": "Forensic fundamentals",
+  "id": "ff05-intake-scale",
+  "kind": "result",
+  "limitations": "One run on one workstation (macOS arm64, 10 CPUs, local SSD), synthetic bytes only, one 1 GiB stream and one item. Memory is sampled resident set size every 50 ms plus the child's getrusage peak; a spike shorter than the sampling interval would show only in the getrusage figure. No tolerance was frozen before the run, so this is a measurement, not a pass/fail gate. The overall peak includes a downstream manifest read of the whole exhibit, which is outside intake.",
+  "metrics": [
+    {
+      "label": "Stream and chunks",
+      "value": "1,073,741,824 bytes (41x the 25 MiB request cap) in 128 chunks of 8 MiB"
+    },
+    {
+      "label": "Server resident memory, idle and through commit",
+      "value": "262,586,368 and 268,828,672 bytes"
+    },
+    {
+      "label": "Server peak including the manifest read afterwards",
+      "value": "1,179,107,328 bytes (getrusage)"
+    },
+    {
+      "label": "Peak and final bytes under the cases directory",
+      "value": "1,073,750,016 and 1,073,750,016 (1.0x the stream)"
+    },
+    {
+      "label": "Upload and upload-to-commit time",
+      "value": "15.275 s and 18.189 s (67.04 MiB/s upload)"
+    },
+    {
+      "label": "Faults injected",
+      "value": "disconnect mid-chunk: partial at 352,321,536 bytes, resumed; corrupt chunk: 422 chunk_digest_mismatch; concurrent duplicate chunk: 200 and 409"
+    },
+    {
+      "label": "Outcome",
+      "value": "one exhibit (E1), SHA-256 equal to the generated stream, listed once"
+    }
+  ],
+  "notes": "Run with scripts/intake_scale_bench.py --mib 1024. Results file: artifacts/runs/ff05_intake_scale-20261221T033731Z/results.json.",
+  "provenance": [
+    "local"
+  ],
+  "sources": [
+    {
+      "label": "FF05 run results",
+      "local": true,
+      "path": "artifacts/runs/ff05_intake_scale-20261221T033731Z/results.json"
+    },
+    {
+      "label": "FF05 note",
+      "local": true,
+      "path": "docs/notes/FF05.md"
+    }
+  ],
+  "status": "measured",
+  "study": "Large and resumable intake",
+  "summary": "A 1 GiB synthetic stream was sent in resumable chunks through the real API with a disconnect, a corrupted chunk and a concurrent duplicate chunk. Intake kept server memory within about 6 MB of idle and disk use at one copy of the file, and produced one complete exhibit with the expected digest. A later manifest read of the exhibit loaded the whole file.",
+  "title": "Intake of a 1 GiB stream: memory, disk and fault handling"
+}
