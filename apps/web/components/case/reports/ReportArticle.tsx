@@ -124,7 +124,9 @@ export function ReportArticle({
                     >
                       {r.label}
                     </a>
-                    <div className={`${u.mono} ${u.muted}`}>{r.id}</div>
+                    <div className={`${u.mono} ${u.muted}`} title={r.id}>
+                      {r.id.length > 22 ? `${r.id.slice(0, 20)}…` : r.id}
+                    </div>
                   </td>
                   <td>{r.status}</td>
                   <td>{r.disposition}</td>

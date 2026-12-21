@@ -416,7 +416,7 @@ export function FindingsReport({
           </AvailabilityState>
         )}
         {list && list.length > 0 && (
-          <div className={f.steps}>
+          <div className={`${f.steps} ${r.fitAll}`}>
             <div>
               <p className={f.label}>Findings in the report</p>
               <ul className={f.picks} aria-label="Findings in the report">
