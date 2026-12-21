@@ -61,7 +61,7 @@ test("Sigma: import, refused rules, statuses and a candidate with its cited line
     if (u.hostname !== "127.0.0.1" && u.protocol.startsWith("http")) outside.push(u.hostname);
   });
   await page.goto(`/case/${caseId}#rules`);
-  await expect(page.getByTestId("rules-notice")).toContainText("EXPERIMENTAL");
+  await expect(page.getByTestId("rules-notice")).toContainText(/experimental/i);
   await expect(page.getByTestId("rules-engines")).toContainText("ryuzaki-sigma-subset 1");
   await expect(page.getByTestId("rules-engines")).toContainText("yara-python 4.5.4");
   await importAndRun(page, "sigma-profile.yaml", "Synthetic process rules 1.0.0");
@@ -75,7 +75,7 @@ test("Sigma: import, refused rules, statuses and a candidate with its cited line
   await page.getByRole("table", { name: "Rule matches to review" }).getByRole("row", { name: /000000000001/ }).click();
   await expect(page.getByTestId("rules-citations")).toContainText("line 1, bytes 0–");
   await expect(page.getByTestId("rules-citations")).toContainText("fields CommandLine, Image");
-  await expect(page.getByText("Examiner-review candidate")).toBeVisible();
+  await expect(page.getByText("Examiner-review candidate", { exact: true })).toBeVisible();
   await shot(page, "sigma");
   // Nothing is offered as a finding from here.
   await expect(page.getByRole("button", { name: /finding/i })).toHaveCount(0);

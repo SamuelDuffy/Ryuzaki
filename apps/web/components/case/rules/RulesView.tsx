@@ -134,7 +134,7 @@ export default function RulesView() {
   ];
   const targetCols: Column<RuleTarget>[] = [
     { id: "file", header: "Exhibit", cell: (t) => t.file_id, mono: true, width: "80px" },
-    { id: "status", header: "Status", cell: (t) => TARGET_STATUS_TEXT[t.status], nowrap: true },
+    { id: "status", header: "Status", cell: (t) => TARGET_STATUS_TEXT[t.status] },
     {
       id: "reason",
       header: "Reason",
