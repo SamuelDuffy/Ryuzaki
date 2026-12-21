@@ -2,7 +2,7 @@
 invented; the rules (sigma-profile.yaml, yara-profile.yaml) are written for this fixture only
 (no third-party rule pack is committed).
 
-    uv run python tests/fixtures/synthetic_only/rule_match/make_fixture.py
+    uv run python tests/fixtures/synthetic_only/rule_match/make_rule_match_fixture.py
 """
 
 from __future__ import annotations

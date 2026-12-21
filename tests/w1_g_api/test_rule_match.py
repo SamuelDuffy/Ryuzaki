@@ -122,7 +122,12 @@ def test_profile_runs_match_the_hand_written_statuses(
     assert again["result_id"] == result.result_id
     # No matched bytes or record values in the response.
     text = r.text
-    for needle in ("RYZ-SYNTH-BENIGN", "synthetic-notepad", "synthetic-host-01", "examiner-fixture"):
+    for needle in (
+        "RYZ-SYNTH-BENIGN",
+        "synthetic-notepad",
+        "synthetic-host-01",
+        "examiner-fixture",
+    ):
         assert needle not in text
 
 
@@ -134,9 +139,7 @@ def test_unsupported_profiles_are_refused_with_a_reason(
     assert (r.status_code, r.json()["code"]) == (422, code)
 
 
-def test_profiles_are_read_only_and_versioned(
-    cc: TestClient, case_id: str, tmp_path: Path
-) -> None:
+def test_profiles_are_read_only_and_versioned(cc: TestClient, case_id: str, tmp_path: Path) -> None:
     first = _import(cc, case_id, "sigma-profile.yaml").json()
     assert _import(cc, case_id, "sigma-profile.yaml").json()["code"] == "rule_profile_exists"
     raw = (FIX / "sigma-profile.yaml").read_text()
@@ -158,7 +161,8 @@ def test_profiles_are_read_only_and_versioned(
     assert r.status_code == 204
     assert _run(cc, case_id, first["profile_id"], ["E1"]).status_code == 404
     events = [
-        e for e in cc.get(f"/v1/cases/{case_id}/history").json()["events"]
+        e
+        for e in cc.get(f"/v1/cases/{case_id}/history").json()["events"]
         if e["event"].startswith("rule_profile_")
     ]
     assert [(e["event"], e["rule_engine"], e["n_rules"], e["n_rules_loaded"]) for e in events] == [

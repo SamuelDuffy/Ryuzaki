@@ -141,6 +141,7 @@ def _profile(engine: str, rules: list[Any], **extra: Any) -> bytes:
     doc |= {"engine": engine, "rules": rules, **extra}
     if engine == "sigma":
         doc["log_schema"] = "ryuzaki-process-jsonl-v1"
+
     class NoAliases(yaml.SafeDumper):
         def ignore_aliases(self, data: Any) -> bool:
             return True
@@ -190,7 +191,10 @@ def test_yara_is_pinned_and_sandboxed() -> None:
 
 
 def test_yara_offsets_cap_and_condition_only() -> None:
-    rules = ['rule m { strings: $a = "ab" condition: $a }', "rule tiny { condition: filesize < 10 }"]
+    rules = [
+        'rule m { strings: $a = "ab" condition: $a }',
+        "rule tiny { condition: filesize < 10 }",
+    ]
     p = parse_profile(_profile("yara", rules, limits={"max_citations": 2}))
     data = b"abxabxab"
     out = run_profile(p, "0" * 64, [Target("E1", hashlib.sha256(data).hexdigest(), 8, data)])
