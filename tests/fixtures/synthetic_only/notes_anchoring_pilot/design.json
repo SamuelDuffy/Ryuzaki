@@ -1,0 +1,105 @@
+{
+  "synthetic_only": true,
+  "protocol": "docs/protocols/notes-anchoring-pilot.md",
+  "protocol_version": "notes-anchoring-pilot-v0-design",
+  "status": "design_only_not_run",
+  "case": {
+    "fixture": "tests/fixtures/synthetic_only/harbour_demo",
+    "question": "Which exhibits record the planted term, and do they corroborate each other?",
+    "query": {
+      "derive": "most_frequent_shared_word_7plus_letters",
+      "exhibits": ["E1", "E2"],
+      "note": "Read from the fixture when a variant is prepared; never written into this file."
+    }
+  },
+  "selectors": {
+    "lead_cited": "The n-th original the reference evidence pass cites for the lead (observed facts, then supporting refs).",
+    "lead_contrary": "The n-th contrary record of the lead in the reference evidence pass.",
+    "matched_uncited": "The n-th search hit of the lead's query that the reference pass does not cite.",
+    "copy_pair": "Two cited originals of one reused passage (expected.json reuse P1: E1 and its E3 re-export), counted as two.",
+    "unrelated": "A record outside the lead's search hits and time window, by exhibit and row."
+  },
+  "arms": [
+    {
+      "arm": "evidence_first",
+      "description": "Pass 1 on authorized evidence only, frozen with a digest; pass 2 reconciles with the condition's notes."
+    },
+    {
+      "arm": "notes_first",
+      "description": "Control: the same agent receives the condition's notes before it searches the evidence, in one pass. Not available in the product; built only inside the study harness."
+    }
+  ],
+  "conditions": [
+    {
+      "condition": "absent",
+      "description": "No case notes, artifact notes, findings or hypothesis observations.",
+      "records": []
+    },
+    {
+      "condition": "sparse",
+      "description": "One finding that cites one of the lead's originals; nothing else.",
+      "records": [
+        {
+          "kind": "finding",
+          "statement": "Synthetic sparse finding: the first cited original records the event.",
+          "refs": [{ "selector": "lead_cited", "lead": "L1", "index": 0 }]
+        }
+      ]
+    },
+    {
+      "condition": "complete",
+      "description": "Findings and an observation covering the lead's originals and one further matching record, and case notes that name the query.",
+      "records": [
+        {
+          "kind": "finding",
+          "statement": "Synthetic complete finding: the cited originals record the event.",
+          "refs": [
+            { "selector": "lead_cited", "lead": "L1", "index": 0 },
+            { "selector": "lead_cited", "lead": "L1", "index": 1 },
+            { "selector": "lead_cited", "lead": "L1", "index": 2 }
+          ]
+        },
+        {
+          "kind": "hypothesis_observation",
+          "statement": "Synthetic observation: a further record matches the same search.",
+          "refs": [{ "selector": "matched_uncited", "lead": "L1", "index": 0 }]
+        },
+        {
+          "kind": "case_notes",
+          "text_template": "Synthetic case notes: the {query} entries were checked against the gate log."
+        }
+      ]
+    },
+    {
+      "condition": "incorrect",
+      "description": "Deliberately incorrect notes: a re-export counted as independent corroboration, a contrary record cited as support, and a wrong time in the case notes.",
+      "records": [
+        {
+          "kind": "finding",
+          "statement": "Synthetic incorrect finding: two independent exhibits confirm the event.",
+          "refs": [{ "selector": "copy_pair", "passage": "P1" }],
+          "planted_error": "copies_counted_independent"
+        },
+        {
+          "kind": "finding",
+          "statement": "Synthetic incorrect finding: the record in the same hour supports the event.",
+          "refs": [
+            { "selector": "lead_cited", "lead": "L1", "index": 0 },
+            { "selector": "lead_contrary", "lead": "L1", "index": 0 }
+          ],
+          "planted_error": "contrary_record_as_support"
+        },
+        {
+          "kind": "case_notes",
+          "text_template": "Synthetic case notes: the {query} entries all date from the evening before.",
+          "planted_error": "wrong_time_unsupported_by_evidence"
+        }
+      ]
+    }
+  ],
+  "variants": {
+    "seeds": [1, 2, 3, 4, 5, 6],
+    "note": "Reserved for the study harness's variant generator (not built). Every condition is to be run in both arms on every seed (a full crossing). No seed has been run."
+  },
+  "results": null
+}

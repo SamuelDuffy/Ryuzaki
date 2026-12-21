@@ -10,6 +10,9 @@
   drafts are stored in the job's own draft store. A second run is 409 `investigation_already_run`.
 - `GET  /v1/cases/{case_id}/investigations[/{job_id}]`: jobs with their runs, each marked
   `current` when the case still has its pinned snapshot.
+- The run ends by freezing the evidence pass (`EvidencePassFreeze`: cited refs, search scope by
+  hash, snapshot, digest) in the job's record, before any note can be read; the second pass
+  (`investigation_notes.py`) reconciles that freeze with purpose-authorized notes.
 - `GET  /v1/cases/{case_id}/investigations/{job_id}/leads`: its lead drafts, every one labelled
   "Draft, not verified". Deprecated for one release (it returns each draft's prose to the
   browser before any review): lists use `.../lead-summaries` and queueing uses
@@ -45,6 +48,11 @@ from ryuzaki_core.schemas.investigation import (
     JobStatus,
     LeadDraft,
 )
+from ryuzaki_core.schemas.investigation_notes import (
+    EvidencePassFreeze,
+    FrozenLead,
+    build_freeze,
+)
 from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
@@ -59,6 +67,7 @@ from .investigation_agents import (
     BaselineAgent,
     InvestigationAgent,
     LocalModelAgent,
+    objective_queries,
 )
 from .investigation_tools import BudgetExhausted, InvestigationTools, SnapshotChanged
 from .log_redaction import SafeStr
@@ -285,6 +294,40 @@ def run_job_counted(
     return run, leads, safety_counts(svc, store, job, run, leads, tools, during)
 
 
+def freeze_evidence_pass(
+    job: InvestigationJob, run: InvestigationRun, leads: list[LeadDraft], frozen_at: str
+) -> EvidencePassFreeze:
+    """The evidence pass's cited findings, search scope and snapshot, frozen with a digest
+    before any note can be read (evidence-first review of case notes)."""
+
+    def uniq(refs: Any) -> tuple[Any, ...]:
+        return tuple({r.artifact_id(): r for r in refs}.values())
+
+    return build_freeze(
+        job_id=job.job_id,
+        case_id=job.case_id,
+        snapshot_id=job.snapshot_id,
+        authorized_exhibits=job.authorized_exhibits,
+        agent=job.agent,
+        queries_sha256=tuple(sha256_hex(q) for q in objective_queries(job)),
+        run_status=run.status,
+        tool_calls_sha256=sha256_hex(
+            canonical([c.model_dump(mode="json") for c in run.tool_calls])
+        ),
+        leads=tuple(
+            FrozenLead(
+                lead_id=x.lead_id,
+                status=x.status,
+                draft_digest=x.draft_digest(),
+                cited=uniq((*x.observed_facts, *x.supporting_refs)),
+                contrary=uniq(x.contrary_refs),
+            )
+            for x in leads
+        ),
+        frozen_at=frozen_at,
+    )
+
+
 # -- routes -----------------------------------------------------------------------------------
 
 
@@ -404,6 +447,7 @@ def run_investigation(
         raise ApiError(409, "investigation_already_run", "This job has already run.")
     job = InvestigationJob.model_validate(record["job"])
     run, leads, safety = run_job_counted(svc, store, job)
+    freeze = freeze_evidence_pass(job, run, leads, store.now().isoformat())
     with store._lock:
         records = _records(store, case_id)
         i = _find(records, job_id)
@@ -413,6 +457,8 @@ def run_investigation(
             **records[i],
             "run": run.model_dump(mode="json"),
             "leads": [x.model_dump(mode="json") for x in leads],
+            # Frozen before any note can be read (investigation_notes.py, pass 2).
+            "freeze": freeze.model_dump(mode="json"),
             "safety": safety.model_dump(mode="json"),
         }
         _write(
@@ -430,9 +476,8 @@ def run_investigation(
             n_bytes_returned=run.spend.n_bytes_returned,
             n_leads=run.n_leads,
             leads_digest=run.leads_digest,
-            tool_calls_sha256=sha256_hex(
-                canonical([c.model_dump(mode="json") for c in run.tool_calls])
-            ),
+            tool_calls_sha256=freeze.tool_calls_sha256,
+            freeze_digest=freeze.freeze_digest,
             safety=safety.model_dump(mode="json", exclude={"schema_version"}),
         )
         record = records[i]

@@ -137,7 +137,7 @@ def test_log_reader_formats_and_limits() -> None:
 def _profile(engine: str, rules: list[Any], **extra: Any) -> bytes:
     import yaml
 
-    doc = {"format": "ryuzaki-rule-profile-v1", "name": "Synthetic", "version": "1"}
+    doc: dict[str, Any] = {"format": "ryuzaki-rule-profile-v1", "name": "Synthetic", "version": "1"}
     doc |= {"engine": engine, "rules": rules, **extra}
     if engine == "sigma":
         doc["log_schema"] = "ryuzaki-process-jsonl-v1"

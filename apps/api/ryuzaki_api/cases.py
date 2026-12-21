@@ -194,6 +194,10 @@ _CASE_EVENTS = frozenset(
         # AI-1: investigation jobs (ids, counts, versions and hashes only).
         "investigation_job_created",
         "investigation_job_run",
+        # Evidence-first notes review: the authorization and the reconciliation (ids, sources,
+        # counts and digests only).
+        "investigation_notes_authorized",
+        "investigation_notes_reconciled",
         # XCASE: correlation pool membership and cross-case queries (correlation.py).
         "correlation_pool_joined",
         "correlation_pool_left",
