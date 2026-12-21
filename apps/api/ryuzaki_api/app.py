@@ -96,6 +96,7 @@ from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LO
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
 # isort: split
+from .cdr import cdr_events as _cdr  # noqa: F401  (gap 5, on cases_router)
 from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCASE, on cases_router)
 from .custody import get_custody as _custody  # noqa: F401  (LE01, cases and lab routers)
 from .entities import entities_overview as _entities  # noqa: F401  (optional 11)

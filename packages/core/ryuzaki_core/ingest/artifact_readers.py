@@ -24,6 +24,10 @@ declaration give another revision, so refs to the old one stop resolving.
 - `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
   Each record is a point with its coordinates, accuracy, source, datum and time as written.
   Location points are records with the `location` field, not a locator kind.
+- `carrier_cdr_csv` (competitor gap 5): a carrier CDR export read with one of two documented
+  CSV profiles named in the declaration (`ingest.cdr_records`). Each record keeps its ordinal,
+  start line, record id and start time as written; `placed_utc` is the start instant when it
+  normalizes under the profile (and the declared zone), never a guess.
 - `unsupported`: any other file. Only the whole exhibit can be named; its hash and size are
   kept.
 
@@ -36,6 +40,7 @@ import struct
 import zlib
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import ValidationError
@@ -49,9 +54,11 @@ from ..schemas.artifacts import (
     LocatorKind,
     ReaderCapabilities,
 )
+from ..schemas.cdr import CdrDeclaration
 from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
 from ..schemas.video_timing import VideoLinkDeclaration
+from .cdr_records import CDR_READER_VERSION, CdrReadError, check_cdr_declaration, read_cdr
 from .device_records import DeviceLogError, read_device_log
 from .image_metadata import (
     IMAGE_METADATA_VERSION,
@@ -68,7 +75,13 @@ ARTIFACT_PROJECTION_REVISION = "1"
 PNG_MAX_SIDE = 1 << 31
 
 ReaderName = Literal[
-    "image_png", "device_log_csv", "location_csv", "mp4_timing", "audio_wav", "unsupported"
+    "image_png",
+    "device_log_csv",
+    "location_csv",
+    "carrier_cdr_csv",
+    "mp4_timing",
+    "audio_wav",
+    "unsupported",
 ]
 
 
@@ -95,6 +108,8 @@ class RecordEntry:
     time_status: NativeTimeStatus
     has_location: bool = False
     """The record states a readable coordinate (location records only)."""
+    placed_utc: datetime | None = None
+    """carrier_cdr_csv: the start instant when it normalizes under the profile (else None)."""
 
 
 @dataclass(frozen=True)
@@ -136,6 +151,9 @@ READERS: dict[ReaderName, Reader] = {
         "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
     ),
     "location_csv": Reader("location_csv", "1", "record", ("whole", "record"), False),
+    "carrier_cdr_csv": Reader(
+        "carrier_cdr_csv", CDR_READER_VERSION, "record", ("whole", "record"), True
+    ),
     "audio_wav": Reader("audio_wav", WAV_READER_VERSION, "audio", ("whole", "audio_range"), False),
     "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
 }
@@ -144,6 +162,7 @@ MEDIA_TYPES: dict[ReaderName, str | None] = {
     "device_log_csv": "text/csv",
     "mp4_timing": "video/mp4",
     "location_csv": "text/csv",
+    "carrier_cdr_csv": "text/csv",
     "audio_wav": "audio/wav",
     "unsupported": None,
 }
@@ -179,7 +198,7 @@ def unknown_fields(reader: Reader) -> tuple[FieldCapability, ...]:
 def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
     if reader.name == "image_png":
         return field_table(dimensions="provided", time="unknown", location="unknown")
-    if reader.name == "device_log_csv":
+    if reader.name in ("device_log_csv", "carrier_cdr_csv"):
         return field_table(time="unknown", native_id="unknown")
     if reader.name in ("mp4_timing", "audio_wav"):
         return field_table(streams="provided")
@@ -228,6 +247,17 @@ def check_declaration(reader: Reader, declaration: Any) -> dict[str, Any] | None
         return None
     if declaration is None:
         raise ArtifactReadError("declaration_required", "This reader needs a declaration.")
+    if reader.name == "carrier_cdr_csv":
+        try:
+            cdr = CdrDeclaration.model_validate(declaration)
+            check_cdr_declaration(cdr)
+        except ValidationError:
+            raise ArtifactReadError(
+                "invalid_declaration", "The declaration is not a valid CDR profile declaration."
+            ) from None
+        except CdrReadError as e:
+            raise ArtifactReadError(e.code, e.message) from None
+        return cdr.model_dump(mode="json")
     try:
         return DeviceLogDeclaration.model_validate(declaration).model_dump(mode="json")
     except ValidationError:
@@ -247,6 +277,9 @@ def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> Art
     if reader.name == "location_csv":
         records = read_location_records(data)
         return ArtifactRead(len(records), _location_fields(records), records=records)
+    if reader.name == "carrier_cdr_csv":
+        records = read_cdr_records(data, CdrDeclaration.model_validate(declaration))
+        return ArtifactRead(len(records), _cdr_fields(records), records=records)
     if reader.name == "device_log_csv":
         decl = DeviceLogDeclaration.model_validate(declaration)
         records = read_device_records(data, decl)
@@ -384,4 +417,36 @@ def _location_fields(records: tuple[RecordEntry, ...]) -> tuple[FieldCapability,
         time=seen(any(r.time_status != "absent" for r in records)),
         native_id=seen(any(r.native_record_id is not None for r in records)),
         location=seen(any(r.has_location for r in records)),
+    )
+
+
+# -- carrier_cdr_csv --------------------------------------------------------------------------
+
+
+def read_cdr_records(data: bytes, decl: CdrDeclaration) -> tuple[RecordEntry, ...]:
+    """Every row of a CDR export as a record (`ingest.cdr_records`)."""
+    try:
+        got = read_cdr(data, decl)
+    except CdrReadError as e:
+        raise ArtifactReadError(e.code, e.message) from None
+    return tuple(
+        RecordEntry(
+            r.record_index,
+            r.source_line,
+            r.native_record_id,
+            r.native_time,
+            status,
+            placed_utc=r.start_utc,
+        )
+        for r, status in zip(got.records, got.time_status, strict=True)
+    )
+
+
+def _cdr_fields(records: tuple[RecordEntry, ...]) -> tuple[FieldCapability, ...]:
+    def seen(found: bool) -> FieldStatus:
+        return "provided" if found else "absent_in_source"
+
+    return field_table(
+        time=seen(any(r.time_status != "absent" for r in records)),
+        native_id=seen(any(r.native_record_id is not None for r in records)),
     )

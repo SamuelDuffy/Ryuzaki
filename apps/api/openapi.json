@@ -17184,6 +17184,142 @@
         }
       }
     },
+    "/v1/cases/{case_id}/cdr/profiles": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The documented carrier CDR export profiles and their field maps (gap 5)",
+        "operationId": "cdr_profiles_v1_cases__case_id__cdr_profiles_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CdrProfilesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/cdr/events": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Carrier CDR rows normalized under their profile, with exclusions and overlaps (recorded as viewed first)",
+        "operationId": "cdr_events_v1_cases__case_id__cdr_events_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CdrEventsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CdrEventsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exhibits/{file_id}/identifier-columns": {
       "get": {
         "tags": [
@@ -25850,6 +25986,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "carrier_cdr_csv",
                   "mp4_timing",
                   "audio_wav",
                   "unsupported"
@@ -28245,7 +28382,8 @@
                   "artifact_audio_overview",
                   "artifact_locations",
                   "search_context",
-                  "artifact_identifiers"
+                  "artifact_identifiers",
+                  "artifact_cdr"
                 ]
               },
               {
@@ -31275,6 +31413,1023 @@
         ],
         "title": "CaseWritingFeaturesSensitivityResponse",
         "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
+      },
+      "CdrCode": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Column"
+          },
+          "written": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Written"
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "voice",
+                  "sms"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Type"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "outgoing",
+                  "incoming"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "written"
+        ],
+        "title": "CdrCode",
+        "description": "A code the profile documents for its event-type or direction column."
+      },
+      "CdrColumn": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "record_id",
+              "start_time",
+              "direction",
+              "service",
+              "call_type",
+              "served_number",
+              "other_number",
+              "a_party",
+              "b_party",
+              "duration",
+              "first_cell",
+              "last_cell",
+              "lac",
+              "cell_id"
+            ],
+            "title": "Field"
+          },
+          "column": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Column"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "written_as": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Written As"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "column",
+          "required",
+          "written_as"
+        ],
+        "title": "CdrColumn",
+        "description": "One entry of a profile's field map."
+      },
+      "CdrConnection": {
+        "properties": {
+          "served": {
+            "$ref": "#/components/schemas/CdrNumberKey"
+          },
+          "other": {
+            "$ref": "#/components/schemas/CdrNumberKey"
+          },
+          "n_events": {
+            "type": "integer",
+            "title": "N Events"
+          },
+          "n_outgoing": {
+            "type": "integer",
+            "title": "N Outgoing"
+          },
+          "n_incoming": {
+            "type": "integer",
+            "title": "N Incoming"
+          },
+          "n_voice": {
+            "type": "integer",
+            "title": "N Voice"
+          },
+          "n_sms": {
+            "type": "integer",
+            "title": "N Sms"
+          },
+          "total_duration_s": {
+            "type": "integer",
+            "title": "Total Duration S"
+          },
+          "first_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "First Utc"
+          },
+          "last_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Utc"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "File Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "served",
+          "other",
+          "n_events",
+          "n_outgoing",
+          "n_incoming",
+          "n_voice",
+          "n_sms",
+          "total_duration_s",
+          "first_utc",
+          "last_utc",
+          "file_ids"
+        ],
+        "title": "CdrConnection",
+        "description": "Normalized events between one served number and one other party (observed counts)."
+      },
+      "CdrEventRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "cdr_profile_a_v1",
+              "cdr_profile_b_v1"
+            ],
+            "title": "Profile"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "normalized",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "row_malformed",
+                "time_absent",
+                "time_unreadable",
+                "time_offset_missing",
+                "time_zone_undeclared",
+                "local_time_ambiguous",
+                "local_time_nonexistent",
+                "event_type_unknown",
+                "direction_unknown",
+                "served_number_missing",
+                "other_number_missing",
+                "duration_absent",
+                "duration_unreadable",
+                "duplicate_in_same_upload",
+                "duplicate_in_other_upload"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons"
+          },
+          "record": {
+            "$ref": "#/components/schemas/CdrRecord"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "file_id",
+          "profile",
+          "status",
+          "reasons",
+          "record"
+        ],
+        "title": "CdrEventRow"
+      },
+      "CdrEventsRequest": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "File Ids"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CdrEventsRequest"
+      },
+      "CdrEventsResponse": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CdrPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot_id",
+          "payload"
+        ],
+        "title": "CdrEventsResponse"
+      },
+      "CdrExhibitSummary": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cdr_profile_a_v1",
+                  "cdr_profile_b_v1"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "unavailable"
+            ],
+            "title": "State"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows",
+            "default": 0
+          },
+          "n_normalized": {
+            "type": "integer",
+            "title": "N Normalized",
+            "default": 0
+          },
+          "n_excluded": {
+            "type": "integer",
+            "title": "N Excluded",
+            "default": 0
+          },
+          "first_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Utc"
+          },
+          "last_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "profile",
+          "time_zone",
+          "state"
+        ],
+        "title": "CdrExhibitSummary"
+      },
+      "CdrNumberKey": {
+        "properties": {
+          "compared": {
+            "type": "string",
+            "maxLength": 80,
+            "title": "Compared"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "compared",
+          "status"
+        ],
+        "title": "CdrNumberKey",
+        "description": "A number as it is compared: its E.164 form, or (no E.164 form) its status and digits or\ntext as written. Two keys are the same line only when equal."
+      },
+      "CdrOverlap": {
+        "properties": {
+          "file_ids": {
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "File Ids"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "n_duplicates": {
+            "type": "integer",
+            "title": "N Duplicates"
+          },
+          "n_only_first": {
+            "type": "integer",
+            "title": "N Only First"
+          },
+          "n_only_second": {
+            "type": "integer",
+            "title": "N Only Second"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_ids",
+          "start_utc",
+          "end_utc",
+          "n_duplicates",
+          "n_only_first",
+          "n_only_second"
+        ],
+        "title": "CdrOverlap",
+        "description": "Two CDR exhibits whose normalized periods overlap. Inside the shared period, events in\nboth are duplicates (the later copy is excluded); the others are in one export only."
+      },
+      "CdrPayload": {
+        "properties": {
+          "normalizer": {
+            "type": "string",
+            "const": "cdr-v1",
+            "title": "Normalizer",
+            "default": "cdr-v1"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/CdrExhibitSummary"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/CdrEventRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/CdrConnection"
+            },
+            "type": "array",
+            "title": "Connections"
+          },
+          "overlaps": {
+            "items": {
+              "$ref": "#/components/schemas/CdrOverlap"
+            },
+            "type": "array",
+            "title": "Overlaps"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          },
+          "n_normalized": {
+            "type": "integer",
+            "title": "N Normalized"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "title": "N Excluded"
+          },
+          "excluded_by_reason": {
+            "items": {
+              "$ref": "#/components/schemas/CdrReasonCount"
+            },
+            "type": "array",
+            "title": "Excluded By Reason"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exhibits",
+          "rows",
+          "connections",
+          "overlaps",
+          "n_rows",
+          "n_normalized",
+          "n_excluded",
+          "excluded_by_reason",
+          "limits"
+        ],
+        "title": "CdrPayload"
+      },
+      "CdrProfile": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "cdr_profile_a_v1",
+              "cdr_profile_b_v1"
+            ],
+            "title": "Name"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "utc_by_profile",
+                  "explicit_offset",
+                  "local_declared_zone"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "utc_or_offset"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "needs_time_zone": {
+            "type": "boolean",
+            "title": "Needs Time Zone"
+          },
+          "number_rule": {
+            "type": "string",
+            "enum": [
+              "as_written",
+              "international_digits"
+            ],
+            "title": "Number Rule"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/CdrColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "codes": {
+            "items": {
+              "$ref": "#/components/schemas/CdrCode"
+            },
+            "type": "array",
+            "title": "Codes"
+          },
+          "rules": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "title",
+          "time_basis",
+          "needs_time_zone",
+          "number_rule",
+          "columns",
+          "codes",
+          "rules"
+        ],
+        "title": "CdrProfile",
+        "description": "A documented, authorized CSV export layout (synthetic; no real carrier's format)."
+      },
+      "CdrProfilesResponse": {
+        "properties": {
+          "normalizer": {
+            "type": "string",
+            "const": "cdr-v1",
+            "title": "Normalizer",
+            "default": "cdr-v1"
+          },
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/CdrProfile"
+            },
+            "type": "array",
+            "title": "Profiles"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profiles"
+        ],
+        "title": "CdrProfilesResponse"
+      },
+      "CdrRawCell": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "record_id",
+              "start_time",
+              "direction",
+              "service",
+              "call_type",
+              "served_number",
+              "other_number",
+              "a_party",
+              "b_party",
+              "duration",
+              "first_cell",
+              "last_cell",
+              "lac",
+              "cell_id"
+            ],
+            "title": "Field"
+          },
+          "column": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Column"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Value"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "column",
+          "value"
+        ],
+        "title": "CdrRawCell"
+      },
+      "CdrReasonCount": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "row_malformed",
+              "time_absent",
+              "time_unreadable",
+              "time_offset_missing",
+              "time_zone_undeclared",
+              "local_time_ambiguous",
+              "local_time_nonexistent",
+              "event_type_unknown",
+              "direction_unknown",
+              "served_number_missing",
+              "other_number_missing",
+              "duration_absent",
+              "duration_unreadable",
+              "duplicate_in_same_upload",
+              "duplicate_in_other_upload"
+            ],
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "CdrReasonCount"
+      },
+      "CdrRecord": {
+        "properties": {
+          "record_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Record Index"
+          },
+          "source_line": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Source Line"
+          },
+          "native_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Record Id"
+          },
+          "native_time": {
+            "type": "string",
+            "title": "Native Time"
+          },
+          "raw": {
+            "items": {
+              "$ref": "#/components/schemas/CdrRawCell"
+            },
+            "type": "array",
+            "title": "Raw"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "row_malformed",
+                "time_absent",
+                "time_unreadable",
+                "time_offset_missing",
+                "time_zone_undeclared",
+                "local_time_ambiguous",
+                "local_time_nonexistent",
+                "event_type_unknown",
+                "direction_unknown",
+                "served_number_missing",
+                "other_number_missing",
+                "duration_absent",
+                "duration_unreadable",
+                "duplicate_in_same_upload",
+                "duplicate_in_other_upload"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "notes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "tower_unreadable",
+                "other_number_not_e164",
+                "served_number_not_e164"
+              ]
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          },
+          "event_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "voice",
+                  "sms"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Type"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "outgoing",
+                  "incoming"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "served": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedPhoneNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedPhoneNumber"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "number_rule": {
+            "type": "string",
+            "enum": [
+              "as_written",
+              "international_digits"
+            ],
+            "title": "Number Rule",
+            "default": "as_written"
+          },
+          "start_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Utc"
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "utc_by_profile",
+                  "explicit_offset",
+                  "local_declared_zone"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "candidate_utc": {
+            "items": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "type": "array",
+            "title": "Candidate Utc",
+            "default": []
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "towers": {
+            "items": {
+              "$ref": "#/components/schemas/CdrTower"
+            },
+            "type": "array",
+            "title": "Towers",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_index",
+          "source_line",
+          "native_time",
+          "raw"
+        ],
+        "title": "CdrRecord",
+        "description": "One row of one CDR exhibit, normalized under its profile (case-independent)."
+      },
+      "CdrTower": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "first",
+              "last"
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "absent",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "mcc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mcc"
+          },
+          "mnc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mnc"
+          },
+          "lac": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lac"
+          },
+          "cell_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "status"
+        ],
+        "title": "CdrTower"
       },
       "CellLocation": {
         "properties": {
@@ -48006,6 +49161,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "carrier_cdr_csv",
                   "mp4_timing",
                   "audio_wav",
                   "unsupported"
@@ -48250,6 +49406,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "carrier_cdr_csv",
                   "mp4_timing",
                   "audio_wav",
                   "unsupported"
