@@ -1,0 +1,83 @@
+{
+ "note": "Hand-written from the construction (module docstring); never computed by the reader.",
+ "exhibits": [
+  {
+   "file_id": "E1",
+   "filename": "short-av.mp4",
+   "declaration": null
+  },
+  {
+   "file_id": "E2",
+   "filename": "vfr.mp4",
+   "declaration": null
+  },
+  {
+   "file_id": "E3",
+   "filename": "hevc-original.mp4",
+   "declaration": null
+  },
+  {
+   "file_id": "E4",
+   "filename": "proxy-h264.mp4",
+   "declaration": {
+    "transcode_of": "E3"
+   }
+  },
+  {
+   "file_id": "E5",
+   "filename": "truncated.mp4",
+   "declaration": null
+  },
+  {
+   "file_id": "E6",
+   "filename": "cut-header.mp4",
+   "declaration": null
+  }
+ ],
+ "short": {
+  "file_id": "E1",
+  "video_stream": 0,
+  "audio_stream": 1,
+  "time_base_den": 90000,
+  "cited_pts": 153000,
+  "cited_seconds": "17/10",
+  "audio_codec": "mp4a",
+  "playable": true
+ },
+ "vfr": {
+  "file_id": "E2",
+  "cited_display_index": 17,
+  "cited_pts": 132000,
+  "cited_seconds": "22/15",
+  "time_base_den": 90000
+ },
+ "unsupported_codec": {
+  "file_id": "E3",
+  "codec": "hvc1",
+  "reason": "codec_not_in_playback_set"
+ },
+ "proxy": {
+  "file_id": "E4",
+  "original_file_id": "E3",
+  "original_pts": 153000,
+  "proxy_pts": 1700,
+  "proxy_time_base_den": 1000,
+  "seconds": "17/10",
+  "match": "exact"
+ },
+ "truncated": {
+  "file_id": "E5",
+  "reason": "sample_data_outside_file"
+ },
+ "cut_header": {
+  "file_id": "E6",
+  "kind": "unsupported"
+ },
+ "long": {
+  "frames": 4800,
+  "time_base_den": 90000,
+  "seconds": 480,
+  "cited_pts": 38889000,
+  "cited_seconds": "4321/10"
+ }
+}
