@@ -11,6 +11,15 @@ artifacts, kept in `<case>/review/review.sqlite` (review_store.py).
   written the transaction is rolled back and the answer is 500. One stale item alone is 409
   `review_conflict`.
 - `GET /review/ops/{op_id}`: the exact selection of an operation, to reopen it (URL key `op`).
+- `GET /review/ops`: the case's operations, newest first, with their scope (exhibits), counts
+  and whether each can be reversed.
+- `POST /review/ops/{op_id}/reverse` (FF10): put every item the operation changed back to its
+  own earlier value (state, tag or bookmark), in one transaction. An item changed again since
+  is a `conflict` and keeps its newer value; an item the operation did not change is `skipped`;
+  an item whose exhibit changed or left the case is `revision_incompatible` / `not_found`. The
+  reversal is itself an operation (action `reverse`), so it can be reopened and reversed in
+  turn. An operation is reversed once (409 `op_already_reversed`); one recorded before
+  reversal existed has no earlier values (409 `op_not_reversible`).
 - `GET /review/history`: operations and note events, newest first, for the case or one item.
 - `GET /review/items/{artifact_id}`: one item's state, tags, bookmark and notes.
 - `POST|PUT|DELETE /review/notes`: notes anchored to an artifact (a region or page through the
@@ -27,7 +36,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Annotated, Any
@@ -88,7 +97,10 @@ from .transport_review import (
     ReviewNoteCreate,
     ReviewNoteUpdate,
     ReviewOp,
+    ReviewOpAction,
     ReviewOpItem,
+    ReviewOpList,
+    ReviewOpSummary,
     ReviewRangeIn,
 )
 from .transport_search import DiscoveryBreadcrumb
@@ -329,6 +341,58 @@ def _change(
 _ADDS = frozenset({"reviewed", "needs_follow_up", "not_relevant", "tag", "bookmark"})
 
 
+def _before(
+    conn: sqlite3.Connection,
+    aid: str,
+    action: ReviewAction,
+    tag: tuple[str, str, str] | None,
+    tag_id: str | None,
+) -> dict[str, Any]:
+    """The item's value that `action` may change, as a restore instruction (FF10): applying it
+    with `_restore` puts the item back. `state`: the state; `tag`: [tag_id, label] (a null
+    label = the tag was absent); `bookmark`: [present, breadcrumb JSON]."""
+    if action in _STATE_OF:
+        cur = conn.execute("SELECT state FROM items WHERE artifact_id = ?", (aid,)).fetchone()
+        return {"state": cur["state"] if cur else None}
+    if action in ("tag", "untag"):
+        tid = tag[2] if tag is not None else tag_id
+        row = conn.execute(
+            "SELECT tag FROM tags WHERE artifact_id = ? AND tag_id = ?", (aid, tid)
+        ).fetchone()
+        return {"tag": [tid, row["tag"] if row else None]}
+    row = conn.execute(
+        "SELECT breadcrumb_json FROM bookmarks WHERE artifact_id = ?", (aid,)
+    ).fetchone()
+    return {"bookmark": [row is not None, row["breadcrumb_json"] if row else None]}
+
+
+def _restore(conn: sqlite3.Connection, aid: str, value: dict[str, Any]) -> dict[str, Any]:
+    """Put back one value captured by `_before`; the value it replaced (to reverse a reversal)."""
+    if "state" in value:
+        cur = conn.execute("SELECT state FROM items WHERE artifact_id = ?", (aid,)).fetchone()
+        conn.execute("UPDATE items SET state = ? WHERE artifact_id = ?", (value["state"], aid))
+        return {"state": cur["state"]}
+    if "tag" in value:
+        tid, label = value["tag"]
+        row = conn.execute(
+            "SELECT tag FROM tags WHERE artifact_id = ? AND tag_id = ?", (aid, tid)
+        ).fetchone()
+        conn.execute("DELETE FROM tags WHERE artifact_id = ? AND tag_id = ?", (aid, tid))
+        if label is not None:
+            conn.execute(
+                "INSERT INTO tags VALUES (?, ?, ?, ?)", (aid, label.casefold(), label, tid)
+            )
+        return {"tag": [tid, row["tag"] if row else None]}
+    present, crumb = value["bookmark"]
+    row = conn.execute(
+        "SELECT breadcrumb_json FROM bookmarks WHERE artifact_id = ?", (aid,)
+    ).fetchone()
+    conn.execute("DELETE FROM bookmarks WHERE artifact_id = ?", (aid,))
+    if present:
+        conn.execute("INSERT INTO bookmarks VALUES (?, ?)", (aid, crumb))
+    return {"bookmark": [row is not None, row["breadcrumb_json"] if row else None]}
+
+
 def _apply_one(
     conn: sqlite3.Connection,
     t: _Target,
@@ -336,27 +400,30 @@ def _apply_one(
     tag: tuple[str, str, str] | None,
     now: str,
     crumb: str | None = None,
-) -> tuple[ReviewItemStatus, int]:
-    """The item's outcome and its revision after (or, on a conflict, its current one)."""
+) -> tuple[ReviewItemStatus, int, dict[str, Any] | None]:
+    """The item's outcome, its revision after (or, on a conflict, its current one), and (FF10)
+    its undo entry when the action changed it: the revision it now has and its earlier value."""
     cur = conn.execute("SELECT rev FROM items WHERE artifact_id = ?", (t.artifact_id,)).fetchone()
     rev: int = cur["rev"] if cur else 0
     if t.expected is not None and t.expected != rev:
-        return "conflict", rev
+        return "conflict", rev, None
     if cur is None:
         if body.action not in _ADDS:
-            return "applied", 0
+            return "applied", 0, None
         assert t.ref is not None
         conn.execute(
             "INSERT INTO items VALUES (?, ?, NULL, 0, ?)",
             (t.artifact_id, canonical(t.ref.model_dump(mode="json")), now),
         )
+    before = _before(conn, t.artifact_id, body.action, tag, body.tag_id)
     if _change(conn, t.artifact_id, body.action, tag, body.tag_id, crumb):
         rev += 1
         conn.execute(
             "UPDATE items SET rev = ?, updated_at = ? WHERE artifact_id = ?",
             (rev, now, t.artifact_id),
         )
-    return "applied", rev
+        return "applied", rev, {"rev": rev, "before": before}
+    return "applied", rev, None
 
 
 def _breadcrumbs(
@@ -423,37 +490,35 @@ def review_bulk(
         assert conn is not None
         now = store.now().isoformat()
         outcome: dict[str, tuple[ReviewItemStatus, int | None]] = {}
+        undo: dict[str, dict[str, Any] | None] = {}
         for t in targets:
-            outcome[t.artifact_id] = (
-                (t.status, None)
-                if t.status is not None
-                else _apply_one(conn, t, body, tag, now, crumbs.get(t.artifact_id))
-            )
+            if t.status is not None:
+                outcome[t.artifact_id] = (t.status, None)
+                continue
+            status, rev, entry = _apply_one(conn, t, body, tag, now, crumbs.get(t.artifact_id))
+            outcome[t.artifact_id] = (status, rev)
+            undo[t.artifact_id] = entry
         if len(targets) == 1 and body.items is not None:
             status = outcome[targets[0].artifact_id][0]
             if status != "applied":
                 raise _single_failure(status)
         ids = [t.artifact_id for t in targets]
         states = item_states(conn, ids)
-        counts = {s: 0 for s in ("applied", "conflict", "revision_incompatible", "not_found")}
-        for status, _ in outcome.values():
-            counts[status] += 1
+        counts = _counts(outcome.values())
         op_id = uuid.uuid4().hex
         selection_sha256 = sha256_hex(canonical(ids))
-        conn.execute(
-            "INSERT INTO ops VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                op_id,
-                body.action,
-                selection_sha256,
-                json.dumps(ids),
-                json.dumps([t.ref.model_dump(mode="json") if t.ref else None for t in targets]),
-                json.dumps([outcome[a][0] for a in ids]),
-                len(ids),
-                counts["applied"],
-                counts["conflict"],
-                now,
-            ),
+        _insert_op(
+            conn,
+            op_id=op_id,
+            action=body.action,
+            selection_sha256=selection_sha256,
+            ids=ids,
+            refs=[t.ref for t in targets],
+            results=[outcome[a][0] for a in ids],
+            counts=counts,
+            at=now,
+            undo=[undo.get(a) for a in ids],
+            tag=None if tag is None else tag[0],
         )
         fields: dict[str, Any] = {
             "op_id": op_id,
@@ -474,26 +539,244 @@ def review_bulk(
         if len(ids) == 1:
             fields["artifact_id"] = ids[0]
         _commit_after_audit(conn, store, case_id, "review_bulk_applied", **fields)
+    return _bulk_response(op_id, body.action, selection_sha256, ids, outcome, states, counts)
+
+
+def _counts(
+    outcomes: Iterable[tuple[ReviewItemStatus, int | None]],
+) -> dict[ReviewItemStatus, int]:
+    counts: dict[ReviewItemStatus, int] = {
+        "applied": 0,
+        "conflict": 0,
+        "revision_incompatible": 0,
+        "not_found": 0,
+        "skipped": 0,
+    }
+    for status, _ in outcomes:
+        counts[status] += 1
+    return counts
+
+
+def _insert_op(
+    conn: sqlite3.Connection,
+    *,
+    op_id: str,
+    action: ReviewOpAction,
+    selection_sha256: str,
+    ids: Sequence[str],
+    refs: Sequence[ArtifactRef | None],
+    results: Sequence[ReviewItemStatus],
+    counts: dict[ReviewItemStatus, int],
+    at: str,
+    undo: Sequence[dict[str, Any] | None],
+    tag: str | None = None,
+    reverses_op_id: str | None = None,
+) -> None:
+    conn.execute(
+        "INSERT INTO ops (op_id, action, selection_sha256, artifact_ids_json, refs_json,"
+        " results_json, n_req, n_applied, n_conflict, at, undo_json, reverses_op_id, tag_json)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (
+            op_id,
+            action,
+            selection_sha256,
+            json.dumps(list(ids)),
+            json.dumps([r.model_dump(mode="json") if r else None for r in refs]),
+            json.dumps(list(results)),
+            len(ids),
+            counts["applied"],
+            counts["conflict"],
+            at,
+            json.dumps(list(undo)),
+            reverses_op_id,
+            None if tag is None else json.dumps(tag),
+        ),
+    )
+
+
+def _bulk_response(
+    op_id: str,
+    action: ReviewOpAction,
+    selection_sha256: str,
+    ids: Sequence[str],
+    outcome: dict[str, tuple[ReviewItemStatus, int | None]],
+    states: dict[str, ReviewItemState],
+    counts: dict[ReviewItemStatus, int],
+    reverses_op_id: str | None = None,
+) -> ReviewBulkResponse:
     return ReviewBulkResponse(
         op_id=op_id,
-        action=body.action,
+        action=action,
         selection_sha256=selection_sha256,
         n_requested=len(ids),
         n_applied=counts["applied"],
         n_conflict=counts["conflict"],
         n_revision_incompatible=counts["revision_incompatible"],
         n_not_found=counts["not_found"],
+        n_skipped=counts["skipped"],
+        reverses_op_id=reverses_op_id,
         results=[
             ReviewItemResult(
                 artifact_id=a,
                 status=outcome[a][0],
                 rev=outcome[a][1],
                 item=(states.get(a) or ReviewItemState(artifact_id=a, rev=0))
-                if outcome[a][0] in ("applied", "conflict")
+                if outcome[a][0] in ("applied", "conflict", "skipped")
                 else None,
             )
             for a in ids
         ],
+    )
+
+
+# -- FF10: reversing an operation -------------------------------------------------------------
+
+
+def _op_row(conn: sqlite3.Connection | None, op_id: str) -> sqlite3.Row:
+    row: sqlite3.Row | None = None
+    if conn is not None:
+        row = conn.execute("SELECT * FROM ops WHERE op_id = ?", (op_id,)).fetchone()
+    if row is None:
+        raise not_found()
+    return row
+
+
+def _undo_of(row: sqlite3.Row) -> list[dict[str, Any] | None] | None:
+    raw = row["undo_json"]
+    return None if raw is None else list(json.loads(raw))
+
+
+def _reversible(row: sqlite3.Row) -> bool:
+    undo = _undo_of(row)
+    return undo is not None and row["reversed_by"] is None and any(u is not None for u in undo)
+
+
+def _file_ids(refs: Sequence[dict[str, Any] | None]) -> list[str]:
+    return sorted({str(r["file_id"]) for r in refs if r}, key=lambda f: (len(f), f))
+
+
+def _summary(row: sqlite3.Row) -> dict[str, Any]:
+    refs: list[dict[str, Any] | None] = json.loads(row["refs_json"])
+    results: list[str] = json.loads(row["results_json"])
+    return {
+        "op_id": row["op_id"],
+        "action": row["action"],
+        "at": row["at"],
+        "selection_sha256": row["selection_sha256"],
+        "n_requested": row["n_req"],
+        "n_applied": row["n_applied"],
+        "n_conflict": row["n_conflict"],
+        "n_failed": sum(r in ("conflict", "revision_incompatible", "not_found") for r in results),
+        "file_ids": _file_ids(refs),
+        "tag": json.loads(row["tag_json"]) if row["tag_json"] else None,
+        "reverses_op_id": row["reverses_op_id"],
+        "reversed_by": row["reversed_by"],
+        "reversible": _reversible(row),
+    }
+
+
+@cases_router.post(
+    "/{case_id}/review/ops/{op_id}/reverse",
+    response_model=ReviewBulkResponse,
+    responses=error_responses(400, 404, 409, 500),
+    summary="Reverse a review operation: each item it changed goes back to its own earlier value",
+)
+def reverse_review_op(
+    case_id: CaseIdPath, op_id: DigestPath, svc: Svc, store: Store
+) -> ReviewBulkResponse:
+    case = _get(store, case_id)
+    with _db(store, case_id, write=False) as conn:
+        row = _op_row(conn, op_id)
+        undo = _undo_of(row)
+        ids: list[str] = json.loads(row["artifact_ids_json"])
+        refs: list[dict[str, Any] | None] = json.loads(row["refs_json"])
+    if undo is None:
+        raise ApiError(
+            409,
+            "op_not_reversible",
+            "This operation was recorded before reversal was available, so its earlier values "
+            "were not kept. Change the items again instead.",
+        )
+    # The items to put back, checked against the case as it is now: a changed or removed
+    # exhibit is reported per item and never restored. The revision each item had after the
+    # operation is the expected one, so an item changed since is a conflict.
+    wanted = [
+        ReviewItemIn(ref=ArtifactRef.model_validate(ref), expected_rev=int(u["rev"]))
+        for ref, u in zip(refs, undo, strict=True)
+        if u is not None and ref is not None
+    ]
+    checked = {t.artifact_id: t for t in _item_targets(svc, store, case, wanted)} if wanted else {}
+    with _db(store, case_id, write=True) as conn:
+        assert conn is not None
+        row = _op_row(conn, op_id)
+        if row["reversed_by"] is not None:
+            raise ApiError(
+                409,
+                "op_already_reversed",
+                "This operation has already been reversed. Reopen the reversal to see what it "
+                "put back.",
+            )
+        now = store.now().isoformat()
+        outcome: dict[str, tuple[ReviewItemStatus, int | None]] = {}
+        redo: list[dict[str, Any] | None] = []
+        for aid, u in zip(ids, undo, strict=True):
+            t = checked.get(aid)
+            cur = conn.execute("SELECT rev FROM items WHERE artifact_id = ?", (aid,)).fetchone()
+            rev: int = cur["rev"] if cur else 0
+            if u is None or t is None:
+                outcome[aid] = ("skipped", rev)
+                redo.append(None)
+            elif t.status is not None:
+                outcome[aid] = (t.status, None)
+                redo.append(None)
+            elif rev != t.expected:
+                outcome[aid] = ("conflict", rev)
+                redo.append(None)
+            else:
+                replaced = _restore(conn, aid, u["before"])
+                rev += 1
+                conn.execute(
+                    "UPDATE items SET rev = ?, updated_at = ? WHERE artifact_id = ?",
+                    (rev, now, aid),
+                )
+                outcome[aid] = ("applied", rev)
+                redo.append({"rev": rev, "before": replaced})
+        states = item_states(conn, ids)
+        counts = _counts(outcome.values())
+        new_id = uuid.uuid4().hex
+        selection_sha256 = sha256_hex(canonical(ids))
+        _insert_op(
+            conn,
+            op_id=new_id,
+            action="reverse",
+            selection_sha256=selection_sha256,
+            ids=ids,
+            refs=[None if r is None else ArtifactRef.model_validate(r) for r in refs],
+            results=[outcome[a][0] for a in ids],
+            counts=counts,
+            at=now,
+            undo=redo,
+            tag=json.loads(row["tag_json"]) if row["tag_json"] else None,
+            reverses_op_id=op_id,
+        )
+        conn.execute("UPDATE ops SET reversed_by = ? WHERE op_id = ?", (new_id, op_id))
+        fields: dict[str, Any] = {
+            "op_id": new_id,
+            "action": "reverse",
+            "reverses_op_id": op_id,
+            "selection_sha256": selection_sha256,
+            "n_requested": len(ids),
+            "n_applied": counts["applied"],
+            "n_conflict": counts["conflict"],
+            "n_revision_incompatible": counts["revision_incompatible"],
+            "n_not_found": counts["not_found"],
+            "n_skipped": counts["skipped"],
+        }
+        if len(ids) == 1:
+            fields["artifact_id"] = ids[0]
+        _commit_after_audit(conn, store, case_id, "review_bulk_applied", **fields)
+    return _bulk_response(
+        new_id, "reverse", selection_sha256, ids, outcome, states, counts, reverses_op_id=op_id
     )
 
 
@@ -510,23 +793,14 @@ def review_op(case_id: CaseIdPath, op_id: DigestPath, response: Response, store:
     response.headers["Cache-Control"] = "no-store"
     _get(store, case_id)
     with _db(store, case_id, write=False) as conn:
-        if conn is None:
-            raise not_found()
-        row = conn.execute("SELECT * FROM ops WHERE op_id = ?", (op_id,)).fetchone()
-        if row is None:
-            raise not_found()
+        row = _op_row(conn, op_id)
+        assert conn is not None
         ids: list[str] = json.loads(row["artifact_ids_json"])
         refs: list[dict[str, Any] | None] = json.loads(row["refs_json"])
         results: list[ReviewItemStatus] = json.loads(row["results_json"])
         now = item_states(conn, ids)
     return ReviewOp(
-        op_id=op_id,
-        action=row["action"],
-        at=row["at"],
-        selection_sha256=row["selection_sha256"],
-        n_requested=row["n_req"],
-        n_applied=row["n_applied"],
-        n_conflict=row["n_conflict"],
+        **_summary(row),
         items=[
             ReviewOpItem(
                 artifact_id=a,
@@ -537,6 +811,26 @@ def review_op(case_id: CaseIdPath, op_id: DigestPath, response: Response, store:
             for a, ref, st in zip(ids, refs, results, strict=True)
         ],
     )
+
+
+@cases_router.get(
+    "/{case_id}/review/ops",
+    response_model=ReviewOpList,
+    responses=error_responses(400, 404),
+    summary="The case's review operations, newest first, with their scope and reversibility",
+)
+def review_ops(case_id: CaseIdPath, response: Response, store: Store) -> ReviewOpList:
+    response.headers["Cache-Control"] = "no-store"
+    _get(store, case_id)
+    with _db(store, case_id, write=False) as conn:
+        rows = (
+            []
+            if conn is None
+            else conn.execute(
+                "SELECT * FROM ops ORDER BY at DESC, rowid DESC LIMIT ?", (REVIEW_HISTORY_MAX,)
+            ).fetchall()
+        )
+    return ReviewOpList(ops=[ReviewOpSummary.model_validate(_summary(r)) for r in rows])
 
 
 @cases_router.get(
@@ -578,7 +872,16 @@ def review_history(
 
 
 def _entry_fields(e: dict[str, Any]) -> dict[str, Any]:
-    keys = ("event", "op_id", "action", "n_requested", "n_applied", "n_conflict", "note_id")
+    keys = (
+        "event",
+        "op_id",
+        "action",
+        "reverses_op_id",
+        "n_requested",
+        "n_applied",
+        "n_conflict",
+        "note_id",
+    )
     out = {k: e[k] for k in keys if e.get(k) is not None}
     if e.get("artifact_id") is not None:
         out["artifact_id"] = e["artifact_id"]

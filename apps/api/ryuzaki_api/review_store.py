@@ -7,7 +7,11 @@ Tables (one database per case, 0600, WAL; deleted with the case directory):
     bookmarks  artifact_id, breadcrumb_json (reserved for RP04's DiscoveryBreadcrumb)
     notes      note_id, artifact_id, anchor_json, body, rev, created, updated, deleted
     ops        op_id, action, selection_sha256, artifact_ids_json, refs_json, results_json,
-               n_req, n_applied, n_conflict, at
+               n_req, n_applied, n_conflict, at, and (FF10) undo_json (each item's revision
+               after the operation and the value it had before, null when the operation did
+               not change it), reverses_op_id, reversed_by, tag_json (a tag operation's label)
+    views      view_id, name, location, refs_json, rev, created, updated, position_json,
+               position_at, deleted (FF10: the examiner's named workspace views)
 
 Review is not evidence: it is never part of the case snapshot, and nothing here reads or writes
 an exhibit's bytes or the case manifest. An item row is kept once made (its state may go back to
@@ -86,7 +90,27 @@ CREATE TABLE IF NOT EXISTS ops (
     n_conflict INTEGER NOT NULL,
     at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS views (
+    view_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    location TEXT NOT NULL,
+    refs_json TEXT NOT NULL,
+    rev INTEGER NOT NULL,
+    created TEXT NOT NULL,
+    updated TEXT NOT NULL,
+    position_json TEXT,
+    position_at TEXT,
+    deleted INTEGER NOT NULL DEFAULT 0
+);
 """
+# FF10: columns added to `ops` after RP05. A database made before them gets them on open; its
+# older operations keep NULL `undo_json` and are reported as not reversible.
+_OPS_ADDED = (
+    ("undo_json", "TEXT"),
+    ("reverses_op_id", "TEXT"),
+    ("reversed_by", "TEXT"),
+    ("tag_json", "TEXT"),
+)
 
 
 def review_path(store: CaseStore, case_id: str) -> Path:
@@ -107,6 +131,14 @@ def open_db(store: CaseStore, case_id: str, *, create: bool) -> sqlite3.Connecti
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=10000")
     conn.executescript(_SCHEMA)
+    have = {r["name"] for r in conn.execute("PRAGMA table_info(ops)")}
+    for name, kind in _OPS_ADDED:
+        if name not in have:
+            try:
+                conn.execute(f"ALTER TABLE ops ADD COLUMN {name} {kind}")
+            except sqlite3.OperationalError as e:  # another connection added it meanwhile
+                if "duplicate column" not in str(e):
+                    raise
     return conn
 
 

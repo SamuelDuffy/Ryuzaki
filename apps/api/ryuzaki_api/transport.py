@@ -698,6 +698,9 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    # FF10: named workspace views (ids, revisions and a name hash only).
+    "workspace_view_saved",
+    "workspace_view_deleted",
     # ER07 sequential disclosure.
     "review_session_started",
     "review_stage_released",
@@ -904,6 +907,12 @@ class CaseEvent(_Out):
     counts."""
     note_id: str | None = None
     """review_note_saved / review_note_deleted (RP05)."""
+    reverses_op_id: str | None = None
+    """review_bulk_applied with action `reverse` (FF10): the operation it reversed."""
+    view_id: str | None = None
+    view_revision: int | None = None
+    """workspace_view_saved / workspace_view_deleted (FF10): the view and its revision (the
+    name stays in case storage; the trail holds its SHA-256)."""
     review_session_id: str | None = None
     """review_* (ER07): the review session."""
     stage_index: int | None = None
