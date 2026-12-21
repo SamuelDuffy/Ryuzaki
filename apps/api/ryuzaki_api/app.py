@@ -105,6 +105,7 @@ from .investigations import list_investigations as _investigations  # noqa: F401
 from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 from .lifecycle import get_holds as _holds  # noqa: F401  (LE03, cases and lab routers)
+from .model_runtime.service import models_router  # Settings > Models: local model runtime
 from .system_settings import settings_router  # Settings: effective settings, read-only
 
 # isort: split
@@ -234,6 +235,7 @@ def create_app(
     app.include_router(grammar_router)
     app.include_router(lab_router)
     app.include_router(settings_router)
+    app.include_router(models_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(
         BodySizeLimitMiddleware,

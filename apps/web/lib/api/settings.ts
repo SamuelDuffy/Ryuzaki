@@ -4,10 +4,16 @@ import type { components } from "./schema";
 
 export type EffectiveSettings = components["schemas"]["EffectiveSettings"];
 export type ToolStatus = components["schemas"]["ToolOut"];
+export type ModelsStatus = components["schemas"]["ModelsStatusOut"];
+export type LocalModel = components["schemas"]["ModelStatusOut"];
 
 export const settingsApi = {
   effective(): Promise<EffectiveSettings> {
     return request("GET", "/v1/settings/effective");
+  },
+  /** Local language models: registry, pins, install state and runtime (AI-RT). */
+  models(): Promise<ModelsStatus> {
+    return request("GET", "/v1/settings/models");
   },
 };
 

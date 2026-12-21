@@ -7,8 +7,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Literal
 
 from ryuzaki_core.quality import QualityConfig
+
+from .model_runtime.registry import default_models_dir, default_registry_path
 
 Clock = Callable[[], datetime]
 
@@ -21,6 +24,19 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 def default_cases_dir() -> Path:
     env = os.environ.get(CASES_DIR_ENV)
     return Path(env) if env else _REPO_ROOT / "data" / "cases"
+
+
+MODEL_ENDPOINT_ENV = "RYUZAKI_MODEL_ENDPOINT"
+MODEL_REVISION_ENV = "RYUZAKI_MODEL_REVISION"
+MODEL_DEPLOYMENT_ENV = "RYUZAKI_MODEL_DEPLOYMENT"
+
+
+def _deployment(value: str | None) -> Literal["workstation", "agency_server"]:
+    if value in (None, "", "workstation"):
+        return "workstation"
+    if value == "agency_server":
+        return "agency_server"
+    raise ValueError(f"{MODEL_DEPLOYMENT_ENV} must be workstation or agency_server")
 
 
 BUILD_COMMIT_ENV = "RYUZAKI_BUILD_COMMIT"
@@ -85,8 +101,19 @@ class Settings:
     intake_worker: bool = True
     # Investigation jobs (AI-1): a local model agent is off unless a loopback endpoint and a
     # pinned model revision are set; the deterministic baseline needs neither.
-    investigation_model_endpoint: str | None = None
-    investigation_model_revision: str | None = None
+    investigation_model_endpoint: str | None = field(
+        default_factory=lambda: os.environ.get(MODEL_ENDPOINT_ENV) or None
+    )
+    investigation_model_revision: str | None = field(
+        default_factory=lambda: os.environ.get(MODEL_REVISION_ENV) or None
+    )
+    # Local model runtime (AI-RT): the registry of pinned models, the folder of verified
+    # installs, and the deployment boundary (`workstation` or `agency_server`).
+    model_registry_path: Path = field(default_factory=default_registry_path)
+    models_dir: Path = field(default_factory=default_models_dir)
+    model_deployment: Literal["workstation", "agency_server"] = field(
+        default_factory=lambda: _deployment(os.environ.get(MODEL_DEPLOYMENT_ENV))
+    )
 
     @property
     def max_request_bytes(self) -> int:
