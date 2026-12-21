@@ -1,0 +1,78 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_whatsapp_import.py",
+ "format": "whatsapp_txt (Android, day-first, without media)",
+ "files": {
+  "WhatsApp Chat with Harbour Night Shift.txt": {
+   "sha256": "8852af03af4a97c54c141a16eef3204a902372659b0c01ffd2c18fa7fb43b356",
+   "size": 111780,
+   "outcome": "whatsapp"
+  },
+  "PTT-20261121-WA0007.opus": {
+   "sha256": "571695c49a6b5ad0a68445251cbfa988b8cbd6649102147b5f1fe28f54a66e49",
+   "size": 6144,
+   "outcome": "unsupported"
+  },
+  "WhatsApp Chat with Dock Office.txt": {
+   "sha256": "46dbe69a1959f9d003642c6978b9d177c2bac8e04f7ab04ff655b5c44bc1e3c5",
+   "size": 105,
+   "outcome": "failed:not_utf8"
+  }
+ },
+ "chat": {
+  "system_notice_lines": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   344,
+   345,
+   1025
+  ],
+  "unrecognised_lines": [
+   1,
+   2
+  ],
+  "unreadable_timestamp": [
+   {
+    "row_index": 512,
+    "line": 589
+   }
+  ],
+  "damaged_header_lines": [
+   1249
+  ],
+  "excluded": {
+   "media": 57,
+   "system": 27
+  },
+  "n_source_lines": 1697,
+  "n_message_lines": 1500,
+  "n_continuation_lines": 184,
+  "n_system_notice_lines": 10,
+  "n_unrecognised_lines": 2,
+  "n_blank_lines": 1,
+  "n_messages": 1500,
+  "nfd_rows": [
+   57,
+   207,
+   357,
+   807,
+   957,
+   1307
+  ],
+  "day_order": "day_first",
+  "time_basis": "zoneless",
+  "jump_target": {
+   "row_index": 777,
+   "line_start": 892,
+   "line_end": 894,
+   "byte_start": 57962,
+   "byte_end": 58075,
+   "sha256": "a6f90e443521d7be597c5f5db079cd2c1ccf0fa84cbdf6d528842c550cdb9be8"
+  }
+ }
+}

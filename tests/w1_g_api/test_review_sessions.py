@@ -633,6 +633,15 @@ def _probes(
             [("POST", f"{c}/exhibits/{f}/parser-compare", {"json": {}}) for f in ("E9", "E10")],
             [("POST", f"{c}/exhibits/E1/parser-compare", {"json": {}})],
         ),
+        # M1 import check: reads every exhibit and intake item, so refused during a session.
+        ("GET", "/v1/cases/{case_id}/import-check"): (
+            [("GET", f"{c}/import-check", snap)],
+            [],
+        ),
+        ("POST", "/v1/cases/{case_id}/import-check/source"): (
+            [("POST", f"{c}/import-check/source", {"json": _ref_body(prior, "E3")})],
+            [],
+        ),
         # The session's own routes: answered (they show released material only).
         ("POST", "/v1/cases/{case_id}/review-sessions"): (
             [("POST", f"{c}/review-sessions", {"json": {"stages": STAGES}})],
