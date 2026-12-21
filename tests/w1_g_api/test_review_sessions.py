@@ -513,6 +513,7 @@ def _probes(
                 ("POST", "/dependencies/declarations", {"json": {}}),
                 ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
                 ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                ("POST", "/exhibits/{file_id}/video-structure", {"json": {}}),
                 # BT03 audio review: the overview reduces original samples; the records are
                 # the examiner's own storage.
                 ("POST", "/exhibits/{file_id}/audio-overview", {"json": {}}),

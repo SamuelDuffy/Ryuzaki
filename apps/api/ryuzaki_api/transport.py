@@ -825,6 +825,7 @@ class CaseEvent(_Out):
             "artifact_record",
             "artifact_audio",
             "artifact_audio_overview",
+            "artifact_video",
             "artifact_locations",
             "search_context",
             "artifact_identifiers",

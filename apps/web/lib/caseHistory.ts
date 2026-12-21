@@ -399,6 +399,7 @@ export function describeEvent(e: CaseEvent): string {
       if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
       if (e.kind === "artifact_record") return `Opened a record${where}`;
       if (e.kind === "artifact_audio") return `Played the original recording${where}`;
+      if (e.kind === "artifact_video") return `Saved the original video bytes${where}`;
       if (e.kind === "artifact_audio_overview") return `Viewed a waveform overview of a recording${where}`;
       if (e.kind === "artifact_identifiers") return `Viewed ${plural(n, "parsed identifier")} (phone numbers, device ids)${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
