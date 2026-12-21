@@ -25,7 +25,7 @@ const SOURCE: Record<EffectiveSettings["storage"]["cases_dir_source"], ReactNode
   service: "the program that started the service (a demo or test harness)",
 };
 
-function Page({ title, description, help, children, wide }: { title: string; description: string; help?: ReactNode; children: ReactNode; wide?: boolean }) {
+export function Page({ title, description, help, children, wide }: { title: string; description: string; help?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
     <main id="main" className={`${g.page}${wide ? "" : ` ${g.narrow}`}`}>
       <Crumbs trail={[{ label: "Settings", href: "/settings" }, { label: title }]} />
@@ -406,6 +406,9 @@ export function DeploymentPage() {
               <From>
                 <code>{s.deployment.audit_controlled_by}</code>
               </From>
+              <Link href="/settings/integrity" className={u.link}>
+                Verify the trail and case logs
+              </Link>
             </Row>
             <Row label="Intake worker" hint="Reads and adds files in the background.">
               <Availability ok={s.deployment.intake_worker} yes="Running" no="Off" />

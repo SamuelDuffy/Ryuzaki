@@ -146,6 +146,7 @@ _CASE_EVENTS = frozenset(
         "hypotheses_saved",
         "hypotheses_deleted",
         "exhibit_package_created",  # RP09
+        "integrity_checked",  # FF13
         # ER09: examiner-declared derived-from links.
         "dependency_declared",
         "dependency_withdrawn",

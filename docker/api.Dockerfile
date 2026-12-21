@@ -28,8 +28,9 @@ RUN uv sync --frozen --no-dev --all-packages --all-extras --inexact \
 RUN uv run --no-sync python -c "from ryuzaki_core.encoders import LuarEncoder; e = LuarEncoder(); e._load(); print('LUAR', e.revision, e.dim)"
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
     RYUZAKI_PROFILE_BUNDLE=/app/data/models/profile.pkl \
-    RYUZAKI_AUDIT_LOG=/audit/audit.jsonl
-RUN useradd --create-home --uid 10001 ryuzaki && mkdir -p /audit && chown ryuzaki /audit
+    RYUZAKI_AUDIT_LOG=/audit/audit.jsonl \
+    RYUZAKI_CASES_DIR=/cases
+RUN useradd --create-home --uid 10001 ryuzaki && mkdir -p /audit /cases && chown ryuzaki /audit /cases
 USER ryuzaki
 EXPOSE 8000
 CMD ["uv", "run", "--no-sync", "uvicorn", "ryuzaki_api.main:app", "--host", "0.0.0.0", "--port", "8000"]

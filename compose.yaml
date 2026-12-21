@@ -7,12 +7,14 @@ services:
     ports: ["127.0.0.1:8000:8000"]          # not reachable from other machines
     environment:
       RYUZAKI_BUILD_COMMIT: ${RYUZAKI_BUILD_COMMIT:-unknown}
+      RYUZAKI_LAUNCH_MODE: compose           # labelled in Settings > Integrity (FF13)
     volumes:
       - type: bind                           # host path, relative to this file or absolute
         source: ${PROFILE:?set PROFILE to a built profile .pkl}
         target: /app/data/models/profile.pkl
         read_only: true
       - audit:/audit                         # hash-chained audit trail persists here
+      - cases:/cases                         # saved cases (originals, custody, holds) persist here
   web:
     build:
       context: .
@@ -22,3 +24,4 @@ services:
     depends_on: [api]
 volumes:
   audit:
+  cases:

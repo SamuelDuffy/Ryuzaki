@@ -19556,6 +19556,241 @@
         }
       }
     },
+    "/v1/cases/{case_id}/integrity": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Verify one case: its trail entries, custody and lifecycle logs and originals",
+        "operationId": "case_integrity_v1_cases__case_id__integrity_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/integrity/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Verify one case against a saved report and record the check",
+        "operationId": "case_check_v1_cases__case_id__integrity_check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/integrity/package": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A portable verification package of one case (report, custody and lifecycle logs)",
+        "operationId": "case_package_v1_cases__case_id__integrity_package_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/boundary-review": {
       "get": {
         "tags": [
@@ -22260,6 +22495,205 @@
         }
       }
     },
+    "/v1/integrity": {
+      "get": {
+        "tags": [
+          "integrity"
+        ],
+        "summary": "Verify the deployment audit trail and every case's custody and lifecycle logs",
+        "operationId": "deployment_integrity_v1_integrity_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrity/check": {
+      "post": {
+        "tags": [
+          "integrity"
+        ],
+        "summary": "Verify the deployment against a saved report and record the check",
+        "operationId": "deployment_check_v1_integrity_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrityReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/integrity/package": {
+      "post": {
+        "tags": [
+          "integrity"
+        ],
+        "summary": "A portable verification package of the deployment (report and audit trail)",
+        "operationId": "deployment_package_v1_integrity_package_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrityCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/settings/models": {
       "get": {
         "tags": [
@@ -24004,6 +24438,128 @@
         ],
         "title": "AnalysisResult",
         "description": "Versioned envelope every case analysis returns. The feature owns `payload`; the envelope\npins what it was computed on (snapshot, scope, config digest), whether it is usable\n(`status` with stable reason codes), how much evidence it covers, and which class of\nstatement it makes. `result_id` is the digest of everything else."
+      },
+      "AnchorCheck": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "report_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Sha256"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/AnchorLog"
+            },
+            "type": "array",
+            "title": "Logs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "detail",
+          "report_sha256",
+          "generated_at",
+          "logs"
+        ],
+        "title": "AnchorCheck"
+      },
+      "AnchorLog": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_attested",
+              "matches",
+              "extends",
+              "truncated",
+              "diverged"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "anchored_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored Seq"
+          },
+          "anchored_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored Sha256"
+          },
+          "unanchored_from_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unanchored From Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "status",
+          "detail",
+          "anchored_seq",
+          "anchored_sha256",
+          "unanchored_from_seq"
+        ],
+        "title": "AnchorLog"
       },
       "AnySubject": {
         "properties": {
@@ -28269,7 +28825,8 @@
               "case_purged",
               "case_restore_refused",
               "case_restored",
-              "purged_case_destroyed"
+              "purged_case_destroyed",
+              "integrity_checked"
             ],
             "title": "Event"
           },
@@ -28722,6 +29279,43 @@
               }
             ],
             "title": "Export Sha256"
+          },
+          "integrity_result": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Integrity Result"
+          },
+          "n_failures": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Failures"
+          },
+          "anchor_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Sha256"
           },
           "n_items": {
             "anyOf": [
@@ -31234,6 +31828,63 @@
         "title": "CaseTimelineResponse",
         "description": "Timeline counts for one scope of the case's current snapshot (Phase 02). `result` is a\n`timeline_counts` AnalysisResult; `sources` lists every scoped exhibit, and an unreadable one\nmakes `result.status` `partial`."
       },
+      "CaseTrail": {
+        "properties": {
+          "n_entries": {
+            "type": "integer",
+            "title": "N Entries"
+          },
+          "first_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Seq"
+          },
+          "last_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seq"
+          },
+          "through_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Through Seq"
+          },
+          "entries_sha256": {
+            "type": "string",
+            "title": "Entries Sha256",
+            "description": "SHA-256 of the canonical [[seq, entry_sha256], ...]."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_entries",
+          "first_seq",
+          "last_seq",
+          "through_seq",
+          "entries_sha256"
+        ],
+        "title": "CaseTrail",
+        "description": "The case's entries in the deployment audit trail, up to the trail's head at the check."
+      },
       "CaseTurnLatencyResponse": {
         "properties": {
           "snapshot": {
@@ -31585,6 +32236,42 @@
         ],
         "title": "CellLocation"
       },
+      "ChainProblem": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "1-based place of the entry in the stored file."
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "The number the entry should carry at that place."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "sequence",
+              "link",
+              "edited"
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "seq",
+          "code",
+          "detail"
+        ],
+        "title": "ChainProblem"
+      },
       "ChannelCoverage": {
         "properties": {
           "channel": {
@@ -31917,6 +32604,26 @@
         ],
         "title": "CheckLengthResult",
         "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
+      },
+      "Checkpoint": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "unavailable",
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "title": "Checkpoint"
       },
       "CitationObservation": {
         "properties": {
@@ -35578,6 +36285,31 @@
           "usable"
         ],
         "title": "CrossAccount"
+      },
+      "CrossCheck": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "inconsistent",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "detail"
+        ],
+        "title": "CrossCheck",
+        "description": "The log against another record of it: the audit trail's own file against the head this\nservice last wrote, or a case's custody log against the custody entries in the trail."
       },
       "CrossCompareRequest": {
         "properties": {
@@ -48707,6 +49439,170 @@
         "title": "IntakeRetryRequest",
         "description": "What the examiner changes before an item is read again. Every field is optional."
       },
+      "IntegrityCheckRequest": {
+        "properties": {
+          "anchor": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor",
+            "description": "A report saved earlier from the same scope: its heads must still be held."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntegrityCheckRequest"
+      },
+      "IntegrityReport": {
+        "properties": {
+          "report_version": {
+            "type": "string",
+            "const": "integrity-report-v1",
+            "title": "Report Version"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "deployment",
+              "case"
+            ],
+            "title": "Scope"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail"
+            ],
+            "title": "Result"
+          },
+          "n_failures": {
+            "type": "integer",
+            "title": "N Failures"
+          },
+          "failures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failures",
+            "description": "One plain sentence per failed check."
+          },
+          "persistence": {
+            "$ref": "#/components/schemas/Persistence"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/LogCheck"
+            },
+            "type": "array",
+            "title": "Logs"
+          },
+          "case_trail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseTrail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "originals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Originals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checkpoint": {
+            "$ref": "#/components/schemas/Checkpoint"
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchorCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proves": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Proves"
+          },
+          "does_not_prove": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Does Not Prove"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_version",
+          "scope",
+          "case_id",
+          "generated_at",
+          "api_version",
+          "build_id",
+          "result",
+          "n_failures",
+          "failures",
+          "persistence",
+          "logs",
+          "case_trail",
+          "originals",
+          "checkpoint",
+          "anchor",
+          "proves",
+          "does_not_prove",
+          "report_sha256"
+        ],
+        "title": "IntegrityReport"
+      },
       "InventoryLink": {
         "properties": {
           "inventory_index": {
@@ -52308,6 +53204,161 @@
         ],
         "title": "LocationsResult",
         "description": "`AnalysisResult` with the locations payload typed (same JSON and `result_id`)."
+      },
+      "LogCheck": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "`audit_trail`, or `<case_id>/custody` | `<case_id>/lifecycle`."
+          },
+          "log_id": {
+            "type": "string",
+            "enum": [
+              "audit_trail",
+              "custody",
+              "lifecycle"
+            ],
+            "title": "Log Id"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "intact",
+              "broken",
+              "empty",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "unreadable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unreadable Reason"
+          },
+          "n_entries": {
+            "type": "integer",
+            "title": "N Entries"
+          },
+          "checked_from_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked From Seq",
+            "description": "First entry number checked."
+          },
+          "checked_to_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked To Seq",
+            "description": "Last entry number checked."
+          },
+          "head_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Seq"
+          },
+          "head_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Sha256"
+          },
+          "intact_through_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intact Through Seq",
+            "description": "Last entry of the unbroken prefix; null when the first entry fails."
+          },
+          "first_problem_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Problem Seq"
+          },
+          "n_problems": {
+            "type": "integer",
+            "title": "N Problems"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ChainProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          },
+          "cross_check": {
+            "$ref": "#/components/schemas/CrossCheck"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "log_id",
+          "status",
+          "n_entries",
+          "checked_from_seq",
+          "checked_to_seq",
+          "head_seq",
+          "head_sha256",
+          "intact_through_seq",
+          "first_problem_seq",
+          "n_problems",
+          "problems",
+          "cross_check"
+        ],
+        "title": "LogCheck"
       },
       "LrBounds": {
         "properties": {
@@ -56053,6 +57104,76 @@
         "title": "OrderConflict",
         "description": "Two records whose relative order differs between two exhibits' rows."
       },
+      "OriginalCheck": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "match",
+              "bytes_changed",
+              "missing",
+              "trail_disagrees",
+              "not_in_trail"
+            ],
+            "title": "Status"
+          },
+          "recorded_sha256": {
+            "type": "string",
+            "title": "Recorded Sha256"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "status",
+          "recorded_sha256",
+          "n_bytes"
+        ],
+        "title": "OriginalCheck"
+      },
+      "Originals": {
+        "properties": {
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits"
+          },
+          "n_match": {
+            "type": "integer",
+            "title": "N Match"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/OriginalCheck"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_exhibits",
+          "n_match",
+          "rows"
+        ],
+        "title": "Originals"
+      },
       "OutcomeLikelihood": {
         "properties": {
           "hypothesis_id": {
@@ -57100,6 +58221,88 @@
         ],
         "title": "PatternCount",
         "description": "Messages with exactly this set of available channels."
+      },
+      "Persistence": {
+        "properties": {
+          "audit_trail": {
+            "type": "string",
+            "enum": [
+              "file",
+              "memory"
+            ],
+            "title": "Audit Trail"
+          },
+          "audit_controlled_by": {
+            "type": "string",
+            "title": "Audit Controlled By"
+          },
+          "service_head_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Head Seq",
+            "description": "Last entry this service wrote or read."
+          },
+          "service_head_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Head Sha256"
+          },
+          "launch_mode": {
+            "type": "string",
+            "enum": [
+              "compose",
+              "local"
+            ],
+            "title": "Launch Mode"
+          },
+          "cases_dir_source": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "default",
+              "service"
+            ],
+            "title": "Cases Dir Source"
+          },
+          "durable": {
+            "type": "boolean",
+            "title": "Durable"
+          },
+          "fit_for_examination": {
+            "type": "boolean",
+            "title": "Fit For Examination"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audit_trail",
+          "audit_controlled_by",
+          "service_head_seq",
+          "service_head_sha256",
+          "launch_mode",
+          "cases_dir_source",
+          "durable",
+          "fit_for_examination",
+          "label"
+        ],
+        "title": "Persistence"
       },
       "PerturbationOutcome": {
         "properties": {
