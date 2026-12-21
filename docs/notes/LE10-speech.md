@@ -112,8 +112,8 @@ plus LE10 in lab-and-examination.md (speech and translation only; OCR is RP04's)
   - `text_translation` in the ER09 dependency graph (`DerivedKind` is a shared contract).
 - **Export.** It is this module's own route; the RP09 exhibit package does not include
   transcripts yet.
-- **Unrelated lint error.** `npm run lint` reports one error, in
-  `app/(classic)/research/errors/ErrorExplorer.tsx`, a file this lane did not touch.
+- **Regenerated schemas.** `openapi.json` and `schema.d.ts` on main were stale (the BT03 audio
+  routes were missing, among others). Regenerating them adds more than this lane's types.
 
 ## To run real models locally (needs owner approval: downloads weights)
 

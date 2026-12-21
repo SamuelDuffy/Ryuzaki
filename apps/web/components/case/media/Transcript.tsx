@@ -178,7 +178,7 @@ export function Transcript({ caseId, fileId, sel, onOpen }: { caseId: string; fi
             {shown.segments.map((seg) => {
               const loc = seg.ref.locator;
               const r = loc.kind === "audio_range" ? { start: loc.sample_start, end: loc.sample_end } : { start: 0, end: 0 };
-              const on = sel?.start === r.start && sel?.end === r.end;
+              const on = sel !== null && sel.start === r.start && sel.end === r.end;
               return (
                 <tr key={seg.index} data-segment={seg.index} aria-current={on ? "true" : undefined}>
                   <td className={s.clip}>
