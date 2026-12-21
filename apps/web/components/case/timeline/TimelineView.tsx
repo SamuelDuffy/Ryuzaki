@@ -16,6 +16,7 @@ import type { CaseHeatmapResponse, CaseTimelineResponse, EvidenceSourceStatus, H
 import { timelineMixedApi, type CaseMixedTimelineResponse, type MixedStatusCounts, type MixedTimelineLocate, type TimelineKindLane } from "@/lib/api/timelineMixed";
 import { caseHash, excludesMessages, isoZ, localDay, zoneName, type CaseParams } from "@/lib/caseScope";
 import { bucketAt, reconciledIntervals, useClockLane, type Reconciled } from "@/lib/clockLane";
+import { decimal } from "@/lib/videoTiming";
 import { moduleQuery, scopeSansCoverage, sentCoverage, shown, useLoad, useWorkspace } from "@/components/cases/workspace";
 import { useCaseShell } from "@/components/shell/caseShellContext";
 import { SelectionInspector } from "@/components/case/inspector/SelectionInspector";
@@ -181,6 +182,13 @@ export default function TimelineView() {
 
   // The shared selection, and where it sits under this scope (combined timeline only).
   const item = selectedItem(loc.params);
+  // A frame handed over by Multimedia examination (video structure): media time only, never a
+  // clock time, so it is named here and not placed in a bucket.
+  const videoFrame = useMemo(() => {
+    const [st, pts, den] = (loc.params.vf ?? "").split(".");
+    if (!st || !pts || !den || !item?.includes(".w")) return null;
+    return `stream ${st}, PTS ${pts} at 1/${den} (${decimal(`${pts}/${den}`)} s of media time, not a clock time)`;
+  }, [loc.params.vf, item]);
   const located = useLocate(mixed ? item : null, mixed && data ? JSON.stringify([baseKey, data.snapshot.snapshot_id, w.epoch]) : null);
   const markedAt = useMemo(() => {
     const utc = located?.row?.timestamp?.utc;
@@ -657,6 +665,7 @@ export default function TimelineView() {
                     ["How it is known", rec?.basis ?? "Not loaded in this view"],
                     ...(located ? ([["Placement", <span key="p" data-testid="timeline-selected-placement">{PLACEMENT[located.placement]}{locText}</span>]] as [string, ReactNode][]) : []),
                     ...(rec?.notes.length ? ([["Notes", rec.notes.join(" · ")]] as [string, string][]) : []),
+                    ...(videoFrame ? ([["Video frame", <span key="vf" data-testid="timeline-video-frame">{videoFrame}</span>]] as [string, ReactNode][]) : []),
                   ]}
                 />
                 <div className={s.actions}>

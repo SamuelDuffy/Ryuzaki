@@ -27,8 +27,8 @@ export const TOOLS: Tool[] = [
     kind: "video",
     status: "experimental",
     gate: "Frame times as the container states them; not verified against a clock, and no frame is decoded.",
-    summary: "Per-stream timing map of an MP4 exhibit, its gaps, and frame correspondence with a declared original.",
-    help: "Read from the container's tables only (no playback, no decoding). Interval findings are withheld, with the reason, when a stream's timing map is not available. Frame locators are checked against the exhibit as it was added.",
+    summary: "Per-stream timing map of an MP4 exhibit, its gaps, frame correspondence with a declared original, and its container, track and codec structure with timestamp discontinuities (observations, never an edit verdict).",
+    help: "Read from the container's tables and the coded samples' framing only (no playback, no decoding). Interval findings and discontinuities are withheld, with the reason, when a stream's timing map is not available or its track's tables can't be followed. Frame locators are checked against the exhibit as it was added; the original bytes are hash-checked and can be saved (recorded).",
     shortcut: "1",
   },
   {

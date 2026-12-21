@@ -146,6 +146,10 @@ const PARAMS: [string, RegExp][] = [
   // Footwear comparison (BT06): the reference the examiner chose for the selected questioned image.
   ["fwr", /^E[1-9][0-9]{0,3}$/],
   ["mx", /^E[1-9][0-9]{0,3}$/],
+  // Video structure review (wave 7): the selected discontinuity (c<n>), and a video frame handed
+  // to the Timeline (stream.pts.time-base denominator; the time base numerator is 1).
+  ["vc", /^c[1-9][0-9]{0,3}$/],
+  ["vf", /^\d{1,2}\.-?\d{1,15}\.[1-9]\d{0,9}$/],
   ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
   ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],
   ["fr", DIGEST],
