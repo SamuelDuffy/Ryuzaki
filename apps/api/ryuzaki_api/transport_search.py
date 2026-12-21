@@ -32,7 +32,13 @@ SEARCH_CONTEXT_MAX_CHARS = 4000
 SEARCH_RUNS_KEPT = 200
 SAVED_QUERIES_MAX = 100
 
-MatchSourceKind = Literal["original:text", "original:field", "derivative:text_ocr"]
+MatchSourceKind = Literal[
+    "original:text",
+    "original:field",
+    "derivative:text_ocr",
+    "derivative:text_transcript",
+    "derivative:text_translation",
+]
 IndexSourceState = Literal["indexed", "reindexed", "unavailable"]
 DerivativeStatus = Literal["pending", "approved", "revoked"]
 
@@ -53,17 +59,27 @@ class SearchRerunRequest(_In):
     filters: SearchFilters | None = None
 
 
+TextDerivativeKind = Literal["text_ocr", "text_transcript", "text_translation"]
+
+
 class DerivativeProvenance(_Out):
-    """Where an OCR hit's text came from: an approved derivative, never the original."""
+    """Where a derivative hit's text came from: an approved derivative, never the original.
+    LE10: a transcript names the language the model heard; a translation names its source
+    transcript and both languages."""
 
     derivative_id: str
-    kind: Literal["text_ocr"]
+    kind: TextDerivativeKind
     derivative_sha256: str
     method: str
     engine: str
     engine_version: str
     approved_seq: int
     """The audit-trail position of the approval."""
+    language: str | None = None
+    """Transcript: the language heard; translation: the target language."""
+    source_language: str | None = None
+    source_derivative_id: str | None = None
+    """Translation: the transcript it translates."""
 
 
 class SearchHit(_Out):
@@ -88,6 +104,11 @@ class SearchHit(_Out):
     regions: list[ImageLocator] | None = None
     """OCR: each matched word's polygon on the original pixel grid."""
     derivative: DerivativeProvenance | None = None
+    segment_index: int | None = None
+    """Transcript or translation: the transcript segment the span is in."""
+    segment_ref: ArtifactRef | None = None
+    """Transcript or translation: the original clip, an `AudioRangeLocator` ref of the
+    recording's own samples (resolvable like any other ref)."""
 
 
 class SearchSourceCount(_Out):
@@ -183,6 +204,8 @@ class SearchContextUnit(_Out):
     truncated: bool
     spans: list[ContextSpan]
     derivative: DerivativeProvenance | None = None
+    segment_index: int | None = None
+    segment_ref: ArtifactRef | None = None
 
 
 class SearchContext(_Out):
@@ -241,10 +264,14 @@ class DerivativeRecord(_Out):
     approved one is indexed; a revoked one leaves the index at once and stays listed.
     RP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it
     is never indexed, `n_words` counts its instructions, and it is approved only when its
-    leakage checks pass."""
+    leakage checks pass.
+    LE10: a `text_transcript` (method `asr`) is a WAV recording's speech as a pinned local model
+    heard it, `n_words` counting its segments; a `text_translation` (method `translation`)
+    translates one transcript (`source_derivative_id`) and is indexed only while that
+    transcript is approved."""
 
     derivative_id: str = Field(pattern=DIGEST_ID_PATTERN)
-    kind: Literal["text_ocr", "redacted"]
+    kind: Literal["text_ocr", "redacted", "text_transcript", "text_translation"]
     derivative_sha256: str = Field(pattern=SHA256_PATTERN)
     file_id: str
     file_sha256: str
@@ -258,6 +285,10 @@ class DerivativeRecord(_Out):
     added_seq: int
     approved_seq: int | None = None
     revoked_seq: int | None = None
+    language: str | None = None
+    """Transcript: the language the model heard; translation: the target language."""
+    source_derivative_id: str | None = None
+    """Translation: the transcript it was made from."""
 
 
 class DerivativeList(_Out):

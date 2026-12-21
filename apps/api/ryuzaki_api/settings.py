@@ -29,6 +29,16 @@ def default_cases_dir() -> Path:
 MODEL_ENDPOINT_ENV = "RYUZAKI_MODEL_ENDPOINT"
 MODEL_REVISION_ENV = "RYUZAKI_MODEL_REVISION"
 MODEL_DEPLOYMENT_ENV = "RYUZAKI_MODEL_DEPLOYMENT"
+# LE10 speech-to-text and translation: their own pins, separate from the investigation agent's.
+ASR_CLI_ENV = "RYUZAKI_ASR_CLI"
+ASR_REVISION_ENV = "RYUZAKI_ASR_REVISION"
+TRANSLATION_ENDPOINT_ENV = "RYUZAKI_TRANSLATION_ENDPOINT"
+TRANSLATION_REVISION_ENV = "RYUZAKI_TRANSLATION_REVISION"
+
+
+def _env_path(name: str) -> Path | None:
+    v = os.environ.get(name)
+    return Path(v) if v else None
 
 
 def _deployment(value: str | None) -> Literal["workstation", "agency_server"]:
@@ -113,6 +123,18 @@ class Settings:
     models_dir: Path = field(default_factory=default_models_dir)
     model_deployment: Literal["workstation", "agency_server"] = field(
         default_factory=lambda: _deployment(os.environ.get(MODEL_DEPLOYMENT_ENV))
+    )
+    # Speech-to-text and translation (LE10): off unless set. ASR is a whisper.cpp CLI on this
+    # machine with a registry-pinned model revision; translation is a loopback chat runtime with
+    # its own registry-pinned revision.
+    asr_cli: Path | None = field(default_factory=lambda: _env_path(ASR_CLI_ENV))
+    asr_revision: str | None = field(default_factory=lambda: os.environ.get(ASR_REVISION_ENV) or None)
+    asr_timeout_s: float = 600.0
+    translation_endpoint: str | None = field(
+        default_factory=lambda: os.environ.get(TRANSLATION_ENDPOINT_ENV) or None
+    )
+    translation_revision: str | None = field(
+        default_factory=lambda: os.environ.get(TRANSLATION_REVISION_ENV) or None
     )
 
     @property

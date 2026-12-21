@@ -26,7 +26,13 @@ from ryuzaki_core.schemas.local_model import (
 )
 
 from ..routes import Services, services
-from ..settings import MODEL_ENDPOINT_ENV, MODEL_REVISION_ENV, Settings
+from ..settings import (
+    ASR_CLI_ENV,
+    ASR_REVISION_ENV,
+    MODEL_ENDPOINT_ENV,
+    MODEL_REVISION_ENV,
+    Settings,
+)
 from .client import ModelRuntimeError, PinMismatch, RuntimeUnavailable
 from .registry import (
     BUNDLED_REGISTRY,
@@ -147,6 +153,16 @@ class ModelsStatusOut(_Out):
 
 def _turn_on(entry: ModelRegistryEntry) -> list[str]:
     rel = f"<models dir>/{model_dir_name(entry)}/{entry.weights_file}"
+    if not entry.weights_file.endswith(".gguf"):
+        # LE10: a whisper.cpp GGML speech model is run by its CLI, not served.
+        return [
+            "Install the pinned files with hash checks: uv run python scripts/models.py fetch "
+            f"{entry.model_id} --revision {entry.revision}.",
+            "Install the whisper.cpp CLI (whisper-cli) on this machine; the service runs it "
+            f"with exactly {rel}.",
+            f"Select it: {ASR_CLI_ENV}=<path to whisper-cli> and {ASR_REVISION_ENV}="
+            f"{entry.revision}, then restart the service.",
+        ]
     return [
         "Install the pinned files with hash checks: uv run python scripts/models.py fetch "
         f"{entry.model_id} --revision {entry.revision} (or scripts/models.py import <bundle> "

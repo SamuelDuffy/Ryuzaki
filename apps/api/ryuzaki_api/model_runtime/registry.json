@@ -17,6 +17,23 @@
       "context_tokens": 4096,
       "served_name": "qwen3.5-4b-q4_k_m",
       "evaluation_status": "unevaluated"
+    },
+    {
+      "model_id": "ggerganov/whisper.cpp",
+      "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+      "files": [
+        {
+          "path": "ggml-base.bin",
+          "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+          "size_bytes": 147951465
+        }
+      ],
+      "weights_file": "ggml-base.bin",
+      "licence": "mit",
+      "purpose": "Speech-to-text (LE10): Whisper base, multilingual, in whisper.cpp's GGML format, run by the whisper.cpp CLI on 16 kHz mono 16-bit WAV. Its transcripts are derivatives tied to native sample ranges, for the examiner to check against the recording.",
+      "context_tokens": 448,
+      "served_name": "whisper-base",
+      "evaluation_status": "unevaluated"
     }
   ]
 }

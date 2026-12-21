@@ -40,6 +40,7 @@ from ryuzaki_core.schemas.artifacts import (
     MessageLocator,
     Polygon,
     RecordLocator,
+    WholeLocator,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 from ryuzaki_core.search import (
@@ -51,7 +52,7 @@ from ryuzaki_core.search import (
     utf16_offsets,
 )
 
-from . import derivatives
+from . import derivatives, speech
 from .artifacts_routes import _load_exhibits, scope_rows
 from .audit import sha256_hex
 from .case_manifest import read_artifact_exhibit
@@ -76,6 +77,7 @@ from .search_index import (
     put_saved,
     saved,
     sync,
+    unit_of,
 )
 from .timeline import _cached_load
 from .transport import ChatFormat, FieldMapping
@@ -113,9 +115,15 @@ from .transport_search import (
 
 SearchIdPath = Annotated[str, PathParam(pattern=DIGEST_ID_PATTERN)]
 SORT = "evidence_order"
-BASE_FIELDS = frozenset({"text", "text_ocr"})
+BASE_FIELDS = frozenset({"text", "text_ocr", "text_transcript", "text_translation"})
 _COLUMN = re.compile(r"[a-z_][a-z0-9_]{0,39}")
-_SOURCE_ORDER = {"original:text": 0, "original:field": 1, "derivative:text_ocr": 2}
+_SOURCE_ORDER = {
+    "original:text": 0,
+    "original:field": 1,
+    "derivative:text_ocr": 2,
+    "derivative:text_transcript": 3,
+    "derivative:text_translation": 4,
+}
 
 
 # -- reading the searched units from the kept bytes --------------------------------------------
@@ -138,8 +146,13 @@ def _csv_rows(data: bytes) -> tuple[list[str], list[list[str]]]:
     return header, [row for row in reader if row]
 
 
-_Units = dict[tuple[str, str], Doc] | None
-"""(artifact id, field) -> the unit, or None when the source can't be read now."""
+_Units = dict[tuple[str, str, int], Doc] | None
+"""(artifact id, field, unit) -> the unit, or None when the source can't be read now. `unit` is
+the transcript segment of a speech unit, -1 for every other unit."""
+
+
+def _key(d: Doc) -> tuple[str, str, int]:
+    return (d.artifact_id, d.field, unit_of(d.locator))
 
 
 class _Reader:
@@ -151,6 +164,18 @@ class _Reader:
         self.case_id: str = case["case_id"]
         self.cache: dict[tuple[str, str], list[Doc] | None] = {}
         self.derivs = {r.derivative_id: r for r in derivatives.approved(store, self.case_id)}
+        self.speech_cache: dict[str, speech.Loaded | None] = {}
+
+    def speech(self, derivative_id: str) -> speech.Loaded | None:
+        """LE10: an approved transcript or translation as kept now, read once per request."""
+        if derivative_id not in self.speech_cache:
+            rec = self.derivs.get(derivative_id)
+            self.speech_cache[derivative_id] = (
+                speech.load(self.store, self.case_id, rec)
+                if rec is not None and rec.kind in speech.SPEECH_KINDS
+                else None
+            )
+        return self.speech_cache[derivative_id]
 
     def __call__(self, key: SourceKey) -> list[Doc] | None:
         k = (key.file_id, key.derivative_id)
@@ -181,6 +206,11 @@ class _Reader:
 
     def _derivative(self, key: SourceKey) -> list[Doc] | None:
         rec = self.derivs.get(key.derivative_id)
+        if rec is not None and rec.kind in speech.SPEECH_KINDS:
+            ld = self.speech(key.derivative_id)
+            if ld is None:
+                return None
+            return speech.search_docs(ld, self._ref(key, WholeLocator()).artifact_id())
         sc = derivatives.sidecar(self.store, self.case_id, rec) if rec else None
         if sc is None:
             return None
@@ -224,7 +254,7 @@ class _Reader:
         except (OSError, UnicodeDecodeError, csv.Error):
             return None
         docs = self(key)
-        return None if docs is None else {(d.artifact_id, d.field): d for d in docs}
+        return None if docs is None else {_key(d): d for d in docs}
 
     def _message_units(
         self, key: SourceKey, f: dict[str, Any], wanted: dict[str, tuple[set[str], ArtifactRow]]
@@ -262,7 +292,7 @@ class _Reader:
             aid = rows.get(m.index)
             if aid is not None and "text" in wanted[aid][0]:
                 at = {"row_index": m.index}
-                out[(aid, "text")] = Doc(aid, "text", "original:text", at, m.text)
+                out[(aid, "text", -1)] = Doc(aid, "text", "original:text", at, m.text)
         return out
 
     def _record_units(
@@ -300,7 +330,7 @@ class _Reader:
                 name = _field_name(column, j, used)
                 if name in want and column != time_column and value.strip():
                     loc_j = {"record_index": r.record_index, "column": j}
-                    out[(aid, name)] = Doc(aid, name, f"original:field:{name}", loc_j, value)
+                    out[(aid, name, -1)] = Doc(aid, name, f"original:field:{name}", loc_j, value)
         return out
 
     def _records(self, key: SourceKey, a: dict[str, Any]) -> list[Doc] | None:
@@ -416,6 +446,7 @@ def _hits_of(
     text: str,
     prov: DerivativeProvenance | None,
     words: list[tuple[int, int, Polygon]] | None,
+    segment: tuple[int, ArtifactRef] | None = None,
 ) -> list[SearchHit]:
     """The unit's matched spans as hits; `words` (OCR) = each word's code-point range in the
     joined text and its polygon, so a span maps to the words it covers."""
@@ -444,6 +475,8 @@ def _hits_of(
                 word_indexes=idx,
                 regions=regions,
                 derivative=prov,
+                segment_index=segment[0] if segment else None,
+                segment_ref=segment[1] if segment else None,
             )
         )
     return out
@@ -495,19 +528,31 @@ def _verified_hits(
         k = key_of.get((c.file_id, c.derivative_id))
         if got is None or k is None:
             continue
-        doc = (units.get((c.file_id, c.derivative_id)) or {}).get((c.artifact_id, c.field))
+        unit_key = (c.artifact_id, c.field, c.unit)
+        doc = (units.get((c.file_id, c.derivative_id)) or {}).get(unit_key)
         if doc is None:
             continue
         prov = None
         words = None
+        segment = None
         if c.derivative_id:
             rec = reader.derivs[c.derivative_id]
-            prov = DerivativeProvenance(**derivatives.provenance(rec))
-            sc = derivatives.sidecar(reader.store, reader.case_id, rec)
-            words = _word_ranges(sc) if sc else []
-        hits += _hits_of(node, got[1], c.field, c.match_source, doc.text, prov, words)
+            ld = reader.speech(c.derivative_id)
+            if ld is not None:
+                prov = DerivativeProvenance(**speech.provenance(ld))
+                segment = (c.unit, speech.clip_ref(got[1].ref, ld.transcript, c.unit))
+            else:
+                prov = DerivativeProvenance(**derivatives.provenance(rec))
+                sc = derivatives.sidecar(reader.store, reader.case_id, rec)
+                words = _word_ranges(sc) if sc else []
+        hits += _hits_of(node, got[1], c.field, c.match_source, doc.text, prov, words, segment)
     hits.sort(
-        key=lambda h: (rows[h.artifact_id][0], _SOURCE_ORDER[_source_kind(h.match_source)], h.start)
+        key=lambda h: (
+            rows[h.artifact_id][0],
+            _SOURCE_ORDER[_source_kind(h.match_source)],
+            h.segment_index or 0,
+            h.start,
+        )
     )
     return hits
 
@@ -849,15 +894,17 @@ def search_context(
         raise ApiError(404, "ref_not_found", "That artifact is not a hit of this search.")
     ref = ArtifactRef.model_validate(mine[0]["ref"])
     reader = _Reader(svc, store, case)
-    units: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    units: dict[tuple[str, str, str, int], list[dict[str, Any]]] = {}
     for h in mine:
         d = (h.get("derivative") or {}).get("derivative_id") or ""
-        units.setdefault((h["field"], h["match_source"], d), []).append(h)
+        seg = h.get("segment_index")
+        unit = seg if isinstance(seg, int) else -1
+        units.setdefault((h["field"], h["match_source"], d, unit), []).append(h)
     out = []
-    for (fld, source, d), hs in units.items():
+    for (fld, source, d, unit), hs in units.items():
         key = SourceKey(ref.file_id, d, ref.file_sha256, ref.parse_revision)
         doc = next(
-            (x for x in reader(key) or [] if x.artifact_id == body.artifact_id and x.field == fld),
+            (x for x in reader(key) or [] if _key(x) == (body.artifact_id, fld, unit)),
             None,
         )
         if doc is None or sha256_hex(doc.text) != hs[0]["view_sha256"]:
@@ -872,6 +919,10 @@ def search_context(
                 truncated=len(doc.text) > SEARCH_CONTEXT_MAX_CHARS,
                 spans=[ContextSpan(start=h["start"], end=h["end"]) for h in hs],
                 derivative=DerivativeProvenance.model_validate(prov) if prov else None,
+                segment_index=hs[0].get("segment_index"),
+                segment_ref=ArtifactRef.model_validate(hs[0]["segment_ref"])
+                if hs[0].get("segment_ref")
+                else None,
             )
         )
     # Recorded before the text is returned: no unrecorded viewing (500 and no text on failure).
