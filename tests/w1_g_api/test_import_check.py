@@ -212,7 +212,7 @@ def test_import_check_reconciles_and_keeps_what_was_not_read(
     )
     assert voice["file_sha256"] == EXP["files"][VOICE]["sha256"]
     [bad] = body["intake"]
-    assert (bad["state"], bad["failure_code"]) == ("failed", "not_utf8")
+    assert (bad["state"], bad["failure_code"], bad["client_name"]) == ("failed", "not_utf8", LATIN)
     assert bad["sha256"] == EXP["files"][LATIN]["sha256"]
     # Metadata only: no name or text in the response, nothing recorded as viewed.
     text = json.dumps(body)
@@ -244,6 +244,10 @@ def test_source_jump_is_exact_audited_and_stable_across_reopen(
     assert viewed["kind"] == "import_source" and viewed["row_index"] == TARGET["row_index"]
     assert (viewed["unit_start"], viewed["unit_end"]) == (span["start"], span["end"])
     assert "café" not in json.dumps(audit)
+    history = c.get(f"/v1/cases/{case_id}/history")
+    assert history.status_code == 200, history.text
+    shown = [e for e in history.json()["events"] if e["event"] == "content_viewed"]
+    assert [(e["kind"], e["row_index"]) for e in shown] == [("import_source", TARGET["row_index"])]
 
     # Reopen: a new app over the same cases and trail resolves the same reference identically.
     c2 = app()

@@ -216,6 +216,7 @@ def _pending(runner: IntakeRunner, case_id: str) -> list[PendingIntakeItem]:
                 PendingIntakeItem(
                     batch_id=b["batch_id"],
                     item_id=it["item_id"],
+                    client_name=it["client_name"][-255:],
                     state=it["state"],
                     failure_code=it.get("failure_code"),
                     detected_type=it.get("detected_type"),

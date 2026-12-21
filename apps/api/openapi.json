@@ -14281,6 +14281,152 @@
         }
       }
     },
+    "/v1/cases/{case_id}/import-check": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Reconcile every exhibit against its kept bytes: parsed, skipped, unknown, malformed",
+        "operationId": "case_import_check_v1_cases__case_id__import_check_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseImportCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/import-check/source": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The stored source units of one item or listed unit (recorded as viewed first)",
+        "operationId": "import_source_v1_cases__case_id__import_check_source_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportSourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSourceView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/lead-reviews": {
       "get": {
         "tags": [
@@ -28245,7 +28391,8 @@
                   "artifact_audio_overview",
                   "artifact_locations",
                   "search_context",
-                  "artifact_identifiers"
+                  "artifact_identifiers",
+                  "import_source"
                 ]
               },
               {
@@ -30337,6 +30484,54 @@
           "audit_persistent"
         ],
         "title": "CaseHistoryResponse"
+      },
+      "CaseImportCheck": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "import-check-v1",
+            "title": "Schema Version",
+            "default": "import-check-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "formats_covered": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Formats Covered"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitImportCheck"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "intake": {
+            "items": {
+              "$ref": "#/components/schemas/PendingIntakeItem"
+            },
+            "type": "array",
+            "title": "Intake"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot",
+          "formats_covered",
+          "exhibits",
+          "intake"
+        ],
+        "title": "CaseImportCheck"
       },
       "CaseLink": {
         "properties": {
@@ -41676,6 +41871,173 @@
         ],
         "title": "ExhibitFiles"
       },
+      "ExhibitImportCheck": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reconciled",
+              "mismatch",
+              "unsupported",
+              "not_covered",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_reader_for_type",
+                  "no_adapter_for_format",
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "adapter_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter Revision"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "manifest_n_artifacts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest N Artifacts"
+          },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportChecks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,47}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Basis"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes",
+            "default": []
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ImportIssue"
+            },
+            "type": "array",
+            "title": "Issues",
+            "default": []
+          },
+          "n_issues": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Issues",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "importer",
+          "status"
+        ],
+        "title": "ExhibitImportCheck"
+      },
       "ExhibitPackageRequest": {
         "properties": {
           "snapshot_id": {
@@ -47710,6 +48072,274 @@
           "region"
         ],
         "title": "ImageMeasures"
+      },
+      "ImportChecks": {
+        "properties": {
+          "units_balance": {
+            "type": "boolean",
+            "title": "Units Balance"
+          },
+          "importer_agrees": {
+            "type": "boolean",
+            "title": "Importer Agrees"
+          },
+          "manifest_agrees": {
+            "type": "boolean",
+            "title": "Manifest Agrees"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "units_balance",
+          "importer_agrees",
+          "manifest_agrees"
+        ],
+        "title": "ImportChecks"
+      },
+      "ImportCounts": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "line",
+              "record",
+              "row"
+            ],
+            "title": "Unit"
+          },
+          "n_source_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Source Units"
+          },
+          "n_parsed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Parsed"
+          },
+          "n_skipped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Skipped"
+          },
+          "n_unknown": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unknown"
+          },
+          "n_malformed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Malformed"
+          },
+          "skipped_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Skipped Reasons"
+          },
+          "unknown_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Unknown Reasons"
+          },
+          "malformed_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Malformed Reasons"
+          },
+          "unit_classes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Unit Classes"
+          },
+          "excluded": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Excluded"
+          },
+          "n_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Eligible"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "n_source_units",
+          "n_parsed",
+          "n_skipped",
+          "n_unknown",
+          "n_malformed",
+          "skipped_reasons",
+          "unknown_reasons",
+          "malformed_reasons",
+          "unit_classes",
+          "excluded",
+          "n_eligible"
+        ],
+        "title": "ImportCounts"
+      },
+      "ImportIssue": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "skipped",
+              "unknown",
+              "malformed"
+            ],
+            "title": "Category"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "title": "Reason"
+          },
+          "span": {
+            "$ref": "#/components/schemas/SourceSpan"
+          },
+          "row_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Index"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "reason",
+          "span"
+        ],
+        "title": "ImportIssue"
+      },
+      "ImportSourceRequest": {
+        "properties": {
+          "ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceUnitRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImportSourceRequest",
+        "description": "Exactly one of `ref` (an item's ArtifactRef) or `unit`."
+      },
+      "ImportSourceView": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "format": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "title": "Format"
+          },
+          "row_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Index"
+          },
+          "span": {
+            "$ref": "#/components/schemas/SourceSpan"
+          },
+          "span_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span Sha256"
+          },
+          "view_differs": {
+            "type": "boolean",
+            "title": "View Differs"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SourceUnitView"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "n_units_in_span": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Units In Span"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "format",
+          "span",
+          "view_differs",
+          "units",
+          "n_units_in_span"
+        ],
+        "title": "ImportSourceView"
       },
       "ImporterCapability": {
         "properties": {
@@ -56306,6 +56936,91 @@
         ],
         "title": "PatternCount",
         "description": "Messages with exactly this set of available channels."
+      },
+      "PendingIntakeItem": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Batch Id"
+          },
+          "item_id": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Item Id"
+          },
+          "client_name": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Client Name"
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "State"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "detected_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Type"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "batch_id",
+          "item_id",
+          "client_name",
+          "state"
+        ],
+        "title": "PendingIntakeItem",
+        "description": "An intake item that is not an exhibit (failed, cancelled or still waiting)."
       },
       "PerturbationOutcome": {
         "properties": {
@@ -66791,6 +67506,143 @@
         "type": "object",
         "title": "SourceLink",
         "description": "Where the row sits in the original: its ordinal among the root's children (both parsers\nuse this coordinate), and the byte offset and line of its start tag when the streaming\nparser, which can know them, did."
+      },
+      "SourceSpan": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "line",
+              "record",
+              "row"
+            ],
+            "title": "Unit"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "End"
+          },
+          "byte_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Start"
+          },
+          "byte_end": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "start",
+          "end"
+        ],
+        "title": "SourceSpan"
+      },
+      "SourceUnitRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "unit": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "unit"
+        ],
+        "title": "SourceUnitRequest",
+        "description": "One listed unit of an exhibit, at the revision the caller read."
+      },
+      "SourceUnitView": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Number"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,47}$",
+            "title": "Kind"
+          },
+          "byte_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Start"
+          },
+          "in_span": {
+            "type": "boolean",
+            "title": "In Span"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "kind",
+          "in_span",
+          "text"
+        ],
+        "title": "SourceUnitView"
       },
       "SpanIn": {
         "properties": {

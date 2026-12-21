@@ -21,7 +21,7 @@ import { artifactParam } from "@/lib/api/artifacts";
 import type { CaseFileOut, EvidenceEvent } from "@/lib/api/types";
 import { caseHash, EMPTY_SCOPE } from "@/lib/caseScope";
 import type { SelectedRef } from "@/lib/evidenceView";
-import { Button, EvidenceRef, HelpTip, Icon, Inspector, InspectorSection, Timestamp, useInspectorState, useShortcuts, type IconName } from "@/components/ui";
+import { Button, ButtonLink, EvidenceRef, HelpTip, Icon, Inspector, InspectorSection, Timestamp, useInspectorState, useShortcuts, type IconName } from "@/components/ui";
 import { useWorkspace } from "@/components/cases/workspace";
 import { EXCLUDED, REPLY, timeBasis } from "@/components/cases/evidenceText";
 import { AudioOriginal } from "@/components/cases/AudioOriginal";
@@ -289,6 +289,12 @@ export function ItemInspector(p: ItemInspectorProps) {
             <Button small variant="ghost" icon="filter" onClick={() => onPivot("source")}>
               Show in source
             </Button>
+            {/* M1: the stored lines a WhatsApp message came from (Evidence > Import check). */}
+            {message && files.find((f) => f.file_id === message.fileId)?.preview.format === "whatsapp" && (
+              <ButtonLink small variant="ghost" icon="external" href={`/case/${caseId}${caseHash({ tab: "imports", scope: EMPTY_SCOPE, params: { ie: message.fileId, m: `${message.fileId}.${message.parseRevision}.${message.rowIndex}` } })}`}>
+                Original lines
+              </ButtonLink>
+            )}
             {/* RP11: the Timeline places every evidence type, so any item opens there. */}
             {tab !== "timeline" && (
               <Button small variant="ghost" icon="timeline" onClick={() => onPivot("timeline")}>

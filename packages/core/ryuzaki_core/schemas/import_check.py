@@ -157,6 +157,8 @@ class PendingIntakeItem(_Frozen):
 
     batch_id: str = Field(min_length=1, max_length=64)
     item_id: str = Field(min_length=1, max_length=16)
+    client_name: str = Field(max_length=255)
+    """The name the file was sent with (metadata the examiner supplied, as intake shows it)."""
     state: str = Field(min_length=1, max_length=40)
     failure_code: str | None = Field(default=None, max_length=40)
     detected_type: str | None = Field(default=None, max_length=40)

@@ -1,0 +1,23 @@
+.view { display: grid; gap: var(--sp-4); min-width: 0; }
+.pad { padding: var(--sp-3) var(--sp-4); }
+.note { margin: 0; padding: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-3); }
+.reason { margin: 0 0 var(--sp-3); color: var(--text-2); }
+.muted { color: var(--text-3); font-weight: var(--fw-normal, 400); }
+.mono { font-family: var(--font-mono); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ex b { font-weight: var(--fw-semibold); margin-right: 6px; }
+.h3 { margin: 0; padding: var(--sp-3) var(--sp-4) var(--sp-2); font-size: var(--fs-sm); font-weight: var(--fw-semibold); border-top: 1px solid var(--line); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); border-top: 1px solid var(--line); }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.table th, .table td { text-align: left; padding: 6px var(--sp-4); border-bottom: 1px solid var(--line); vertical-align: top; }
+.table thead th { font-size: var(--fs-xs); color: var(--text-3); font-weight: var(--fw-semibold); }
+.table tbody th { font-weight: var(--fw-normal, 400); color: var(--text-2); }
+.table tr[data-ok="false"] td:last-child { color: var(--danger); font-weight: var(--fw-semibold); }
+.table tr[data-ok="true"] td:last-child { color: var(--ok); }
+.lines { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: var(--fs-xs); }
+.lines th, .lines td { padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.lines thead th { font-family: var(--font-sans, inherit); color: var(--text-3); font-weight: var(--fw-semibold); }
+.lines tbody th { width: 56px; color: var(--text-3); font-weight: var(--fw-normal, 400); }
+.cited { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.context { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-3); }
+.lines tr[data-in-span="true"] { background: var(--surface-sunken); }

@@ -191,9 +191,9 @@ def build_chat() -> tuple[bytes, dict[str, Any]]:
     data = text.encode("utf-8")
     offsets: list[int] = []
     pos = 0
-    for line in lines:
+    for written in lines:
         offsets.append(pos)
-        pos += len(line.encode("utf-8")) + 1
+        pos += len(written.encode("utf-8")) + 1
     assert target is not None
     a = target["line_start"]
     b = a + target["n_lines"] - 1

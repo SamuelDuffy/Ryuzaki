@@ -2098,6 +2098,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/import-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reconcile every exhibit against its kept bytes: parsed, skipped, unknown, malformed */
+        get: operations["case_import_check_v1_cases__case_id__import_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/import-check/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The stored source units of one item or listed unit (recorded as viewed first) */
+        post: operations["import_source_v1_cases__case_id__import_check_source_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/lead-reviews": {
         parameters: {
             query?: never;
@@ -6068,7 +6102,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers" | "import_source") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -6556,6 +6590,24 @@ export interface components {
             events: components["schemas"]["CaseEvent"][];
             /** Audit Persistent */
             audit_persistent: boolean;
+        };
+        /** CaseImportCheck */
+        CaseImportCheck: {
+            /**
+             * Schema Version
+             * @default import-check-v1
+             * @constant
+             */
+            schema_version: "import-check-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Formats Covered */
+            formats_covered: string[];
+            /** Exhibits */
+            exhibits: components["schemas"]["ExhibitImportCheck"][];
+            /** Intake */
+            intake: components["schemas"]["PendingIntakeItem"][];
         };
         /**
          * CaseLink
@@ -10814,6 +10866,51 @@ export interface components {
             /** Files */
             files: components["schemas"]["ExhibitFile"][];
         };
+        /** ExhibitImportCheck */
+        ExhibitImportCheck: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Importer */
+            importer: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reconciled" | "mismatch" | "unsupported" | "not_covered" | "unavailable";
+            /** Reason */
+            reason?: ("no_reader_for_type" | "no_adapter_for_format" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable") | null;
+            /** Format */
+            format?: string | null;
+            /** Adapter Revision */
+            adapter_revision?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Manifest N Artifacts */
+            manifest_n_artifacts?: number | null;
+            counts?: components["schemas"]["ImportCounts"] | null;
+            checks?: components["schemas"]["ImportChecks"] | null;
+            /** Time Basis */
+            time_basis?: string | null;
+            /**
+             * Notes
+             * @default []
+             */
+            notes: string[];
+            /**
+             * Issues
+             * @default []
+             */
+            issues: components["schemas"]["ImportIssue"][];
+            /**
+             * N Issues
+             * @default 0
+             */
+            n_issues: number;
+        };
         /**
          * ExhibitPackageRequest
          * @description What goes into the package. Nothing beyond metadata is included unless named here.
@@ -13003,6 +13100,98 @@ export interface components {
             contrast?: number | null;
             /** Sharpness */
             sharpness?: number | null;
+        };
+        /** ImportChecks */
+        ImportChecks: {
+            /** Units Balance */
+            units_balance: boolean;
+            /** Importer Agrees */
+            importer_agrees: boolean;
+            /** Manifest Agrees */
+            manifest_agrees: boolean;
+        };
+        /** ImportCounts */
+        ImportCounts: {
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "line" | "record" | "row";
+            /** N Source Units */
+            n_source_units: number;
+            /** N Parsed */
+            n_parsed: number;
+            /** N Skipped */
+            n_skipped: number;
+            /** N Unknown */
+            n_unknown: number;
+            /** N Malformed */
+            n_malformed: number;
+            /** Skipped Reasons */
+            skipped_reasons: {
+                [key: string]: number;
+            };
+            /** Unknown Reasons */
+            unknown_reasons: {
+                [key: string]: number;
+            };
+            /** Malformed Reasons */
+            malformed_reasons: {
+                [key: string]: number;
+            };
+            /** Unit Classes */
+            unit_classes: {
+                [key: string]: number;
+            };
+            /** Excluded */
+            excluded: {
+                [key: string]: number;
+            };
+            /** N Eligible */
+            n_eligible: number;
+        };
+        /** ImportIssue */
+        ImportIssue: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "skipped" | "unknown" | "malformed";
+            /** Reason */
+            reason: string;
+            span: components["schemas"]["SourceSpan"];
+            /** Row Index */
+            row_index?: number | null;
+        };
+        /**
+         * ImportSourceRequest
+         * @description Exactly one of `ref` (an item's ArtifactRef) or `unit`.
+         */
+        ImportSourceRequest: {
+            ref?: components["schemas"]["ArtifactRef"] | null;
+            unit?: components["schemas"]["SourceUnitRequest"] | null;
+        };
+        /** ImportSourceView */
+        ImportSourceView: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Format */
+            format: string;
+            /** Row Index */
+            row_index?: number | null;
+            span: components["schemas"]["SourceSpan"];
+            /** Span Sha256 */
+            span_sha256?: string | null;
+            /** View Differs */
+            view_differs: boolean;
+            /** Units */
+            units: components["schemas"]["SourceUnitView"][];
+            /** N Units In Span */
+            n_units_in_span: number;
         };
         /**
          * ImporterCapability
@@ -16143,6 +16332,28 @@ export interface components {
             channels: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
             /** Count */
             count: number;
+        };
+        /**
+         * PendingIntakeItem
+         * @description An intake item that is not an exhibit (failed, cancelled or still waiting).
+         */
+        PendingIntakeItem: {
+            /** Batch Id */
+            batch_id: string;
+            /** Item Id */
+            item_id: string;
+            /** Client Name */
+            client_name: string;
+            /** State */
+            state: string;
+            /** Failure Code */
+            failure_code?: string | null;
+            /** Detected Type */
+            detected_type?: string | null;
+            /** Sha256 */
+            sha256?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
         };
         /** PerturbationOutcome */
         PerturbationOutcome: {
@@ -20071,6 +20282,54 @@ export interface components {
             byte_offset?: number | null;
             /** Line */
             line?: number | null;
+        };
+        /** SourceSpan */
+        SourceSpan: {
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "line" | "record" | "row";
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Byte Start */
+            byte_start?: number | null;
+            /** Byte End */
+            byte_end?: number | null;
+        };
+        /**
+         * SourceUnitRequest
+         * @description One listed unit of an exhibit, at the revision the caller read.
+         */
+        SourceUnitRequest: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Unit */
+            unit: number;
+        };
+        /** SourceUnitView */
+        SourceUnitView: {
+            /** Number */
+            number: number;
+            /** Kind */
+            kind: string;
+            /** Byte Start */
+            byte_start?: number | null;
+            /** In Span */
+            in_span: boolean;
+            /** Text */
+            text: string;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
         };
         /**
          * SpanIn
@@ -30858,6 +31117,117 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_import_check_v1_cases__case_id__import_check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseImportCheck"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_source_v1_cases__case_id__import_check_source_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportSourceView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
