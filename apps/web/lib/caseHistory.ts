@@ -288,6 +288,10 @@ export function describeEvent(e: CaseEvent): string {
       return "Investigation job created";
     case "investigation_job_run":
       return "Investigation job run (drafts, not verified)";
+    case "investigation_notes_authorized":
+      return "You authorized an investigation job to read notes, to reconcile its frozen evidence pass";
+    case "investigation_notes_reconciled":
+      return "An investigation job's frozen evidence pass was reconciled with the authorized notes";
     // XCASE: the pool's name and the identifiers stay out of the trail (hash and counts only).
     case "correlation_pool_joined":
       return "You added this case to a correlation pool";
