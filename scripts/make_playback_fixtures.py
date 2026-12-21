@@ -106,7 +106,9 @@ def _stts(durations: list[int]) -> bytes:
             runs[-1][0] += 1
         else:
             runs.append([1, d])
-    return full(b"stts", 0, 0, struct.pack(">I", len(runs)), *(struct.pack(">II", *r) for r in runs))
+    return full(
+        b"stts", 0, 0, struct.pack(">I", len(runs)), *(struct.pack(">II", *r) for r in runs)
+    )
 
 
 def _trak(t: Track, track_id: int, offset: int) -> bytes:
@@ -118,16 +120,18 @@ def _trak(t: Track, track_id: int, offset: int) -> bytes:
     ]
     if t.keys is not None and not all(t.keys):
         ks = [i + 1 for i, k in enumerate(t.keys) if k]
-        stbl.append(full(b"stss", 0, 0, struct.pack(">I", len(ks)), *(struct.pack(">I", k) for k in ks)))
+        stbl.append(
+            full(b"stss", 0, 0, struct.pack(">I", len(ks)), *(struct.pack(">I", k) for k in ks))
+        )
     stbl += [
-        full(b"stsz", 0, 0, struct.pack(">II", 0, n), *(struct.pack(">I", len(s)) for s in t.samples)),
+        full(
+            b"stsz", 0, 0, struct.pack(">II", 0, n), *(struct.pack(">I", len(s)) for s in t.samples)
+        ),
         full(b"stsc", 0, 0, struct.pack(">IIII", 1, 1, n, 1)),
         full(b"stco", 0, 0, struct.pack(">II", 1, offset)),
     ]
     video = t.handler == b"vide"
-    media_header = (
-        full(b"vmhd", 0, 1, bytes(8)) if video else full(b"smhd", 0, 0, bytes(4))
-    )
+    media_header = full(b"vmhd", 0, 1, bytes(8)) if video else full(b"smhd", 0, 0, bytes(4))
     dinf = box(b"dinf", full(b"dref", 0, 0, struct.pack(">I", 1), full(b"url ", 0, 1)))
     tkhd = full(
         b"tkhd",
@@ -162,7 +166,11 @@ def mp4(tracks: list[Track]) -> bytes:
             bytes(24),
             struct.pack(">I", len(tracks) + 1),
         )
-        return box(b"moov", mvhd, *(_trak(t, i + 1, o) for i, (t, o) in enumerate(zip(tracks, offsets, strict=True))))
+        return box(
+            b"moov",
+            mvhd,
+            *(_trak(t, i + 1, o) for i, (t, o) in enumerate(zip(tracks, offsets, strict=True))),
+        )
 
     size = len(moov([0] * len(tracks)))
     pos = len(ftyp) + size + 8
@@ -178,7 +186,7 @@ def mp4(tracks: list[Track]) -> bytes:
 
 
 def seed() -> dict[str, Any]:
-    meta = json.loads((SEED / "seed.json").read_text())
+    meta: dict[str, Any] = json.loads((SEED / "seed.json").read_text())
     vbytes = (SEED / "video.avc").read_bytes()
     abytes = (SEED / "audio.aac").read_bytes()
 
@@ -195,7 +203,9 @@ def seed() -> dict[str, Any]:
     return meta
 
 
-def _video(s: dict[str, Any], frames: range, timescale: int, durations: list[int], codec: bytes = b"avc1") -> Track:
+def _video(
+    s: dict[str, Any], frames: range, timescale: int, durations: list[int], codec: bytes = b"avc1"
+) -> Track:
     samples = [s["video"][i % 100] for i in frames]
     if codec != b"avc1":
         samples = [f"HEVC placeholder {i:04d}".encode() for i in frames]
@@ -252,7 +262,7 @@ def build_long() -> bytes:
 
 def expected() -> dict[str, Any]:
     return {
-        "note": "Hand-written from the construction (module docstring); never computed by the reader.",
+        "note": "Hand-written from the construction; never computed by the reader.",
         "exhibits": [
             {"file_id": "E1", "filename": "short-av.mp4", "declaration": None},
             {"file_id": "E2", "filename": "vfr.mp4", "declaration": None},
@@ -278,7 +288,11 @@ def expected() -> dict[str, Any]:
             "cited_seconds": "22/15",
             "time_base_den": 90000,
         },
-        "unsupported_codec": {"file_id": "E3", "codec": "hvc1", "reason": "codec_not_in_playback_set"},
+        "unsupported_codec": {
+            "file_id": "E3",
+            "codec": "hvc1",
+            "reason": "codec_not_in_playback_set",
+        },
         "proxy": {
             "file_id": "E4",
             "original_file_id": "E3",
