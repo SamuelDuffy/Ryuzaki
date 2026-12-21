@@ -450,6 +450,11 @@ def _probes(
                 ("POST", "/search/saved", {"json": {}}),
                 ("GET", "/search/saved", snap),
                 ("GET", "/search/saved/{saved_id}", snap),
+                # SR02 chunk store and the Hybrid development mode: own storage, whole case.
+                ("POST", "/search/chunks/jobs", snap),
+                ("GET", "/search/chunks/jobs", snap),
+                ("GET", "/search/chunks/coverage", snap),
+                ("POST", "/search/hybrid", {"json": {"mode": "hybrid", "query": "harbour"}}),
                 # RP05 review state and notes: the examiner's own annotations.
                 ("POST", "/review/bulk", {"json": {"action": "reviewed", "items": []}}),
                 ("GET", "/review/ops/{op_id}", snap),

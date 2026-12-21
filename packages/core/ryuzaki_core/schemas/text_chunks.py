@@ -29,7 +29,9 @@ from .evidence import DIGEST_ID_PATTERN, SHA256_PATTERN, _Frozen
 
 CHUNK_RECORD_VERSION: Literal["text-chunk-v1"] = "text-chunk-v1"
 
-ChunkSourceType = Literal["message", "record", "ocr", "image", "document", "video", "audio", "other"]
+ChunkSourceType = Literal[
+    "message", "record", "ocr", "image", "document", "video", "audio", "other"
+]
 """What a source is for this text slice: `message`, `record` and `ocr` are chunked; the rest are
 counted as unsupported."""
 ChunkExtraction = Literal["original", "ocr"]

@@ -13,7 +13,7 @@ import logging
 import sqlite3
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 import numpy.typing as npt
@@ -46,7 +46,7 @@ SEMANTIC_QUERY = OCR_TEXT.lower()
 
 
 class CountingEmbedder(SyntheticHashEmbedder):
-    calls: list[int] = []
+    calls: ClassVar[list[int]] = []
 
     def embed(self, texts: Sequence[str]) -> npt.NDArray[np.float32]:
         CountingEmbedder.calls.append(len(texts))
@@ -129,7 +129,9 @@ def _hybrid(cc: TestClient, case_id: str, query: str, **extra: Any) -> dict[str,
 def _chunks(store_dir: Path, case_id: str) -> list[TextChunk]:
     db = sqlite3.connect(store_dir / case_id / "index" / "chunks.sqlite")
     try:
-        return [TextChunk.model_validate_json(r[0]) for r in db.execute("SELECT record FROM chunks")]
+        return [
+            TextChunk.model_validate_json(r[0]) for r in db.execute("SELECT record FROM chunks")
+        ]
     finally:
         db.close()
 
@@ -285,7 +287,11 @@ def test_hybrid_results_cite_original_positions(
             assert c["ref"] == r["ref"] and 0 <= c["start"] < c["end"]
             if c["channel"] == "semantic":
                 ch = chunks[c["chunk_id"]]
-                assert (c["start"], c["end"], c["view_sha256"]) == (ch.start, ch.end, ch.view_sha256)
+                assert (c["start"], c["end"], c["view_sha256"]) == (
+                    ch.start,
+                    ch.end,
+                    ch.view_sha256,
+                )
                 assert r["semantic_similarity"] is not None and r["n_windows_matched"] >= 1
                 if c["match_source"] == OCR:
                     ocr_semantic = True

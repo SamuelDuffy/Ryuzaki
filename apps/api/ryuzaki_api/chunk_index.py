@@ -128,7 +128,9 @@ def open_chunks(case_dir: Path, create: bool = True) -> Iterator[sqlite3.Connect
                 " NULL, file_id TEXT NOT NULL, derivative_id TEXT NOT NULL, artifact_id TEXT NOT"
                 " NULL, record TEXT NOT NULL, vector BLOB)"
             )
-            db.execute("CREATE INDEX IF NOT EXISTS chunks_source ON chunks (file_id, derivative_id)")
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS chunks_source ON chunks (file_id, derivative_id)"
+            )
             db.execute(
                 "CREATE TABLE IF NOT EXISTS jobs (seq INTEGER PRIMARY KEY AUTOINCREMENT,"
                 " job_id TEXT UNIQUE NOT NULL, body TEXT NOT NULL)"
@@ -248,7 +250,9 @@ def drop_derivative(case_dir: Path, file_id: str, derivative_id: str) -> None:
 
 def put_job(db: sqlite3.Connection, job_id: str, body: dict[str, Any]) -> None:
     db.execute("BEGIN IMMEDIATE")
-    db.execute("INSERT OR REPLACE INTO jobs (job_id, body) VALUES (?, ?)", (job_id, json.dumps(body)))
+    db.execute(
+        "INSERT OR REPLACE INTO jobs (job_id, body) VALUES (?, ?)", (job_id, json.dumps(body))
+    )
     db.execute(
         "DELETE FROM jobs WHERE seq NOT IN (SELECT seq FROM jobs ORDER BY seq DESC LIMIT ?)",
         (JOBS_KEPT,),

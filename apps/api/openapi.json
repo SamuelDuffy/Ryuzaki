@@ -16146,6 +16146,286 @@
         }
       }
     },
+    "/v1/cases/{case_id}/search/chunks/jobs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Chunk the case's text incrementally (changed sources only; audited)",
+        "operationId": "build_chunks_v1_cases__case_id__search_chunks_jobs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The recent chunk builds of the case (ids, versions and counts; no text)",
+        "operationId": "list_chunk_jobs_v1_cases__case_id__search_chunks_jobs_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkJobList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/chunks/coverage": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "What the chunk store covers, by source type and language (no build is run)",
+        "operationId": "chunk_coverage_v1_cases__case_id__search_chunks_coverage_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChunkCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/hybrid": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Hybrid mode (explicit, unvalidated): exact and vector channels fused by rank",
+        "operationId": "hybrid_search_v1_cases__case_id__search_hybrid_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HybridSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HybridSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/sectors/check": {
       "post": {
         "tags": [
@@ -27937,6 +28217,8 @@
               "intake_batch_abandoned",
               "search_run",
               "search_saved",
+              "chunk_index_built",
+              "hybrid_search_run",
               "derivative_added",
               "derivative_approved",
               "derivative_revoked",
@@ -29735,6 +30017,94 @@
               }
             ],
             "title": "N Unexpected"
+          },
+          "n_built": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Built"
+          },
+          "n_rebuilt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Rebuilt"
+          },
+          "n_reused": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Reused"
+          },
+          "n_removed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Removed"
+          },
+          "n_failed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Failed"
+          },
+          "hybrid_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hybrid Id"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Route"
+          },
+          "n_results": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Results"
           }
         },
         "additionalProperties": false,
@@ -31656,6 +32026,345 @@
         ],
         "title": "CheckLengthResult",
         "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
+      },
+      "ChunkCoverage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "record_version": {
+            "type": "string",
+            "title": "Record Version"
+          },
+          "chunking": {
+            "$ref": "#/components/schemas/ChunkingConfig"
+          },
+          "embedder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbedderPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkCoverageRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_sources_pending": {
+            "type": "integer",
+            "title": "N Sources Pending"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "record_version",
+          "chunking",
+          "embedder",
+          "rows",
+          "n_sources_pending"
+        ],
+        "title": "ChunkCoverage"
+      },
+      "ChunkCoverageRow": {
+        "properties": {
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "ocr",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "other"
+            ],
+            "title": "Source Type"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "sources_available": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sources Available"
+          },
+          "sources_indexed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sources Indexed"
+          },
+          "sources_failed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sources Failed"
+          },
+          "sources_pending": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sources Pending"
+          },
+          "sources_unsupported": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sources Unsupported"
+          },
+          "units_indexed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Units Indexed"
+          },
+          "units_skipped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Units Skipped"
+          },
+          "n_chunks": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Chunks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_type",
+          "language",
+          "sources_available",
+          "sources_indexed",
+          "sources_failed",
+          "sources_pending",
+          "sources_unsupported",
+          "units_indexed",
+          "units_skipped",
+          "n_chunks"
+        ],
+        "title": "ChunkCoverageRow"
+      },
+      "ChunkJob": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Finished At"
+          },
+          "record_version": {
+            "type": "string",
+            "title": "Record Version"
+          },
+          "chunking": {
+            "$ref": "#/components/schemas/ChunkingConfig"
+          },
+          "embedder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbedderPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_built": {
+            "type": "integer",
+            "title": "N Built"
+          },
+          "n_rebuilt": {
+            "type": "integer",
+            "title": "N Rebuilt"
+          },
+          "n_reused": {
+            "type": "integer",
+            "title": "N Reused"
+          },
+          "n_removed": {
+            "type": "integer",
+            "title": "N Removed"
+          },
+          "n_failed": {
+            "type": "integer",
+            "title": "N Failed"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkJobSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "snapshot_id",
+          "started_at",
+          "finished_at",
+          "record_version",
+          "chunking",
+          "embedder",
+          "n_built",
+          "n_rebuilt",
+          "n_reused",
+          "n_removed",
+          "n_failed",
+          "sources"
+        ],
+        "title": "ChunkJob",
+        "description": "One incremental build: changed and new sources chunked, the rest reused, sources no\nlonger in the case (or no longer approved) removed."
+      },
+      "ChunkJobList": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkJob"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "jobs"
+        ],
+        "title": "ChunkJobList"
+      },
+      "ChunkJobSource": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivative Id"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "ocr",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "other"
+            ],
+            "title": "Source Type"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "built",
+              "rebuilt",
+              "reused",
+              "removed"
+            ],
+            "title": "Action"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "indexed",
+                  "failed",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "n_units": {
+            "type": "integer",
+            "title": "N Units"
+          },
+          "n_skipped": {
+            "type": "integer",
+            "title": "N Skipped"
+          },
+          "n_chunks": {
+            "type": "integer",
+            "title": "N Chunks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "source_type",
+          "action",
+          "n_units",
+          "n_skipped",
+          "n_chunks"
+        ],
+        "title": "ChunkJobSource"
+      },
+      "ChunkingConfig": {
+        "properties": {
+          "chunker_revision": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Chunker Revision"
+          },
+          "window_tokens": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "Window Tokens"
+          },
+          "stride_tokens": {
+            "type": "integer",
+            "maximum": 4096.0,
+            "minimum": 1.0,
+            "title": "Stride Tokens"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chunker_revision",
+          "window_tokens",
+          "stride_tokens"
+        ],
+        "title": "ChunkingConfig",
+        "description": "How units are cut: windows of `window_tokens` tokens, each `stride_tokens` after the last\n(so consecutive windows share `window_tokens - stride_tokens` tokens). A unit no longer\nthan one window is one chunk."
       },
       "CitationObservation": {
         "properties": {
@@ -39177,6 +39886,48 @@
         ],
         "title": "EligibilityDiagnostic",
         "description": "One check with its reason code, whether it passed, which side it read and the material\n(exhibit labels, or the method entry) it was read from."
+      },
+      "EmbedderPin": {
+        "properties": {
+          "model_id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Revision"
+          },
+          "dims": {
+            "type": "integer",
+            "maximum": 8192.0,
+            "minimum": 1.0,
+            "title": "Dims"
+          },
+          "precision": {
+            "type": "string",
+            "const": "float32",
+            "title": "Precision",
+            "default": "float32"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_id",
+          "revision",
+          "dims",
+          "synthetic"
+        ],
+        "title": "EmbedderPin",
+        "description": "The text embedding a vector was made with. `synthetic` marks a deterministic stand-in\n(character n-gram hashing) that is not a learned semantic model."
       },
       "EnrollmentCell": {
         "properties": {
@@ -47187,6 +47938,484 @@
           "due_for_purge"
         ],
         "title": "HoldsQueueRow"
+      },
+      "HybridChannel": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "semantic"
+            ],
+            "title": "Channel"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "used",
+              "refused",
+              "unavailable",
+              "not_run"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_candidates": {
+            "type": "integer",
+            "title": "N Candidates"
+          },
+          "depth": {
+            "type": "integer",
+            "title": "Depth"
+          },
+          "shortfall": {
+            "type": "integer",
+            "title": "Shortfall"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "state",
+          "n_candidates",
+          "depth",
+          "shortfall"
+        ],
+        "title": "HybridChannel"
+      },
+      "HybridCitation": {
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "semantic"
+            ],
+            "title": "Channel"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "match_source": {
+            "type": "string",
+            "title": "Match Source"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "regions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ImageLocator"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regions"
+          },
+          "derivative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DerivativeProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "chunk_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Id"
+          },
+          "window_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Index"
+          },
+          "n_windows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Windows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "channel",
+          "ref",
+          "field",
+          "match_source",
+          "view_sha256",
+          "start",
+          "end"
+        ],
+        "title": "HybridCitation",
+        "description": "Where in the original a channel found the artifact."
+      },
+      "HybridResult": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "rrf_score": {
+            "type": "number",
+            "title": "Rrf Score"
+          },
+          "lexical_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lexical Rank"
+          },
+          "semantic_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semantic Rank"
+          },
+          "semantic_similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Semantic Similarity"
+          },
+          "n_windows_matched": {
+            "type": "integer",
+            "title": "N Windows Matched"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/HybridCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "artifact_id",
+          "ref",
+          "kind",
+          "rrf_score",
+          "lexical_rank",
+          "semantic_rank",
+          "semantic_similarity",
+          "n_windows_matched",
+          "citations"
+        ],
+        "title": "HybridResult"
+      },
+      "HybridSearchRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "hybrid",
+            "title": "Mode"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "query"
+        ],
+        "title": "HybridSearchRequest"
+      },
+      "HybridSearchResponse": {
+        "properties": {
+          "hybrid_id": {
+            "type": "string",
+            "title": "Hybrid Id"
+          },
+          "mode": {
+            "type": "string",
+            "const": "hybrid",
+            "title": "Mode"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "hybrid",
+              "exact"
+            ],
+            "title": "Route"
+          },
+          "validation": {
+            "type": "string",
+            "const": "unvalidated",
+            "title": "Validation"
+          },
+          "gate": {
+            "type": "string",
+            "title": "Gate"
+          },
+          "score_semantics": {
+            "type": "string",
+            "title": "Score Semantics"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/HybridVersions"
+          },
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/HybridChannel"
+            },
+            "type": "array",
+            "title": "Channels"
+          },
+          "n_fused": {
+            "type": "integer",
+            "title": "N Fused"
+          },
+          "final_shortfall": {
+            "type": "integer",
+            "title": "Final Shortfall"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/HybridResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "n_units_searched": {
+            "type": "integer",
+            "title": "N Units Searched"
+          },
+          "n_chunks_searched": {
+            "type": "integer",
+            "title": "N Chunks Searched"
+          },
+          "n_unverified": {
+            "type": "integer",
+            "title": "N Unverified"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/ChunkCoverageRow"
+            },
+            "type": "array",
+            "title": "Coverage"
+          },
+          "n_sources_pending": {
+            "type": "integer",
+            "title": "N Sources Pending"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hybrid_id",
+          "mode",
+          "route",
+          "validation",
+          "gate",
+          "score_semantics",
+          "snapshot",
+          "scope",
+          "versions",
+          "channels",
+          "n_fused",
+          "final_shortfall",
+          "results",
+          "n_units_searched",
+          "n_chunks_searched",
+          "n_unverified",
+          "coverage",
+          "n_sources_pending"
+        ],
+        "title": "HybridSearchResponse"
+      },
+      "HybridVersions": {
+        "properties": {
+          "record_version": {
+            "type": "string",
+            "title": "Record Version"
+          },
+          "store_revision": {
+            "type": "string",
+            "title": "Store Revision"
+          },
+          "chunking": {
+            "$ref": "#/components/schemas/ChunkingConfig"
+          },
+          "embedder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmbedderPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exact_index_revision": {
+            "type": "string",
+            "title": "Exact Index Revision"
+          },
+          "protocol": {
+            "type": "string",
+            "title": "Protocol"
+          },
+          "rrf_k": {
+            "type": "integer",
+            "title": "Rrf K"
+          },
+          "branch_depth": {
+            "type": "integer",
+            "title": "Branch Depth"
+          },
+          "final_cap": {
+            "type": "integer",
+            "title": "Final Cap"
+          },
+          "reviewer_depth": {
+            "type": "integer",
+            "title": "Reviewer Depth"
+          },
+          "routing_rule": {
+            "type": "string",
+            "title": "Routing Rule"
+          },
+          "tie_rule": {
+            "type": "string",
+            "title": "Tie Rule"
+          },
+          "lexical_order": {
+            "type": "string",
+            "const": "evidence_order",
+            "title": "Lexical Order",
+            "default": "evidence_order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_version",
+          "store_revision",
+          "chunking",
+          "embedder",
+          "exact_index_revision",
+          "protocol",
+          "rrf_k",
+          "branch_depth",
+          "final_cap",
+          "reviewer_depth",
+          "routing_rule",
+          "tie_rule"
+        ],
+        "title": "HybridVersions"
       },
       "Hypothesis": {
         "properties": {

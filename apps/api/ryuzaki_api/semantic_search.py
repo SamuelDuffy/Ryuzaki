@@ -126,7 +126,7 @@ def _source_type(store: CaseStore, case: dict[str, Any], key: SourceKey) -> Chun
         return "other"
     kind = read_artifact_exhibit(store, case["case_id"], a).exhibit.artifact_kind
     if kind in ("record", "image", "document", "video", "audio"):
-        return kind  # type: ignore[return-value]
+        return kind
     return "other"
 
 
@@ -232,7 +232,7 @@ def _chunk_source(
                     chunker_revision=CHUNKING.chunker_revision,
                     ref=row.ref,  # type: ignore[union-attr]
                     artifact_id=d.artifact_id,
-                    source_type=source_type,  # type: ignore[arg-type]
+                    source_type=source_type,
                     field=d.field,
                     match_source=d.match_source,
                     derivative_id=key.derivative_id or None,
@@ -283,7 +283,7 @@ def build(svc: Services, store: CaseStore, case: dict[str, Any]) -> ChunkJob:
                     ChunkJobSource(
                         file_id=f,
                         derivative_id=d or None,
-                        source_type=s.source_type,  # type: ignore[arg-type]
+                        source_type=s.source_type,
                         action="removed",
                         n_units=0,
                         n_skipped=0,
@@ -297,9 +297,9 @@ def build(svc: Services, store: CaseStore, case: dict[str, Any]) -> ChunkJob:
                         ChunkJobSource(
                             file_id=k.file_id,
                             derivative_id=k.derivative_id or None,
-                            source_type=cur.source_type,  # type: ignore[arg-type]
+                            source_type=cur.source_type,
                             action="reused",
-                            state=cur.state,  # type: ignore[arg-type]
+                            state=cur.state,
                             n_units=cur.n_units,
                             n_skipped=cur.n_skipped,
                             n_chunks=cur.n_chunks,
@@ -317,7 +317,7 @@ def build(svc: Services, store: CaseStore, case: dict[str, Any]) -> ChunkJob:
                         derivative_id=k.derivative_id or None,
                         source_type=st,
                         action="built" if cur is None else "rebuilt",
-                        state=new.state,  # type: ignore[arg-type]
+                        state=new.state,
                         n_units=new.n_units,
                         n_skipped=new.n_skipped,
                         n_chunks=len(new.chunks),
@@ -326,8 +326,15 @@ def build(svc: Services, store: CaseStore, case: dict[str, Any]) -> ChunkJob:
             finished = store.now()
             n = {a: sum(1 for s in out if s.action == a) for a in ("built", "rebuilt", "reused")}
             job_id = digest_id(
-                {"case_id": case_id, "started_at": started.isoformat(), "seq": len(chunk_index.jobs(db))}
-                | {"snapshot_id": snapshot.snapshot_id, "sources": [s.model_dump(mode="json") for s in out]}
+                {
+                    "case_id": case_id,
+                    "started_at": started.isoformat(),
+                    "seq": len(chunk_index.jobs(db)),
+                }
+                | {
+                    "snapshot_id": snapshot.snapshot_id,
+                    "sources": [s.model_dump(mode="json") for s in out],
+                }
             )
             job = ChunkJob(
                 job_id=job_id,
@@ -346,7 +353,9 @@ def build(svc: Services, store: CaseStore, case: dict[str, Any]) -> ChunkJob:
             )
             chunk_index.put_job(db, job_id, job.model_dump(mode="json"))
     except sqlite3.Error:
-        raise ApiError(500, "internal_error", "The case's chunk store could not be written.") from None
+        raise ApiError(
+            500, "internal_error", "The case's chunk store could not be written."
+        ) from None
     try:
         store.record(
             case_id,
@@ -396,7 +405,7 @@ def _coverage(
             c["sources_failed"] += 1
     rows = [
         ChunkCoverageRow(
-            source_type=st,  # type: ignore[arg-type]
+            source_type=st,
             language=lang,
             sources_available=c["sources_available"],
             sources_indexed=c["sources_indexed"],
@@ -414,7 +423,9 @@ def _coverage(
 
 def _read_coverage(
     svc: Services, store: CaseStore, case: dict[str, Any]
-) -> tuple[list[SourceKey], dict[tuple[str, str], chunk_index.StoredSource], list[ChunkCoverageRow], int]:
+) -> tuple[
+    list[SourceKey], dict[tuple[str, str], chunk_index.StoredSource], list[ChunkCoverageRow], int
+]:
     reader = _Reader(svc, store, case)
     keys = _expected(case, reader)
     ekey = chunk_index.embedder_key(_pin(embedder(svc)))
@@ -447,8 +458,8 @@ def _lexical(
 
 def _channel(name: str, state: str, n: int, reason: str | None = None) -> HybridChannel:
     return HybridChannel(
-        channel=name,  # type: ignore[arg-type]
-        state=state,  # type: ignore[arg-type]
+        channel=name,
+        state=state,
         reason=reason,
         n_candidates=n,
         depth=BRANCH_DEPTH,
@@ -474,7 +485,13 @@ def _semantic(
     searched, candidates dropped because their unit no longer hashes as recorded)."""
     emb = embedder(svc)
     if emb is None:
-        return _unavailable("No embedding model is configured: chunks are recorded without vectors."), [], 0, 0, 0
+        return (
+            _unavailable("No embedding model is configured: chunks are recorded without vectors."),
+            [],
+            0,
+            0,
+            0,
+        )
     ekey = chunk_index.embedder_key(emb.pin)
     current = [
         (k.file_id, k.derivative_id)
@@ -486,7 +503,9 @@ def _semantic(
     try:
         with chunk_index.open_chunks(_case_dir(store, case["case_id"]), create=False) as db:
             chunks, matrix = (
-                chunk_index.load(db, current, emb.pin.dims) if db is not None else ([], np.zeros((0, 0), np.float32))
+                chunk_index.load(db, current, emb.pin.dims)
+                if db is not None
+                else ([], np.zeros((0, 0), np.float32))
             )
     except sqlite3.Error:
         raise ApiError(500, "internal_error", "The case's chunk store could not be read.") from None
@@ -494,7 +513,13 @@ def _semantic(
     idx = [i for i, c in enumerate(chunks) if c.artifact_id in rows]
     n_units = len({(chunks[i].artifact_id, chunks[i].field, chunks[i].derivative_id) for i in idx})
     if not idx:
-        return _unavailable("No chunk with a vector is in scope: run a chunk build first."), [], 0, 0, 0
+        return (
+            _unavailable("No chunk with a vector is in scope: run a chunk build first."),
+            [],
+            0,
+            0,
+            0,
+        )
     q = emb.embed([query])[0]
     if not np.any(q):
         return _unavailable("The query has no words to embed."), [], n_units, len(idx), 0
@@ -521,7 +546,9 @@ def _semantic(
     kept: list[tuple[TextChunk, float, int]] = []
     dropped = 0
     for c, cos in best:
-        doc = (units.get((c.ref.file_id, c.derivative_id or "")) or {}).get((c.artifact_id, c.field))
+        doc = (units.get((c.ref.file_id, c.derivative_id or "")) or {}).get(
+            (c.artifact_id, c.field)
+        )
         if doc is None or sha256_hex(doc.text) != c.view_sha256:
             dropped += 1
             continue
@@ -529,10 +556,14 @@ def _semantic(
     return _channel("semantic", "used", len(kept)), kept, n_units, len(idx), dropped
 
 
-def _provenance(svc: Services, store: CaseStore, case_id: str, derivative_id: str | None) -> DerivativeProvenance | None:
+def _provenance(
+    store: CaseStore, case_id: str, derivative_id: str | None
+) -> DerivativeProvenance | None:
     if not derivative_id:
         return None
-    rec = next((r for r in derivatives.approved(store, case_id) if r.derivative_id == derivative_id), None)
+    rec = next(
+        (r for r in derivatives.approved(store, case_id) if r.derivative_id == derivative_id), None
+    )
     return DerivativeProvenance(**derivatives.provenance(rec)) if rec else None
 
 
@@ -544,7 +575,13 @@ def hybrid(
         raise ApiError(409, "hybrid_disabled", HYBRID_GATE)
     s = body.scope
     snapshot, base = resolve_scope(
-        case, body.snapshot_id, s.file_ids, s.account_refs, start=s.start, end=s.end, undated=s.undated
+        case,
+        body.snapshot_id,
+        s.file_ids,
+        s.account_refs,
+        start=s.start,
+        end=s.end,
+        undated=s.undated,
     )
     scope = ArtifactScope(base=base, kinds=tuple(sorted(set(s.kinds))))
     norm = SearchScope(
@@ -558,14 +595,12 @@ def hybrid(
     route = "exact" if is_literal_identifier(body.query) else "hybrid"
     lex_ch, lex_rank, lex_first = _lexical(svc, store, case, body)
     keys, have, coverage, pending = _read_coverage(svc, store, case)
+    sem: list[tuple[TextChunk, float, int]] = []
     if route == "exact":
-        sem_ch, sem, n_units, n_chunks, dropped = (
-            _channel("semantic", "not_run", 0, "A literal identifier query is answered by Exact."),
-            [],
-            0,
-            0,
-            0,
+        sem_ch = _channel(
+            "semantic", "not_run", 0, "A literal identifier query is answered by Exact."
         )
+        n_units = n_chunks = dropped = 0
     else:
         sem_ch, sem, n_units, n_chunks, dropped = _semantic(
             svc, store, case, body.query, snapshot, scope, keys, have
@@ -591,8 +626,12 @@ def hybrid(
                     view_sha256=h["view_sha256"],
                     start=h["start"],
                     end=h["end"],
-                    regions=[ImageLocator.model_validate(r) for r in h["regions"]] if h.get("regions") else None,
-                    derivative=DerivativeProvenance.model_validate(h["derivative"]) if h.get("derivative") else None,
+                    regions=[ImageLocator.model_validate(r) for r in h["regions"]]
+                    if h.get("regions")
+                    else None,
+                    derivative=DerivativeProvenance.model_validate(h["derivative"])
+                    if h.get("derivative")
+                    else None,
                 )
             )
         got = sem_of.get(aid)
@@ -608,7 +647,7 @@ def hybrid(
                     start=c.start,
                     end=c.end,
                     regions=[ImageLocator(region=p) for p in c.regions] if c.regions else None,
-                    derivative=_provenance(svc, store, case_id, c.derivative_id),
+                    derivative=_provenance(store, case_id, c.derivative_id),
                     chunk_id=c.chunk_id,
                     window_index=c.window_index,
                     n_windows=c.n_windows,
@@ -665,7 +704,7 @@ def hybrid(
     response = HybridSearchResponse(
         hybrid_id=hybrid_id,
         mode="hybrid",
-        route=route,  # type: ignore[arg-type]
+        route=route,
         validation="unvalidated",
         gate=HYBRID_GATE,
         score_semantics=SCORE_SEMANTICS,
@@ -735,7 +774,9 @@ def list_chunk_jobs(case_id: CaseIdPath, response: Response, store: Store) -> Ch
     responses=error_responses(400, 404, 500),
     summary="What the chunk store covers, by source type and language (no build is run)",
 )
-def chunk_coverage(case_id: CaseIdPath, response: Response, svc: Svc, store: Store) -> ChunkCoverage:
+def chunk_coverage(
+    case_id: CaseIdPath, response: Response, svc: Svc, store: Store
+) -> ChunkCoverage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
     _, _, rows, pending = _read_coverage(svc, store, case)

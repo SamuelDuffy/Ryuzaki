@@ -30,8 +30,8 @@ from .text import tokenize, utf16_offsets
 CHUNKING = ChunkingConfig(chunker_revision="text-chunker-v1", window_tokens=64, stride_tokens=48)
 RRF_K = 60
 LITERAL_ROUTING_RULE = (
-    "A query routes to Exact when it holds a double quote, a field prefix (name:), or only words"
-    " that each contain a digit."
+    "A query routes to Exact when it holds a double quote, a field prefix (name:), or only"
+    " terms (split on white space) that each contain a digit."
 )
 _FIELD_PREFIX = re.compile(r"(?:^|[\s(])[A-Za-z_][A-Za-z0-9_]*:")
 
@@ -108,11 +108,11 @@ def exact_top(query: Vector, matrix: npt.NDArray[np.float32], k: int) -> list[tu
 
 
 def is_literal_identifier(query: str) -> bool:
-    """SR01: explicit identifier queries in Hybrid are answered by Exact (`LITERAL_ROUTING_RULE`)."""
+    """SR01: identifier queries in Hybrid are answered by Exact (`LITERAL_ROUTING_RULE`)."""
     if '"' in query or _FIELD_PREFIX.search(query):
         return True
-    toks = tokenize(query)
-    return bool(toks) and all(any(ch.isdigit() for ch in t.text) for t in toks)
+    terms = query.split()
+    return bool(terms) and all(any(ch.isdigit() for ch in t) for t in terms)
 
 
 def reciprocal_rank_fusion(

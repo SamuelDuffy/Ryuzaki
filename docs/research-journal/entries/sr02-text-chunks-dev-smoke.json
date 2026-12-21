@@ -1,0 +1,30 @@
+{
+  "id": "sr02-text-chunks-dev-smoke",
+  "group": "tools",
+  "kind": "Run",
+  "status": "development smoke",
+  "date": "2026-12-20",
+  "family": "SR01 v1.0 development",
+  "title": "SR02 text chunks and Hybrid baseline: development smoke",
+  "summary": "Typed text chunks with coverage, a synthetic exact-vector baseline and an explicit Hybrid development mode, checked against contracts, policy canaries and Exact parity on synthetic data.",
+  "metrics": [
+    { "label": "Development families generated and validated", "value": "12 (24 evaluation families assigned, not generated)" },
+    { "label": "Units and queries per development family", "value": "1000 units, 8 queries (2 no-answer controls)" },
+    { "label": "Split manifest SHA-256", "value": "95b86669ab615a235a3bb8c44ffd495bc1a7310f445b438881824acc4335043b" }
+  ],
+  "limitations": "Development smoke only. The vectors come from a deterministic synthetic hashing embedding (synthetic-hash-v1), which is lexical and not a semantic model. The fixtures and fakes test contracts and supply no retrieval effectiveness evidence. No Recall@25, nDCG or gate disposition is reported: the SR01 sealed evaluation, independent judgments, a pinned candidate model and the frozen strongest reference do not exist yet. Hybrid case results stay disabled (409 hybrid_disabled) unless RYUZAKI_HYBRID_DEVELOPMENT=1.",
+  "notes": "Commands: `uv run --frozen --offline python scripts/sr01_fixtures.py` (writes data/sr01/development/{runtime,evaluator} and artifacts/runs/sr01_dev_fixtures-95b86669/manifest.json); `uv run --frozen --offline pytest tests/test_sr02_chunks_core.py tests/w1_g_api/test_semantic_chunks.py tests/w1_g_api/test_review_sessions.py`. Smoke checks covered on the Harbour Dispatch synthetic case: chunk refs equal the Evidence rows' refs, chunk unit hashes equal exact search's view hashes, incremental rebuild (only the changed source is chunked; nothing re-embedded on a no-op build), literal identifier queries routed to Exact with identical result order, stale snapshot 409, deleted exhibit and revoked OCR purged before any rebuild, unapproved OCR never chunked, no cross-case chunk, no planted word in logs, audit, chunk store or responses, routes refused during review sessions.",
+  "provenance": ["local"],
+  "sources": [
+    {
+      "label": "sr02-text-chunks.md",
+      "local": true,
+      "path": "docs/notes/sr02-text-chunks.md"
+    },
+    {
+      "label": "SR01 development fixture manifest",
+      "local": true,
+      "path": "artifacts/runs/sr01_dev_fixtures-95b86669/manifest.json"
+    }
+  ]
+}

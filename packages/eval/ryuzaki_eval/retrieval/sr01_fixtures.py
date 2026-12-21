@@ -52,12 +52,21 @@ _L2 = ("el", "la", "puerto", "barco", "noche", "llave", "puerta", "carga", "cerc
 
 # Topic concepts: (surface words of the target, paraphrase words for query a, for query b).
 _CONCEPTS = (
-    (("forklift", "parked", "beside", "warehouse"), ("lift", "truck", "left", "near", "depot"),
-     ("loader", "stationed", "next", "storehouse")),
-    (("ferry", "delayed", "storm", "crossing"), ("boat", "late", "bad", "weather", "trip"),
-     ("vessel", "held", "gale", "passage")),
-    (("keys", "handed", "night", "guard"), ("keyring", "given", "evening", "watchman"),
-     ("fobs", "passed", "late", "sentry")),
+    (
+        ("forklift", "parked", "beside", "warehouse"),
+        ("lift", "truck", "left", "near", "depot"),
+        ("loader", "stationed", "next", "storehouse"),
+    ),
+    (
+        ("ferry", "delayed", "storm", "crossing"),
+        ("boat", "late", "bad", "weather", "trip"),
+        ("vessel", "held", "gale", "passage"),
+    ),
+    (
+        ("keys", "handed", "night", "guard"),
+        ("keyring", "given", "evening", "watchman"),
+        ("fobs", "passed", "late", "sentry"),
+    ),
 )
 
 
@@ -204,8 +213,10 @@ def make_family(family_id: str, split: Split, n_units: int = UNITS_MIN) -> Famil
         "slots": slots,
         "qrels": judged,
         "no_answer": sorted(q for q, s in slots.items() if s in NO_ANSWER_SLOTS),
-        "restricted_target": {"query_id": next(q for q, s in slots.items() if s == "restricted_only"),
-                              "unit_ids": [target_restricted]},
+        "restricted_target": {
+            "query_id": next(q for q, s in slots.items() if s == "restricted_only"),
+            "unit_ids": [target_restricted],
+        },
         "n_hard_negatives": n_hard,
     }
     return FamilyFixture(runtime, evaluator)
@@ -242,7 +253,10 @@ def validate(fx: FamilyFixture, split: Split) -> None:
         raise ValueError("each family has exactly the eight SR01 query slots")
     if {q["query_id"] for q in rt["queries"]} != set(ev["slots"]):
         raise ValueError("runtime and evaluator name different queries")
-    by_id = {u["unit_id"]: u for u in rt["units"]}
+    _validate_truth(ev, {u["unit_id"]: u for u in rt["units"]})
+
+
+def _validate_truth(ev: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> None:
     for j in ev["qrels"]:
         if j["unit_id"] not in by_id or j["grade"] not in (1, 2):
             raise ValueError("a judgment names no unit or has no valid grade")
