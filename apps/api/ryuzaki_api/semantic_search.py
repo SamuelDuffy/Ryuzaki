@@ -37,7 +37,7 @@ import numpy.typing as npt
 from fastapi import Response
 from fastapi.responses import JSONResponse
 from ryuzaki_core.schemas import CaseSnapshot
-from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator, Polygon
+from ryuzaki_core.schemas.artifacts import ArtifactRef, DerivativeRef, ImageLocator, Polygon
 from ryuzaki_core.schemas.discovery import SearchFilters, SearchScope
 from ryuzaki_core.schemas.evidence import digest_id
 from ryuzaki_core.schemas.text_chunks import (
@@ -62,6 +62,7 @@ from . import chunk_index, derivatives
 from .audit import sha256_hex
 from .case_manifest import read_artifact_exhibit
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
+from .citations import resolve_citation
 from .errors import ApiError, error_responses
 from .evidence_events import case_snapshot, resolve_scope
 from .routes import Services, Svc
@@ -567,6 +568,31 @@ def _provenance(
     return DerivativeProvenance(**derivatives.provenance(rec)) if rec else None
 
 
+def _resolved(
+    svc: Services, store: CaseStore, case: dict[str, Any], cites: list[HybridCitation]
+) -> tuple[list[HybridCitation], int]:
+    """Every citation through the shared resolver (w7-citations): exact case, revision and
+    locator, and for OCR the derivative's current approval. An unavailable one is dropped and
+    counted; a kept one carries the audited view that opens its original."""
+    kept: list[HybridCitation] = []
+    for c in cites:
+        ref = c.ref
+        if c.derivative is not None:
+            ref = ref.model_copy(
+                update={
+                    "derivative": DerivativeRef(
+                        derivative_id=c.derivative.derivative_id,
+                        kind=c.derivative.kind,
+                        derivative_sha256=c.derivative.derivative_sha256,
+                    )
+                }
+            )
+        got = resolve_citation(svc, store, case, ref)
+        if got.status == "available":
+            kept.append(c.model_copy(update={"opens_with": got.opens_with}))
+    return kept, len(cites) - len(kept)
+
+
 def hybrid(
     svc: Services, store: CaseStore, case: dict[str, Any], body: HybridSearchRequest
 ) -> HybridSearchResponse:
@@ -612,6 +638,7 @@ def hybrid(
     final = fused[:FINAL_CAP]
     sem_of = {c.artifact_id: (c, cos, n) for c, cos, n in sem}
     results: list[HybridResult] = []
+    n_bad = 0
     for i, (aid, score) in enumerate(final[:REVIEWER_DEPTH], start=1):
         row = rows[aid][1]
         cites: list[HybridCitation] = []
@@ -653,6 +680,8 @@ def hybrid(
                     n_windows=c.n_windows,
                 )
             )
+        cites, bad = _resolved(svc, store, case, cites)
+        n_bad += bad
         results.append(
             HybridResult(
                 rank=i,
@@ -718,6 +747,7 @@ def hybrid(
         n_units_searched=n_units,
         n_chunks_searched=n_chunks,
         n_unverified=dropped,
+        n_citations_unavailable=n_bad,
         coverage=coverage,
         n_sources_pending=pending,
     )

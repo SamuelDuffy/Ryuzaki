@@ -48658,6 +48658,17 @@
               }
             ],
             "title": "N Windows"
+          },
+          "opens_with": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens With"
           }
         },
         "additionalProperties": false,
@@ -48876,6 +48887,10 @@
             "type": "integer",
             "title": "N Unverified"
           },
+          "n_citations_unavailable": {
+            "type": "integer",
+            "title": "N Citations Unavailable"
+          },
           "coverage": {
             "items": {
               "$ref": "#/components/schemas/ChunkCoverageRow"
@@ -48907,6 +48922,7 @@
           "n_units_searched",
           "n_chunks_searched",
           "n_unverified",
+          "n_citations_unavailable",
           "coverage",
           "n_sources_pending"
         ],

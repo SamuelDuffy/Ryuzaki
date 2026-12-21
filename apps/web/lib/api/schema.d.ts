@@ -13234,6 +13234,8 @@ export interface components {
             window_index?: number | null;
             /** N Windows */
             n_windows?: number | null;
+            /** Opens With */
+            opens_with?: string | null;
         };
         /** HybridResult */
         HybridResult: {
@@ -13313,6 +13315,8 @@ export interface components {
             n_chunks_searched: number;
             /** N Unverified */
             n_unverified: number;
+            /** N Citations Unavailable */
+            n_citations_unavailable: number;
             /** Coverage */
             coverage: components["schemas"]["ChunkCoverageRow"][];
             /** N Sources Pending */

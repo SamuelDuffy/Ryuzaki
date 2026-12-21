@@ -119,6 +119,8 @@ class HybridCitation(_Out):
     chunk_id: str | None = None
     window_index: int | None = None
     n_windows: int | None = None
+    opens_with: str | None = None
+    """The audited view that opens the original (shared citation resolver); None: none yet."""
 
 
 class HybridResult(_Out):
@@ -188,5 +190,7 @@ class HybridSearchResponse(_Out):
     n_chunks_searched: int
     n_unverified: int
     """Semantic candidates dropped because their unit's text no longer hashes as recorded."""
+    n_citations_unavailable: int
+    """Citations the shared resolver found unavailable now (dropped from the results)."""
     coverage: list[ChunkCoverageRow]
     n_sources_pending: int

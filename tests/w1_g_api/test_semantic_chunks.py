@@ -274,6 +274,7 @@ def test_hybrid_results_cite_original_positions(
     assert lex["state"] == "used" and sem["state"] == "used"
     assert sem["shortfall"] == 100 - sem["n_candidates"]
     assert got["n_unverified"] == 0 and got["n_sources_pending"] == 0
+    assert got["n_citations_unavailable"] == 0
     rows = {r["artifact_id"]: r for r in _rows(cc, case_id, "")}
     chunks = {c.chunk_id: c for c in _chunks(store_dir, case_id)}
     assert [r["rank"] for r in got["results"]] == list(range(1, len(got["results"]) + 1))
@@ -285,6 +286,7 @@ def test_hybrid_results_cite_original_positions(
         assert r["citations"]
         for c in r["citations"]:
             assert c["ref"] == r["ref"] and 0 <= c["start"] < c["end"]
+            assert c["opens_with"]  # resolved by the shared citation resolver
             if c["channel"] == "semantic":
                 ch = chunks[c["chunk_id"]]
                 assert (c["start"], c["end"], c["view_sha256"]) == (
