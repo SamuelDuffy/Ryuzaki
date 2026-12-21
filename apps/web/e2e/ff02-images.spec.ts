@@ -136,7 +136,27 @@ test("matrix: upright thumbnails, reasons, coverage table, TIFF pages and the st
   // The original bytes, unturned: the stored grid as the browser decodes it with orientation off.
   expect(await original.evaluate((x: HTMLImageElement) => getComputedStyle(x).imageOrientation)).toBe("none");
   const e6 = entry("jpeg-orientation-6.jpg");
-  expect(await original.evaluate((x: HTMLImageElement) => [x.naturalWidth, x.naturalHeight])).toEqual([e6.width, e6.height]);
+  // Drawn on the stored grid: the box has the stored aspect and the red marker quadrant is
+  // top-left, where it is stored (EXIF 6 would put it top-right). Pixels read from a screenshot.
+  const box = await original.boundingBox();
+  expect(box!.width / box!.height).toBeCloseTo(e6.width! / e6.height!, 1);
+  const png = (await original.screenshot()).toString("base64");
+  const red = await page.evaluate(async (b64) => {
+    const im = new Image();
+    im.src = `data:image/png;base64,${b64}`;
+    await im.decode();
+    const c = document.createElement("canvas");
+    c.width = im.width;
+    c.height = im.height;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(im, 0, 0);
+    const at = (fx: number, fy: number) => {
+      const d = ctx.getImageData(Math.floor(im.width * fx), Math.floor(im.height * fy), 1, 1).data;
+      return d[0]! > 150 && d[2]! < 120;
+    };
+    return [at(0.25, 0.25), at(0.75, 0.25), at(0.25, 0.75), at(0.75, 0.75)];
+  }, png);
+  expect(red).toEqual([true, false, false, false]);
   const blobSha = await original.evaluate(async (x: HTMLImageElement) => {
     const buf = await (await fetch(x.src)).arrayBuffer();
     const d = await crypto.subtle.digest("SHA-256", buf);

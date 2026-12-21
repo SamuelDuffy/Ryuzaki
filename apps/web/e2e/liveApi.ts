@@ -24,7 +24,7 @@ export async function startOwnApi(port: number, extra: string[] = []) {
     const args = ["run", "--frozen", "--offline", "python", "../../scripts/e2e_live_api.py", "--port", String(port), ...extra];
     args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []));
     child = spawn("uv", args, { detached: true, stdio: "ignore" });
-    for (let k = 0; k < 600; k++) {
+    for (let k = 0; k < 1600; k++) {
       try {
         if ((await fetch(`${url}/v1/health/live`)).ok) return;
       } catch {
