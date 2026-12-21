@@ -7,6 +7,8 @@ dependencies = [
     "numpy>=1.26",
     "scikit-learn>=1.5",
     "scipy>=1.13",
+    "yara-python==4.5.4",
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]

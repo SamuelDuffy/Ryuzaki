@@ -586,6 +586,11 @@ def _probes(
                 ("GET", "/hash-sets", snap),
                 ("POST", "/hash-sets", {"json": {}}),
                 ("DELETE", "/hash-sets/{set_id}", snap),
+                # Gap 13: rule profiles (own storage) and runs that read exhibit bytes.
+                ("GET", "/rule-profiles", snap),
+                ("POST", "/rule-profiles", {"json": {}}),
+                ("DELETE", "/rule-profiles/{profile_id}", snap),
+                ("GET", "/rule-profiles/{profile_id}/matches", snap),
                 # Phase 10 cross-platform eligibility: specifications, diagnostics (read the
                 # two sides' messages) and the enrollment record, in their own storage.
                 ("GET", "/cross-platform", snap),

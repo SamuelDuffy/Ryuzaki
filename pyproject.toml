@@ -61,6 +61,11 @@ module = ["lambdag.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+# yara-python 4.5.4 (rule matching, gap 13) is a C extension with no type information.
+module = ["yara"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = ["ryuzaki_core.*", "ryuzaki_api.*", "ryuzaki_eval.*", "ryuzaki_workers.*"]
 strict = true
 

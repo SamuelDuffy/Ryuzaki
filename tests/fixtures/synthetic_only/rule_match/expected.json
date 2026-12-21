@@ -1,0 +1,67 @@
+{
+  "_note": "Hand-written expectations for the gap-13 fixture. Offsets are checked in the tests against the fixture bytes themselves.",
+  "exhibits": {
+    "E1": "E1-process-events.jsonl",
+    "E2": "E2-notes.txt",
+    "E3": "E3-process-events-large.jsonl"
+  },
+  "profiles": {
+    "sigma-profile.yaml": {
+      "engine": "sigma",
+      "rules": [
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000001", "test", "loaded", null],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000002", "experimental", "loaded", null],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000003", "test", "refused", "unsupported_modifier"],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000004", null, "refused", "keywords"],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000005", "stable", "loaded", null],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000006", null, "refused", "logsource_mismatch"],
+        ["0b5c2f1e-1111-4a6b-9c0d-000000000007", null, "refused", "unsupported_condition"]
+      ],
+      "targets": {
+        "E1": ["scanned", null, null, 4, 2],
+        "E2": ["unsupported_format", "malformed_record", 1, null, 0],
+        "E3": ["resource_limit", "target_bytes", null, null, 0]
+      },
+      "outcomes": {
+        "0": {"E1": "match", "E2": "not_evaluated", "E3": "not_evaluated"},
+        "1": {"E1": "no_match", "E2": "not_evaluated", "E3": "not_evaluated"},
+        "4": {"E1": "match", "E2": "not_evaluated", "E3": "not_evaluated"}
+      },
+      "candidates": [
+        {"rule": 0, "file": "E1", "lines": [1], "selections": [["selection"]], "fields": [["CommandLine", "Image"]]},
+        {"rule": 4, "file": "E1", "lines": [4], "selections": [["sel_image"]], "fields": [["Image"]]}
+      ],
+      "status": "partial",
+      "reasons": ["malformed_record", "target_bytes"]
+    },
+    "yara-profile.yaml": {
+      "engine": "yara",
+      "rules": [
+        ["synthetic_benign_marker", "test", "loaded", null],
+        ["synthetic_near_miss", "experimental", "loaded", null],
+        [null, null, "refused", "module_import"],
+        [null, null, "refused", "syntax_error"],
+        [null, null, "refused", "rule_count"]
+      ],
+      "targets": {
+        "E1": ["scanned", null, null, null, 1],
+        "E2": ["scanned", null, null, null, 1],
+        "E3": ["resource_limit", "target_bytes", null, null, 0]
+      },
+      "outcomes": {
+        "0": {"E1": "match", "E2": "match", "E3": "not_evaluated"},
+        "1": {"E1": "no_match", "E2": "no_match", "E3": "not_evaluated"}
+      },
+      "candidates": [
+        {"rule": 0, "file": "E1", "marker": "RYZ-SYNTH-BENIGN", "n_hits": 1},
+        {"rule": 0, "file": "E2", "marker": "RYZ-SYNTH-BENIGN", "n_hits": 2}
+      ],
+      "status": "partial",
+      "reasons": ["target_bytes"]
+    }
+  },
+  "unsupported_profiles": {
+    "unsupported-engine.yaml": "unsupported_engine",
+    "unsupported-schema.yaml": "unsupported_log_schema"
+  }
+}

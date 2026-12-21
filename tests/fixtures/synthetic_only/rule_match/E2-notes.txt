@@ -1,0 +1,4 @@
+Synthetic notes for the rule fixture.
+Marker line: RYZ-SYNTH-BENIGN appears here once.
+Near miss line: RYZ-NEAP is one byte away from the near-miss rule.
+Second marker: ryz-synth-benign (lowercase; the YARA rule is nocase).

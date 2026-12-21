@@ -182,6 +182,9 @@ _CASE_EVENTS = frozenset(
         # file-triage: imported known-file hash sets (ids, counts and a hash only).
         "hash_set_imported",
         "hash_set_removed",
+        # Gap 13: imported read-only rule profiles (ids, engine, counts and a hash only).
+        "rule_profile_imported",
+        "rule_profile_removed",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
         # BT03: audio review examiner records (ids, closed-list reasons and a hash only).

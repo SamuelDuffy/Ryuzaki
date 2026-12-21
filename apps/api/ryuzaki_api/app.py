@@ -100,6 +100,7 @@ from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCAS
 from .custody import get_custody as _custody  # noqa: F401  (LE01, cases and lab routers)
 from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
 from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
+from .rule_match import list_rule_profiles as _rule_match  # noqa: F401  (gap 13)
 from .identifiers import artifact_identifiers as _identifiers  # noqa: F401  (XCASE-PHONE)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
 from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)

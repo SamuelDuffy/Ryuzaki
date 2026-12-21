@@ -1,0 +1,43 @@
+# Synthetic YARA profile for the rule-matching fixture. Written for this fixture only.
+format: ryuzaki-rule-profile-v1
+name: Synthetic file markers
+version: "1.0.0"
+engine: yara
+limits:
+  max_target_bytes: 4096
+rules:
+  # 0: known benign match (E1 and twice in E2, once in each case).
+  - |
+    rule synthetic_benign_marker
+    {
+      meta:
+        title = "Synthetic benign marker"
+        status = "test"
+      strings:
+        $marker = "RYZ-SYNTH-BENIGN" nocase
+      condition:
+        $marker
+    }
+  # 1: near miss (E2 holds RYZ-NEAP, one byte away).
+  - |
+    rule synthetic_near_miss
+    {
+      meta:
+        title = "Synthetic near miss"
+        status = "experimental"
+      strings:
+        $near = { 52 59 5A 2D 4E 45 41 52 }
+      condition:
+        $near
+    }
+  # 2: refused, modules are not loaded.
+  - |
+    import "pe"
+    rule synthetic_pe { condition: pe.number_of_sections > 0 }
+  # 3: refused, a syntax error.
+  - |
+    rule synthetic_broken { strings: $a = "x" condition: $b }
+  # 4: refused, one entry holds one rule.
+  - |
+    rule synthetic_one { condition: true }
+    rule synthetic_two { condition: true }

@@ -1,0 +1,74 @@
+# Synthetic Sigma profile for the rule-matching fixture. Written for this fixture only.
+format: ryuzaki-rule-profile-v1
+name: Synthetic process rules
+version: "1.0.0"
+engine: sigma
+log_schema: ryuzaki-process-jsonl-v1
+limits:
+  max_target_bytes: 4096
+rules:
+  # 0: known benign match (E1 record 0).
+  - title: Synthetic benign tool launch
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000001
+    status: test
+    logsource: {product: windows, category: process_creation}
+    detection:
+      selection:
+        Image|endswith: '\synthetic-notepad.exe'
+        CommandLine|contains: RYZ-SYNTH-BENIGN
+      condition: selection
+  # 1: near miss (E1 record 1 writes -EncodedSynt, not -EncodedSynth).
+  - title: Synthetic encoded runner
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000002
+    status: experimental
+    logsource: {product: windows, category: process_creation}
+    detection:
+      selection:
+        CommandLine|contains|all: ['-EncodedSynth', 'RYZ-SYNTH']
+        ParentImage|endswith: '\synthetic-shell.exe'
+      condition: selection
+  # 2: refused, regular expressions are outside the subset.
+  - title: Synthetic regex rule
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000003
+    status: test
+    logsource: {product: windows, category: process_creation}
+    detection:
+      selection:
+        CommandLine|re: 'synth.*'
+      condition: selection
+  # 3: refused, keyword lists search the whole record.
+  - title: Synthetic keyword rule
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000004
+    logsource: {product: windows, category: process_creation}
+    detection:
+      keywords: [RYZ-SYNTH]
+      condition: keywords
+  # 4: matches E1 record 3 only (record 2 is filtered out).
+  - title: Synthetic updater outside its service
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000005
+    status: stable
+    logsource: {product: windows, category: process_creation}
+    detection:
+      sel_image:
+        Image|endswith: '\synthetic-updater.exe'
+      sel_original:
+        OriginalFileName: synthetic-updater.exe
+      filter:
+        ParentImage|endswith: '\synthetic-service.exe'
+      condition: 1 of sel_* and not filter
+  # 5: refused, another log source.
+  - title: Synthetic Linux rule
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000006
+    logsource: {product: linux, category: process_creation}
+    detection:
+      selection:
+        Image|endswith: /synthetic
+      condition: selection
+  # 6: refused, aggregation in the condition.
+  - title: Synthetic count rule
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000007
+    logsource: {product: windows, category: process_creation}
+    detection:
+      selection:
+        Image|endswith: '.exe'
+      condition: selection | count() > 3
