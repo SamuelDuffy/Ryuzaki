@@ -6,7 +6,7 @@
 // messages of one conversation). Times go through the one formatter with their zone.
 import { Fragment, type ReactNode } from "react";
 import type { ArtifactRow, ArtifactSourceStatus } from "@/lib/api/artifacts";
-import { documentFlags, unitText } from "@/lib/api/documents";
+import { documentFlags, FORMAT_NAME, unitText } from "@/lib/api/documents";
 import { sourceName, type RowHits } from "@/lib/api/search";
 import { Timestamp } from "@/components/ui";
 import type { ArtifactColumn } from "@/components/cases/ArtifactTable";
@@ -237,7 +237,7 @@ export function fileColumns({
       head: "Media type",
       className: x.cMedia,
       sortValue: (r) => r.media_type ?? null,
-      cell: (r) => r.media_type ?? <span className={x.muted}>not recognised</span>,
+      cell: (r) => r.media_type ?? (r.document ? FORMAT_NAME[r.document.format] : null) ?? <span className={x.muted}>not recognised</span>,
     },
     {
       key: "size",

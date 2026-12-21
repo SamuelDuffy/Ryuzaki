@@ -264,15 +264,17 @@ export function DocumentView({ caseId, row, openSignal }: { caseId: string; row:
   const [msg, setMsg] = useState("");
   const loc = row.ref.locator;
   const region = loc.kind === "page" ? (loc.region ?? null) : null;
+  // A search hit's region only marks the page: content is always asked for the whole unit.
+  const ref = loc.kind === "page" && loc.region ? { ...row.ref, locator: { kind: "page" as const, page_index: loc.page_index } } : row.ref;
   const me = shownValue(structure)?.units.find((u) => u.artifact_id === row.artifact_id);
   const isPage = info?.unit === "page" || info?.unit === "slide";
 
-  const openText = () => showText(() => documentsApi.view(caseId, row.ref), "text layer");
-  const openImage = () => showImg(() => documentsApi.pageImage(caseId, row.ref));
+  const openText = () => showText(() => documentsApi.view(caseId, ref), "text layer");
+  const openImage = () => showImg(() => documentsApi.pageImage(caseId, ref));
   const download = async () => {
     setMsg("");
     try {
-      const blob = await documentsApi.original(caseId, row.ref);
+      const blob = await documentsApi.original(caseId, ref);
       const u = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = u;
@@ -320,7 +322,7 @@ export function DocumentView({ caseId, row, openSignal }: { caseId: string; row:
           </button>
         )}
         {me && me.ocr !== "none" && (
-          <button type="button" className={buttonClass("secondary", { small: true })} onClick={() => void showOcr(() => documentsApi.ocr(caseId, row.ref), "OCR derivative")} disabled={ocr.status === "loading"} data-testid="show-ocr">
+          <button type="button" className={buttonClass("secondary", { small: true })} onClick={() => void showOcr(() => documentsApi.ocr(caseId, ref), "OCR derivative")} disabled={ocr.status === "loading"} data-testid="show-ocr">
             {ocr.status === "loading" ? "Opening…" : "Show OCR derivative"}
           </button>
         )}
