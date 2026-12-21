@@ -7,23 +7,40 @@
 // sent) and live in an object URL dropped on the next read or unmount. An image with no preview
 // says why. Picking a tile is the table's selection (`x`), so the detail pane and every other view
 // follow it; Enter opens the original in the detail pane, as on a table row.
+// FF02: JPEG, WebP, TIFF and HEIC as well as PNG; thumbnails are paged (PAGE tiles a page, read by
+// the table's cursor), so a 2,000-photo case reads and previews one page at a time; each tile says
+// its format and whether its thumbnail was turned upright; "Image formats on this computer" is the
+// host coverage table the status route returns.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import { artifactsApi, locatorKey, type ArtifactRow } from "@/lib/api/artifacts";
-import { PREVIEW_REASON, PREVIEWS_MAX, captureText, previewsApi, type MediaPreview } from "@/lib/api/previews";
+import { PREVIEW_REASON, PREVIEWS_MAX, captureText, formatText, previewsApi, type ImageFormatSupport, type MediaPreview } from "@/lib/api/previews";
 import { scopeBounds, type CaseScope } from "@/lib/caseScope";
 import { rowKey } from "./ArtifactTable";
 import g from "./gallery.module.css";
 import mo from "./modules.module.css";
 
-const LIMIT = 200;
+/** Tiles on one page (one artifacts page and one preview-status batch). */
+const PAGE = 60;
 /** Thumbnails fetched at once. */
 const PARALLEL = 4;
-const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+const STEP: Record<string, number> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
 
 type State =
   | { kind: "loading" }
-  | { kind: "ready"; rows: ArtifactRow[]; n: number; previews: Map<string, MediaPreview> }
+  | {
+      kind: "ready";
+      rows: ArtifactRow[];
+      n: number;
+      previews: Map<string, MediaPreview>;
+      next: string | null;
+      support: ImageFormatSupport[];
+    }
   | { kind: "stale" }
   | { kind: "error"; message: string };
 
@@ -82,7 +99,8 @@ function useThumbs(caseId: string, previews: MediaPreview[]) {
 }
 
 /** The image rows of the scope (pinned to the table's snapshot) and their preview status. */
-function useImages(caseId: string, scope: CaseScope, snapshotId: string, excluded: boolean): State {
+function useImages(caseId: string, scope: CaseScope, snapshotId: string, at: { excluded: boolean; cursor: string | null }): State {
+  const { excluded, cursor } = at;
   const [state, setState] = useState<State>({ kind: "loading" });
   const fileKey = scope.fileIds.join(",");
   const accountKey = scope.accountRefs.join(",");
@@ -97,29 +115,43 @@ function useImages(caseId: string, scope: CaseScope, snapshotId: string, exclude
         kinds: ["image"],
         ...scopeBounds(scope),
         undated: "include",
-        limit: LIMIT,
+        limit: PAGE,
         snapshotId,
+        cursor: cursor ?? undefined,
       });
       const previews = new Map<string, MediaPreview>();
+      let support: ImageFormatSupport[] = [];
       for (let i = 0; i < page.rows.length; i += PREVIEWS_MAX) {
         const res = await previewsApi.status(
           caseId,
           page.rows.slice(i, i + PREVIEWS_MAX).map((r) => r.ref),
         );
         for (const p of res.previews) previews.set(p.artifact_id, p);
+        support = res.support ?? support;
       }
-      if (run.live) setState({ kind: "ready", rows: page.rows, n: page.n_in_scope, previews });
+      if (run.live)
+        setState({
+          kind: "ready",
+          rows: page.rows,
+          n: page.n_in_scope,
+          previews,
+          next: page.next_cursor ?? null,
+          support,
+        });
     })().catch((err: unknown) => {
       if (!run.live) return;
       if (err instanceof ApiError && err.code === "snapshot_changed") return setState({ kind: "stale" });
-      setState({ kind: "error", message: errorText(err, "The images could not be listed.") });
+      setState({
+        kind: "error",
+        message: errorText(err, "The images could not be listed."),
+      });
     });
     return () => {
       run.live = false;
     };
     // The scope's values, not its identity, decide a new read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseId, snapshotId, fileKey, accountKey, scope.from, scope.to, scope.tz, excluded]);
+  }, [caseId, snapshotId, fileKey, accountKey, scope.from, scope.to, scope.tz, excluded, cursor]);
   return state;
 }
 
@@ -140,6 +172,8 @@ function Thumb({ row, p, url, why }: { row: ArtifactRow; p?: MediaPreview; url?:
 
 function Caption({ row, p }: { row: ArtifactRow; p?: MediaPreview }) {
   const dims = row.dimensions;
+  const fmt = formatText(row.image);
+  const turned = p?.orientation_applied && p.orientation_applied !== 1;
   const t = p?.capture_time ? captureText(p.capture_time) : null;
   return (
     <dl className={g.caption}>
@@ -147,11 +181,70 @@ function Caption({ row, p }: { row: ArtifactRow; p?: MediaPreview }) {
       <dd className={g.ex}>{row.ref.file_id}</dd>
       <dt className={mo.srOnly}>Size</dt>
       <dd>{dims ? `${dims.width} × ${dims.height} px` : "size not read"}</dd>
+      {fmt && (
+        <>
+          <dt className={mo.srOnly}>Format</dt>
+          <dd data-testid="tile-format">
+            {fmt}
+            {turned ? " · shown upright" : ""}
+          </dd>
+        </>
+      )}
       <dt className={mo.srOnly}>Capture time (EXIF)</dt>
       <dd className={g.time} title={t?.offset} data-testid="tile-capture-time">
         {t ? t.when : "no capture time"}
       </dd>
     </dl>
+  );
+}
+
+/** Previous | 61–120 of 2,000 | Next, when the scope has more images than one page. */
+function Pager({ index, shown, n, onBack, onNext }: { index: number; shown: number; n: number; onBack: () => void; onNext: (() => void) | null }) {
+  if (n <= PAGE) return null;
+  const first = index * PAGE + 1;
+  return (
+    <div className={g.pager} role="group" aria-label="Gallery pages">
+      <button type="button" className={g.link} disabled={index === 0} onClick={onBack}>
+        Previous
+      </button>
+      <span data-testid="gallery-range">
+        {first.toLocaleString("en-GB")}–{(first + shown - 1).toLocaleString("en-GB")} of {n.toLocaleString("en-GB")}
+      </span>
+      <button type="button" className={g.link} disabled={!onNext} onClick={() => onNext?.()}>
+        Next
+      </button>
+    </div>
+  );
+}
+
+/** This computer's image coverage: which formats get previews, with which pinned decoder. */
+function Support({ rows }: { rows: ImageFormatSupport[] }) {
+  if (!rows.length) return null;
+  return (
+    <details className={g.support} data-testid="image-support">
+      <summary>Image formats on this computer</summary>
+      <table>
+        <caption className={mo.srOnly}>Image formats on this computer</caption>
+        <thead>
+          <tr>
+            <th scope="col">Format</th>
+            <th scope="col">Metadata</th>
+            <th scope="col">Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.format} data-format={r.format}>
+              <th scope="row">{r.format.toUpperCase()}</th>
+              <td>read</td>
+              <td>
+                {r.preview === "available" ? (r.decoder ?? "available") : PREVIEW_REASON[(r.reason ?? "codec_unavailable") as keyof typeof PREVIEW_REASON]}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   );
 }
 
@@ -182,13 +275,22 @@ export function MediaGallery({
   onRefresh: () => void;
 }) {
   const excluded = scope.kinds.length > 0 && !scope.kinds.includes("image");
-  const state = useImages(caseId, scope, snapshotId, excluded);
+  // The cursors of the pages read so far (index 0: the first page); back is the previous one.
+  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const scopeKey = `${snapshotId}|${scope.fileIds.join(",")}|${scope.accountRefs.join(",")}|${scope.from}|${scope.to}`;
+  const [seenKey, setSeenKey] = useState(scopeKey);
+  if (seenKey !== scopeKey) {
+    setSeenKey(scopeKey);
+    setCursors([null]);
+  }
+  const pageIndex = cursors.length - 1;
+  const state = useImages(caseId, scope, snapshotId, {
+    excluded,
+    cursor: cursors[pageIndex] ?? null,
+  });
   const ready = state.kind === "ready" ? state : null;
   const rows = useMemo(() => ready?.rows ?? [], [ready]);
-  const previews = useMemo(
-    () => (ready ? rows.map((r) => ready.previews.get(r.artifact_id)).filter((p): p is MediaPreview => !!p) : []),
-    [ready, rows],
-  );
+  const previews = useMemo(() => (ready ? rows.map((r) => ready.previews.get(r.artifact_id)).filter((p): p is MediaPreview => !!p) : []), [ready, rows]);
   const { urls, failed } = useThumbs(caseId, previews);
   const tiles = useRef(new Map<string, HTMLLIElement>());
   const current = Math.max(0, rows.findIndex(isCurrent));
@@ -227,13 +329,25 @@ export function MediaGallery({
     );
   if (!rows.length) return <p className={mo.muted}>No images in this selection.</p>;
 
+  const next = state.next;
+  const pager = (
+    <Pager
+      index={pageIndex}
+      shown={rows.length}
+      n={state.n}
+      onBack={() => setCursors((c) => c.slice(0, -1))}
+      onNext={next ? () => setCursors((c) => [...c, next]) : null}
+    />
+  );
+
   return (
     <div className={g.wrap}>
       <p className={mo.muted}>
-        {state.n} {state.n === 1 ? "image" : "images"}
-        {state.n > rows.length ? ` (first ${rows.length} shown)` : ""} · previews made on this computer, originals unchanged · each preview
-        shown is recorded in the case history
+        {state.n.toLocaleString("en-GB")} {state.n === 1 ? "image" : "images"} · previews made on this computer, originals unchanged · each preview shown is
+        recorded in the case history
       </p>
+      <Support rows={state.support} />
+      {pager}
       <ul className={g.grid} role="listbox" aria-label="Images in this selection" data-testid="media-gallery">
         {rows.map((row, i) => {
           const p = state.previews.get(row.artifact_id);
@@ -263,6 +377,7 @@ export function MediaGallery({
           );
         })}
       </ul>
+      {pager}
     </div>
   );
 }
