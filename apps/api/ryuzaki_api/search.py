@@ -33,11 +33,13 @@ from fastapi import Path as PathParam
 from fastapi import Query, Response
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
+from ryuzaki_core.documents import DocumentError, read_document
 from ryuzaki_core.schemas import CaseSnapshot
 from ryuzaki_core.schemas.artifacts import (
     ArtifactRef,
     ImageLocator,
     MessageLocator,
+    PageLocator,
     Polygon,
     RecordLocator,
 )
@@ -54,7 +56,7 @@ from ryuzaki_core.search import (
 from . import derivatives
 from .artifacts_routes import _load_exhibits, scope_rows
 from .audit import sha256_hex
-from .case_manifest import read_artifact_exhibit
+from .case_manifest import read_artifact_exhibit, unit_native_id
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
 from .errors import ApiError, ErrorDetail, error_response, error_responses
 from .evidence_events import _load, case_snapshot, check_availability, resolve_scope
@@ -184,7 +186,9 @@ class _Reader:
         sc = derivatives.sidecar(self.store, self.case_id, rec) if rec else None
         if sc is None:
             return None
-        ref = self._ref(key, ImageLocator())
+        # FF04: a document page's OCR names the page, an image's OCR the image.
+        page = rec.page_index if rec is not None else None
+        ref = self._ref(key, ImageLocator() if page is None else PageLocator(page_index=page))
         text = derivatives.ocr_text(sc)
         loc = {"derivative_id": key.derivative_id}
         return [Doc(ref.artifact_id(), "text_ocr", "derivative:text_ocr", loc, text)]
@@ -271,6 +275,15 @@ class _Reader:
         read = read_artifact_exhibit(self.store, self.case_id, a)
         if read.exhibit.state not in ("readable", "unsupported"):
             return None
+        if read.document is not None:
+            docs = self._documents(key)
+            if docs is None:
+                return None
+            return {
+                (d.artifact_id, d.field): d
+                for d in docs
+                if d.artifact_id in wanted and d.field in wanted[d.artifact_id][0]
+            }
         if read.exhibit.artifact_kind != "record":
             return {}
         data = self.store.file_bytes(self.case_id, key.file_id)
@@ -307,6 +320,8 @@ class _Reader:
         read = read_artifact_exhibit(self.store, self.case_id, a)
         if read.exhibit.state not in ("readable", "unsupported"):
             return None
+        if read.document is not None:
+            return self._documents(key)
         if read.exhibit.artifact_kind != "record":
             return []  # an image has no original text (only an approved derivative does)
         data = self.store.file_bytes(self.case_id, key.file_id)
@@ -330,6 +345,30 @@ class _Reader:
                 if column != time_column and value.strip():
                     loc = {"record_index": r.record_index, "column": j}
                     out.append(Doc(aid, name, f"original:field:{name}", loc, value))
+        return out
+
+    def _documents(self, key: SourceKey) -> list[Doc] | None:
+        """FF04: each document unit's ORIGINAL text layer (`original:text`, field `text`):
+        a page's or slide's lines, a paragraph, a cell's value as written. Read again from the
+        hash-checked kept bytes; OCR is never part of it (it is a separate derivative source)."""
+        data = self.store.file_bytes(self.case_id, key.file_id)
+        if data is None or sha256_hex(data) != key.file_sha256:
+            return None
+        try:
+            doc = read_document(data)
+        except DocumentError:
+            return None
+        out = []
+        for u in doc.units:
+            if u.status != "text" or not u.text.strip():
+                continue
+            loc: Any = (
+                PageLocator(page_index=u.index)
+                if u.kind in ("page", "slide")
+                else RecordLocator(record_index=u.index, native_record_id=unit_native_id(u))
+            )
+            aid = self._ref(key, loc).artifact_id()
+            out.append(Doc(aid, "text", "original:text", {"unit_index": u.index}, u.text))
         return out
 
 
@@ -416,6 +455,7 @@ def _hits_of(
     text: str,
     prov: DerivativeProvenance | None,
     words: list[tuple[int, int, Polygon]] | None,
+    page: int | None = None,
 ) -> list[SearchHit]:
     """The unit's matched spans as hits; `words` (OCR) = each word's code-point range in the
     joined text and its polygon, so a span maps to the words it covers."""
@@ -430,7 +470,12 @@ def _hits_of(
         regions = None
         if words is not None:
             idx = [i for i, (ws, we, _) in enumerate(words) if ws < e and we > s]
-            regions = [ImageLocator(region=words[i][2]) for i in idx]
+            regions = [
+                ImageLocator(region=words[i][2])
+                if page is None
+                else PageLocator(page_index=page, region=words[i][2])
+                for i in idx
+            ]
         out.append(
             SearchHit(
                 artifact_id=row.artifact_id,
@@ -500,12 +545,14 @@ def _verified_hits(
             continue
         prov = None
         words = None
+        page = None
         if c.derivative_id:
             rec = reader.derivs[c.derivative_id]
             prov = DerivativeProvenance(**derivatives.provenance(rec))
             sc = derivatives.sidecar(reader.store, reader.case_id, rec)
             words = _word_ranges(sc) if sc else []
-        hits += _hits_of(node, got[1], c.field, c.match_source, doc.text, prov, words)
+            page = rec.page_index
+        hits += _hits_of(node, got[1], c.field, c.match_source, doc.text, prov, words, page)
     hits.sort(
         key=lambda h: (rows[h.artifact_id][0], _SOURCE_ORDER[_source_kind(h.match_source)], h.start)
     )

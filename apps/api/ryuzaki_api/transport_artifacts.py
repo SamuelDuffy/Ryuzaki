@@ -20,6 +20,7 @@ from ryuzaki_core.schemas.clocks import NativeTimeStatus
 from ryuzaki_core.schemas.evidence import AccountRef, Timestamp, digest_id
 
 from .transport import EvidenceMessageView, _In, _Out
+from .transport_documents import DocumentUnitInfo
 from .transport_review import ReviewFacets
 from .transport_search import ArtifactSearchInfo
 
@@ -123,6 +124,9 @@ class ArtifactRow(_Out):
     """Images and unsupported files: the exhibit's size."""
     file_sha256: str
     event: EvidenceEvent | None = None
+    document: DocumentUnitInfo | None = None
+    """FF04: a document row's unit (page, slide, paragraph, cell or the whole file) with its
+    processing status and issues. No text."""
 
 
 class ArtifactKindCount(_Out):

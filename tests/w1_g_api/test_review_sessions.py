@@ -458,6 +458,12 @@ def _probes(
                 ("POST", "/review/notes", {"json": {}}),
                 ("PUT", "/review/notes/{note_id}", {"json": {}}),
                 ("DELETE", "/review/notes/{note_id}", snap),
+                # FF04 documents: content routes and per-exhibit structure, refused whole.
+                ("GET", "/documents/{file_id}/structure", snap),
+                ("POST", "/documents/view", {"json": {}}),
+                ("POST", "/documents/ocr", {"json": {}}),
+                ("POST", "/documents/page-image", {"json": {}}),
+                ("POST", "/documents/original", {"json": {}}),
                 # RP07 previews: generated into the case's derivative storage.
                 ("POST", "/artifacts/previews", {"json": {"refs": []}}),
                 ("POST", "/artifacts/preview", {"json": {}}),

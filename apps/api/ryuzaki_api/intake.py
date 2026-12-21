@@ -539,6 +539,11 @@ class IntakeRunner:
             reader = "mp4_timing"  # BT02: an MP4 container with a video track
         if reader is None and detected == "binary" and _is_wav(data):
             reader = "audio_wav"  # BT03: a RIFF/WAVE recording
+        if reader is None and detected in ("pdf", "binary"):
+            # FF04: a PDF, or a DOCX/XLSX/PPTX package or encrypted Office file (magic bytes)
+            found = artifact_readers.detect_reader(data)
+            if found.artifact_kind == "document":
+                reader = found.name
         if reader is None and detected == "text" and _suffix(item["client_name"]) in _SUFFIXES:
             return self._read_message(item, data)
         if reader is None or reader == "unsupported":

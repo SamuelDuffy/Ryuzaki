@@ -130,7 +130,9 @@ class _Package:
         for r in root.iter(REL + "Relationship"):
             rid, target = r.get("Id"), r.get("Target")
             if rid and target and r.get("TargetMode") != "External":
-                path = target.lstrip("/") if target.startswith("/") else posixpath.join(folder, target)
+                path = (
+                    target.lstrip("/") if target.startswith("/") else posixpath.join(folder, target)
+                )
                 out[rid] = posixpath.normpath(path)
         return out
 
@@ -341,7 +343,9 @@ def read_ooxml(data: bytes) -> DocumentRead:
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         infos = z.infolist()
         if len(infos) > MEMBERS_MAX:
-            return DocumentRead(format=kind, status="unreadable", units=(), issues=("limit_exceeded",))
+            return DocumentRead(
+                format=kind, status="unreadable", units=(), issues=("limit_exceeded",)
+            )
         pkg = _Package(z, {i.filename for i in infos}, failures)
         try:
             units = _READ[kind](pkg)

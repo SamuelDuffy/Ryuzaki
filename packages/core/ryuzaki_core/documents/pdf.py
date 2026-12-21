@@ -152,7 +152,7 @@ class _Lexer:
             return float(word)
         return _Kw(word.decode("latin-1"))
 
-    def _literal(self) -> PdfString:  # noqa: C901, PLR0912
+    def _literal(self) -> PdfString:  # noqa: C901
         d, n = self.data, len(self.data)
         self.pos += 1
         depth = 1
@@ -189,29 +189,37 @@ class _Lexer:
             out.append(c)
         raise ValueError("unterminated string")
 
-    def value(self, tok: Any = None) -> Any:  # noqa: C901
+    def _array(self) -> list[Any]:
+        arr: list[Any] = []
+        while True:
+            t = self.token()
+            if t == "]":
+                return arr
+            if t is None:
+                raise ValueError("array")
+            arr.append(self.value(t))
+            if len(arr) > 100_000:
+                raise ValueError("array too long")
+
+    def _dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        while True:
+            t = self.token()
+            if t == ">>":
+                return out
+            if not isinstance(t, Name):
+                raise ValueError("dict key")
+            out[str(t)] = self.value()
+
+    _KEYWORDS: dict[str, Any] = {"true": True, "false": False, "null": None}  # noqa: RUF012
+
+    def value(self, tok: Any = None) -> Any:
         """One object value (with `num gen R` references), starting at `tok` if given."""
         t = self.token() if tok is None else tok
         if t == "[":
-            arr: list[Any] = []
-            while True:
-                t = self.token()
-                if t == "]":
-                    return arr
-                if t is None:
-                    raise ValueError("array")
-                arr.append(self.value(t))
-                if len(arr) > 100_000:
-                    raise ValueError("array too long")
+            return self._array()
         if t == "<<":
-            out: dict[str, Any] = {}
-            while True:
-                t = self.token()
-                if t == ">>":
-                    return out
-                if not isinstance(t, Name):
-                    raise ValueError("dict key")
-                out[str(t)] = self.value()
+            return self._dict()
         if isinstance(t, int) and not isinstance(t, bool):
             save = self.pos
             t2 = self.token()
@@ -222,12 +230,8 @@ class _Lexer:
             self.pos = save
             return t
         if isinstance(t, _Kw):
-            if t.word == "true":
-                return True
-            if t.word == "false":
-                return False
-            if t.word == "null":
-                return None
+            if t.word in self._KEYWORDS:
+                return self._KEYWORDS[t.word]
             raise ValueError("keyword")
         if t is None:
             raise ValueError("end of data")
@@ -321,7 +325,7 @@ def _stream_bytes(data: bytes, start: int, length: Any) -> tuple[bytes, int]:
     return raw, end
 
 
-def _parse_objects(data: bytes) -> _Pdf:  # noqa: C901, PLR0912
+def _parse_objects(data: bytes) -> _Pdf:
     pdf = _Pdf(data)
     pending_lengths: list[tuple[int, int, Any]] = []
     pos = 0
@@ -391,6 +395,16 @@ def _object_streams(pdf: _Pdf) -> None:
                 continue
 
 
+def _typed(pdf: _Pdf, kind: str, key: str) -> dict[str, Any] | None:
+    """The last object of this /Type that has `key`."""
+    found = None
+    for o in pdf.objects.values():
+        d = o.value
+        if isinstance(d, dict) and pdf.get(d.get("Type")) == kind and key in d:
+            found = d
+    return found
+
+
 def _trailer(pdf: _Pdf) -> None:
     data = pdf.data
     at = data.rfind(b"trailer")
@@ -404,20 +418,15 @@ def _trailer(pdf: _Pdf) -> None:
             break
         at = data.rfind(b"trailer", 0, at)
     if "Root" not in pdf.trailer:
-        for o in pdf.objects.values():
-            d = o.value
-            if isinstance(d, dict) and pdf.get(d.get("Type")) == "XRef" and "Root" in d:
-                pdf.trailer = d
+        pdf.trailer = _typed(pdf, "XRef", "Root") or {}
     if "Root" not in pdf.trailer:
         for num, o in pdf.objects.items():
             if isinstance(o.value, dict) and pdf.get(o.value.get("Type")) == "Catalog":
                 pdf.trailer = {"Root": Ref(num, 0)}
                 break
-    if "Encrypt" not in pdf.trailer:
-        for o in pdf.objects.values():
-            d = o.value
-            if isinstance(d, dict) and pdf.get(d.get("Type")) == "XRef" and "Encrypt" in d:
-                pdf.trailer = {**pdf.trailer, "Encrypt": d["Encrypt"]}
+    enc = _typed(pdf, "XRef", "Encrypt")
+    if "Encrypt" not in pdf.trailer and enc is not None:
+        pdf.trailer = {**pdf.trailer, "Encrypt": enc["Encrypt"]}
 
 
 # -- the page tree ----------------------------------------------------------------------------
@@ -488,8 +497,8 @@ _GLYPHS = {
     "percent": "%",
     "ampersand": "&",
     "quotesingle": "'",
-    "quoteright": "’",
-    "quoteleft": "‘",
+    "quoteright": chr(0x2019),
+    "quoteleft": chr(0x2018),
     "parenleft": "(",
     "parenright": ")",
     "asterisk": "*",
@@ -516,11 +525,11 @@ _GLYPHS = {
     "seven": "7",
     "eight": "8",
     "nine": "9",
-    "endash": "–",
-    "emdash": "—",
-    "bullet": "•",
-    "Euro": "€",
-    "sterling": "£",
+    "endash": chr(0x2013),
+    "emdash": chr(0x2014),
+    "bullet": chr(0x2022),
+    "Euro": chr(0x20AC),
+    "sterling": chr(0x00A3),
 }
 
 
@@ -564,73 +573,79 @@ class _Font:
         return "".join(self.single.get(b, "") for b in s), True
 
 
-def _cmap(pdf: _Pdf, o: _Obj) -> tuple[dict[bytes, str], tuple[int, ...]] | None:  # noqa: C901
-    try:
-        body = pdf.decoded(o)
-    except _Undecodable:
+def _u16(b: bytes) -> str:
+    return b.decode("utf-16-be", "replace")
+
+
+def _bfrange(out: dict[bytes, str], lo: Any, hi: Any, dst: Any) -> int | None:
+    """One `bfrange` entry into `out`; its code width, or None when it is not usable."""
+    if not isinstance(lo, bytes) or not isinstance(hi, bytes) or len(lo) != len(hi):
         return None
+    a, b, w = int.from_bytes(lo, "big"), int.from_bytes(hi, "big"), len(lo)
+    if b < a or b - a > 65_535:
+        return None
+    for k, code in enumerate(range(a, b + 1)):
+        key = code.to_bytes(w, "big")
+        if isinstance(dst, list):
+            if k < len(dst) and isinstance(dst[k], bytes):
+                out[key] = _u16(dst[k])
+        elif isinstance(dst, bytes) and dst:
+            last = int.from_bytes(dst[-2:], "big") + k if len(dst) >= 2 else dst[-1] + k
+            out[key] = _u16(dst[:-2] + (last & 0xFFFF).to_bytes(2, "big"))
+    return w
+
+
+_CMAP_ARITY = {"begincodespacerange": 2, "beginbfchar": 2, "beginbfrange": 3}
+
+
+def _cmap_groups(body: bytes) -> list[tuple[str, list[Any]]]:
+    """The (section, operands) groups of a CMap's codespace, bfchar and bfrange sections."""
     lex = _Lexer(body)
-    out: dict[bytes, str] = {}
-    widths: set[int] = set()
     mode = ""
     buf: list[Any] = []
-
-    def u16(b: bytes) -> str:
-        return b.decode("utf-16-be", "replace")
-
+    out: list[tuple[str, list[Any]]] = []
     while len(out) < 70_000:
         try:
             t = lex.token()
+            if t == "[":
+                t = lex.value(t)
         except ValueError:
             break
         if t is None:
             break
         if isinstance(t, _Kw):
-            if t.word in ("beginbfchar", "beginbfrange", "begincodespacerange"):
-                mode, buf = t.word, []
-            elif t.word.startswith("end"):
-                mode = ""
-            continue
-        if t == "[":
-            lex.pos -= 1
-            try:
-                t = lex.value()
-            except ValueError:
-                break
-        if not mode:
-            continue
-        buf.append(t)
-        if mode == "begincodespacerange" and len(buf) == 2:
-            if isinstance(buf[0], bytes):
-                widths.add(len(buf[0]))
+            mode = t.word if t.word in _CMAP_ARITY else ""
             buf = []
-        elif mode == "beginbfchar" and len(buf) == 2:
-            src, dst = buf
-            if isinstance(src, bytes) and isinstance(dst, bytes):
-                out[bytes(src)] = u16(dst)
-                widths.add(len(src))
-            buf = []
-        elif mode == "beginbfrange" and len(buf) == 3:
-            lo, hi, dst = buf
-            buf = []
-            if not isinstance(lo, bytes) or not isinstance(hi, bytes) or len(lo) != len(hi):
-                continue
-            a, b, w = int.from_bytes(lo, "big"), int.from_bytes(hi, "big"), len(lo)
-            if b < a or b - a > 65_535:
-                continue
+        elif mode:
+            buf.append(t)
+            if len(buf) == _CMAP_ARITY[mode]:
+                out.append((mode, buf))
+                buf = []
+    return out
+
+
+def _cmap(pdf: _Pdf, o: _Obj) -> tuple[dict[bytes, str], tuple[int, ...]] | None:
+    try:
+        body = pdf.decoded(o)
+    except _Undecodable:
+        return None
+    out: dict[bytes, str] = {}
+    widths: set[int] = set()
+    for mode, ops in _cmap_groups(body):
+        w: int | None = None
+        if mode == "begincodespacerange" and isinstance(ops[0], bytes):
+            w = len(ops[0])
+        elif mode == "beginbfchar" and isinstance(ops[0], bytes) and isinstance(ops[1], bytes):
+            out[bytes(ops[0])] = _u16(ops[1])
+            w = len(ops[0])
+        elif mode == "beginbfrange":
+            w = _bfrange(out, *ops)
+        if w:
             widths.add(w)
-            for k, code in enumerate(range(a, b + 1)):
-                key = code.to_bytes(w, "big")
-                if isinstance(dst, list):
-                    if k < len(dst) and isinstance(dst[k], bytes):
-                        out[key] = u16(dst[k])
-                elif isinstance(dst, bytes) and dst:
-                    last = int.from_bytes(dst[-2:], "big") + k if len(dst) >= 2 else dst[-1] + k
-                    out[key] = u16(dst[:-2] + (last & 0xFFFF).to_bytes(2, "big"))
     return out, tuple(sorted(widths or {1}))
 
 
-def _font(pdf: _Pdf, ref: Any) -> _Font:  # noqa: C901, PLR0912
+def _font(pdf: _Pdf, ref: Any) -> _Font:
     d = pdf.get(ref)
     d = d if isinstance(d, dict) else {}
     subtype = pdf.get(d.get("Subtype"))
@@ -880,7 +895,9 @@ def _draw(c: _Content, resources: dict[str, Any], name: str, ctm: _Matrix, depth
         w, h = pdf.get(d.get("Width")), pdf.get(d.get("Height"))
         if isinstance(w, int) and isinstance(h, int) and w > 0 and h > 0 and isinstance(ref, Ref):
             c.images.append(
-                PageImage(ref.num, w, h, _image_encoding(pdf, d), (min(xs), min(ys), max(xs), max(ys)))
+                PageImage(
+                    ref.num, w, h, _image_encoding(pdf, d), (min(xs), min(ys), max(xs), max(ys))
+                )
             )
     elif sub == "Form" and depth < FORM_DEPTH_MAX:
         try:
@@ -916,7 +933,7 @@ def _image_encoding(pdf: _Pdf, d: dict[str, Any]) -> str:
 # -- pages ------------------------------------------------------------------------------------
 
 
-def _page_unit(pdf: _Pdf, index: int, page: _Page, encrypted: bool) -> Unit:  # noqa: C901
+def _page_unit(pdf: _Pdf, index: int, page: _Page, encrypted: bool) -> Unit:
     x0, y0, x1, y1 = page.box
     width, height = round(x1 - x0, 2), round(y1 - y0, 2)
     base = {"index": index, "kind": "page", "number": index + 1, "width": width, "height": height}
@@ -938,14 +955,21 @@ def _page_unit(pdf: _Pdf, index: int, page: _Page, encrypted: bool) -> Unit:  # 
             c.issues.add(e.code)
     if streams:
         _run_content(c, b"\n".join(streams), page.resources, _ID, 0)
-    lines = tuple(Line("".join(r.parts), r.x, r.y, r.size) for r in c.runs if "".join(r.parts).strip())
+    lines = tuple(
+        Line("".join(r.parts), r.x, r.y, r.size) for r in c.runs if "".join(r.parts).strip()
+    )
     text = "\n".join(ln.text for ln in lines)
     if c.missing:
         c.issues.add("font_not_embedded")
     status: UnitStatus
     if text.strip():
         status = "text"
-    elif c.issues & {"content_unreadable", "filter_unsupported", "limit_exceeded", "text_undecodable"}:
+    elif c.issues & {
+        "content_unreadable",
+        "filter_unsupported",
+        "limit_exceeded",
+        "text_undecodable",
+    }:
         status = "failed"
     elif c.images:
         status = "image_only"

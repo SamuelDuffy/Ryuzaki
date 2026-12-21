@@ -1,6 +1,6 @@
 """Writes the synthetic FF04 document fixture next to this file (deterministic; synthetic only).
 
-    uv run python tests/fixtures/synthetic_only/documents/make_fixture.py
+    uv run python tests/fixtures/synthetic_only/documents/make_documents.py
 
 - statement.pdf: four pages. 1: a text layer in Helvetica (standard). 2: a scanned page (one
   8-bit gray Flate image of block letters, no text layer). 3: text in a TrueType font that is
@@ -132,7 +132,9 @@ STATEMENT_P3 = ["Signed for Marlow Freight at the north gate", "Courier referenc
 
 def text_ops(lines: list[str], font: bytes, x: int, y: int, size: int) -> bytes:
     def esc(s: str) -> bytes:
-        return s.encode("cp1252").replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+        return (
+            s.encode("cp1252").replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
+        )
 
     ops = b"BT %s %d Tf %d TL %d %d Td\n" % (font, size, size + 6, x, y)
     for i, line in enumerate(lines):
@@ -147,7 +149,12 @@ def statement() -> tuple[bytes, list[dict[str, object]]]:
     # The scan fills a 480 x 180 pt box near the top of page 2.
     p2 = b"q 480 0 0 180 66 560 cm /Im1 Do Q\n"
     p3 = text_ops(STATEMENT_P3, b"/F2", 72, 700, 14)
-    corrupt = b"<< /Length 24 /Filter /FlateDecode >>\nstream\n" + b"\x78\x9c" + b"\xff" * 22 + b"\nendstream"
+    corrupt = (
+        b"<< /Length 24 /Filter /FlateDecode >>\nstream\n"
+        + b"\x78\x9c"
+        + b"\xff" * 22
+        + b"\nendstream"
+    )
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R] /Count 4 " + page_box + b" >>",
@@ -182,7 +189,10 @@ def encrypted_pdf() -> bytes:
         stream(b"\x13\x37 synthetic ciphertext stand-in \x00\x01", flate=False),
         b"<< /Filter /Standard /V 2 /R 3 /Length 128 /O <00> /U <00> /P -4 >>",
     ]
-    return pdf(objs, b"/Encrypt 5 0 R /ID [<00112233445566778899aabbccddeeff> <00112233445566778899aabbccddeeff>] ")
+    return pdf(
+        objs,
+        b"/Encrypt 5 0 R /ID [<00112233445566778899aabbccddeeff> <00112233445566778899aabbccddeeff>] ",
+    )
 
 
 # -- OOXML ------------------------------------------------------------------------------------
@@ -230,14 +240,16 @@ W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 
 
 def docx(paragraphs: list[str], truncate: bool = False) -> bytes:
-    body = "".join(f"<w:p><w:r><w:t xml:space=\"preserve\">{p}</w:t></w:r></w:p>" for p in paragraphs)
+    body = "".join(f'<w:p><w:r><w:t xml:space="preserve">{p}</w:t></w:r></w:p>' for p in paragraphs)
     doc = CT + f'<w:document xmlns:w="{W_NS}"><w:body>{body}</w:body></w:document>'
     if truncate:
         doc = doc[: len(doc) // 2]
     return package(
         {
             "[Content_Types].xml": content_types(
-                {"word/document.xml": "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"}
+                {
+                    "word/document.xml": "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+                }
             ),
             "_rels/.rels": rels([("rId1", DOC_REL + "/officeDocument", "word/document.xml")]),
             "word/document.xml": doc,
@@ -247,7 +259,7 @@ def docx(paragraphs: list[str], truncate: bool = False) -> bytes:
 
 S_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 LEDGER_STRINGS = ["Date", "Payee", "Amount", "Marlow Freight", "HD-4471 deposit", "Total"]
-LEDGER = [
+LEDGER: list[tuple[int, str, str, int | str, str | None]] = [
     # (sheet, address, kind, value, formula)
     (1, "A1", "s", 0, None),
     (1, "B1", "s", 1, None),
@@ -276,13 +288,18 @@ def xlsx() -> bytes:
             sheets[sheet].append(f'<c r="{addr}">{f}<v>{value}</v></c>')
 
     def ws(cells: list[str]) -> str:
-        return CT + f'<worksheet xmlns="{S_NS}"><sheetData><row>{"".join(cells)}</row></sheetData></worksheet>'
+        return (
+            CT
+            + f'<worksheet xmlns="{S_NS}"><sheetData><row>{"".join(cells)}</row></sheetData></worksheet>'
+        )
 
     sst = "".join(f"<si><t>{s}</t></si>" for s in LEDGER_STRINGS)
     return package(
         {
             "[Content_Types].xml": content_types(
-                {"xl/workbook.xml": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"}
+                {
+                    "xl/workbook.xml": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"
+                }
             ),
             "_rels/.rels": rels([("rId1", DOC_REL + "/officeDocument", "xl/workbook.xml")]),
             "xl/workbook.xml": CT
@@ -306,8 +323,14 @@ def xlsx() -> bytes:
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 SLIDES = [
-    [("Night shift briefing (synthetic)", 457200, 457200, 3200), ("North gate closes at 02:00", 457200, 1828800, 2000)],
-    [("Collections", 457200, 457200, 3200), ("Marlow Freight: HD-4471 on Tuesday", 457200, 1828800, 2000)],
+    [
+        ("Night shift briefing (synthetic)", 457200, 457200, 3200),
+        ("North gate closes at 02:00", 457200, 1828800, 2000),
+    ],
+    [
+        ("Collections", 457200, 457200, 3200),
+        ("Marlow Freight: HD-4471 on Tuesday", 457200, 1828800, 2000),
+    ],
 ]
 
 
@@ -318,11 +341,16 @@ def pptx() -> bytes:
             f'<p:txBody><a:p><a:r><a:rPr sz="{sz}"/><a:t>{t}</a:t></a:r></a:p></p:txBody></p:sp>'
             for t, x, y, sz in shapes
         )
-        return CT + f'<p:sld xmlns:p="{P_NS}" xmlns:a="{A_NS}"><p:cSld><p:spTree>{sps}</p:spTree></p:cSld></p:sld>'
+        return (
+            CT
+            + f'<p:sld xmlns:p="{P_NS}" xmlns:a="{A_NS}"><p:cSld><p:spTree>{sps}</p:spTree></p:cSld></p:sld>'
+        )
 
     parts: dict[str, str | bytes] = {
         "[Content_Types].xml": content_types(
-            {"ppt/presentation.xml": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"}
+            {
+                "ppt/presentation.xml": "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+            }
         ),
         "_rels/.rels": rels([("rId1", DOC_REL + "/officeDocument", "ppt/presentation.xml")]),
         "ppt/presentation.xml": CT
@@ -376,14 +404,20 @@ def main() -> None:
     expected = {
         "fixture_version": "ff04-documents-1",
         "files": {
-            name: {"sha256": sha(data), "n_bytes": len(data)} for name, data in sorted(files.items())
+            name: {"sha256": sha(data), "n_bytes": len(data)}
+            for name, data in sorted(files.items())
         },
         "statement.pdf": {
             "status": "partial",
             "pages": [
                 {"status": "text", "issues": [], "lines": STATEMENT_P1},
                 {"status": "image_only", "issues": [], "image": [SCAN_W, SCAN_H]},
-                {"status": "text", "issues": ["font_not_embedded"], "lines": STATEMENT_P3, "fonts_missing": ["HarbourSerifSynthetic"]},
+                {
+                    "status": "text",
+                    "issues": ["font_not_embedded"],
+                    "lines": STATEMENT_P3,
+                    "fonts_missing": ["HarbourSerifSynthetic"],
+                },
                 {"status": "failed", "issues": ["content_unreadable"]},
             ],
             "ocr_page_index": 1,
@@ -393,15 +427,39 @@ def main() -> None:
         "ledger.xlsx": {
             "status": "read",
             "cells": [
-                {"sheet": s, "address": a, "text": LEDGER_STRINGS[v] if k == "s" else v, "formula": f}
+                {
+                    "sheet": s,
+                    "address": a,
+                    "text": LEDGER_STRINGS[int(v)] if k == "s" else v,
+                    "formula": f,
+                }
                 for s, a, k, v, f in LEDGER
             ],
         },
-        "briefing.pptx": {"status": "read", "slides": [[t for t, *_ in s] for s in SLIDES], "size": [720.0, 405.0]},
-        "memo.docx": {"status": "read", "paragraphs": [[n, p] for n, p in enumerate(MEMO, start=1) if p]},
-        "malformed.docx": {"status": "unreadable", "failure": ["word/document.xml", "malformed_xml"]},
+        "briefing.pptx": {
+            "status": "read",
+            "slides": [[t for t, *_ in s] for s in SLIDES],
+            "size": [720.0, 405.0],
+        },
+        "memo.docx": {
+            "status": "read",
+            "paragraphs": [[n, p] for n, p in enumerate(MEMO, start=1) if p],
+        },
+        "malformed.docx": {
+            "status": "unreadable",
+            "failure": ["word/document.xml", "malformed_xml"],
+        },
         "locked.docx": {"status": "encrypted", "format": "office_encrypted"},
-        "search_terms": {"Marlow": ["statement.pdf p1", "statement.pdf p3", "ledger.xlsx 1!B2", "briefing.pptx s2", "memo.docx p3", "statement.pdf p2 (OCR)"]},
+        "search_terms": {
+            "Marlow": [
+                "statement.pdf p1",
+                "statement.pdf p3",
+                "ledger.xlsx 1!B2",
+                "briefing.pptx s2",
+                "memo.docx p3",
+                "statement.pdf p2 (OCR)",
+            ]
+        },
     }
     (OUT / "expected.json").write_text(json.dumps(expected, indent=1) + "\n")
 

@@ -57,6 +57,7 @@ from ryuzaki_core.schemas.artifacts import (
     FieldName,
     ImageLocator,
     MessageLocator,
+    PageLocator,
     RecordLocator,
     WholeLocator,
 )
@@ -77,6 +78,7 @@ from .case_manifest import (
     artifact_key,
     read_artifact_exhibit,
     resolve_ref,
+    unit_native_id,
 )
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
 from .entities import mention_rows
@@ -115,6 +117,7 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
+from .transport_documents import DocumentUnitInfo
 from .transport_entities import MENTION_FILTER_PATTERN
 from .transport_review import ReviewFacets, ReviewStateFilter
 
@@ -253,6 +256,8 @@ def _artifact_rows(
         )
 
     rows: list[ArtifactRow] = []
+    if read.document is not None and read.document.units:
+        return _document_rows(read, ref)
     if x.artifact_kind == "record":
         # A location CSV (RP08) has no declaration: its ISO time is placed by the same reading
         # the Map view uses (explicit with an offset, assumed without). A device log by its
@@ -314,6 +319,7 @@ def _artifact_rows(
             provided.add("location")
         missing, unsupported = _field_split(caps, provided)
         a = ref(locator)
+        doc = read.document
         rows.append(
             ArtifactRow(
                 ref=a,
@@ -329,6 +335,59 @@ def _artifact_rows(
                 media_type=x.media_type,
                 n_bytes=x.n_bytes,
                 file_sha256=src.file_sha256,
+                document=None
+                if doc is None
+                else DocumentUnitInfo(
+                    format=doc.format,
+                    unit="whole",
+                    status="encrypted" if doc.status == "encrypted" else "unreadable",
+                    issues=list(doc.issues),
+                    document_status=doc.status,
+                ),
+            )
+        )
+    return tuple(rows)
+
+
+def _document_rows(read: ExhibitRead, ref: Any) -> tuple[ArtifactRow, ...]:
+    """FF04: one row per unit of a document: a page or slide (`PageLocator`), a paragraph or
+    cell (`RecordLocator` with its `sheet!A1` or `p<n>` id). Undated: no document time is read."""
+    x = read.exhibit
+    doc = read.document
+    assert doc is not None
+    caps = x.capabilities.fields
+    rows = []
+    for u in doc.units:
+        loc: Any = (
+            PageLocator(page_index=u.index)
+            if u.kind in ("page", "slide")
+            else RecordLocator(record_index=u.index, native_record_id=unit_native_id(u))
+        )
+        provided = {"pages"} | ({"text"} if u.status == "text" else set())
+        missing, unsupported = _field_split(caps, provided)
+        a = ref(loc)
+        rows.append(
+            ArtifactRow(
+                ref=a,
+                artifact_id=a.artifact_id(),
+                kind="document",
+                time_status="not_read",
+                native_id=unit_native_id(u),
+                native_id_status="absent" if unit_native_id(u) is None else "unique",
+                missing=missing,
+                unsupported=unsupported,
+                media_type=x.media_type,
+                n_bytes=x.n_bytes,
+                file_sha256=x.source.file_sha256,
+                document=DocumentUnitInfo(
+                    format=doc.format,
+                    unit=u.kind,
+                    number=u.number,
+                    address=u.address,
+                    status=u.status,
+                    issues=list(u.issues),
+                    document_status=doc.status,
+                ),
             )
         )
     return tuple(rows)
@@ -360,6 +419,8 @@ def _ordinal(row: ArtifactRow) -> int:
         return loc.row_index
     if isinstance(loc, RecordLocator):
         return loc.record_index
+    if isinstance(loc, PageLocator):
+        return loc.page_index
     return 0
 
 

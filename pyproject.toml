@@ -78,4 +78,6 @@ markers = ["slow: loads real models or data; excluded from make check"]
 "packages/core/ryuzaki_core/fixtures/generator.py" = ["E501"]
 # A8 held-out set: one request string per line, kept verbatim for review.
 "scripts/a8_build_set.py" = ["E501", "RUF001"]  # native punctuation is deliberate
+# FF04 fixture writer: OOXML part names and XML templates kept on one line each.
+"tests/fixtures/synthetic_only/documents/make_documents.py" = ["E501"]
 "scripts/a8c_build_set.py" = ["E501", "RUF001", "E741"]  # A8c: same layout as A8
