@@ -446,8 +446,7 @@ def _sample_digests(t: TrackTables, data: bytes, n: int) -> list[str | None]:
     if pos is None:
         return [None] * n
     return [
-        hashlib.sha256(data[o : o + z]).hexdigest() if o + z <= len(data) else None
-        for o, z in pos
+        hashlib.sha256(data[o : o + z]).hexdigest() if o + z <= len(data) else None for o, z in pos
     ]
 
 
