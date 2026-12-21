@@ -1,0 +1,226 @@
+{
+ "fixture_version": "ff04-documents-1",
+ "files": {
+  "briefing.pptx": {
+   "sha256": "3be10f21ac90fe3e5bce92dd1122000d1c3ca4d9c25d1c27f9ef30789bb29ee0",
+   "n_bytes": 2135
+  },
+  "encrypted.pdf": {
+   "sha256": "50fc93733811f86132b8e15bbe8a9aea9429c8e1ac61d837eb0cc99abcd919ab",
+   "n_bytes": 650
+  },
+  "ledger.xlsx": {
+   "sha256": "4f433ef6372e485a06e957ca5ff46febb70d115cff5bac084f3bb02879012767",
+   "n_bytes": 2285
+  },
+  "locked.docx": {
+   "sha256": "11f2396b3d136fa8b0681b1162c82c2e6c7640a16a988c79310b3cea5a6b9626",
+   "n_bytes": 1536
+  },
+  "malformed.docx": {
+   "sha256": "22277aaf55868cd3d3d1627a202d5ae9a46c58dbcdd752791f821f66155d9002",
+   "n_bytes": 947
+  },
+  "memo.docx": {
+   "sha256": "b9ae0de40d6dd078a176de6f2769719255e3287f88e26b6452567d7a3e316108",
+   "n_bytes": 1056
+  },
+  "statement-ocr.json": {
+   "sha256": "143338ecbd98c2ec833e00a2cfe9704636dd7098a7e23e5f1d866875b103b85b",
+   "n_bytes": 1089
+  },
+  "statement.pdf": {
+   "sha256": "3c18ace5e434e040600a41aa8af2e1138e8f438f75ae92310398e54572f9560a",
+   "n_bytes": 2824
+  }
+ },
+ "statement.pdf": {
+  "status": "partial",
+  "pages": [
+   {
+    "status": "text",
+    "issues": [],
+    "lines": [
+     "Harbour Dispatch Ltd - account statement (synthetic)",
+     "Account HD-4471 opening balance 1,200.00",
+     "Transfer to Marlow Freight 350.00",
+     "Closing balance 850.00"
+    ]
+   },
+   {
+    "status": "image_only",
+    "issues": [],
+    "image": [
+     640,
+     240
+    ]
+   },
+   {
+    "status": "text",
+    "issues": [
+     "font_not_embedded"
+    ],
+    "lines": [
+     "Signed for Marlow Freight at the north gate",
+     "Courier reference QX-208"
+    ],
+    "fonts_missing": [
+     "HarbourSerifSynthetic"
+    ]
+   },
+   {
+    "status": "failed",
+    "issues": [
+     "content_unreadable"
+    ]
+   }
+  ],
+  "ocr_page_index": 1,
+  "ocr_words": [
+   "TRANSFER",
+   "RECEIPT",
+   "HD-4471",
+   "MARLOW"
+  ]
+ },
+ "encrypted.pdf": {
+  "status": "encrypted",
+  "pages": 1
+ },
+ "ledger.xlsx": {
+  "status": "read",
+  "cells": [
+   {
+    "sheet": 1,
+    "address": "A1",
+    "text": "Date",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "B1",
+    "text": "Payee",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "C1",
+    "text": "Amount",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "A2",
+    "text": "46023",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "B2",
+    "text": "Marlow Freight",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "C2",
+    "text": "350",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "A3",
+    "text": "46024",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "B3",
+    "text": "HD-4471 deposit",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "C3",
+    "text": "1200.5",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "B4",
+    "text": "Total",
+    "formula": null
+   },
+   {
+    "sheet": 1,
+    "address": "C4",
+    "text": "1550.5",
+    "formula": "SUM(C2:C3)"
+   },
+   {
+    "sheet": 2,
+    "address": "A1",
+    "text": "Checked against the HD-4471 statement",
+    "formula": null
+   }
+  ]
+ },
+ "briefing.pptx": {
+  "status": "read",
+  "slides": [
+   [
+    "Night shift briefing (synthetic)",
+    "North gate closes at 02:00"
+   ],
+   [
+    "Collections",
+    "Marlow Freight: HD-4471 on Tuesday"
+   ]
+  ],
+  "size": [
+   720.0,
+   405.0
+  ]
+ },
+ "memo.docx": {
+  "status": "read",
+  "paragraphs": [
+   [
+    1,
+    "Memo: dock rota for the week (synthetic)"
+   ],
+   [
+    3,
+    "Marlow Freight collects the HD-4471 consignment on Tuesday."
+   ],
+   [
+    4,
+    "The north gate log is kept by the night supervisor."
+   ],
+   [
+    5,
+    "Questions go to the harbour office."
+   ]
+  ]
+ },
+ "malformed.docx": {
+  "status": "unreadable",
+  "failure": [
+   "word/document.xml",
+   "malformed_xml"
+  ]
+ },
+ "locked.docx": {
+  "status": "encrypted",
+  "format": "office_encrypted"
+ },
+ "search_terms": {
+  "Marlow": [
+   "statement.pdf p1",
+   "statement.pdf p3",
+   "ledger.xlsx 1!B2",
+   "briefing.pptx s2",
+   "memo.docx p3",
+   "statement.pdf p2 (OCR)"
+  ]
+ }
+}
