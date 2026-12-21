@@ -50,9 +50,9 @@ test("workspace: one scope across modules, kept in the URL; Back, reload, keyboa
   await expect(page.getByText("times in Europe/London")).toBeVisible();
 
   // Section navigation by keyboard: arrows move between modules, Enter opens, and the scope stays.
-  // Evidence lists its views (Conversations, Media, Files, Locations) before Timeline.
+  // Evidence lists its views (Conversations, Media, Files, Locations) and Import check before Timeline.
   await tab(page, "Evidence").focus();
-  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
   await expect(tab(page, "Timeline")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(tab(page, "Timeline")).toHaveAttribute("aria-current", "page");
