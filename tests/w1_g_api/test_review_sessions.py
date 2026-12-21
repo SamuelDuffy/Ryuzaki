@@ -513,6 +513,10 @@ def _probes(
                 ("POST", "/investigations/{job_id}/leads/{lead_id}/review", snap),
                 # Shared citation resolver: assisted-feature metadata, refused in a session.
                 ("POST", "/citations/resolve", {"json": {}}),
+                # Evidence-first notes review: reads notes and records in their own storage.
+                ("GET", "/investigations/{job_id}/notes-review", snap),
+                ("PUT", "/investigations/{job_id}/notes-authorization", {"json": {}}),
+                ("POST", "/investigations/{job_id}/reconcile", snap),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),

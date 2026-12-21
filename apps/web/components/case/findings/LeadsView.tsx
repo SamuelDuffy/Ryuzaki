@@ -25,6 +25,7 @@ import {
   type LeadReviewState,
 } from "@/lib/api/leadReviews";
 import { claimText, observedText } from "./leadText";
+import { NotesReconciliation } from "./NotesReconciliation";
 import { useWorkspace } from "@/components/cases/workspace";
 import {
   AvailabilityState,
@@ -694,7 +695,12 @@ export default function LeadsView() {
 
   const showJob = (id: string) => {
     setActiveLead(null);
-    w.go({ merge: { lj: id } });
+    w.go({ merge: { lj: id, nr: "" } });
+  };
+  // One inspector at a time: a lead, or a row of the job's reconciliation with notes.
+  const pickLead = (k: string | null) => {
+    setActiveLead(k);
+    if (k && w.loc.params.nr) w.go({ merge: { nr: "" } });
   };
   const openReview = (id: string) => {
     w.go({ merge: { ld: id } });
@@ -1082,10 +1088,20 @@ export default function LeadsView() {
                 }
                 rowAttrs={(l) => ({ "data-lead": l.lead_id })}
                 activeKey={activeLead}
-                onActiveChange={(k) => setActiveLead(k)}
+                onActiveChange={(k) => pickLead(k)}
               />
             )}
           </section>
+        )}
+        {job && job.run && (
+          <NotesReconciliation
+            key={job.job.job_id}
+            job={job}
+            leads={jobLeads}
+            reviews={list}
+            onRowOpened={() => setActiveLead(null)}
+            onOpenReview={openReview}
+          />
         )}
       </Panel>
 

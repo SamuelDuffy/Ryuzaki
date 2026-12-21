@@ -20742,6 +20742,265 @@
         }
       }
     },
+    "/v1/cases/{case_id}/investigations/{job_id}/notes-review": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A job's frozen evidence pass, notes authorization and reconciliation (no text)",
+        "operationId": "get_notes_review_v1_cases__case_id__investigations__job_id__notes_review_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationNotesReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/investigations/{job_id}/notes-authorization": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Authorize the second pass to read notes for a stated purpose and scope",
+        "operationId": "put_notes_authorization_v1_cases__case_id__investigations__job_id__notes_authorization_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotesAuthorizationIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationNotesReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/investigations/{job_id}/reconcile": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Reconcile the frozen evidence pass with the authorized notes, once",
+        "operationId": "reconcile_notes_v1_cases__case_id__investigations__job_id__reconcile_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationNotesReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -28339,6 +28598,8 @@
               "audio_conditions_saved",
               "investigation_job_created",
               "investigation_job_run",
+              "investigation_notes_authorized",
+              "investigation_notes_reconciled",
               "correlation_pool_joined",
               "correlation_pool_left",
               "correlation_queried",
@@ -41885,6 +42146,103 @@
         ],
         "title": "EvidenceMessageViewRequest"
       },
+      "EvidencePassFreeze": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-notes-v1",
+            "title": "Schema Version",
+            "default": "investigation-notes-v1"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Job Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "authorized_exhibits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Authorized Exhibits"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/AgentSpec"
+          },
+          "queries_sha256": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Queries Sha256",
+            "default": []
+          },
+          "run_status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "completed",
+              "inconclusive",
+              "budget_exhausted",
+              "failed"
+            ],
+            "title": "Run Status"
+          },
+          "tool_calls_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Tool Calls Sha256"
+          },
+          "leads": {
+            "items": {
+              "$ref": "#/components/schemas/FrozenLead"
+            },
+            "type": "array",
+            "maxItems": 999,
+            "title": "Leads",
+            "default": []
+          },
+          "frozen_at": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Frozen At"
+          },
+          "freeze_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Freeze Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "case_id",
+          "snapshot_id",
+          "authorized_exhibits",
+          "agent",
+          "run_status",
+          "tool_calls_sha256",
+          "frozen_at",
+          "freeze_digest"
+        ],
+        "title": "EvidencePassFreeze",
+        "description": "The first pass's cited findings, search scope and snapshot, frozen before any note is\nread. `freeze_digest` is the digest of every other field except `frozen_at`."
+      },
       "EvidenceQuality": {
         "properties": {
           "checks_version": {
@@ -46381,6 +46739,55 @@
         ],
         "title": "FreelistPage"
       },
+      "FrozenLead": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "pattern": "^L[1-9][0-9]{0,2}$",
+            "title": "Lead Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "unresolved"
+            ],
+            "title": "Status"
+          },
+          "draft_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Draft Digest"
+          },
+          "cited": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Cited",
+            "default": []
+          },
+          "contrary": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Contrary",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead_id",
+          "status",
+          "draft_digest"
+        ],
+        "title": "FrozenLead",
+        "description": "One lead of the evidence pass as frozen: its digest and the refs it cites."
+      },
       "FusionArm": {
         "properties": {
           "arm_id": {
@@ -49922,6 +50329,58 @@
           "leads"
         ],
         "title": "InvestigationLeadsResponse"
+      },
+      "InvestigationNotesReviewOut": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "freeze": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidencePassFreeze"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "freeze_intact": {
+            "type": "boolean",
+            "title": "Freeze Intact"
+          },
+          "authorization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotesAuthorization"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reconciliation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotesReconciliation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "freeze",
+          "freeze_intact",
+          "authorization",
+          "reconciliation"
+        ],
+        "title": "InvestigationNotesReviewOut"
       },
       "InvestigationObjective": {
         "properties": {
@@ -56071,6 +56530,341 @@
         ],
         "title": "NotValidatedCell"
       },
+      "NotesAuthorization": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-notes-v1",
+            "title": "Schema Version",
+            "default": "investigation-notes-v1"
+          },
+          "authorization_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Authorization Id"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Job Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "purpose": {
+            "type": "string",
+            "const": "reconcile_with_notes",
+            "title": "Purpose"
+          },
+          "role": {
+            "type": "string",
+            "const": "case_examiner",
+            "title": "Role"
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_notes",
+                "artifact_notes",
+                "findings",
+                "hypotheses"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "exhibits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Exhibits"
+          },
+          "authorized_at": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Authorized At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authorization_id",
+          "job_id",
+          "case_id",
+          "purpose",
+          "role",
+          "sources",
+          "exhibits",
+          "authorized_at"
+        ],
+        "title": "NotesAuthorization",
+        "description": "The examiner's explicit, recorded permission for the second pass to read notes."
+      },
+      "NotesAuthorizationIn": {
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "const": "reconcile_with_notes",
+            "title": "Purpose"
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_notes",
+                "artifact_notes",
+                "findings",
+                "hypotheses"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "exhibits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Exhibits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "purpose",
+          "sources"
+        ],
+        "title": "NotesAuthorizationIn"
+      },
+      "NotesReconciliation": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-notes-v1",
+            "title": "Schema Version",
+            "default": "investigation-notes-v1"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Job Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "freeze_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Freeze Digest"
+          },
+          "authorization_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Authorization Id"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/AgentSpec"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "inconclusive",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "snapshot_changed",
+                  "budget_exhausted",
+                  "agent_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "evidence_tool_calls": {
+            "items": {
+              "$ref": "#/components/schemas/InvestigationToolCall"
+            },
+            "type": "array",
+            "title": "Evidence Tool Calls",
+            "default": []
+          },
+          "notes_tool_calls": {
+            "items": {
+              "$ref": "#/components/schemas/NotesToolCall"
+            },
+            "type": "array",
+            "title": "Notes Tool Calls",
+            "default": []
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationRow"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Rows",
+            "default": []
+          },
+          "n_prior_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Prior Records"
+          },
+          "prior_records_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Records Digest"
+          },
+          "reconciled_at": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Reconciled At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "case_id",
+          "snapshot_id",
+          "freeze_digest",
+          "authorization_id",
+          "agent",
+          "status",
+          "n_prior_records",
+          "reconciled_at"
+        ],
+        "title": "NotesReconciliation",
+        "description": "The second pass: the comparisons, both tool-call logs and what was read, by digest."
+      },
+      "NotesToolCall": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Seq"
+          },
+          "tool": {
+            "type": "string",
+            "enum": [
+              "prior_records",
+              "notes_search"
+            ],
+            "title": "Tool"
+          },
+          "tool_schema_version": {
+            "type": "string",
+            "const": "investigation-notes-tools-v1",
+            "title": "Tool Schema Version",
+            "default": "investigation-notes-tools-v1"
+          },
+          "params_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Params Sha256"
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_notes",
+                "artifact_notes",
+                "findings",
+                "hypotheses"
+              ]
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Sources",
+            "default": []
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "refused_phase",
+              "refused_purpose",
+              "refused_out_of_scope",
+              "refused_snapshot_changed",
+              "refused_budget",
+              "invalid_request",
+              "unavailable"
+            ],
+            "title": "Outcome"
+          },
+          "n_records_returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records Returned"
+          },
+          "n_bytes_returned": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes Returned"
+          },
+          "result_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq",
+          "tool",
+          "params_sha256",
+          "outcome",
+          "n_records_returned",
+          "n_bytes_returned"
+        ],
+        "title": "NotesToolCall",
+        "description": "One logged notes tool call: counts and digests only, never a query or note text."
+      },
       "Objection": {
         "properties": {
           "schema_version": {
@@ -59748,6 +60542,78 @@
         ],
         "title": "PreviewsResponse"
       },
+      "PriorRecordRef": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "case_notes",
+              "artifact_note",
+              "finding",
+              "hypothesis_observation"
+            ],
+            "title": "Kind"
+          },
+          "record_id": {
+            "type": "string",
+            "pattern": "^(notes|[0-9a-f]{32}|[0-9a-f]{32}:O[1-9][0-9]{0,2})$",
+            "title": "Record Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Refs",
+            "default": []
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Sha256"
+          },
+          "span_start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span Start"
+          },
+          "span_end": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Span End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "record_id",
+          "revision",
+          "content_sha256"
+        ],
+        "title": "PriorRecordRef",
+        "description": "One prior record as the notes tools return it: ids, refs and hashes, never its text."
+      },
       "ProcessingRun": {
         "properties": {
           "run_id": {
@@ -60553,6 +61419,87 @@
         ],
         "title": "RecipientCounts",
         "description": "The focus account's own messages (under the scope) in an exhibit whose importer reads\nrecipient headers. Absent from the payload when the focus exhibit cannot state recipients."
+      },
+      "ReconciliationRow": {
+        "properties": {
+          "row_id": {
+            "type": "string",
+            "pattern": "^R[1-9][0-9]{0,3}$",
+            "title": "Row Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "already_recorded",
+              "independently_supported",
+              "contradicted",
+              "not_addressed"
+            ],
+            "title": "State"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "shared_citation",
+              "copies_counted_independent",
+              "cites_contrary_record",
+              "other_matching_record",
+              "note_mentions_query",
+              "no_prior_record",
+              "no_evidence_finding"
+            ],
+            "title": "Basis"
+          },
+          "lead_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^L[1-9][0-9]{0,2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Id"
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "prior": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorRecordRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "prior_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Prior Refs",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "row_id",
+          "state",
+          "basis"
+        ],
+        "title": "ReconciliationRow",
+        "description": "One comparison of a frozen evidence finding with a prior record."
       },
       "ReconstructedRecord": {
         "properties": {
