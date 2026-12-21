@@ -22,11 +22,13 @@ SHA256_PATTERN = r"^[0-9a-f]{64}$"
 IntakeItemState = Literal[
     "pending_upload",
     "receiving",
+    "partial",
     "stored",
     "probing",
     "needs_mapping",
     "needs_declaration",
     "needs_label",
+    "needs_confirmation",
     "ready",
     "committing",
     "committed",
@@ -43,11 +45,16 @@ IntakeFailureCode = Literal[
     "type_mismatch_refused",
     "label_unavailable",
     "case_full",
+    "disk_full",
 ]
 IntakeBatchState = Literal[
     "open", "processing", "complete", "complete_with_errors", "cancelled", "abandoned"
 ]
 DetectedType = Literal["png", "jpeg", "pdf", "text", "binary"]
+ContainerType = Literal["zip", "ooxml", "gzip", "tar", "7z", "rar"]
+NestedExtraction = Literal["keep_whole", "extract"]
+UnreadReason = Literal["over_reader_limit", "nested_not_extracted"]
+IDEMPOTENCY_KEY_PATTERN = r"^[A-Za-z0-9_-]{8,64}$"
 
 
 class _In(BaseModel):
@@ -103,6 +110,35 @@ class IntakeRetryRequest(_In):
         default=False,
         description="Duplicate: add it as a separate exhibit anyway (audited with duplicate_of).",
     )
+    nested_extraction: NestedExtraction | None = Field(
+        default=None,
+        description="An archive (needs_confirmation): `keep_whole` adds it as one exhibit, not "
+        "extracted. `extract` is refused (`extraction_unsupported`): no member extraction yet.",
+    )
+    idempotency_key: str | None = Field(
+        default=None,
+        pattern=IDEMPOTENCY_KEY_PATTERN,
+        description="The same key sent again (a repeated or concurrent request) changes nothing "
+        "and returns the batch as it is.",
+    )
+
+
+class IntakeNestedEstimate(BaseModel):
+    """What extracting an archive would involve, read from its directory only (nothing is
+    decompressed). Member names are never kept."""
+
+    container: ContainerType
+    estimated: bool = Field(
+        description="False when the directory could not be read or is too large to read."
+    )
+    n_members: int | None = None
+    n_encrypted: int | None = Field(default=None, description="Members flagged as encrypted.")
+    n_nested_archives: int | None = Field(
+        default=None, description="Members whose names say they are archives themselves."
+    )
+    expanded_bytes: int | None = Field(
+        default=None, description="Declared uncompressed size of every member, summed."
+    )
 
 
 class IntakeItemOut(BaseModel):
@@ -133,7 +169,26 @@ class IntakeItemOut(BaseModel):
     requested_file_id: str | None = None
     file_id: str | None = Field(default=None, description="The exhibit label, once committed.")
     upload_needed: bool = Field(
-        default=False, description="The server has no bytes for this item: send the file."
+        default=False,
+        description="The server is waiting for this item's bytes: all of them, or (partial) the "
+        "rest from `received_bytes`.",
+    )
+    received_bytes: int = Field(
+        default=0, description="Bytes held durably so far; a resumed upload starts here."
+    )
+    container: ContainerType | None = Field(
+        default=None, description="An archive or package format, read from the magic bytes."
+    )
+    nested: IntakeNestedEstimate | None = Field(
+        default=None, description="needs_confirmation: what extraction would involve."
+    )
+    nested_extraction: NestedExtraction | None = Field(
+        default=None, description="The examiner's choice for an archive."
+    )
+    unread_reason: UnreadReason | None = Field(
+        default=None,
+        description="Why a kept file is unread: larger than the readers take, or an archive "
+        "kept whole.",
     )
 
 
@@ -144,6 +199,11 @@ class IntakeBatchOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     items: list[IntakeItemOut]
+    chunk_bytes: int = Field(
+        description="Send a file larger than this in chunks of at most this many bytes, each "
+        "with `Upload-Offset` (and optionally `Upload-Chunk-SHA256`)."
+    )
+    max_file_bytes: int = Field(description="The largest file one item may be.")
 
 
 class IntakeBatchListResponse(BaseModel):
