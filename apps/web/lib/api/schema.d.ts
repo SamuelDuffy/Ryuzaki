@@ -2610,6 +2610,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/artifact-parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Parse one exported plist, registry hive or $MFT exhibit from its bytes (experimental) */
+        post: operations["artifact_parse_v1_cases__case_id__exhibits__file_id__artifact_parse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/artifact-bytes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A window of an exported artifact's bytes and an entry's decoded value (audited) */
+        post: operations["artifact_bytes_v1_cases__case_id__exhibits__file_id__artifact_bytes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
         parameters: {
             query?: never;
@@ -4561,6 +4595,20 @@ export interface components {
              */
             type: "any";
         };
+        /**
+         * ArtifactBytesRequest
+         * @description Exactly one of `entry`, `error` or `offset` names what the window is opened for.
+         */
+        ArtifactBytesRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Entry */
+            entry?: number | null;
+            /** Error */
+            error?: number | null;
+            /** Offset */
+            offset?: number | null;
+        };
         /** ArtifactContentRequest */
         ArtifactContentRequest: {
             ref: components["schemas"]["ArtifactRef"];
@@ -4647,6 +4695,11 @@ export interface components {
             kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
             /** N Rows */
             n_rows: number;
+        };
+        /** ArtifactParseRequest */
+        ArtifactParseRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
         };
         /**
          * ArtifactRecordView
@@ -6402,6 +6455,11 @@ export interface components {
             /** Document Sha256 */
             document_sha256: string;
             audit: components["schemas"]["ExportAuditRef"];
+        };
+        /** CaseExportedArtifactResponse */
+        CaseExportedArtifactResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["ExportedArtifactResult"];
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -11243,6 +11301,156 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /**
+         * ExportedArtifactBytes
+         * @description One window of the exported file's bytes as stored (audited as viewed before it is
+         *     returned), with the entry or error it was opened for and that entry's decoded value.
+         */
+        ExportedArtifactBytes: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "plist_binary" | "plist_xml" | "registry_hive" | "ntfs_mft";
+            /** Parser Version */
+            parser_version: string;
+            /** Window Offset */
+            window_offset: number;
+            /** Bytes Hex */
+            bytes_hex: string;
+            /** Highlight Offset */
+            highlight_offset: number;
+            /** Highlight Length */
+            highlight_length: number;
+            entry?: components["schemas"]["ParsedEntry"] | null;
+            /** Decoded */
+            decoded?: string | number | boolean | null;
+            /** Decoded Kind */
+            decoded_kind?: ("none" | "boolean" | "integer" | "real" | "time" | "text" | "bytes" | "container") | null;
+            /** Decoded Note */
+            decoded_note?: string | null;
+        };
+        /** ExportedArtifactPayload */
+        ExportedArtifactPayload: {
+            /**
+             * Version
+             * @default exported-artifact-v1
+             * @constant
+             */
+            version: "exported-artifact-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Read from the exported file's bytes by a versioned parser; the file is not changed. Times are the stored values with their basis named: no time zone or clock correction is applied. Text values are shown only in the audited byte view. Records that are not in use are listed as the format marks them, never as deleted or recovered.
+             */
+            notice: string;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "plist_binary" | "plist_xml" | "registry_hive" | "ntfs_mft";
+            /**
+             * Parser
+             * @enum {string}
+             */
+            parser: "plist_parse" | "regf_parse" | "mft_parse";
+            /** Parser Version */
+            parser_version: string;
+            /**
+             * Source Written
+             * @default false
+             * @constant
+             */
+            source_written: false;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Header */
+            header: components["schemas"]["RawField"][];
+            /**
+             * Header Times
+             * @default []
+             */
+            header_times: components["schemas"]["TimeField"][];
+            /** N Entries */
+            n_entries: number;
+            /** Entries Truncated */
+            entries_truncated: boolean;
+            /** Entries */
+            entries: components["schemas"]["ParsedEntry"][];
+            /** N Errors */
+            n_errors: number;
+            /** Errors Truncated */
+            errors_truncated: boolean;
+            /** Errors */
+            errors: components["schemas"]["ParseIssue"][];
+            /**
+             * Budget Exhausted
+             * @default false
+             */
+            budget_exhausted: boolean;
+        };
+        /**
+         * ExportedArtifactResult
+         * @description `AnalysisResult` with the exported-artifact payload typed (same JSON and `result_id`).
+         */
+        ExportedArtifactResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ExportedArtifactPayload"];
+        };
         /** FailureCorpusInfo */
         FailureCorpusInfo: {
             /** Status */
@@ -15903,6 +16111,19 @@ export interface components {
             /** Distance */
             distance: number;
         };
+        /** ParseIssue */
+        ParseIssue: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Offset */
+            offset: number;
+            /** Length */
+            length?: number | null;
+            /** Entry */
+            entry?: number | null;
+        };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
             /**
@@ -15956,6 +16177,52 @@ export interface components {
             value?: string | null;
             /** Imei Body */
             imei_body?: string | null;
+        };
+        /** ParsedEntry */
+        ParsedEntry: {
+            /** Index */
+            index: number;
+            /** Parent */
+            parent?: number | null;
+            /** Path */
+            path: string;
+            /** Kind */
+            kind: string;
+            /** Type Name */
+            type_name: string;
+            /** Offset */
+            offset: number;
+            /** Length */
+            length: number;
+            /** Data Offset */
+            data_offset?: number | null;
+            /** Data Length */
+            data_length?: number | null;
+            /**
+             * Value Kind
+             * @enum {string}
+             */
+            value_kind: "none" | "boolean" | "integer" | "real" | "time" | "text" | "bytes" | "container";
+            /** Value */
+            value?: string | number | boolean | null;
+            /** Value Bytes */
+            value_bytes?: number | null;
+            /** Value Digest */
+            value_digest?: string | null;
+            /** N Children */
+            n_children?: number | null;
+            /** State */
+            state?: string | null;
+            /**
+             * Times
+             * @default []
+             */
+            times: components["schemas"]["TimeField"][];
+            /**
+             * Fields
+             * @default []
+             */
+            fields: components["schemas"]["RawField"][];
         };
         /**
          * ParsedIdentifier
@@ -17150,6 +17417,22 @@ export interface components {
             index: number;
             /** Sha256 */
             sha256: string;
+        };
+        /**
+         * RawField
+         * @description A header or record field as stored: offset, width and the value read from it.
+         */
+        RawField: {
+            /** Name */
+            name: string;
+            /** Offset */
+            offset: number;
+            /** Length */
+            length: number;
+            /** Value */
+            value: string | number | boolean | null;
+            /** Raw Hex */
+            raw_hex?: string | null;
         };
         /** ReaderCapabilities */
         ReaderCapabilities: {
@@ -21353,6 +21636,24 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["ThreadPayload"];
+        };
+        /** TimeField */
+        TimeField: {
+            /** Name */
+            name: string;
+            /** Raw */
+            raw: number | string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "apple_absolute_2001_utc" | "iso8601_utc_as_written" | "windows_filetime_utc";
+            /** Utc */
+            utc: string | null;
+            /** Offset */
+            offset: number;
+            /** Length */
+            length: number;
         };
         /**
          * TimelineBucket
@@ -32803,6 +33104,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SqlitePageView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_parse_v1_cases__case_id__exhibits__file_id__artifact_parse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactParseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseExportedArtifactResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_bytes_v1_cases__case_id__exhibits__file_id__artifact_bytes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactBytesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportedArtifactBytes"];
                 };
             };
             /** @description malformed_request */
