@@ -62,7 +62,8 @@ function approvalText(r: JobSpecRow, zone: string) {
 export function provenanceText(p: Provenance): string {
   if (p.source === "audit_trail") {
     const ev = p.events.join(p.events.length === 2 ? " to " : ", ");
-    const seq = p.audit_seq_first == null ? "" : `, seq ${p.audit_seq_first}–${p.audit_seq_last}`;
+    let seq = "";
+    if (p.audit_seq_first != null) seq = p.audit_seq_first === p.audit_seq_last ? `, seq ${p.audit_seq_first}` : `, seq ${p.audit_seq_first}–${p.audit_seq_last}`;
     return `Audit trail: ${ev}, ${plural(p.n_records, "entry", "entries")} in ${plural(p.n_cases, "case")}${seq}`;
   }
   const what = { intake_batches: "Intake batches", job_specs: "Job spec files", lead_reviews: "Lead reviews" }[p.source];
@@ -219,7 +220,7 @@ export function ThroughputPanel({ t, zone }: { t: Throughput; zone: string }) {
       header: "95th percentile",
       cell: (s) => (s.p95_seconds == null ? <Unavailable why={s.status === "unavailable" ? "Unavailable" : "Under 20 samples"} /> : seconds(s.p95_seconds)),
       align: "end",
-      width: "130px",
+      width: "150px",
     },
     { id: "max", header: "Longest", cell: (s) => (s.max_seconds == null ? <Unavailable why="Unavailable" /> : seconds(s.max_seconds)), align: "end", width: "90px" },
     src((s) => s.provenance),
