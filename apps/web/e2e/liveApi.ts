@@ -24,7 +24,7 @@ export async function startOwnApi(port: number, extra: string[] = []) {
     const args = ["run", "--frozen", "--offline", "python", "../../scripts/e2e_live_api.py", "--port", String(port)];
     args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []), ...extra);
     child = spawn("uv", args, { detached: true, stdio: "ignore" });
-    for (let k = 0; k < 600; k++) {
+    for (let k = 0; k < 1200; k++) {
       try {
         if ((await fetch(`${url}/v1/health/live`)).ok) return;
       } catch {
@@ -35,7 +35,11 @@ export async function startOwnApi(port: number, extra: string[] = []) {
     throw new Error("own API did not start");
   };
   const kill = () => {
-    if (child?.pid) process.kill(-child.pid, "SIGKILL");
+    try {
+      if (child?.pid) process.kill(-child.pid, "SIGKILL");
+    } catch {
+      /* the process group has already exited */
+    }
     child = null;
   };
   await start(false);

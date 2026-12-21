@@ -47,7 +47,7 @@ async function put(
   } catch {
     throw new ApiError(
       0,
-      "The file could not be sent. Is the Ryuzaki service running?",
+      "The connection dropped while sending the file. What arrived is kept: Resume sends the rest.",
       "upload_interrupted",
     );
   }

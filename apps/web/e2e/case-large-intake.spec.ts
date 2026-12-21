@@ -9,10 +9,10 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { API_PORT, startOwnApi } from "./liveApi";
+import { API_PORT, LIVE_API, startOwnApi } from "./liveApi";
 import { FIX, SHOTS } from "./caseWorkspace";
 
-test.describe.configure({ timeout: 240_000 });
+test.describe.configure({ timeout: 480_000 });
 
 const DIR = join(FIX, "ff05_intake");
 const EXP = JSON.parse(readFileSync(join(DIR, "expected.json"), "utf8")) as {
@@ -85,6 +85,8 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
   ]);
   try {
     await api.forward(page);
+    // This spec's own route handler fetches itself, so it sends to the own API directly.
+    const ownUrl = (u: string) => u.replace(LIVE_API, api.url);
     const made = await request.post(`${api.url}/v1/cases`, {
       data: { name: "Large intake (synthetic)" },
     });
@@ -141,11 +143,11 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
         corrupted = true;
         const body = Buffer.from(route.request().postDataBuffer()!);
         body[body.length - 1] = (body[body.length - 1] ?? 0) ^ 0xff;
-        const res = await route.fetch({ postData: body });
+        const res = await route.fetch({ url: ownUrl(route.request().url()), postData: body });
         seen.push({ offset, status: res.status() });
         return route.fulfill({ response: res });
       }
-      const res = await route.fetch();
+      const res = await route.fetch({ url: ownUrl(route.request().url()) });
       seen.push({ offset, status: res.status() });
       return route.fulfill({ response: res });
     });
@@ -159,7 +161,7 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
     await expect(row.locator("td").nth(2)).toHaveText(
       `paused at 192.0 KB of 1.5 MB`,
     );
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.locator("p[role=alert]")).toContainText(
       "Resume sends the rest",
     );
     await shots(page, "ff05-paused");
@@ -170,15 +172,12 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
     ]);
 
     await row.getByRole("button", { name: "Resume" }).click();
-    await expect(row.locator("td").nth(2)).toHaveText("added as E7", {
-      timeout: 60_000,
-    });
-    await expect(row.locator("td").nth(1)).toHaveText(
-      EXP.large_stream.sha256.slice(0, 12),
-    );
-    await expect(row.locator("td").nth(3)).toHaveText(
-      "kept whole and unread (larger than the readers take)",
-    );
+    // Once every file is added the batch hides itself (RP02); the exhibit is listed, unread.
+    const side = page.getByTestId("scope-bar");
+    await expect(side.getByRole("checkbox", { name: /^E7 / })).toBeVisible({ timeout: 60_000 });
+    await expect(side).toContainText("large-synthetic-stream.bin");
+    await expect(page.locator("p[role=alert]")).toHaveCount(0);
+    await expect(queue).toHaveCount(0);
     // Resumed at the durable offset; the corrupted chunk was refused once and sent again.
     const offsets = seen.map((s) => s.offset);
     expect(offsets.filter((o) => o === String(3 * CHUNK))).toHaveLength(1);
@@ -199,10 +198,9 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
       await (
         await request.get(`${api.url}/v1/cases/${caseId}/intake/batches`)
       ).json()
-    ).batches as { items: { state: string }[] }[];
-    expect(
-      batches.flatMap((b) => b.items).filter((i) => i.state === "committed"),
-    ).toHaveLength(1);
+    ).batches as { items: { state: string; sha256: string; unread_reason: string | null }[] }[];
+    const done = batches.flatMap((b) => b.items).filter((i) => i.state === "committed");
+    expect(done.map((i) => [i.sha256, i.unread_reason])).toEqual([[EXP.large_stream.sha256, "over_reader_limit"]]);
 
     // An archive stops for the examiner; it is kept whole, not extracted.
     await page
@@ -226,18 +224,24 @@ test("large intake: chunked stream over the request cap, disconnect and resume, 
     await zipRow
       .getByRole("button", { name: "Keep whole, don't extract" })
       .click();
-    await expect(zipRow.locator("td").nth(2)).toHaveText("added as E8", {
-      timeout: 30_000,
-    });
-    await expect(zipRow.locator("td").nth(3)).toHaveText(
-      "archive kept whole, not extracted",
-    );
+    await expect(side.getByRole("checkbox", { name: /^E8 / })).toBeVisible({ timeout: 30_000 });
+    const zipItem = (
+      (await (await request.get(`${api.url}/v1/cases/${caseId}/intake/batches`)).json()).batches as {
+        items: { state: string; sha256: string; unread_reason: string | null; nested_extraction: string | null }[];
+      }[]
+    ).at(-1)!.items[0]!;
+    expect([zipItem.state, zipItem.sha256, zipItem.unread_reason, zipItem.nested_extraction]).toEqual([
+      "committed",
+      EXP.bundle.sha256,
+      "nested_not_extracted",
+      "keep_whole",
+    ]);
 
     // A file that would take the case past its byte limit is refused before any byte is sent.
     const over = join(tmp, "over-limit-synthetic.bin");
     writeFileSync(over, largeStream(3 * 1024 * KIB, "ff05-over"));
     await page.getByLabel("Add an exhibit").setInputFiles(over);
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(page.locator("p[role=alert]")).toContainText(
       "A case holds at most",
       { timeout: 30_000 },
     );

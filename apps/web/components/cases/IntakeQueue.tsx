@@ -302,10 +302,16 @@ function useAutoMapping(batches: IntakeBatch[], files: Map<string, File>, declin
   return { mapping, setMapping, done };
 }
 
+// FF05: the files this tab holds and the batches it opened outlive a remount of the queue (the
+// case view reloads when an exhibit is added), so a long upload can still be resumed and its
+// finished batch stays on screen. Page-lifetime only; keys are batch and item ids.
+const HELD_FILES = { current: new Map<string, File>() };
+const OPENED_BATCHES = { current: new Set<string>() };
+
 /** The queue's state and actions; `view` is the queue itself (nothing when it is empty). */
 export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
-  const files = useRef(new Map<string, File>());
-  const opened = useRef(new Set<string>());
+  const files = HELD_FILES;
+  const opened = OPENED_BATCHES;
   const [sending, setSending] = useState(0);
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
@@ -320,10 +326,18 @@ export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
     async (batchId: string, itemId: string, known?: IntakeBatch) => {
       const f = files.current.get(key(batchId, itemId));
       if (!f) return;
+      setError("");
       setSending((n) => n + 1);
       try {
         const b = known ?? latest.current.find((x) => x.batch_id === batchId) ?? (await intakeApi.get(caseId, batchId));
-        upsert(await intakeApi.send(caseId, b, { itemId, file: f }, upsert));
+        // Progress is shown at most once a second: each update re-renders the case view.
+        let shown = 0;
+        const progress = (x: IntakeBatch) => {
+          if (Date.now() - shown < 1000) return;
+          shown = Date.now();
+          upsert(x);
+        };
+        upsert(await intakeApi.send(caseId, b, { itemId, file: f }, progress));
       } catch (err) {
         setError(errorText(err, "A file could not be sent. Its received part is kept: Resume sends the rest."));
       } finally {
