@@ -13,6 +13,8 @@ import { ApiError, errorText } from "@/lib/api/client";
 import { artifactParam, type ArtifactRef } from "@/lib/api/artifacts";
 import { locationsApi, type CaseLocations, type LocationPoint } from "@/lib/api/locations";
 import { scopeBounds, zoneName, type CaseScope } from "@/lib/caseScope";
+import type { CaseRadioLookup } from "@/lib/api/radioReference";
+import { ReferenceLookup, referenceAreas, type ReferenceArea } from "./ReferenceLookup";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import l from "./locations.module.css";
@@ -103,16 +105,18 @@ function scaleBar(mPerPx: number): { m: number; px: number } {
 }
 
 type Plotted = { p: LocationPoint; lat: number; lon: number };
-type PlaneT = { ps: Plotted[]; x: (lon: number) => number; y: (lat: number) => number; mPerPx: number };
+type PlaneT = { ps: Plotted[]; areas: ReferenceArea[]; x: (lon: number) => number; y: (lat: number) => number; mPerPx: number };
 
 /** The local plane: metres east and north of the plotted points' centre, scaled to fit their
  *  centres (circles larger than the extent run past the edge and are clipped). */
-function plane(points: LocationPoint[]): PlaneT | null {
+function plane(points: LocationPoint[], areas: ReferenceArea[] = []): PlaneT | null {
   const ps: Plotted[] = [];
   for (const p of points) if (p.coordinate_status === "read" && p.lat != null && p.lon != null) ps.push({ p, lat: p.lat, lon: p.lon });
-  if (!ps.length) return null;
-  const lats = ps.map((q) => q.lat);
-  const lons = ps.map((q) => q.lon);
+  if (!ps.length && !areas.length) return null;
+  // Reference areas' centres widen the extent too, so the device points and the areas they are
+  // compared with share one plane (an area larger than the extent runs past the edge, clipped).
+  const lats = [...ps.map((q) => q.lat), ...areas.map((a) => a.lat)];
+  const lons = [...ps.map((q) => q.lon), ...areas.map((a) => a.lon)];
   const lat0 = (Math.min(...lats) + Math.max(...lats)) / 2;
   const lon0 = (Math.min(...lons) + Math.max(...lons)) / 2;
   const k = Math.cos((lat0 * Math.PI) / 180);
@@ -122,7 +126,7 @@ function plane(points: LocationPoint[]): PlaneT | null {
   const spanN = Math.max(...lats.map(north)) - Math.min(...lats.map(north));
   // At least 20 m across, so one point (or points metres apart) gets a readable scale.
   const mPerPx = Math.max(spanE / (W - 2 * PAD), spanN / (H - 2 * PAD), 20 / (W - 2 * PAD));
-  return { ps, x: (lon) => W / 2 + east(lon) / mPerPx, y: (lat) => H / 2 - north(lat) / mPerPx, mPerPx };
+  return { ps, areas, x: (lon) => W / 2 + east(lon) / mPerPx, y: (lat) => H / 2 - north(lat) / mPerPx, mPerPx };
 }
 
 function Plane({ pl, selectedKey, onPick }: { pl: PlaneT; selectedKey: string | null; onPick: (ref: ArtifactRef) => void }) {
@@ -136,7 +140,7 @@ function Plane({ pl, selectedKey, onPick }: { pl: PlaneT; selectedKey: string | 
         viewBox={`0 0 ${W} ${H}`}
         className={l.plane}
         role="img"
-        aria-label={`${pl.ps.length} plotted location points on a local plane in metres. The table below lists every point.`}
+        aria-label={`${pl.ps.length} plotted location points${pl.areas.length ? ` and ${pl.areas.length} reference areas` : ""} on a local plane in metres. The tables below list every point and lookup.`}
         data-testid="location-plane"
       >
         <defs>
@@ -146,6 +150,24 @@ function Plane({ pl, selectedKey, onPick }: { pl: PlaneT; selectedKey: string | 
         </defs>
         <rect x={0} y={0} width={W} height={H} className={l.ground} />
         <g clipPath="url(#loc-clip)">
+          {/* Reference areas (gap 10): where the offline reference places a tower or access
+              point, within its stated precision. An outline only: no centre mark, never a
+              device position. */}
+          {pl.areas.map((a) => (
+            <circle
+              key={`a-${a.id}`}
+              cx={pl.x(a.lon)}
+              cy={pl.y(a.lat)}
+              r={a.radiusM / pl.mPerPx}
+              className={a.on ? `${l.area} ${l.areaOn}` : l.area}
+              data-area={a.id}
+              data-radius-m={a.radiusM}
+              data-conflicting={a.conflicting || undefined}
+              data-on={a.on || undefined}
+            >
+              <title>{`Reference area ${a.id} for ${a.key}, ± ${a.radiusM.toLocaleString("en-GB")} m${a.conflicting ? ", conflicting records" : ""}. Not a device position.`}</title>
+            </circle>
+          ))}
           {pl.ps.map(({ p, lat, lon }) =>
             p.accuracy_status === "stated" && p.accuracy_m ? (
               <circle
@@ -209,6 +231,14 @@ function Plane({ pl, selectedKey, onPick }: { pl: PlaneT; selectedKey: string | 
           </svg>
           Accuracy not stated ({notStated})
         </span>
+        {pl.areas.length > 0 && (
+          <span data-testid="reference-area-key">
+            <svg width="14" height="14" aria-hidden="true">
+              <circle cx="7" cy="7" r="6" className={l.area} />
+            </svg>
+            Reference area of a tower or access point, its stated precision to scale (not a device position)
+          </span>
+        )}
         <span data-testid="location-datums">
           Datum: {[...datums].map(([d, n]) => `${d} (${n})`).join(", ")}. All points are drawn on one local plane around their centre in metres, without datum
           conversion. No map tiles: nothing is fetched.
@@ -225,6 +255,7 @@ export function LocationView({
   epoch,
   selectedKey,
   onPick,
+  recordExhibits = [],
 }: {
   caseId: string;
   scope: CaseScope;
@@ -233,8 +264,13 @@ export function LocationView({
   epoch: number;
   selectedKey: string | null;
   onPick: (ref: ArtifactRef) => void;
+  /** Record exhibits whose tower or BSSID keys can be looked up in the offline reference. */
+  recordExhibits?: { file_id: string; label: string }[];
 }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [lookup, setLookup] = useState<CaseRadioLookup | null>(null);
+  // A lookup read on another snapshot is not shown (the exhibits changed).
+  const current = lookup?.result.snapshot_id === snapshotId ? lookup : null;
   const fileKey = scope.fileIds.join(",");
   const accountKey = scope.accountRefs.join(",");
   const kindKey = scope.kinds.join(",");
@@ -266,7 +302,8 @@ export function LocationView({
   }, [caseId, fileKey, accountKey, kindKey, scope.from, scope.to, scope.tz, snapshotId, epoch]);
 
   const data = state.kind === "ready" ? state.data : null;
-  const pl = useMemo(() => plane(data?.result.payload.points ?? []), [data]);
+  const areas = useMemo(() => referenceAreas(current, selectedKey), [current, selectedKey]);
+  const pl = useMemo(() => plane(data?.result.payload.points ?? [], areas), [data, areas]);
 
   if (state.kind === "loading") return <p className={e.state}>Reading the location points…</p>;
   if (state.kind === "stale")
@@ -317,6 +354,15 @@ export function LocationView({
       )}
       {points.length > 0 && <PointTable points={points} tz={scope.tz} selectedKey={selectedKey} onPick={onPick} />}
       {noGps.length > 0 && <p className={mo.muted}>{noGps.map((x) => x.file_id).join(", ")}: image with no GPS location in its metadata.</p>}
+      <ReferenceLookup
+        caseId={caseId}
+        snapshotId={snapshotId}
+        recordExhibits={recordExhibits}
+        selectedKey={selectedKey}
+        data={current}
+        onData={setLookup}
+        onPick={onPick}
+      />
     </div>
   );
 }
