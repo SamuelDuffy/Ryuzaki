@@ -92,7 +92,7 @@ export const MODULES: ModuleDef[] = [
     scopeSidebar: true,
     available: true,
     shortcut: "g e",
-    specs: ["case-evidence", "case-artifacts", "case-review", "case-search", "case-export", "case-entities", "case-file-checks", "case-context", "redesign-evidence"],
+    specs: ["case-evidence", "case-artifacts", "case-review", "case-review-continuity", "case-search", "case-export", "case-entities", "case-file-checks", "case-context", "redesign-evidence"],
     ownInspector: true,
   },
   {
@@ -685,7 +685,7 @@ function withinEvidence(): ModuleDef[] {
   const w = (x: Omit<WithinArgs, "host" | "kind" | "gate">) => within({ ...x, host: "evidence", section: x.section ?? "evidence" });
   return [
     w({ id: "case-search", label: "Case search", summary: "Search inside the case; hits open in Evidence.", where: "the case header search field (/)", specs: ["case-search"] }),
-    w({ id: "review", label: "Review and tags", summary: "Review state, bookmarks, tags and notes on artifacts.", where: "Evidence > select rows > review toolbar; the inspector's Review section", specs: ["case-review"] }),
+    w({ id: "review", label: "Review and tags", summary: "Review state, bookmarks, tags and notes on artifacts.", where: "Evidence > select rows > review toolbar (Reverse this, Operations, Views); the inspector's Review section", specs: ["case-review", "case-review-continuity"] }),
     w({ id: "export-selected", label: "Export selected", summary: "Ticked rows or the open item to canonical JSON, without message text.", where: "Evidence > Export selected", specs: ["case-export"], section: "reports" }),
     w({ id: "exhibit-builder", label: "Exhibit package", summary: "An offline review package with originals and previews, saved byte for byte.", where: "Evidence > select rows > Build exhibit", specs: ["case-exhibit-builder"], section: "reports" }),
     w({ id: "redaction", label: "Redaction", summary: "Redacted copies with leakage checks; approve, export, revoke.", where: "Evidence > select an item > Redaction", specs: ["case-redaction"], section: "reports" }),

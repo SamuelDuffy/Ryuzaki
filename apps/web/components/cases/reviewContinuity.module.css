@@ -1,0 +1,21 @@
+/* FF10: the operations and saved-view drawers in Case > Evidence. Tokens only. */
+.drawer { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface); }
+.head { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.head h3 { margin: 0; font-size: var(--fs-md); font-weight: 600; }
+.head > span { flex: 1 1 320px; }
+.muted { color: var(--text-3); font-size: var(--fs-sm); }
+.live { margin: 0 0 var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+.live:empty { display: none; }
+.warn { margin: 0 0 var(--sp-2); color: var(--warn); font-size: var(--fs-sm); }
+.form { display: flex; align-items: flex-end; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-2); }
+.form label { flex: 0 1 360px; }
+.scroll { max-height: 320px; overflow: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.table th,
+.table td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.table th { color: var(--text-2); font-weight: 500; }
+.table tr[aria-current="true"] td { background: var(--surface-2, var(--surface)); }
+.name { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actions { white-space: nowrap; text-align: right; }
+.actions > * + * { margin-left: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
