@@ -1,0 +1,449 @@
+{
+ "exhibits": [
+  {
+   "file_id": "E1",
+   "filename": "tone-16bit-mono.wav"
+  },
+  {
+   "file_id": "E2",
+   "filename": "stereo-24bit.wav"
+  },
+  {
+   "file_id": "E3",
+   "filename": "float32-ext.wav"
+  },
+  {
+   "file_id": "E4",
+   "filename": "u8-mono.wav"
+  },
+  {
+   "file_id": "E5",
+   "filename": "adpcm.wav"
+  },
+  {
+   "file_id": "E6",
+   "filename": "truncated.wav"
+  }
+ ],
+ "formats": {
+  "E1": {
+   "codec": "pcm_s16le",
+   "format_tag": 1,
+   "sample_rate": 8000,
+   "channels": 1,
+   "bits_per_sample": 16,
+   "n_frames": 8000,
+   "duration_seconds": "1/1",
+   "waveform": "available",
+   "reasons": [],
+   "notes": [],
+   "chunks": [
+    "fmt ",
+    "data"
+   ]
+  },
+  "E2": {
+   "codec": "pcm_s24le",
+   "format_tag": 1,
+   "sample_rate": 48000,
+   "channels": 2,
+   "bits_per_sample": 24,
+   "n_frames": 12000,
+   "duration_seconds": "1/4",
+   "waveform": "available",
+   "reasons": [],
+   "notes": [],
+   "chunks": [
+    "fmt ",
+    "data"
+   ]
+  },
+  "E3": {
+   "codec": "pcm_f32le",
+   "format_tag": 65534,
+   "subformat_tag": 3,
+   "sample_rate": 16000,
+   "channels": 1,
+   "bits_per_sample": 32,
+   "n_frames": 1600,
+   "duration_seconds": "1/10",
+   "waveform": "available",
+   "reasons": [],
+   "notes": [],
+   "chunks": [
+    "fmt ",
+    "data"
+   ]
+  },
+  "E4": {
+   "codec": "pcm_u8",
+   "format_tag": 1,
+   "sample_rate": 11025,
+   "channels": 1,
+   "bits_per_sample": 8,
+   "n_frames": 1103,
+   "duration_seconds": "1103/11025",
+   "waveform": "available",
+   "reasons": [],
+   "notes": [],
+   "chunks": [
+    "fmt ",
+    "data"
+   ]
+  },
+  "E5": {
+   "codec": "adpcm_ima_wav",
+   "format_tag": 17,
+   "sample_rate": 8000,
+   "channels": 1,
+   "bits_per_sample": 4,
+   "n_frames": null,
+   "duration_seconds": null,
+   "waveform": "unavailable",
+   "reasons": [
+    "codec_not_decoded"
+   ],
+   "notes": [],
+   "chunks": [
+    "fmt ",
+    "data"
+   ]
+  },
+  "E6": {
+   "codec": "pcm_s16le",
+   "format_tag": 1,
+   "sample_rate": 8000,
+   "channels": 1,
+   "bits_per_sample": 16,
+   "n_frames": 500,
+   "duration_seconds": "1/16",
+   "waveform": "available",
+   "reasons": [],
+   "notes": [
+    "data_truncated",
+    "partial_frame_ignored"
+   ],
+   "chunks": [
+    "fmt ",
+    "LIST",
+    "data"
+   ]
+  }
+ },
+ "overviews": [
+  {
+   "file_id": "E1",
+   "sample_start": 0,
+   "sample_end": 8000,
+   "buckets": 20,
+   "edges_step": 400,
+   "min": [
+    [
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     0,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000
+    ]
+   ],
+   "max": [
+    [
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     0,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000,
+     10000
+    ]
+   ],
+   "rms": [
+    [
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.0,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176
+    ]
+   ]
+  },
+  {
+   "file_id": "E1",
+   "sample_start": 3990,
+   "sample_end": 4010,
+   "buckets": 20,
+   "edges_step": 1,
+   "min": [
+    [
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "max": [
+    [
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     -10000,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "rms": [
+    [
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.305176,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "file_id": "E2",
+   "sample_start": 0,
+   "sample_end": 12000,
+   "buckets": 4,
+   "edges_step": 3000,
+   "min": [
+    [
+     -4194304,
+     -4194304,
+     -4194304,
+     -4194304
+    ],
+    [
+     -8388608,
+     -8388608,
+     -8388608,
+     -8388608
+    ]
+   ],
+   "max": [
+    [
+     4194304,
+     4194304,
+     4194304,
+     4194304
+    ],
+    [
+     -8388608,
+     -8388608,
+     -8388608,
+     -8388608
+    ]
+   ],
+   "rms": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "file_id": "E3",
+   "sample_start": 0,
+   "sample_end": 1600,
+   "buckets": 10,
+   "edges_step": 160,
+   "min": [
+    [
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5
+    ]
+   ],
+   "max": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ],
+   "rms": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  {
+   "file_id": "E4",
+   "sample_start": 0,
+   "sample_end": 1100,
+   "buckets": 11,
+   "edges_step": 100,
+   "min": [
+    [
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64,
+     -64
+    ]
+   ],
+   "max": [
+    [
+     64,
+     64,
+     64,
+     64,
+     64,
+     64,
+     64,
+     64,
+     64,
+     64,
+     64
+    ]
+   ],
+   "rms": [
+    [
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5,
+     0.5
+    ]
+   ]
+  }
+ ],
+ "gap": {
+  "file_id": "E1",
+  "sample_start": 4000,
+  "sample_end": 4400,
+  "sample_rate": 8000
+ }
+}

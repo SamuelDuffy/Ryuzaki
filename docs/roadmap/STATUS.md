@@ -64,18 +64,42 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | — | Performance at 100k artifacts (warm page 19 ms, search 0.49 s) | #64 | byte-identical |
 | — | One image-metadata reader | #65 via #67 | CI green |
 | — | Redacted copies in exhibit packages | #66 via #67 | CI green |
+| — | Full-site Playwright review: 16 fixes, owner-delegated visual decisions, Export selected, one location-time rule | #68 | 229 e2e |
+| — | Internal identifiers renamed to ryuzaki_* (re-runnable script, compatibility shims; artifacts and version strings keep the old name) | #70 | CI green |
+| BT01 | Follow-ups: linear drift with a feasible rate range, saved versioned clock declarations, device-log upload (experimental) | #72 | CI green |
+| — | Review leftovers: exhibit file names in the manifest, declared transcodes, unrelated exhibits listed, Communications honours the time policy | #73 | 230 e2e |
+| — | Flakes fixed at the root: redaction region race, reuse search duplicate, lab retry history race | #71, #74, #89 | CI green |
+| AI-1 | Investigation jobs: read-only scoped tools, deterministic baseline, local-model slot off by default (experimental) | #75 via #85 | CI green |
+| AI-2 | Investigator evaluation harness and predeclared release gate; five test families including exculpatory and contradiction cases | #79 via #85, #87 | CI green |
+| AI-3 | Originals-first lead verification; lead summaries without interpretation; queue by id | #76 via #85, #98 | CI green |
+| — | Lead drafts v2 (typed claim, observed detail, creation offset) and Send to review | #88 | CI green |
+| LAB | Examination requests, lab queue, processing runs, retention policies | #83 via #85 | CI green |
+| 11 | Entities, first slice: email addresses and handles with exact spans, no silent merging | #81 via #85 | CI green |
+| 08 | Reconstruction, first slice: Discord exports joined on native ids, conflicts shown (experimental) | #82 via #85 | CI green |
+| — | File triage: type mismatch detection and known-file hash sets | #84 via #85, #86 | CI green |
+| — | Cross-case correlation in opt-in pools (identifiers only, audited in both cases) | #77 via #85 | CI green |
+| — | SQLite and WAL inspection with byte offsets and hex view (experimental) | #80 via #85 | CI green |
+| UI | Case-first redesign: shell, design system, module registry, all sections migrated, findings and reports, QA pass (docs/redesign/coverage.md) | #90–#99 via #100 | 293 e2e |
 
 ## In progress
-| Work | PR |
+Codex's research handoff (experiments/forensic_research/HANDOFF.md), built as examiner tooling only. There is no automated research output in cases; diagnostics sit under Settings > Methods and validation with their unmet gates.
+
+| Work | Branch |
 | --- | --- |
-| Full-site Playwright review: 16 fixes, owner-delegated visual decisions, Export-selected, one location-time rule | #68 |
-| Rename internal "ryuzaki" identifiers to "ryuzaki" (re-runnable script, compat shims, artifacts untouched) | rename lane |
-| BT01 follow-ups: linear drift with a feasible rate range (withheld when anchors are insufficient), saved versioned per-device clock declarations used by the Timeline lane only under an explicit policy, device-log upload in the Clocks card (experimental) | bt01-followups |
+| BT03 audio: original-sample playback, waveform, examiner discontinuity marking, recording conditions | bt03-audio-review |
+| BT06 footwear: quality record, examiner-aligned side-by-side comparison, gallery completeness | bt06-footwear-review |
+| 06 author boundaries: examiner boundary review and grouping; research view of the PAN results | p06-boundary-review |
+| 10 cross-platform: ordered known/questioned specification, eligibility diagnostics, enrollment counts | p10-cross-platform-eligibility |
+| 07 evidence channels: per-channel availability and facts; fusion benchmark research view | p07-multimodal-inspection |
+| ER08 accommodation: matched windows, exclusion reasons, coverage; research view | er08-accommodation |
+| LAB next slices: custody log, legal holds, unified jobs view | lab-custody |
+| 08 reconstruction for Telegram, email and WhatsApp | reconstruction-platforms |
+| Phone and device identifiers parsed and used in cross-case correlation | xcase-phone-device |
 
 ## Remaining roadmap
-- Research-gated (Codex first): 06 multiple authors, 07 multimodal, 10 cross-platform, BT03 audio, BT06 footwear, ER08 accommodation.
-- Optional briefs not started: 08 reconstruction, 11 entities. Lab and examination brief (lab access model) not started.
-- BT01 follow-ups: drift, saved declarations, device-log upload in UI (in progress, see above).
+- The investigator release gate needs a stronger agent than the baseline, per-run safety counts and runs in both access modes.
+- Entities beyond emails and handles wait on an independent annotation set for span accuracy.
+- Multi-user authentication and role-specific navigation stay out of scope (CLAUDE.md).
 
 ## Known product gaps
 - Full-site review (#68):

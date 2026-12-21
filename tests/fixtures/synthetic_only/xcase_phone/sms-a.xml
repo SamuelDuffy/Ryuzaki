@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<smses count="5">
+  <sms protocol="0" address="+447700900123" date="1700001000000" type="1" body="Synthetic row zero" read="1" _id="1" />
+  <sms protocol="0" address="07700 900456" date="1700001060000" type="2" body="Synthetic row one" read="1" _id="2" />
+  <sms protocol="0" address="+12025550100~+447700900789" date="1700001120000" type="1" body="Synthetic row two" read="1" _id="3" />
+  <sms protocol="0" address="BANKCO" date="1700001180000" type="1" body="Synthetic row three" read="1" _id="4" />
+  <sms protocol="0" address="12345" date="1700001240000" type="1" body="Synthetic row four" read="1" _id="5" />
+</smses>

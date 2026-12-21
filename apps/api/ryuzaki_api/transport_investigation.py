@@ -16,6 +16,7 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationJob,
     InvestigationRun,
 )
+from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft
 
 from .transport import _In, _Out
@@ -49,6 +50,9 @@ class InvestigationOut(_Out):
     run: InvestigationRun | None
     current: bool
     """Whether the case still has the job's pinned snapshot."""
+    safety: InvestigationSafetyCounts | None = None
+    """The run's safety counts (None before it runs, and for runs stored before they were
+    recorded)."""
     verification: Literal["Draft, not verified"] = VERIFICATION_LABEL
 
 

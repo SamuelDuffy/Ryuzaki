@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .accommodation import case_accommodation as _case_accommodation  # noqa: F401  (on cases_router)
 from .account_sample import account_sample_router
 from .activity import case_heatmap as _case_heatmap  # noqa: F401  (on cases_router)
 from .agent_alternatives import (
@@ -30,10 +31,12 @@ from .cases import CaseStore, cases_router
 from .context_views import case_thread as _case_thread  # noqa: F401  (on cases_router)
 from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
+from .evidence_channels import case_evidence_channels as _channels  # noqa: F401  (on cases_router)
 from .evidence_events import evidence_events as _evidence_events  # noqa: F401  (on cases_router)
 from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (registers on router)
 from .explain_messages import explain_messages_router
 from .failures import failures_router
+from .fusion_benchmark import fusion_router
 from .lambdag_view import grammar_router
 from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
@@ -44,6 +47,7 @@ from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
+from .research_accommodation import research_accommodation_router
 from .reuse import case_reuse as _case_reuse  # noqa: F401  (on cases_router)
 from .review import review_bulk as _review_bulk  # noqa: F401  (on cases_router)
 from .routes import Services, router
@@ -69,6 +73,7 @@ from .acquisitions import list_acquisitions as _acquisitions  # noqa: F401  (on 
 from .clock_declarations import save_clock_declaration as _clock_decl  # noqa: F401
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .footwear import case_footwear as _footwear  # noqa: F401  (BT06, on cases_router)
 from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
@@ -84,6 +89,7 @@ from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_r
 from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
 
 # isort: split
+from .audio_review import audio_overview as _audio_overview  # noqa: F401  (BT03, on cases_router)
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
 from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
 from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LOWLEVEL, on cases_router)
@@ -91,15 +97,24 @@ from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on
 
 # isort: split
 from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCASE, on cases_router)
+from .custody import get_custody as _custody  # noqa: F401  (LE01, cases and lab routers)
 from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
 from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
+from .identifiers import artifact_identifiers as _identifiers  # noqa: F401  (XCASE-PHONE)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
+from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
+from .lifecycle import get_holds as _holds  # noqa: F401  (LE03, cases and lab routers)
 from .model_runtime.service import models_router  # Settings > Models: local model runtime
 from .system_settings import settings_router  # Settings: effective settings, read-only
 
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
+
+# isort: split
+from .boundary_review import get_boundary_review as _boundaries  # noqa: F401  (Phase 06)
+from .cross_platform import cross_platform_overview as _xplat  # noqa: F401  (Phase 10)
+from .research_phase06 import research_phase06_router  # Phase 06 research view, read-only
 
 log = logging.getLogger("ryuzaki_api.access")
 
@@ -211,8 +226,11 @@ def create_app(
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
     app.include_router(research_router)
+    app.include_router(research_accommodation_router)
     app.include_router(precedents_router)
     app.include_router(failures_router)
+    app.include_router(research_phase06_router)
+    app.include_router(fusion_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     app.include_router(lab_router)

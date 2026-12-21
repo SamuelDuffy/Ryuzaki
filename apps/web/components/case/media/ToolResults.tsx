@@ -10,8 +10,10 @@ import { PreviewFacts } from "@/components/cases/PreviewFacts";
 import { SectorCheck } from "@/components/cases/SectorCheck";
 import { VideoTiming } from "@/components/cases/VideoTiming";
 import { Facts, HelpTip, Panel } from "@/components/ui";
+import { AudioReview } from "./AudioReview";
 import { LoadState, examClass as x } from "../examine/ExamParts";
 import type { Tool } from "./tools";
+import { FootwearTool } from "./footwear/FootwearTool";
 import s from "./media.module.css";
 
 function SectorRun({ exhibit, sources }: { exhibit: ArtifactSourceStatus; sources: ArtifactSourceStatus[] }) {
@@ -31,8 +33,22 @@ function SectorRun({ exhibit, sources }: { exhibit: ArtifactSourceStatus; source
   );
 }
 
-export function ToolResults({ tool, row, exhibit, sources }: { tool: Tool; row: ArtifactRow | null; exhibit: ArtifactSourceStatus | null; sources: ArtifactSourceStatus[] }) {
+export function ToolResults({
+  tool,
+  row,
+  exhibit,
+  sources,
+  rows = [],
+}: {
+  tool: Tool;
+  row: ArtifactRow | null;
+  exhibit: ArtifactSourceStatus | null;
+  sources: ArtifactSourceStatus[];
+  /** The items in the scope (the footwear tool's reference and copy choices). */
+  rows?: ArtifactRow[];
+}) {
   const w = useWorkspace();
+  if (tool.id === "footwear") return row ? <FootwearTool row={row} images={rows} sources={sources} /> : null;
   const caseId = w.caseData.case_id;
   const title = row ? `${tool.label} · ${row.ref.file_id}` : `${tool.label} · ${exhibit?.file_id ?? ""}`;
   return (
@@ -54,6 +70,7 @@ export function ToolResults({ tool, row, exhibit, sources }: { tool: Tool; row: 
           </>
         )}
         {tool.id === "sectors" && exhibit && <SectorRun exhibit={exhibit} sources={sources} />}
+        {tool.id === "audio" && row && <AudioReview row={row} filename={sources.find((v) => v.file_id === row.ref.file_id)?.filename ?? ""} />}
       </div>
     </Panel>
   );

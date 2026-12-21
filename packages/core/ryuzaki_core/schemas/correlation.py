@@ -9,8 +9,15 @@ Identifiers (`IdentifierKind`), each from a field a reader already parses:
 - `native_account`: the platform's own account id of a message's sender (Telegram `from_id`,
   Discord `author.id`), namespaced by the importer: a Telegram id never equals a Discord id;
 - `email_address`: an email sender or To/Cc/Bcc address, compared case-folded;
-- `phone_number`, `device_id`: no reader parses them today (`not_parsed`); listed so the gap
-  is visible rather than silent.
+- `phone_number` (xcase-v2): an E.164 number (namespace `e164`) parsed by `ident-v1`
+  (`ryuzaki_core.identifiers`) from an SMS-backup address, a Telegram shared contact card or a
+  declared record column. A number written without a country (namespace `no_country`) is never
+  matched; a number whose digits equal another's under a different normalization context (an
+  E.164 number and a national one, two E.164 numbers with the same national number, two
+  country-less numbers) is a collision;
+- `device_id` (xcase-v2): an IMEI, IMEISV, vendor serial or advertising id from a declared
+  record column (namespace = the type). Different written forms of one IMEI (with or without
+  its check digit, an IMEISV) and serials that differ only in letter case are collisions.
 
 The native account key rule (native-account-keys fix) holds across cases: an account is
 (platform, native id). Two accounts with the same display name and different native ids are
@@ -32,8 +39,9 @@ from pydantic import Field
 
 from .artifacts import ArtifactRef
 from .evidence import DIGEST_ID_PATTERN, EVIDENCE_CASE_ID_PATTERN, _Frozen
+from .identifiers import IDENTIFIER_PARSER_VERSION
 
-CORRELATION_SCHEMA_VERSION: Literal["xcase-v1"] = "xcase-v1"
+CORRELATION_SCHEMA_VERSION: Literal["xcase-v2"] = "xcase-v2"
 CORRELATION_POOL_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$"
 """A pool name: letters, digits, space, dot, underscore or hyphen; up to 60 characters."""
 CORRELATION_REFS_MAX = 20
@@ -48,22 +56,34 @@ IdentifierField = Literal[
     "sender_address",
     "recipient_address",
     "sender_display_name",
+    "sms_address",
+    "shared_contact_phone",
+    "record_column",
 ]
 """Where a value sits in an artifact: the exhibit's intake hash, the sender's native account
 id, the email sender address, an email To/Cc/Bcc address, or (collisions only, never an
-identifier) the sender's display name."""
-KindStatus = Literal["extracted", "not_in_artifact", "not_parsed"]
+identifier) the sender's display name; xcase-v2: an SMS-backup row's address, a Telegram shared
+contact card's number, or a declared identifier column of a record exhibit."""
+KindStatus = Literal["extracted", "not_in_artifact", "not_declared", "not_parsed"]
 """`extracted`: the queried artifact has this identifier; `not_in_artifact`: a reader parses it
-but this artifact has none; `not_parsed`: no reader parses this identifier kind yet."""
+but this artifact has none; `not_declared`: a record exhibit whose identifier columns the examiner
+has not declared; `not_parsed`: no reader parses this identifier kind from this artifact."""
 HitRelation = Literal["match", "collision"]
 HitReason = Literal[
     "identical_value",
     "same_display_name_different_native_id",
     "same_display_name_no_native_id",
+    "same_digits_different_normalization",
+    "same_digits_no_country",
+    "same_imei_body_different_form",
+    "same_serial_different_case",
 ]
 """`identical_value` (a match): the same field holds the identical value. The two collision
 reasons are never matches: both accounts have native ids and they differ, or one of the two
-is identified by display name only (no native id to compare)."""
+is identified by display name only (no native id to compare). xcase-v2 collisions: the same
+digits under a different normalization context (an E.164 number against a national one or
+another country code), the same digits with no country on either side, one IMEI in another
+written form (check digit absent, IMEISV), or a serial differing only in letter case."""
 CorrelationStatus = Literal["searched", "partial", "no_other_members"]
 """`partial`: some exhibit of a member case could not be read and was not searched;
 `no_other_members`: the pool has no other case, so nothing was compared (inconclusive)."""
@@ -89,7 +109,9 @@ class CorrelationRequest(_Frozen):
 class CorrelationIdentifier(_Frozen):
     kind: IdentifierKind
     namespace: str = Field(min_length=1, max_length=40)
-    """`sha256`, the importer of a native id (`telegram`, `discord`), or `email`."""
+    """`sha256`, the importer of a native id (`telegram`, `discord`), `email`, `e164` or
+    `no_country` (phone numbers), or the device id type (`imei`, `imeisv`, `serial`,
+    `advertising_id`)."""
     value: str = Field(min_length=1, max_length=320)
     field: IdentifierField
 
@@ -105,7 +127,8 @@ class CorrelationHit(_Frozen):
     field: IdentifierField
     other_namespace: str | None = Field(default=None, max_length=40)
     other_value: str | None = Field(default=None, max_length=320)
-    """Collisions: the other account's own native id (None when its export has none)."""
+    """Collisions: the other account's own native id (None when its export has none), or the
+    other side's phone number or device id in its own normalization."""
     exhibit: ArtifactRef
     refs: tuple[ArtifactRef, ...] = ()
     n_refs: int = Field(ge=0)
@@ -139,7 +162,7 @@ class PoolMemberStatus(_Frozen):
 
 
 class CorrelationResponse(_Frozen):
-    schema_version: Literal["xcase-v1"] = CORRELATION_SCHEMA_VERSION
+    schema_version: Literal["xcase-v2"] = CORRELATION_SCHEMA_VERSION
     query_id: str = Field(pattern=DIGEST_ID_PATTERN)
     """Pairs the audit entries this query left in the querying case and in each member."""
     case_id: str = Field(pattern=EVIDENCE_CASE_ID_PATTERN)
@@ -152,4 +175,6 @@ class CorrelationResponse(_Frozen):
     uncorrelated: tuple[UncorrelatedField, ...] = ()
     kinds: tuple[KindSupport, ...]
     basis: Literal["exact_identifier_equality"] = "exact_identifier_equality"
+    identifier_parser: Literal["ident-v1"] = IDENTIFIER_PARSER_VERSION
+    """The phone-number and device-id parser version every compared value was read with."""
     limits: str

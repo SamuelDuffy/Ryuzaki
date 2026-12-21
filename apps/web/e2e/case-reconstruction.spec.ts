@@ -144,3 +144,64 @@ test("one export alone is inconclusive: nothing is joined", async ({ page, reque
   await expect(panel.getByTestId("reconstruction-row").first()).toHaveAttribute("data-kind", "single");
   await expect(panel.locator('[data-kind="combined"], [data-kind="conflict"]')).toHaveCount(0);
 });
+
+// Telegram (a supergroup; E4 a basic group whose ids are numbered per account), email (one mbox
+// per export) and WhatsApp (text exports without message ids) hold the same synthetic thread.
+type PlatformExp = { files: Record<string, string>; n_observations: number; n_records: number; n_joined: number; n_conflict_records: number };
+const MIME: Record<string, string> = { json: "application/json", mbox: "application/mbox", txt: "text/plain" };
+
+async function seedPlatform(request: APIRequestContext, platform: string): Promise<{ caseId: string; exp: PlatformExp }> {
+  const dir = join(DIR, platform);
+  const exp = JSON.parse(readFileSync(join(dir, "expected.json"), "utf8")) as PlatformExp;
+  const made = await request.post(`${LIVE_API}/v1/cases`, { data: { name: `Reconstruction ${platform} (synthetic)` } });
+  expect(made.status()).toBe(201);
+  const caseId: string = (await made.json()).case_id;
+  for (const [fileId, name] of Object.entries(exp.files)) {
+    const mimeType = MIME[name.split(".").pop() ?? ""] ?? "application/octet-stream";
+    const r = await request.post(`${LIVE_API}/v1/cases/${caseId}/files`, {
+      multipart: { file_id: fileId, file: { name, mimeType, buffer: readFileSync(join(dir, name)) } },
+    });
+    expect(r.status(), await r.text()).toBe(201);
+  }
+  return { caseId, exp };
+}
+
+for (const platform of ["telegram", "email"]) {
+  test(`${platform} exports join by message id inside one conversation; conflicts stay apart`, async ({ page, request }) => {
+    const { caseId, exp } = await seedPlatform(request, platform);
+    await page.goto(`/case/${caseId}#reconstruction`);
+    const panel = page.getByTestId("reconstruction");
+    await expect(panel.getByRole("heading", { name: "Reconstructed sequence" })).toBeVisible({ timeout: 30_000 });
+    const counts = panel.getByRole("table", { name: "Observed and reconstructed counts" });
+    const count = (label: string) => counts.getByRole("row").filter({ hasText: label }).locator("td");
+    await expect(count("Messages observed in the exports")).toHaveText(String(exp.n_observations));
+    await expect(count("Records in the reconstructed sequence")).toHaveText(String(exp.n_records));
+    await expect(count("Joined across exports")).toHaveText(String(exp.n_joined));
+    await expect(count("Conflicts: same message id")).toHaveText(String(exp.n_conflict_records));
+
+    const exports = panel.getByRole("table", { name: "Exports in this reconstruction" });
+    if (platform === "telegram") {
+      await expect(exports).toContainText("Conversation id read from the export");
+      await expect(exports.getByRole("row").filter({ hasText: "E4" })).toContainText("Ids numbered per account in this chat type");
+    } else {
+      await expect(exports).toContainText("Thread read from each message's headers");
+    }
+
+    const rows = panel.getByTestId("reconstruction-row");
+    await panel.getByLabel("Show records").selectOption("conflicts");
+    await expect(rows).toHaveCount(exp.n_conflict_records);
+    await rows.first().click();
+    await expect(page.getByTestId("record-checks")).toContainText(/(content|time) differs/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test("WhatsApp text exports have no message ids: inconclusive, nothing joined", async ({ page, request }) => {
+  const { caseId, exp } = await seedPlatform(request, "whatsapp");
+  await page.goto(`/case/${caseId}#reconstruction`);
+  const panel = page.getByTestId("reconstruction");
+  await expect(panel.getByTestId("reconstruction-inconclusive")).toContainText("Inconclusive", { timeout: 30_000 });
+  await expect(panel.getByRole("table", { name: "Exports in this reconstruction" })).toContainText("No message ids to join on");
+  await expect(panel.getByTestId("reconstruction-row")).toHaveCount(exp.n_records);
+  await expect(panel.locator('[data-kind="combined"], [data-kind="conflict"]')).toHaveCount(0);
+});

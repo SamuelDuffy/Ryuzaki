@@ -91,6 +91,14 @@ def main() -> int:
         app.state.failure_corpus_dir = (
             ROOT / "tests" / "fixtures" / "synthetic_only" / "failure_corpus"
         )
+        # P06: fictional Phase 06 research results (Methods and validation > Multiple authors).
+        app.state.forensic_research_dir = (
+            ROOT / "tests" / "fixtures" / "synthetic_only" / "forensic_research_fictional"
+        )
+        # P07: the synthetic fusion benchmark (research/fusion page).
+        app.state.fusion_results_path = (
+            ROOT / "tests" / "fixtures" / "synthetic_only" / "fusion_benchmark" / "results.json"
+        )
         uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 
