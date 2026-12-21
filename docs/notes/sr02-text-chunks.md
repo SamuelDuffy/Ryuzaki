@@ -68,8 +68,12 @@ the "First handoff for Opus" in `semantic-retrieval.md`.
 - Language is always `unknown` and extraction confidence is `None`, because sidecars carry neither.
 - Hybrid runs are not stored for replay. `hybrid_id` is a reproducible digest of the inputs and
   versions, but there is no replay log yet.
-- The shared citation resolver (`w7-citations`) had not landed when this was written. Citations
-  use `ArtifactRef` plus the span and hash, as exact search does.
+- Citations go through the shared resolver (`w7-citations`, merged into this branch). Every result
+  citation is resolved against exact case, revision and locator, and OCR citations also against
+  the derivative's current approval. An unavailable citation is dropped and counted
+  (`n_citations_unavailable`). A kept citation carries `opens_with`.
+- There is no UI module and no Playwright e2e. With case results disabled by the SR01 gate, there
+  is nothing to show in a case yet. The API tests cover the flow.
 - No benchmark and no quality claim. The fixtures and fakes test contracts only.
 
 ## Tests
