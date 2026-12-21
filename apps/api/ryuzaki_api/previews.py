@@ -10,8 +10,12 @@
   (`content_viewed`, kind `artifact_image`, with the derivative id and kind) before the bytes
   are returned, sent `no-store`, `nosniff` and `CSP: sandbox`.
 
-Previews are made locally with the stdlib decoder (`ingest.image_preview`: bounded dimensions,
-pixels and inflated size) the first time they are asked for, recorded once as
+Previews are made locally the first time they are asked for: a PNG with the stdlib decoder
+(`ingest.image_preview`: bounded dimensions, pixels and inflated size), a JPEG, WebP or TIFF
+page with the pinned Pillow decoder (`ingest.image_render`, FF02: bounded before decoding,
+turned upright by the declared orientation, which the response states). A HEIC is read but not
+decoded here (`codec_unavailable`). `size` asks for a thumbnail (256 px) or a view (1,600 px);
+a TIFF page ref (`PageLocator`) asks for that page. They are recorded once as
 `derivative_added`, and kept inside the case's own storage:
 `<case>/derivatives/preview/<file_id>/<derivative_id>.{png,json}`. They go with the exhibit
 (`delete_file`) and with the case (`delete`, purge). The original bytes are only read. The
@@ -28,6 +32,7 @@ from pathlib import Path
 from typing import Any, cast, get_args
 
 from fastapi import Response
+from ryuzaki_core.ingest.artifact_readers import IMAGE_FORMAT_READERS, MEDIA_TYPES
 from ryuzaki_core.ingest.image_metadata import ImageMetadata
 from ryuzaki_core.ingest.image_preview import (
     PNG_SIGNATURE,
@@ -36,19 +41,23 @@ from ryuzaki_core.ingest.image_preview import (
     PreviewError,
     make_preview,
 )
-from ryuzaki_core.schemas.artifacts import ArtifactRef, DerivativeRef
+from ryuzaki_core.ingest.image_render import decoder_recipe, decoder_support, render_preview
+from ryuzaki_core.schemas.artifacts import ArtifactRef, DerivativeRef, PageLocator
 from ryuzaki_core.schemas.evidence import digest_id
+from ryuzaki_core.schemas.image_formats import ImageFormatSupport
 
 from .artifacts_routes import _content_unsupported, _kept_bytes
 from .audit import sha256_hex
-from .case_manifest import resolve_ref
+from .case_manifest import ExhibitRead, resolve_ref
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
 from .errors import ApiError, error_responses
 from .routes import Services, Svc
 from .transport_previews import (
+    PREVIEW_SIDES,
     ExifCaptureTime,
     MediaPreview,
     PreviewContentRequest,
+    PreviewSize,
     PreviewsRequest,
     PreviewsResponse,
     PreviewUnavailableReason,
@@ -73,29 +82,90 @@ class _Kept:
     png: bytes | None = None
 
 
-def preview_derivative_id(base: ArtifactRef) -> str:
+def preview_derivative_id(
+    base: ArtifactRef, page: int = 0, max_side: int = PREVIEW_MAX_SIDE, decoder: str | None = None
+) -> str:
     """The preview's id: the original (hash, revision) and the preview recipe. The same
-    original always names the same derivative."""
-    return digest_id(
-        {
-            "kind": "preview",
-            "case_id": base.case_id,
-            "file_id": base.file_id,
-            "file_sha256": base.file_sha256,
-            "parse_revision": base.parse_revision,
-            "preview_revision": PREVIEW_REVISION,
-            "max_side": PREVIEW_MAX_SIDE,
-        }
-    )
+    original always names the same derivative. A PNG thumbnail keeps its RP07 recipe (and id);
+    a page other than the first and a Pillow-made preview (`decoder`, its pinned versions) add
+    their part."""
+    recipe: dict[str, Any] = {
+        "kind": "preview",
+        "case_id": base.case_id,
+        "file_id": base.file_id,
+        "file_sha256": base.file_sha256,
+        "parse_revision": base.parse_revision,
+        "preview_revision": PREVIEW_REVISION,
+        "max_side": max_side,
+    }
+    if page:
+        recipe["page_index"] = page
+    if decoder is not None:
+        recipe["decoder"] = decoder
+    return digest_id(recipe)
+
+
+def _page(ref: ArtifactRef) -> int:
+    return ref.locator.page_index if isinstance(ref.locator, PageLocator) else 0
+
+
+def _orientation(read: ExhibitRead) -> int | None:
+    facts = read.image_facts
+    return None if facts is None else facts.orientation
+
+
+def _make(read: ExhibitRead, data: bytes, page: int, max_side: int) -> tuple[Any, int | None]:
+    """(Preview, orientation applied) or PreviewError."""
+    reader = read.exhibit.capabilities.reader
+    if reader in IMAGE_FORMAT_READERS:
+        if read.header is None:
+            raise PreviewError("corrupt")
+        r = render_preview(read.header, data, page, max_side, _orientation(read))
+        return r.preview, r.orientation_applied
+    if page:
+        raise PreviewError("format_unsupported")
+    return make_preview(data, max_side), None
+
+
+def support_table() -> list[ImageFormatSupport]:
+    """This host's image coverage: every image profile, its reader and whether (and with which
+    pinned decoder) a preview can be made here, or why not."""
+    rows = [
+        ImageFormatSupport(
+            format="png",
+            reader="image_png",
+            media_type="image/png",
+            preview="available",
+            decoder="stdlib zlib (non-interlaced PNG)",
+        )
+    ]
+    for reader, fmt in IMAGE_FORMAT_READERS.items():
+        s = decoder_support(fmt)
+        rows.append(
+            ImageFormatSupport(
+                format=fmt,
+                reader=reader,
+                media_type=MEDIA_TYPES[reader] or "",  # type: ignore[index]
+                preview="available" if s.available else "unavailable",
+                decoder=s.decoder,
+                reason=s.reason,
+            )
+        )
+    return rows
 
 
 def _whole(ref: ArtifactRef) -> ArtifactRef:
     return ref.model_copy(update={"derivative": None})
 
 
-def _kept(store: CaseStore, base: ArtifactRef, data: bytes) -> _Kept:
+def _kept(
+    store: CaseStore, base: ArtifactRef, data: bytes, read: ExhibitRead, size: PreviewSize
+) -> _Kept:
     """The kept preview of `base` (made, recorded and written on first use)."""
-    did = preview_derivative_id(base)
+    page, max_side = _page(base), PREVIEW_SIDES[size]
+    fmt = IMAGE_FORMAT_READERS.get(read.exhibit.capabilities.reader)
+    decoder = None if fmt is None else decoder_recipe(fmt)
+    did = preview_derivative_id(base, page, max_side, decoder)
     folder = store._case_dir(base.case_id) / "derivatives" / "preview" / base.file_id
     meta_path, png_path = folder / f"{did}.json", folder / f"{did}.png"
     with _LOCK:
@@ -114,7 +184,7 @@ def _kept(store: CaseStore, base: ArtifactRef, data: bytes) -> _Kept:
                 return _Kept(_derivative(did, meta), None, meta, png)
         # Made now (first use, or the kept bytes are missing or changed: made again, the same).
         try:
-            p = make_preview(data)
+            p, turned = _make(read, data, page, max_side)
         except PreviewError as e:
             meta = {"status": "unavailable", "reason": e.code}
             _write(folder, meta_path, meta)
@@ -126,6 +196,9 @@ def _kept(store: CaseStore, base: ArtifactRef, data: bytes) -> _Kept:
             "height": p.height,
             "source_width": p.source_width,
             "source_height": p.source_height,
+            "page_index": page,
+            "orientation_applied": turned,
+            "decoder": None if fmt is None else decoder_support(fmt).decoder,
         }
         derivative = _derivative(did, meta)
         try:
@@ -174,7 +247,7 @@ def _capture_time(meta: ImageMetadata | None) -> ExifCaptureTime | None:
 
 
 def _status(
-    svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactRef
+    svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactRef, size: PreviewSize
 ) -> MediaPreview:
     base = _whole(ref)
     aid = base.artifact_id()
@@ -193,13 +266,17 @@ def _status(
         )
     dims = read.exhibit.dimensions
     capture = _capture_time(read.image)
-    kept = _kept(store, base, data)
+    facts = read.image_facts
+    kept = _kept(store, base, data, read, size)
     if kept.derivative is None:
         return unavailable(
             kept.reason or "corrupt",
             source_width=dims.width if dims else None,
             source_height=dims.height if dims else None,
             capture_time=capture,
+            image=facts,
+            page_index=_page(base),
+            size=size,
         )
     return MediaPreview(
         ref=base,
@@ -212,6 +289,11 @@ def _status(
         source_height=kept.meta["source_height"],
         media_type="image/png",
         capture_time=capture,
+        image=facts,
+        page_index=kept.meta.get("page_index", 0),
+        orientation_applied=kept.meta.get("orientation_applied"),
+        decoder=kept.meta.get("decoder"),
+        size=size,
     )
 
 
@@ -227,9 +309,10 @@ def artifact_previews(
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
     return PreviewsResponse(
-        previews=[_status(svc, store, case, ref) for ref in body.refs],
+        previews=[_status(svc, store, case, ref, body.size) for ref in body.refs],
         preview_revision=PREVIEW_REVISION,
-        max_side=PREVIEW_MAX_SIDE,
+        max_side=PREVIEW_SIDES[body.size],
+        support=support_table(),
     )
 
 
@@ -254,7 +337,7 @@ def artifact_preview(
     if read.exhibit.artifact_kind != "image":
         raise _content_unsupported()
     data = _kept_bytes(store, case_id, base)
-    kept = _kept(store, base, data)
+    kept = _kept(store, base, data, read, body.size)
     if kept.derivative is None or kept.png is None:
         raise ApiError(422, "preview_unavailable", "No preview can be made of this image.")
     if wanted.derivative_id != kept.derivative.derivative_id:

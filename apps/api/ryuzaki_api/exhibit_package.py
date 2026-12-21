@@ -491,15 +491,15 @@ def _derivatives(
     preview: bool,
     payload: _Payload,
 ) -> list[PackageDerivative]:
-    ex = it.read.exhibit if it.read is not None else None
-    if ex is None or ex.artifact_kind != "image":
+    read = it.read
+    if read is None or read.exhibit.artifact_kind != "image":
         return []
     ref = it.ref
     out: list[PackageDerivative] = []
     if preview:
         base = ref.model_copy(update={"derivative": None})
         try:
-            kept = kept_preview(store, base, _kept_bytes(store, case_id, base))
+            kept = kept_preview(store, base, _kept_bytes(store, case_id, base), read, "thumb")
         except ApiError:
             kept = None
         if kept is not None and kept.derivative is not None and kept.png is not None:

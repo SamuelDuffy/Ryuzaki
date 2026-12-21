@@ -47,7 +47,7 @@ IntakeFailureCode = Literal[
 IntakeBatchState = Literal[
     "open", "processing", "complete", "complete_with_errors", "cancelled", "abandoned"
 ]
-DetectedType = Literal["png", "jpeg", "pdf", "text", "binary"]
+DetectedType = Literal["png", "jpeg", "webp", "tiff", "heic", "pdf", "text", "binary"]
 
 
 class _In(BaseModel):

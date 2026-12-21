@@ -136,7 +136,8 @@ def sniff(data: bytes) -> ImageFormat | None:
     if len(data) >= 12 and data[4:8] == b"ftyp":
         (size,) = struct.unpack(">I", data[:4])
         brands = [data[8:12]] + [data[i : i + 4] for i in range(16, min(size, len(data), 64), 4)]
-        if any(b in _HEIC_BRANDS for b in brands):
+        # An AVIF also lists `mif1`; it is not a HEIC and gets no image profile here.
+        if any(b in _HEIC_BRANDS for b in brands) and not {b"avif", b"avis"} & set(brands):
             return "heic"
     return None
 

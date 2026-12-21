@@ -8,11 +8,16 @@ from typing import Literal
 
 from pydantic import Field
 from ryuzaki_core.schemas.artifacts import ArtifactRef, DerivativeRef
+from ryuzaki_core.schemas.image_formats import ImageFormatFacts, ImageFormatSupport
 
 from .transport import _In, _Out
 
 PREVIEWS_MAX = 100
 """Most refs in one preview-status request."""
+
+PreviewSize = Literal["thumb", "view"]
+PREVIEW_SIDES: dict[str, int] = {"thumb": 256, "view": 1600}
+"""FF02: the longer side of a thumbnail (gallery) and of a view (inspector), at most."""
 
 PreviewUnavailableReason = Literal[
     # The image itself (bounded decoding, image_preview.PreviewErrorCode).
@@ -22,6 +27,12 @@ PreviewUnavailableReason = Literal[
     "pixels_exceeded",
     "inflate_exceeded",
     "interlaced_unsupported",
+    # FF02 raster formats (image_render): no decoder on this host for the codec (HEIC), a TIFF
+    # codec or sample format the pinned decoder does not decode, an animated WebP.
+    "codec_unavailable",
+    "codec_unsupported",
+    "mode_unsupported",
+    "animated_unsupported",
     # The ref (resolve_ref's fixed codes, per item, so one bad ref never hides the others).
     "not_an_image",
     "ref_other_case",
@@ -49,6 +60,7 @@ class ExifCaptureTime(_Out):
 
 class PreviewsRequest(_In):
     refs: list[ArtifactRef] = Field(min_length=1, max_length=PREVIEWS_MAX)
+    size: PreviewSize = "thumb"
 
 
 class MediaPreview(_Out):
@@ -68,6 +80,17 @@ class MediaPreview(_Out):
     source_height: int | None = None
     media_type: Literal["image/png"] | None = None
     capture_time: ExifCaptureTime | None = None
+    image: ImageFormatFacts | None = None
+    """FF02: what the header declares (format, codec, orientation, pages)."""
+    page_index: int = 0
+    """The page this preview shows (a TIFF page ref; 0 otherwise)."""
+    orientation_applied: int | None = None
+    """The EXIF orientation value the preview was turned by (1 = as stored); None for a PNG
+    preview, which is never turned. With 5-8 the preview's width is the original's height. The
+    original grid (regions, the original view) is never turned."""
+    decoder: str | None = None
+    """The pinned decoder and versions that made it (None: the stdlib PNG decoder)."""
+    size: PreviewSize = "thumb"
 
 
 class PreviewsResponse(_Out):
@@ -75,8 +98,11 @@ class PreviewsResponse(_Out):
     preview_revision: str
     max_side: int
     """The longer side of a preview, at most (pixels)."""
+    support: list[ImageFormatSupport] = Field(default_factory=list)
+    """FF02: this host's image coverage (every profile, its decoder or why none)."""
 
 
 class PreviewContentRequest(_In):
     ref: ArtifactRef
+    size: PreviewSize = "thumb"
     """The image ref with its `derivative` (kind `preview`) from the status route."""

@@ -5153,6 +5153,7 @@
             "content": {
               "image/png": {},
               "image/jpeg": {},
+              "image/webp": {},
               "audio/wav": {}
             }
           },
@@ -24382,6 +24383,16 @@
               }
             ]
           },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageFormatFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "media_type": {
             "anyOf": [
               {
@@ -25848,6 +25859,10 @@
                 "type": "string",
                 "enum": [
                   "image_png",
+                  "image_jpeg",
+                  "image_webp",
+                  "image_tiff",
+                  "image_heic",
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
@@ -47626,6 +47641,163 @@
         ],
         "title": "ImageDimensions"
       },
+      "ImageFormatFacts": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg",
+              "webp",
+              "tiff",
+              "heic"
+            ],
+            "title": "Format"
+          },
+          "codec": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Codec"
+          },
+          "orientation": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 8.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orientation"
+          },
+          "orientation_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "absent",
+              "unreadable"
+            ],
+            "title": "Orientation Status"
+          },
+          "orientation_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exif",
+                  "heif_transform"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orientation Source"
+          },
+          "animated": {
+            "type": "boolean",
+            "title": "Animated",
+            "default": false
+          },
+          "n_pages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Pages"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePage"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "title": "Pages",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "codec",
+          "orientation_status",
+          "n_pages"
+        ],
+        "title": "ImageFormatFacts"
+      },
+      "ImageFormatSupport": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg",
+              "webp",
+              "tiff",
+              "heic"
+            ],
+            "title": "Format"
+          },
+          "reader": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Reader"
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Media Type"
+          },
+          "metadata": {
+            "type": "string",
+            "const": "read",
+            "title": "Metadata",
+            "default": "read"
+          },
+          "preview": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Preview"
+          },
+          "decoder": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decoder"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "reader",
+          "media_type",
+          "preview"
+        ],
+        "title": "ImageFormatSupport"
+      },
       "ImageLocator": {
         "properties": {
           "kind": {
@@ -47710,6 +47882,44 @@
           "region"
         ],
         "title": "ImageMeasures"
+      },
+      "ImagePage": {
+        "properties": {
+          "page_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Page Index"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Height"
+          },
+          "codec": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Codec"
+          },
+          "reduced_resolution": {
+            "type": "boolean",
+            "title": "Reduced Resolution",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "page_index",
+          "width",
+          "height",
+          "codec"
+        ],
+        "title": "ImagePage"
       },
       "ImporterCapability": {
         "properties": {
@@ -48004,6 +48214,10 @@
                 "type": "string",
                 "enum": [
                   "image_png",
+                  "image_jpeg",
+                  "image_webp",
+                  "image_tiff",
+                  "image_heic",
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
@@ -48124,6 +48338,9 @@
                 "enum": [
                   "png",
                   "jpeg",
+                  "webp",
+                  "tiff",
+                  "heic",
                   "pdf",
                   "text",
                   "binary"
@@ -48248,6 +48465,10 @@
                 "type": "string",
                 "enum": [
                   "image_png",
+                  "image_jpeg",
+                  "image_webp",
+                  "image_tiff",
+                  "image_heic",
                   "device_log_csv",
                   "location_csv",
                   "mp4_timing",
@@ -52899,6 +53120,10 @@
                   "pixels_exceeded",
                   "inflate_exceeded",
                   "interlaced_unsupported",
+                  "codec_unavailable",
+                  "codec_unsupported",
+                  "mode_unsupported",
+                  "animated_unsupported",
                   "not_an_image",
                   "ref_other_case",
                   "source_deleted",
@@ -52989,6 +53214,52 @@
                 "type": "null"
               }
             ]
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageFormatFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page_index": {
+            "type": "integer",
+            "title": "Page Index",
+            "default": 0
+          },
+          "orientation_applied": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orientation Applied"
+          },
+          "decoder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decoder"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "thumb",
+              "view"
+            ],
+            "title": "Size",
+            "default": "thumb"
           }
         },
         "additionalProperties": false,
@@ -58265,6 +58536,15 @@
         "properties": {
           "ref": {
             "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "thumb",
+              "view"
+            ],
+            "title": "Size",
+            "default": "thumb"
           }
         },
         "additionalProperties": false,
@@ -58284,6 +58564,15 @@
             "maxItems": 100,
             "minItems": 1,
             "title": "Refs"
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "thumb",
+              "view"
+            ],
+            "title": "Size",
+            "default": "thumb"
           }
         },
         "additionalProperties": false,
@@ -58309,6 +58598,13 @@
           "max_side": {
             "type": "integer",
             "title": "Max Side"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/components/schemas/ImageFormatSupport"
+            },
+            "type": "array",
+            "title": "Support"
           }
         },
         "additionalProperties": false,

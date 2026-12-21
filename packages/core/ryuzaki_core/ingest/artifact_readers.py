@@ -56,6 +56,7 @@ from ..schemas.artifacts import (
 )
 from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
+from ..schemas.image_formats import ImageFormatFacts, ImagePage, OrientationSource
 from ..schemas.video_timing import VideoLinkDeclaration
 from .device_records import DeviceLogError, read_device_log
 from .image_formats import (
@@ -68,6 +69,7 @@ from .image_formats import (
 from .image_metadata import (
     IMAGE_METADATA_VERSION,
     ImageMetadata,
+    ReadStatus,
     TimeReading,
     read_exif,
     read_image_metadata,
@@ -474,4 +476,59 @@ def _location_fields(records: tuple[RecordEntry, ...]) -> tuple[FieldCapability,
         time=seen(any(r.time_status != "absent" for r in records)),
         native_id=seen(any(r.native_record_id is not None for r in records)),
         location=seen(any(r.has_location for r in records)),
+    )
+
+
+# -- image facts (FF02) -----------------------------------------------------------------------
+
+
+def image_facts(
+    reader: str, header: ImageHeader | None, meta: ImageMetadata | None
+) -> ImageFormatFacts | None:
+    """What an image reader read from the header: format, codec, declared orientation, pages.
+    A HEIC's orientation is its HEIF transform; every other format's is the EXIF tag."""
+    if reader == "image_png":
+        m = meta or NO_EXIF
+        return ImageFormatFacts(
+            format="png",
+            codec="deflate",
+            orientation=m.orientation,
+            orientation_status=m.orientation_status,
+            orientation_source="exif" if m.orientation_status != "absent" else None,
+            n_pages=1,
+        )
+    if header is None or reader not in IMAGE_FORMAT_READERS:
+        return None
+    orientation: int | None
+    status: ReadStatus
+    source: OrientationSource | None
+    if header.format == "heic":
+        orientation, status, source = header.heif_orientation, "read", "heif_transform"
+    else:
+        m = meta or NO_EXIF
+        orientation, status = m.orientation, m.orientation_status
+        source = "exif" if status != "absent" else None
+    pages = (
+        tuple(
+            ImagePage(
+                page_index=i,
+                width=p.width,
+                height=p.height,
+                codec=p.codec,
+                reduced_resolution=p.reduced_resolution,
+            )
+            for i, p in enumerate(header.pages)
+        )
+        if header.format == "tiff"
+        else ()
+    )
+    return ImageFormatFacts(
+        format=header.format,
+        codec=header.codec,
+        orientation=orientation,
+        orientation_status=status,
+        orientation_source=source,
+        animated=header.animated,
+        n_pages=len(header.pages),
+        pages=pages,
     )

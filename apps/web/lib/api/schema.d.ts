@@ -4757,6 +4757,7 @@ export interface components {
              */
             unsupported: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
             dimensions?: components["schemas"]["ImageDimensions"] | null;
+            image?: components["schemas"]["ImageFormatFacts"] | null;
             /** Media Type */
             media_type?: string | null;
             /** N Bytes */
@@ -5285,7 +5286,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "image_jpeg" | "image_webp" | "image_tiff" | "image_heic" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -12977,6 +12978,64 @@ export interface components {
             /** Height */
             height: number;
         };
+        /** ImageFormatFacts */
+        ImageFormatFacts: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "png" | "jpeg" | "webp" | "tiff" | "heic";
+            /** Codec */
+            codec: string;
+            /** Orientation */
+            orientation?: number | null;
+            /**
+             * Orientation Status
+             * @enum {string}
+             */
+            orientation_status: "read" | "absent" | "unreadable";
+            /** Orientation Source */
+            orientation_source?: ("exif" | "heif_transform") | null;
+            /**
+             * Animated
+             * @default false
+             */
+            animated: boolean;
+            /** N Pages */
+            n_pages: number;
+            /**
+             * Pages
+             * @default []
+             */
+            pages: components["schemas"]["ImagePage"][];
+        };
+        /** ImageFormatSupport */
+        ImageFormatSupport: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "png" | "jpeg" | "webp" | "tiff" | "heic";
+            /** Reader */
+            reader: string;
+            /** Media Type */
+            media_type: string;
+            /**
+             * Metadata
+             * @default read
+             * @constant
+             */
+            metadata: "read";
+            /**
+             * Preview
+             * @enum {string}
+             */
+            preview: "available" | "unavailable";
+            /** Decoder */
+            decoder?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
         /**
          * ImageLocator
          * @description An image, or a region of it (`region=None`: the whole image).
@@ -13003,6 +13062,22 @@ export interface components {
             contrast?: number | null;
             /** Sharpness */
             sharpness?: number | null;
+        };
+        /** ImagePage */
+        ImagePage: {
+            /** Page Index */
+            page_index: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+            /** Codec */
+            codec: string;
+            /**
+             * Reduced Resolution
+             * @default false
+             */
+            reduced_resolution: boolean;
         };
         /**
          * ImporterCapability
@@ -13111,7 +13186,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader_hint?: ("image_png" | "image_jpeg" | "image_webp" | "image_tiff" | "image_heic" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -13144,7 +13219,7 @@ export interface components {
              * Detected Type
              * @description The type read from the magic bytes (trusted over the name).
              */
-            detected_type?: ("png" | "jpeg" | "pdf" | "text" | "binary") | null;
+            detected_type?: ("png" | "jpeg" | "webp" | "tiff" | "heic" | "pdf" | "text" | "binary") | null;
             /**
              * Type Mismatch
              * @description The file name's extension disagrees with the magic bytes.
@@ -13193,7 +13268,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "image_jpeg" | "image_webp" | "image_tiff" | "image_heic" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -14908,7 +14983,7 @@ export interface components {
              */
             status: "ready" | "unavailable";
             /** Reason */
-            reason?: ("format_unsupported" | "corrupt" | "dimensions_exceeded" | "pixels_exceeded" | "inflate_exceeded" | "interlaced_unsupported" | "not_an_image" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "ref_not_found") | null;
+            reason?: ("format_unsupported" | "corrupt" | "dimensions_exceeded" | "pixels_exceeded" | "inflate_exceeded" | "interlaced_unsupported" | "codec_unavailable" | "codec_unsupported" | "mode_unsupported" | "animated_unsupported" | "not_an_image" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "ref_not_found") | null;
             derivative?: components["schemas"]["DerivativeRef"] | null;
             /** Width */
             width?: number | null;
@@ -14921,6 +14996,22 @@ export interface components {
             /** Media Type */
             media_type?: "image/png" | null;
             capture_time?: components["schemas"]["ExifCaptureTime"] | null;
+            image?: components["schemas"]["ImageFormatFacts"] | null;
+            /**
+             * Page Index
+             * @default 0
+             */
+            page_index: number;
+            /** Orientation Applied */
+            orientation_applied?: number | null;
+            /** Decoder */
+            decoder?: string | null;
+            /**
+             * Size
+             * @default thumb
+             * @enum {string}
+             */
+            size: "thumb" | "view";
         };
         /**
          * Mention
@@ -16897,11 +16988,23 @@ export interface components {
         /** PreviewContentRequest */
         PreviewContentRequest: {
             ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Size
+             * @default thumb
+             * @enum {string}
+             */
+            size: "thumb" | "view";
         };
         /** PreviewsRequest */
         PreviewsRequest: {
             /** Refs */
             refs: components["schemas"]["ArtifactRef"][];
+            /**
+             * Size
+             * @default thumb
+             * @enum {string}
+             */
+            size: "thumb" | "view";
         };
         /** PreviewsResponse */
         PreviewsResponse: {
@@ -16911,6 +17014,8 @@ export interface components {
             preview_revision: string;
             /** Max Side */
             max_side: number;
+            /** Support */
+            support?: components["schemas"]["ImageFormatSupport"][];
         };
         /** ProcessingRun */
         ProcessingRun: {
@@ -25411,6 +25516,7 @@ export interface operations {
                 content: {
                     "image/png": unknown;
                     "image/jpeg": unknown;
+                    "image/webp": unknown;
                     "audio/wav": unknown;
                 };
             };
