@@ -48,6 +48,13 @@ from starlette.datastructures import Headers
 
 from . import search_index
 from .audit import AuditLog, sha256_hex
+from .case_lifecycle import (
+    LifecycleUnreadable,
+    append_lifecycle,
+    has_lifecycle,
+    n_active_holds,
+    read_lifecycle,
+)
 from .errors import ApiError, error_responses, not_found
 from .field_mapping import file_structure
 from .log_redaction import SafeStr
@@ -177,6 +184,10 @@ _CASE_EVENTS = frozenset(
         "hash_set_removed",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
+        # BT03: audio review examiner records (ids, closed-list reasons and a hash only).
+        "audio_mark_saved",
+        "audio_mark_deleted",
+        "audio_conditions_saved",
         # AI-1: investigation jobs (ids, counts, versions and hashes only).
         "investigation_job_created",
         "investigation_job_run",
@@ -185,10 +196,33 @@ _CASE_EVENTS = frozenset(
         "correlation_pool_left",
         "correlation_queried",
         "correlation_searched",
+        # XCASE-PHONE: identifier columns of a record exhibit (identifiers.py), hash only.
+        "identifier_columns_declared",
+        "identifier_columns_cleared",
         # Case findings (findings.py): ids, revisions, counts and hashes only, never text.
         "finding_saved",
         "finding_deleted",
         "findings_report_exported",
+        # Phase 10 cross-platform eligibility: ids, codes and directions only.
+        "cross_platform_spec_declared",
+        "cross_platform_spec_withdrawn",
+        "cross_platform_enrollment_added",
+        "cross_platform_enrollment_withdrawn",
+        # LE01 custody log (custody.py): ids, codes, role labels and hashes only.
+        "custody_item_registered",
+        "custody_transferred",
+        "custody_received",
+        "custody_relinked",
+        "custody_corrected",
+        # LE03 holds, expiry, purge and restore (lifecycle.py).
+        "legal_hold_placed",
+        "legal_hold_released",
+        "deletion_blocked",
+        "retention_expiry_deferred",
+        "case_purged",
+        "case_restore_refused",
+        "case_restored",
+        "purged_case_destroyed",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -344,6 +378,45 @@ class CaseStore:
                 "audit write failed event=%s type=%s", SafeStr(event), SafeStr(type(e).__name__)
             )
 
+    def check_no_hold(self, case_id: str, kind: str, file_id: str | None = None) -> None:
+        """LE03: refuse a deletion while the case is under a legal hold (409), and record the
+        refusal. Call under the lock."""
+        n = n_active_holds(self._case_dir(case_id))
+        if not n:
+            return
+        fields: dict[str, Any] = {"deletion_kind": kind, "n_holds": n}
+        if file_id is not None:
+            fields["file_id"] = file_id
+        self._audit_safe("deletion_blocked", case_id=case_id, **fields)
+        raise ApiError(
+            409,
+            "legal_hold_active",
+            "The case is under a legal hold: nothing of it is deleted until every hold is "
+            "released. The refusal is recorded in the case history.",
+        )
+
+    def _defer_expiry(self, case_id: str) -> None:
+        """LE03: a case with a lifecycle record (a hold, ever, or a restore) is never deleted by
+        expiry; it waits for an explicit purge. Recorded once (again after a restore)."""
+        d = self._case_dir(case_id)
+        try:
+            events = read_lifecycle(d)
+        except LifecycleUnreadable:
+            return
+        since = [e.kind for e in events]
+        if "restored" in since:
+            since = since[len(since) - since[::-1].index("restored") :]
+        if "expiry_deferred" in since:
+            return
+        try:
+            append_lifecycle(
+                d, {"case_id": case_id, "kind": "expiry_deferred", "at": self._clock()}
+            )
+        except OSError:
+            return
+        self._audit_safe("retention_expiry_deferred", case_id=case_id, n_holds=n_active_holds(d))
+        log.info("case expiry deferred case=%s", SafeStr(case_id))
+
     def purge_expired(self) -> int:
         with self._lock:
             now = self._clock()
@@ -351,6 +424,9 @@ class CaseStore:
             for case_id in self._ids():
                 case = self._read(case_id)
                 if case is None or self.delete_after(case) > now:
+                    continue
+                if has_lifecycle(self._case_dir(case_id)):
+                    self._defer_expiry(case_id)
                     continue
                 self._remove(case_id)
                 self._audit_safe("case_expired", case_id=case_id, n_files=len(case["files"]))
@@ -669,6 +745,7 @@ class CaseStore:
             self._fresh(case)
             if file_id not in exhibit_ids(case):
                 return False
+            self.check_no_hold(case["case_id"], "exhibit_delete", file_id)
             case["files"] = [f for f in case["files"] if f["file_id"] != file_id]
             for key in ("artifacts", "device_logs"):
                 if key in case:
@@ -915,6 +992,7 @@ class CaseStore:
             case = self._read(case_id)
             if case is None:
                 return False
+            self.check_no_hold(case_id, "case_delete")
             self._remove(case_id)
             self._audit_safe("case_deleted", case_id=case_id, n_files=len(case["files"]))
             log.info("case deleted case=%s", SafeStr(case_id))
@@ -1184,7 +1262,7 @@ def _checked_choices(
 @cases_router.delete(
     "/{case_id}",
     status_code=204,
-    responses=_ERR,
+    responses=error_responses(400, 404, 409),
     summary="Delete a case and its files from this machine",
 )
 def delete_case(case_id: CaseIdPath, store: Store) -> None:
@@ -1375,7 +1453,7 @@ def get_case_file_content(case_id: CaseIdPath, file_id: FileIdPath, store: Store
 @cases_router.delete(
     "/{case_id}/files/{file_id}",
     status_code=204,
-    responses=_ERR,
+    responses=error_responses(400, 404, 409),
     summary="Remove a file (and its bytes) from a case",
 )
 def delete_case_file(case_id: CaseIdPath, file_id: FileIdPath, store: Store) -> None:

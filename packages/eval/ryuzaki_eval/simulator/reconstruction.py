@@ -1,13 +1,22 @@
 """Scenario `thread_exports` (SYNTHETIC ONLY: every account, message and id is invented).
 
-Phase 08 acceptance set. Each seeded source thread is one Discord channel; it is exported twice
-with frozen corruptions, plus a decoy channel that reuses id strings in another namespace:
+Phase 08 acceptance set. Each seeded source thread is one conversation of a platform
+(`PLATFORMS`: a Discord channel, a Telegram supergroup, an email thread, and a WhatsApp chat as
+the control with no message ids). It is exported twice with frozen corruptions, plus a decoy
+that reuses id strings in another namespace. The corruption plan is the same for every
+platform; only the export format differs:
 
 - E_a: the thread's first rows (its tail is truncated); a dropped row is in neither export;
 - E_b: an overlapping later window, with adjacent rows shuffled, timestamps removed, one shared
   id carrying an incompatible record (altered text), and one shared id with a shifted time;
 - E_c: another channel (another namespace) reusing E_b's id strings with other content, plus
-  one row whose content and account repeat a source row (a possible duplicate, never joinable).
+  one row whose content and account repeat a source row (a possible duplicate, never joinable);
+  for email, another thread root reusing the Message-IDs, the repeat in the true thread;
+- Telegram only, E_d: a basic-group export with the same chat id reusing E_a's ids for other
+  messages (ids numbered per account): the identity rule must join none of it.
+
+WhatsApp exports carry no message id and cannot omit a time: they join nothing, and the plan's
+undated rows keep their time there.
 
 The corruption parameters and the evaluation rules are frozen below (`CORRUPTION`, `RULES`)
 before any evaluation. Threads whose index is a multiple of `HELD_OUT_EVERY` are withheld from
@@ -23,17 +32,24 @@ import hashlib
 import json
 import random
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from itertools import combinations
 from typing import Any
 
-from ryuzaki_core.ingest.importers import import_discord
+from ryuzaki_core.ingest.importers import (
+    import_discord,
+    import_email_bytes,
+    import_telegram,
+    import_whatsapp,
+)
+from ryuzaki_core.ingest.parsers import ParseResult
 from ryuzaki_core.ingest.projection import project_events
 from ryuzaki_core.reconstruction import (
+    ObservedMessage,
     Reconstruction,
-    grounded_namespace,
     observed_messages,
+    read_namespaces,
     reconstruct,
 )
 from ryuzaki_core.schemas.reconstruction import ReconstructedRecord, ReconstructionDecision
@@ -122,13 +138,30 @@ class ThreadTruth:
 
 @dataclass(frozen=True)
 class ThreadExports:
+    platform: str
     exports: Mapping[str, bytes]
-    """Export label (`a`, `b`, `c`) -> DiscordChatExporter JSON bytes."""
+    """Export label (`a`, `b`, `c`, Telegram also `d`) -> export bytes in the platform's format."""
     truth: ThreadTruth = field(repr=False)
 
 
-def _rng(thread: int) -> random.Random:
-    return random.Random(f"{SCENARIO}-{SCENARIO_VERSION}-{thread}")
+@dataclass(frozen=True)
+class _Row:
+    """One exported row before it is written in a platform's format."""
+
+    native_id: str
+    author: str
+    text: str
+    time: datetime | None
+    reply_to: str | None = None
+    """Native id of the message this row replies to."""
+    root: str | None = None
+    """Email only: native id of the thread root the row's headers state (None: it is a root)."""
+
+
+def _rng(thread: int, platform: str) -> random.Random:
+    if platform == "discord":  # the first slice's seeds, kept so its fixture is unchanged
+        return random.Random(f"{SCENARIO}-{SCENARIO_VERSION}-{thread}")
+    return random.Random(f"{SCENARIO}-{SCENARIO_VERSION}-{platform}-{thread}")
 
 
 def _source(thread: int, rng: random.Random, c: Corruption) -> tuple[str, list[SourceMessage]]:
@@ -153,33 +186,32 @@ def _source(thread: int, rng: random.Random, c: Corruption) -> tuple[str, list[S
     return f"77{thread + 1:04d}", out
 
 
-def _row(m: SourceMessage, ids: Sequence[SourceMessage], **over: Any) -> dict[str, Any]:
-    row: dict[str, Any] = {
-        "id": m.native_id,
-        "type": "Default",
-        "timestamp": m.time.isoformat(),
-        "content": m.text,
-        "author": {"id": f"user-{m.author}", "name": m.author, "isBot": False},
-    }
-    if m.reply_to is not None:
-        row["reference"] = {"messageId": ids[m.reply_to].native_id}
-    row.update(over)
-    return row
+@dataclass(frozen=True)
+class _Plan:
+    channel: str
+    decoy_channel: str
+    rows: dict[str, list[_Row]]
+    truth: ThreadTruth
 
 
-def _export(channel: str, rows: list[dict[str, Any]]) -> bytes:
-    doc = {
-        "guild": {"id": "660001", "name": "synthetic guild"},
-        "channel": {"id": channel, "type": "GuildTextChat"},
-        "messages": rows,
-    }
-    return json.dumps(doc, indent=1, sort_keys=True).encode()
-
-
-def build_thread(thread: int, c: Corruption = CORRUPTION) -> ThreadExports:
-    rng = _rng(thread)
+def _plan(thread: int, platform: str, c: Corruption) -> _Plan:
+    """The platform-independent corruption plan of one thread (frozen `CORRUPTION`)."""
+    rng = _rng(thread, platform)
     channel, src = _source(thread, rng, c)
     n = len(src)
+    root = src[0].native_id
+
+    def row(m: SourceMessage, **over: Any) -> _Row:
+        base = _Row(
+            native_id=m.native_id,
+            author=m.author,
+            text=m.text,
+            time=m.time,
+            reply_to=None if m.reply_to is None else src[m.reply_to].native_id,
+            root=None if m.index == 0 else root,
+        )
+        return replace(base, **over)
+
     a_end = n - rng.randint(*c.tail_cut)
     b_start = max(1, a_end - rng.randint(*c.overlap))
     dropped = set(rng.sample(range(1, n - 1), c.n_dropped))
@@ -198,39 +230,157 @@ def build_thread(thread: int, c: Corruption = CORRUPTION) -> ThreadExports:
         m = src[i]
         over: dict[str, Any] = {}
         if i in altered_text:
-            over["content"] = m.text + " (amended)"
+            over["text"] = m.text + " (amended)"
         if i in shifted:
-            over["timestamp"] = (m.time + c.time_shift).isoformat()
+            over["time"] = m.time + c.time_shift
         if i in no_time:
-            over["timestamp"] = ""
-        b_rows.append(_row(m, src, **over))
+            over["time"] = None
+        b_rows.append(row(m, **over))
+    decoy_channel = f"88{thread + 1:04d}"
     decoys = rng.sample(b_idx, c.n_decoy_reused)
     c_rows = [
-        _row(src[i], src, content=f"unrelated note {k} ({thread})", reference=None)
+        row(src[i], text=f"unrelated note {k} ({thread})", reply_to=None, root=decoy_channel)
         for k, i in enumerate(decoys)
     ]
-    for r in c_rows:
-        r.pop("reference")
     dup = src[rng.randrange(n)]
-    c_rows.append(_row(dup, src, id=f"9{dup.native_id}"))
-    c_rows[-1].pop("reference", None)
+    c_rows.append(row(dup, native_id=f"9{dup.native_id}", reply_to=None, root=root))
+    rows = {"a": [row(src[i]) for i in a_idx], "b": b_rows, "c": c_rows}
+    truth_rows: dict[str, tuple[int | None, ...]] = {
+        "a": tuple(a_idx),
+        "b": tuple(b_idx),
+        "c": tuple([None] * len(c_rows)),
+    }
+    if platform == "telegram":
+        # The same chat id with ids numbered per account (a basic group): equal ids, other
+        # messages. The export states no per-chat id scope, so it must join nothing.
+        rows["d"] = [
+            row(src[i], text=f"other account note {k} ({thread})", reply_to=None)
+            for k, i in enumerate(a_idx[: c.n_decoy_reused])
+        ]
+        truth_rows["d"] = tuple([None] * len(rows["d"]))
     truth = ThreadTruth(
         thread=thread,
         channel_id=channel,
         messages=tuple(src),
-        rows={
-            "a": tuple(a_idx),
-            "b": tuple(b_idx),
-            "c": tuple([None] * len(decoys) + [None]),
-        },
+        rows=truth_rows,
         altered=frozenset(altered_text | shifted),
     )
-    exports = {
-        "a": _export(channel, [_row(src[i], src) for i in a_idx]),
-        "b": _export(channel, b_rows),
-        "c": _export(f"88{thread + 1:04d}", c_rows),
+    return _Plan(channel, decoy_channel, rows, truth)
+
+
+# -- platform formats -------------------------------------------------------------------------
+
+
+def _discord(channel: str, rows: Sequence[_Row]) -> bytes:
+    msgs = []
+    for r in rows:
+        m: dict[str, Any] = {
+            "id": r.native_id,
+            "type": "Default",
+            "timestamp": "" if r.time is None else r.time.isoformat(),
+            "content": r.text,
+            "author": {"id": f"user-{r.author}", "name": r.author, "isBot": False},
+        }
+        if r.reply_to is not None:
+            m["reference"] = {"messageId": r.reply_to}
+        msgs.append(m)
+    doc = {
+        "guild": {"id": "660001", "name": "synthetic guild"},
+        "channel": {"id": channel, "type": "GuildTextChat"},
+        "messages": msgs,
     }
-    return ThreadExports(exports, truth)
+    return json.dumps(doc, indent=1, sort_keys=True).encode()
+
+
+def _telegram(chat: str, chat_type: str, rows: Sequence[_Row]) -> bytes:
+    """Telegram Desktop single-chat JSON. Its `date` has no zone (written here in UTC)."""
+    msgs = []
+    for r in rows:
+        m: dict[str, Any] = {
+            "id": int(r.native_id),
+            "type": "message",
+            "from": r.author,
+            "from_id": "user" + "".join(ch for ch in r.author if ch.isdigit()),
+            "text": r.text,
+        }
+        if r.time is not None:
+            m["date"] = r.time.strftime("%Y-%m-%dT%H:%M:%S")
+            m["date_unixtime"] = str(int(r.time.timestamp()))
+        if r.reply_to is not None:
+            m["reply_to_message_id"] = int(r.reply_to)
+        msgs.append(m)
+    doc = {"name": "synthetic group", "type": chat_type, "id": int(chat), "messages": msgs}
+    return json.dumps(doc, indent=1, sort_keys=True).encode()
+
+
+def _mid(native_id: str) -> str:
+    return f"<{native_id}@synthetic.invalid>"
+
+
+def _mbox(thread: int, rows: Sequence[_Row]) -> bytes:
+    """An mbox of plain-text messages. Each row's References name its thread root first."""
+    out = []
+    for r in rows:
+        head = [
+            f"From {r.author}@synthetic.invalid Sun Mar  1 09:00:00 2026",
+            f"From: {r.author}@synthetic.invalid",
+            f"To: list-{thread}@synthetic.invalid",
+            f"Subject: {'Re: ' if r.root else ''}yard log {thread}",
+        ]
+        if r.time is not None:
+            head.append("Date: " + r.time.strftime("%a, %d %b %Y %H:%M:%S +0000"))
+        head.append(f"Message-ID: {_mid(r.native_id)}")
+        if r.reply_to is not None:
+            head.append(f"In-Reply-To: {_mid(r.reply_to)}")
+        if r.root is not None:
+            refs = [r.root] + ([r.reply_to] if r.reply_to not in (None, r.root) else [])
+            head.append("References: " + " ".join(_mid(x) for x in refs if x is not None))
+        head += ["MIME-Version: 1.0", "Content-Type: text/plain; charset=utf-8", ""]
+        out.append("\n".join([*head, r.text, ""]))
+    return "\n".join(out).encode()
+
+
+def _whatsapp(rows: Sequence[_Row]) -> bytes:
+    """A WhatsApp Android text export (month first, minutes only, no ids). It cannot omit a
+    row's time, so a row the plan leaves undated keeps its source time."""
+    lines = []
+    for r in rows:
+        t = r.time
+        assert t is not None
+        lines.append(f"{t:%m/%d/%Y, %H:%M} - {r.author}: {r.text}")
+    return ("\n".join(lines) + "\n").encode()
+
+
+def build_thread(
+    thread: int, c: Corruption = CORRUPTION, platform: str = "discord"
+) -> ThreadExports:
+    p = _plan(thread, platform, c)
+    if platform == "whatsapp":
+        src = {m.native_id: m.time for m in p.truth.messages}
+        for lab, rows in p.rows.items():
+            p.rows[lab] = [
+                r if r.time is not None else replace(r, time=src[r.native_id]) for r in rows
+            ]
+    if platform == "discord":
+        exports = {
+            "a": _discord(p.channel, p.rows["a"]),
+            "b": _discord(p.channel, p.rows["b"]),
+            "c": _discord(p.decoy_channel, p.rows["c"]),
+        }
+    elif platform == "telegram":
+        exports = {
+            "a": _telegram(p.channel, "private_supergroup", p.rows["a"]),
+            "b": _telegram(p.channel, "private_supergroup", p.rows["b"]),
+            "c": _telegram(p.decoy_channel, "private_supergroup", p.rows["c"]),
+            "d": _telegram(p.channel, "private_group", p.rows["d"]),
+        }
+    elif platform == "email":
+        exports = {lab: _mbox(thread, rows) for lab, rows in p.rows.items()}
+    elif platform == "whatsapp":
+        exports = {lab: _whatsapp(rows) for lab, rows in p.rows.items()}
+    else:
+        raise ValueError(f"unknown platform {platform!r}")
+    return ThreadExports(platform, exports, p.truth)
 
 
 def development_threads(n: int = N_THREADS) -> Iterator[int]:
@@ -241,39 +391,72 @@ def held_out_threads(n: int = N_THREADS) -> Iterator[int]:
     return (t for t in range(n) if not t % HELD_OUT_EVERY)
 
 
-FILES = {"E1": "a", "E2": "b", "E3": "c"}
+PLATFORMS = ("discord", "telegram", "email", "whatsapp")
+"""`discord`, `telegram` and `email` are grounded formats; `whatsapp` (no message ids) is the
+control: it must join nothing."""
+FILES_BY_PLATFORM: dict[str, dict[str, str]] = {
+    "discord": {"E1": "a", "E2": "b", "E3": "c"},
+    "telegram": {"E1": "a", "E2": "b", "E3": "c", "E4": "d"},
+    "email": {"E1": "a", "E2": "b", "E3": "c"},
+    "whatsapp": {"E1": "a", "E2": "b", "E3": "c"},
+}
 """Exhibit label of each export when a thread is reconciled."""
+FILES = FILES_BY_PLATFORM["discord"]
+EXTENSIONS = {"discord": "json", "telegram": "json", "email": "mbox", "whatsapp": "txt"}
 
 
-def reconstruct_thread(
-    thread: int, decisions: Sequence[ReconstructionDecision] = ()
-) -> tuple[Reconstruction, ThreadTruth]:
-    """Import a thread's exports as Discord exhibits E1-E3 through the product's own parse,
-    projection and reconstruction (no API), with no ER09 relations."""
-    th = build_thread(thread)
+def parse_export(platform: str, data: bytes, source_id: str) -> ParseResult:
+    """An export read by the product's own importer for `platform`."""
+    if platform == "discord":
+        return import_discord(data.decode(), source_id=source_id)
+    if platform == "telegram":
+        return import_telegram(data.decode(), source_id=source_id)
+    if platform == "email":
+        return import_email_bytes(data, is_mbox=True, source_id=source_id)
+    return import_whatsapp(data.decode(), source_id=source_id)
+
+
+def observe_exports(platform: str, exports: Mapping[str, bytes]) -> list[ObservedMessage]:
+    """Exhibit label -> export bytes, through the product's parse, projection and identity
+    rule (no API)."""
     msgs = []
-    for fid, lab in FILES.items():
-        data = th.exports[lab]
-        parsed = import_discord(data.decode(), source_id=fid)
+    for fid, data in exports.items():
+        parsed = parse_export(platform, data, fid)
         events = project_events(
             parsed,
             case_id="0" * 32,
             file_id=fid,
             file_sha256=hashlib.sha256(data).hexdigest(),
-            importer="discord",
+            importer=platform,
             revision="0" * 32,
         )
-        msgs += observed_messages(parsed, events, grounded_namespace("discord", parsed)[1])
+        msgs += observed_messages(parsed, events, read_namespaces(platform, parsed, data))
+    return msgs
+
+
+def reconstruct_thread(
+    thread: int, decisions: Sequence[ReconstructionDecision] = (), platform: str = "discord"
+) -> tuple[Reconstruction, ThreadTruth]:
+    """Reconstruct a thread's exports as exhibits E1.. with no ER09 relations."""
+    th = build_thread(thread, platform=platform)
+    files = FILES_BY_PLATFORM[platform]
+    msgs = observe_exports(platform, {fid: th.exports[lab] for fid, lab in files.items()})
     return reconstruct(msgs, decisions, {}), th.truth
 
 
-def run(threads: Iterator[int]) -> dict[str, Any]:
+def run(threads: Iterator[int], platform: str = "discord") -> dict[str, Any]:
     """Reconstruct and score `threads`; per-thread scores and their pooled ratios."""
     per = []
     for t in threads:
-        rec, truth = reconstruct_thread(t)
-        per.append(evaluate(rec.records, truth, FILES))
-    return {"scenario": SCENARIO, "version": SCENARIO_VERSION, "pooled": pool(per), "threads": per}
+        rec, truth = reconstruct_thread(t, platform=platform)
+        per.append(evaluate(rec.records, truth, FILES_BY_PLATFORM[platform]))
+    return {
+        "scenario": SCENARIO,
+        "version": SCENARIO_VERSION,
+        "platform": platform,
+        "pooled": pool(per),
+        "threads": per,
+    }
 
 
 # -- evaluation -------------------------------------------------------------------------------

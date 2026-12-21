@@ -1,0 +1,31 @@
+/* Author boundaries: the setup form and the examiner's mark and group forms. */
+.form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-4); }
+.field { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); min-width: 0; }
+.field input, .field select {
+  height: var(--control-h);
+  padding: 0 6px;
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  max-width: 100%;
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -1px; border-color: var(--focus-ring); }
+.field select { min-width: 200px; }
+.grow { flex: 1 1 260px; }
+.markForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-4);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.markWhere { flex: 1 0 100%; font-size: var(--fs-sm); color: var(--text-2); }
+.members { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; border: 0; font-size: var(--fs-sm); }
+.members legend { padding: 0; margin-bottom: 4px; font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-medium); }
+.members label { display: inline-flex; align-items: center; gap: 4px; }
+.reason { display: block; max-width: 48ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

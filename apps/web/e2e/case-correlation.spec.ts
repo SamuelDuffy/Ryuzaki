@@ -97,7 +97,7 @@ test("a pool member sees identical identifiers in other pool cases, same-name ac
   await expect(seen).not.toContainText("Unrelated ferry case");
   await expect(seen.locator('tr[data-relation="match"]').filter({ hasText: "File SHA-256" })).toHaveCount(1);
   await expect(seen.locator('tr[data-relation="match"]').filter({ hasText: FIRST.author.id })).toHaveCount(2);
-  await expect(detail.getByTestId("seen-in-other-cases")).toContainText("Not compared: phone numbers and device ids");
+  await expect(detail.getByTestId("seen-in-other-cases")).toContainText("Not compared: phone numbers (no reader parses them from this item) and device ids");
   // Identifiers and refs only: no message text from either case.
   const text = await detail.getByTestId("seen-in-other-cases").innerText();
   for (const m of E1.messages) expect(text).not.toContain(m.content);

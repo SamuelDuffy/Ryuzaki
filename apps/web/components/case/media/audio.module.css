@@ -1,0 +1,24 @@
+/* BT03 audio review: waveform left, recording conditions beside it. */
+.root { display: grid; gap: var(--sp-4); min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--sp-4); align-items: start; }
+@media (max-width: 1360px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.main { display: grid; gap: var(--sp-4); min-width: 0; }
+.side { position: sticky; top: var(--sp-4); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.waveBox { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-sunken); cursor: crosshair; touch-action: none; }
+.waveBox:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.wave { display: block; width: 100%; height: auto; max-height: 360px; aspect-ratio: auto; }
+.axis { stroke: var(--line); stroke-width: 1; }
+.trace { stroke: var(--text-2); stroke-width: 1; fill: none; }
+.energy { stroke: var(--text-3); stroke-width: 1; fill: none; }
+.sel { fill: var(--accent-weak); }
+.cursor { stroke: var(--accent); stroke-width: 1.5; }
+.readout { margin: var(--sp-2) 0 0; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-2); }
+.hint { margin: 0; color: var(--text-2); font-size: var(--fs-xs); }
+.status { margin: 0; font-size: var(--fs-sm); color: var(--text); }
+.error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+.warn { margin: 0; color: var(--warn); font-size: var(--fs-sm); }
+.markRow { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); margin-top: var(--sp-3); }
+.selText { margin: 0; font-family: var(--font-mono); font-size: var(--fs-xs); flex-basis: 100%; }
+.reason { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); }
+.actions { display: inline-flex; gap: 4px; }
