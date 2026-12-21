@@ -10450,6 +10450,16 @@
                 }
               }
             }
+          },
+          "507": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -10605,6 +10615,44 @@
               "pattern": "^I[1-9][0-9]{0,2}$",
               "title": "Item Id"
             }
+          },
+          {
+            "name": "Upload-Offset",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "FF05: this chunk's first byte. Absent = the whole file in one request.",
+              "title": "Upload-Offset"
+            },
+            "description": "FF05: this chunk's first byte. Absent = the whole file in one request."
+          },
+          {
+            "name": "Upload-Chunk-SHA256",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "FF05: SHA-256 of this chunk; a chunk that differs is refused (chunk_digest_mismatch) and can be sent again from the same offset.",
+              "title": "Upload-Chunk-Sha256"
+            },
+            "description": "FF05: SHA-256 of this chunk; a chunk that differs is refused (chunk_digest_mismatch) and can be sent again from the same offset."
           }
         ],
         "responses": {
@@ -10650,6 +10698,16 @@
           },
           "413": {
             "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -27933,6 +27991,7 @@
               "intake_item_stored",
               "intake_item_failed",
               "intake_item_duplicate",
+              "intake_item_confirmed",
               "intake_batch_cancelled",
               "intake_batch_abandoned",
               "search_run",
@@ -28560,6 +28619,17 @@
               }
             ],
             "title": "Duplicate Of"
+          },
+          "nested_extraction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nested Extraction"
           },
           "search_id": {
             "anyOf": [
@@ -47958,6 +48028,16 @@
             },
             "type": "array",
             "title": "Items"
+          },
+          "chunk_bytes": {
+            "type": "integer",
+            "title": "Chunk Bytes",
+            "description": "Send a file larger than this in chunks of at most this many bytes, each with `Upload-Offset` (and optionally `Upload-Chunk-SHA256`)."
+          },
+          "max_file_bytes": {
+            "type": "integer",
+            "title": "Max File Bytes",
+            "description": "The largest file one item may be."
           }
         },
         "type": "object",
@@ -47967,7 +48047,9 @@
           "state",
           "created_at",
           "updated_at",
-          "items"
+          "items",
+          "chunk_bytes",
+          "max_file_bytes"
         ],
         "title": "IntakeBatchOut"
       },
@@ -48059,11 +48141,13 @@
             "enum": [
               "pending_upload",
               "receiving",
+              "partial",
               "stored",
               "probing",
               "needs_mapping",
               "needs_declaration",
               "needs_label",
+              "needs_confirmation",
               "ready",
               "committing",
               "committed",
@@ -48085,7 +48169,8 @@
                   "invalid_json",
                   "type_mismatch_refused",
                   "label_unavailable",
-                  "case_full"
+                  "case_full",
+                  "disk_full"
                 ]
               },
               {
@@ -48200,8 +48285,77 @@
           "upload_needed": {
             "type": "boolean",
             "title": "Upload Needed",
-            "description": "The server has no bytes for this item: send the file.",
+            "description": "The server is waiting for this item's bytes: all of them, or (partial) the rest from `received_bytes`.",
             "default": false
+          },
+          "received_bytes": {
+            "type": "integer",
+            "title": "Received Bytes",
+            "description": "Bytes held durably so far; a resumed upload starts here.",
+            "default": 0
+          },
+          "container": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "zip",
+                  "ooxml",
+                  "gzip",
+                  "tar",
+                  "7z",
+                  "rar"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container",
+            "description": "An archive or package format, read from the magic bytes."
+          },
+          "nested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntakeNestedEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "needs_confirmation: what extraction would involve."
+          },
+          "nested_extraction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "keep_whole",
+                  "extract"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nested Extraction",
+            "description": "The examiner's choice for an archive."
+          },
+          "unread_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "over_reader_limit",
+                  "nested_not_extracted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unread Reason",
+            "description": "Why a kept file is unread: larger than the readers take, or an archive kept whole."
           }
         },
         "type": "object",
@@ -48212,6 +48366,81 @@
           "state"
         ],
         "title": "IntakeItemOut"
+      },
+      "IntakeNestedEstimate": {
+        "properties": {
+          "container": {
+            "type": "string",
+            "enum": [
+              "zip",
+              "ooxml",
+              "gzip",
+              "tar",
+              "7z",
+              "rar"
+            ],
+            "title": "Container"
+          },
+          "estimated": {
+            "type": "boolean",
+            "title": "Estimated",
+            "description": "False when the directory could not be read or is too large to read."
+          },
+          "n_members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Members"
+          },
+          "n_encrypted": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Encrypted",
+            "description": "Members flagged as encrypted."
+          },
+          "n_nested_archives": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Nested Archives",
+            "description": "Members whose names say they are archives themselves."
+          },
+          "expanded_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expanded Bytes",
+            "description": "Declared uncompressed size of every member, summed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "container",
+          "estimated"
+        ],
+        "title": "IntakeNestedEstimate",
+        "description": "What extracting an archive would involve, read from its directory only (nothing is\ndecompressed). Member names are never kept."
       },
       "IntakeRetryRequest": {
         "properties": {
@@ -48293,6 +48522,35 @@
             "title": "Add Separate",
             "description": "Duplicate: add it as a separate exhibit anyway (audited with duplicate_of).",
             "default": false
+          },
+          "nested_extraction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "keep_whole",
+                  "extract"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nested Extraction",
+            "description": "An archive (needs_confirmation): `keep_whole` adds it as one exhibit, not extracted. `extract` is refused (`extraction_unsupported`): no member extraction yet."
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{8,64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key",
+            "description": "The same key sent again (a repeated or concurrent request) changes nothing and returns the batch as it is."
           }
         },
         "additionalProperties": false,
@@ -48989,6 +49247,16 @@
           "n_in_progress": {
             "type": "integer",
             "title": "N In Progress"
+          },
+          "n_bytes_declared": {
+            "type": "integer",
+            "title": "N Bytes Declared",
+            "default": 0
+          },
+          "n_bytes_received": {
+            "type": "integer",
+            "title": "N Bytes Received",
+            "default": 0
           },
           "attempts": {
             "type": "integer",
@@ -64270,11 +64538,13 @@
             "enum": [
               "pending_upload",
               "receiving",
+              "partial",
               "stored",
               "probing",
               "needs_mapping",
               "needs_declaration",
               "needs_label",
+              "needs_confirmation",
               "ready",
               "committing",
               "committed",
@@ -64296,7 +64566,8 @@
                   "invalid_json",
                   "type_mismatch_refused",
                   "label_unavailable",
-                  "case_full"
+                  "case_full",
+                  "disk_full"
                 ]
               },
               {

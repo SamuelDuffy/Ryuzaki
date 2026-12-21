@@ -288,6 +288,10 @@ class JobRow(_Out):
     n_duplicate: int
     n_cancelled: int
     n_in_progress: int
+    n_bytes_declared: int = 0
+    """FF05: the declared size of every item, summed."""
+    n_bytes_received: int = 0
+    """FF05: bytes held durably so far (a partial upload counts what has arrived)."""
     attempts: int
     """1 + retries: a lab run's recorded attempts; an intake batch's item retries (counted from
     this release on)."""

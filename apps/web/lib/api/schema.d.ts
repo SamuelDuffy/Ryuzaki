@@ -6028,7 +6028,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_item_confirmed" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6122,6 +6122,8 @@ export interface components {
             failure_code?: string | null;
             /** Duplicate Of */
             duplicate_of?: string | null;
+            /** Nested Extraction */
+            nested_extraction?: string | null;
             /** Search Id */
             search_id?: string | null;
             /** Query Sha256 */
@@ -13092,6 +13094,16 @@ export interface components {
             updated_at: string;
             /** Items */
             items: components["schemas"]["IntakeItemOut"][];
+            /**
+             * Chunk Bytes
+             * @description Send a file larger than this in chunks of at most this many bytes, each with `Upload-Offset` (and optionally `Upload-Chunk-SHA256`).
+             */
+            chunk_bytes: number;
+            /**
+             * Max File Bytes
+             * @description The largest file one item may be.
+             */
+            max_file_bytes: number;
         };
         /** IntakeItemIn */
         IntakeItemIn: {
@@ -13130,9 +13142,9 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            state: "pending_upload" | "receiving" | "partial" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "needs_confirmation" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
             /** Failure Code */
-            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full" | "disk_full") | null;
             /**
              * Sha256
              * @description SHA-256 of the received bytes.
@@ -13175,10 +13187,67 @@ export interface components {
             file_id?: string | null;
             /**
              * Upload Needed
-             * @description The server has no bytes for this item: send the file.
+             * @description The server is waiting for this item's bytes: all of them, or (partial) the rest from `received_bytes`.
              * @default false
              */
             upload_needed: boolean;
+            /**
+             * Received Bytes
+             * @description Bytes held durably so far; a resumed upload starts here.
+             * @default 0
+             */
+            received_bytes: number;
+            /**
+             * Container
+             * @description An archive or package format, read from the magic bytes.
+             */
+            container?: ("zip" | "ooxml" | "gzip" | "tar" | "7z" | "rar") | null;
+            /** @description needs_confirmation: what extraction would involve. */
+            nested?: components["schemas"]["IntakeNestedEstimate"] | null;
+            /**
+             * Nested Extraction
+             * @description The examiner's choice for an archive.
+             */
+            nested_extraction?: ("keep_whole" | "extract") | null;
+            /**
+             * Unread Reason
+             * @description Why a kept file is unread: larger than the readers take, or an archive kept whole.
+             */
+            unread_reason?: ("over_reader_limit" | "nested_not_extracted") | null;
+        };
+        /**
+         * IntakeNestedEstimate
+         * @description What extracting an archive would involve, read from its directory only (nothing is
+         *     decompressed). Member names are never kept.
+         */
+        IntakeNestedEstimate: {
+            /**
+             * Container
+             * @enum {string}
+             */
+            container: "zip" | "ooxml" | "gzip" | "tar" | "7z" | "rar";
+            /**
+             * Estimated
+             * @description False when the directory could not be read or is too large to read.
+             */
+            estimated: boolean;
+            /** N Members */
+            n_members?: number | null;
+            /**
+             * N Encrypted
+             * @description Members flagged as encrypted.
+             */
+            n_encrypted?: number | null;
+            /**
+             * N Nested Archives
+             * @description Members whose names say they are archives themselves.
+             */
+            n_nested_archives?: number | null;
+            /**
+             * Expanded Bytes
+             * @description Declared uncompressed size of every member, summed.
+             */
+            expanded_bytes?: number | null;
         };
         /**
          * IntakeRetryRequest
@@ -13212,6 +13281,16 @@ export interface components {
              * @default false
              */
             add_separate: boolean;
+            /**
+             * Nested Extraction
+             * @description An archive (needs_confirmation): `keep_whole` adds it as one exhibit, not extracted. `extract` is refused (`extraction_unsupported`): no member extraction yet.
+             */
+            nested_extraction?: ("keep_whole" | "extract") | null;
+            /**
+             * Idempotency Key
+             * @description The same key sent again (a repeated or concurrent request) changes nothing and returns the batch as it is.
+             */
+            idempotency_key?: string | null;
         };
         /** InventoryLink */
         InventoryLink: {
@@ -13483,6 +13562,16 @@ export interface components {
             n_cancelled: number;
             /** N In Progress */
             n_in_progress: number;
+            /**
+             * N Bytes Declared
+             * @default 0
+             */
+            n_bytes_declared: number;
+            /**
+             * N Bytes Received
+             * @default 0
+             */
+            n_bytes_received: number;
             /** Attempts */
             attempts: number;
             /**
@@ -19099,9 +19188,9 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            state: "pending_upload" | "receiving" | "partial" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "needs_confirmation" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
             /** Failure Code */
-            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full" | "disk_full") | null;
             /**
              * File Id
              * @description The exhibit label, once committed.
@@ -28542,6 +28631,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description internal_error */
+            507: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get: {
@@ -28588,7 +28686,12 @@ export interface operations {
     upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description FF05: this chunk's first byte. Absent = the whole file in one request. */
+                "Upload-Offset"?: number | null;
+                /** @description FF05: SHA-256 of this chunk; a chunk that differs is refused (chunk_digest_mismatch) and can be sent again from the same offset. */
+                "Upload-Chunk-SHA256"?: string | null;
+            };
             path: {
                 case_id: string;
                 batch_id: string;
@@ -28640,6 +28743,15 @@ export interface operations {
             };
             /** @description payload_too_large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

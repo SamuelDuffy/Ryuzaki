@@ -281,6 +281,7 @@ def test_kill_halfway_and_resume_over_the_same_cases_dir(
         assert _put(cc, case_id, bid, item_id, f["path"].read_bytes()).status_code == 200
     run = runner(cc)
     part = run.begin_upload(case_id, bid, ids[3])
+    assert part is not None
     part.write_bytes(NOTE_B["path"].read_bytes()[:10])
     # The three are probed, CHAT commits; the kill hits PNG's commit after its bytes are
     # written to files/, before case.json.
@@ -368,7 +369,9 @@ def test_kill_at_each_commit_phase_recovers_once(
     if point == "probe":
         monkeypatch.setattr(run, "_probe", lambda *a: (_ for _ in ()).throw(Killed()))
     elif point == "place_original":
-        monkeypatch.setattr(intake_mod, "place_original", lambda *a: (_ for _ in ()).throw(Killed()))
+        monkeypatch.setattr(
+            intake_mod, "place_original", lambda *a: (_ for _ in ()).throw(Killed())
+        )
     else:
         run.step()  # probe
         monkeypatch.setattr(run, "_commit_audit", lambda *a: (_ for _ in ()).throw(Killed()))

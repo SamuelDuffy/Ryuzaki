@@ -695,7 +695,7 @@ function withinEvidence(): ModuleDef[] {
     w({ id: "parsed-identifiers", label: "Parsed identifiers", summary: "Phone numbers and device ids an item holds, normalized with the original kept.", where: "Evidence > select a record or SMS-backup exhibit > Parsed identifiers", specs: ["case-correlation-phone"] }),
     w({ id: "file-checks", label: "File checks", summary: "Type mismatches and hash-set matches.", where: "Evidence > filters > File checks", specs: ["case-file-checks"] }),
     w({ id: "link-hypothesis", label: "Link to hypothesis", summary: "Add the selected item as a hypothesis source.", where: "Evidence > select an item > Link to hypothesis", specs: ["case-hypotheses"], section: "findings" }),
-    w({ id: "intake", label: "Add exhibits", summary: "The intake queue: type, digest, duplicates, field mapping.", where: "the filters column > Add exhibit", specs: ["case-intake"] }),
+    w({ id: "intake", label: "Add exhibits", summary: "The intake queue: type, digest, duplicates, field mapping; large files in resumable chunks; archives kept whole on the examiner's choice.", where: "the filters column > Add exhibit", specs: ["case-intake", "case-large-intake"] }),
   ];
 }
 

@@ -1438,7 +1438,7 @@ def batch_out(store: CaseStore, batch: dict[str, Any], settings: Settings) -> In
                 requested_file_id=i.get("requested_file_id"),
                 file_id=i.get("file_id") if i["state"] in ("committing", "committed") else None,
                 upload_needed=i["state"] in ("pending_upload", "partial"),
-                received_bytes=_received(i),
+                received_bytes=item_received_bytes(i),
                 container=i.get("container"),
                 nested=IntakeNestedEstimate(**i["nested"]) if i.get("nested") else None,
                 nested_extraction=i.get("nested_extraction"),
@@ -1451,7 +1451,7 @@ def batch_out(store: CaseStore, batch: dict[str, Any], settings: Settings) -> In
     )
 
 
-def _received(item: dict[str, Any]) -> int:
+def item_received_bytes(item: dict[str, Any]) -> int:
     if item["state"] in ("receiving", "partial"):
         return int(item.get("received_bytes", 0))
     if item.get("n_bytes") is not None:
@@ -1507,6 +1507,11 @@ def get_intake_batch(
     _get(store, case_id)
     runner.access(case_id)
     return batch_out(store, runner.batch(case_id, batch_id), runner._settings)
+
+
+def _append(f: Any, block: bytes) -> None:
+    """One received block onto `.part` (a full disk raises OSError ENOSPC here)."""
+    f.write(block)
 
 
 def _refuse_bad_chunk(
@@ -1587,7 +1592,7 @@ async def upload_intake_item(
                     break
                 h.update(block)
                 chunk_h.update(block)
-                f.write(block)
+                _append(f, block)
             f.flush()
             os.fsync(f.fileno())
         finished = True
