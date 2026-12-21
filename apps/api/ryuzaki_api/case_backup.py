@@ -263,8 +263,7 @@ def _scope(store: CaseStore, runner: Any, case: dict[str, Any]) -> BackupScopeOu
             )
         ],
         excluded=[
-            BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])
-            for r, v in sorted(excl.items())
+            BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1]) for r, v in sorted(excl.items())
         ],
         n_open_intake=_open_batches(runner, case["case_id"]),
         contains_message_text=bool(case.get("files")),
@@ -289,8 +288,7 @@ def _records(store: CaseStore, case_id: str) -> list[BackupRecordOut]:
                     found.append((rec, p.stat().st_mtime_ns))
     # Newest first; two backups made in the same instant keep the order they were written in.
     found.sort(key=lambda x: (x[0].created_at, x[1]), reverse=True)
-    out = [r for r, _ in found]
-    return out
+    return [r for r, _ in found]
 
 
 def _prior_trails(case_dir: Path, case_id: str) -> list[PriorTrailOut]:
@@ -505,8 +503,7 @@ def _write_zip(
                 ),
             ),
             excluded=tuple(
-                BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1])
-                for r, v in sorted(excl.items())
+                BackupExcluded(rule=r, n_files=v[0], n_bytes=v[1]) for r, v in sorted(excl.items())
             ),
             prerequisites=BackupPrerequisites(
                 api_version=API_VERSION,
