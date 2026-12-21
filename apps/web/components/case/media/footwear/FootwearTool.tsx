@@ -424,22 +424,23 @@ function QualityPanel({ payload, fid }: { payload: FootwearPayload; fid: string 
   );
 }
 
-function GalleryPanel({ payload, onSaved }: { payload: FootwearPayload; onSaved: () => void }) {
+// The panel is keyed by the note's declared_seq, so the refetch after a save remounts it; the
+// confirmation therefore lives in FootwearTool, or the remount would erase it.
+function GalleryPanel({ payload, saved, onSaved }: { payload: FootwearPayload; saved: string; onSaved: (msg: string) => void }) {
   const w = useWorkspace();
   const g = payload.gallery;
   const [designs, setDesigns] = useState((g.declared?.missing_designs ?? []).join("\n"));
   const [sizes, setSizes] = useState((g.declared?.missing_sizes ?? []).join("\n"));
   const [note, setNote] = useState(g.declared?.note ?? "");
-  const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const lines = (v: string) => v.split("\n").map((t) => t.trim()).filter(Boolean);
   const save = async () => {
     try {
       await footwearApi.gallery(w.caseData.case_id, { missing_designs: lines(designs), missing_sizes: lines(sizes), note });
       setErr("");
-      setMsg("Gallery note saved.");
-      onSaved();
+      onSaved("Gallery note saved.");
     } catch (e) {
+      onSaved("");
       setErr(errorText(e, "The gallery note could not be saved."));
     }
   };
@@ -496,7 +497,7 @@ function GalleryPanel({ payload, onSaved }: { payload: FootwearPayload; onSaved:
             </Field>
           </FieldGroup>
         </DeclForm>
-        <Note>{msg}</Note>
+        <Note>{saved}</Note>
         <ErrorLine>{err}</ErrorLine>
       </div>
     </Panel>
@@ -511,6 +512,7 @@ export function FootwearTool({ row, images, sources }: { row: ArtifactRow; image
   const data = shownData(state);
   const payload = data?.result.payload ?? null;
   const reload = () => setN((v) => v + 1);
+  const [galleryMsg, setGalleryMsg] = useState("");
   const fid = row.ref.file_id;
   const mine = payload?.images.find((i) => i.declaration.image.file_id === fid && i.state === "active") ?? null;
   const references = useMemo(
@@ -576,7 +578,15 @@ export function FootwearTool({ row, images, sources }: { row: ArtifactRow; image
               </div>
             </Panel>
           )}
-          <GalleryPanel key={`g:${payload.gallery.declared_seq ?? "none"}`} payload={payload} onSaved={reload} />
+          <GalleryPanel
+            key={`g:${payload.gallery.declared_seq ?? "none"}`}
+            payload={payload}
+            saved={galleryMsg}
+            onSaved={(m) => {
+              setGalleryMsg(m);
+              if (m) reload();
+            }}
+          />
         </>
       )}
     </>
