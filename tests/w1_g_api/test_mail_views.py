@@ -1,7 +1,7 @@
 """FF08 mail and containers: MIME ancestry with byte spans, attachment bytes by pointer, repeated
 content, bounded archive listings, PST detection and the safe HTML view. Synthetic fixture
 tests/fixtures/synthetic_only/mail_containers, checked against its expected.json (stated from
-how make_fixture.py builds the files, not read back through the app)."""
+how make_mail_fixture.py builds the files, not read back through the app)."""
 
 from __future__ import annotations
 

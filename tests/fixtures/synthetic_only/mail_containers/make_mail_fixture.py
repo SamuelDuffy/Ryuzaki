@@ -1,7 +1,7 @@
 # ruff: noqa: E501, RUF005  (fixture bytes kept on one line each)
 """Builds the FF08 mail-and-containers fixture (synthetic only, deterministic).
 
-    uv run python tests/fixtures/synthetic_only/mail_containers/make_fixture.py
+    uv run python tests/fixtures/synthetic_only/mail_containers/make_mail_fixture.py
 
 Writes E1-inbox.mbox, E2-bundle.zip, E3-truncated.zip, E4-mailbox.pst and expected.json. The
 expectations are stated from how the files are built here, never read back through the app.
