@@ -278,7 +278,8 @@ def _check_identity(r: _Read, m: dict[str, Any]) -> _Check:
     dup = sorted({i for i in ids if ids.count(i) > 1})
     if dup:
         return False, "exhibit ids repeated: " + ", ".join(dup[:12]), "duplicate_id"
-    return True, f"case {want[:8]}, {len(ids)} exhibits with unique ids", None
+    n = len(ids)
+    return True, f"case {want[:8]}, {n} exhibit{'' if n == 1 else 's'} with unique ids", None
 
 
 def entry_hash(entry: dict[str, Any]) -> str:
