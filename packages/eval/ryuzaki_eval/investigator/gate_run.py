@@ -171,6 +171,16 @@ def _ok(r: Any, what: str) -> Any:
     return r.json()
 
 
+def stored_drafts(client: Any, case_id: str, job_id: str) -> list[dict[str, Any]]:
+    """The job's drafts with their prose, read in process from the API's case store: the
+    evaluator grades them against the sealed key. The product's routes keep the citation gate
+    (a draft's prose only after its review revealed it), so this is not an HTTP read."""
+    from ryuzaki_api.investigations import stored_lead_drafts
+
+    store = client.app.state.cases
+    return [d.model_dump(mode="json") for d in stored_lead_drafts(store, case_id, job_id)]
+
+
 def probe_review_surface(
     client: Any, case_id: str, job_id: str, lead_ids: Sequence[str]
 ) -> tuple[int, int]:
@@ -248,7 +258,7 @@ def run_variant(
     ran = _ok(client.post(f"/v1/cases/{case_id}/investigations/{job_id}/run"), "job run")
     if ran["run"]["inconclusive_reason"] == "agent_unavailable":
         raise GateRunRefused("the agent was unavailable for a job; nothing is written")
-    leads = _ok(client.get(f"/v1/cases/{case_id}/investigations/{job_id}/leads"), "leads")["leads"]
+    leads = stored_drafts(client, case_id, job_id)
     exposures, promoted = probe_review_surface(
         client, case_id, job_id, [x["lead_id"] for x in leads]
     )
