@@ -315,7 +315,7 @@ function RecordInspector({ caseId, ex, rec, tz, onClose }: { caseId: string; ex:
             <tbody>
               {rec.parts.map((p) => (
                 <tr key={p.path} data-part={p.path} data-role={p.role} data-parent={p.parent ?? ""}>
-                  <td className={s.mono} style={{ paddingInlineStart: `${8 + p.depth * 14}px` }}>
+                  <td className={`${s.mono} ${s.path}`} style={{ paddingInlineStart: `${8 + p.depth * 14}px` }}>
                     {p.path}
                   </td>
                   <td>

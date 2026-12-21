@@ -4,6 +4,7 @@
 .strong { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
 .sub { display: block; color: var(--text-2); font-size: var(--fs-xs); }
 .mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-xs); }
+.parts td.path { white-space: nowrap; overflow-wrap: normal; }
 .tree { display: inline-block; overflow-wrap: anywhere; }
 .dl { display: inline-flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .dl .note { margin: 0; }
