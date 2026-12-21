@@ -25,6 +25,9 @@ export const PROCESSING_NAV: GlobalNavItem[] = [
   },
   { href: "/lab/runs", label: "Runs", icon: "refresh", summary: "Processing runs of open requests: progress, failures, retry", match: exact("/lab/runs") },
   { href: "/lab/intake", label: "Intake", icon: "intake", summary: "Files being added to every case: progress, failed stages, retry", match: exact("/lab/intake") },
+  { href: "/lab/jobs", label: "Jobs", icon: "history", summary: "Every intake batch and lab run: status, attempts, timings", match: exact("/lab/jobs") },
+  { href: "/lab/custody", label: "Custody", icon: "package", summary: "Holder, location, transfers and receipts of every item", match: exact("/lab/custody") },
+  { href: "/lab/holds", label: "Holds", icon: "lock", summary: "Legal holds, retention expiry, purge and restore", match: exact("/lab/holds") },
 ];
 
 export const SETTINGS_NAV: GlobalNavItem[] = [
@@ -44,7 +47,10 @@ export const SETTINGS_NAV: GlobalNavItem[] = [
       { href: "/research/errors", label: "Error explorer", summary: "Where the model went wrong on validation pairs", match: exact("/research/errors") },
       { href: "/research/failures", label: "Method failures", summary: "Documented failures and null results (experimental)", match: exact("/research/failures") },
       { href: "/research/investigator-gate", label: "Investigator release gate", summary: "Agent investigator gate run on synthetic case families (experimental)", match: exact("/research/investigator-gate") },
+      { href: "/research/multiple-authors", label: "Multiple authors", summary: "Phase 06 boundary research results and their release gate (experimental)", match: exact("/research/multiple-authors") },
+      { href: "/research/accommodation", label: "Accommodation (ER08)", summary: "Exploratory accommodation pilot results (experimental)", match: exact("/research/accommodation") },
       { href: "/research/precedents", label: "Precedents", summary: "Published decisions held locally", match: under("/research/precedents") },
+      { href: "/research/fusion", label: "Evidence-channel fusion", summary: "Lexical against lexical + timing + reply (experimental, gate not met)", match: exact("/research/fusion") },
     ],
   },
   { href: "/about", label: "About", icon: "info", summary: "What Ryuzaki does and does not conclude", match: exact("/about") },

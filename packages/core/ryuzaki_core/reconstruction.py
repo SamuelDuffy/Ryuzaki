@@ -13,7 +13,24 @@ Rules (each one a refusal to guess):
    nearest dated rows of exports whose dated rows are in time order, each bound cited; bounds
    that disagree are withheld.
 4. Replies resolve by native id in the namespace (else by the exhibit's own Phase 01 link). A
-   missing target stays missing; nothing is created for it.
+   missing target stays missing; nothing is created for it, and a reply the export places in
+   another conversation is never resolved inside this one.
+
+Identity rules per format (`read_namespaces`). A namespace is one native conversation, read
+from the export itself, whose message ids the export states; equal ids join only inside one:
+- `discord` (DiscordChatExporter JSON): the export's `channel.id`. Not grounded when the export
+  states no channel id. A reply whose `reference.channelId` names another channel is outside.
+- `telegram` (Telegram Desktop single-chat JSON): the export's chat `id`, only for chat types
+  whose message ids are numbered per chat (supergroups and channels). In personal chats, basic
+  groups, saved messages and bot chats the ids are numbered per exporting account, which the
+  export does not state, so equal ids in two exports need not be one message: those exports
+  are `no_conversation_id` and join nothing. A reply with `reply_to_peer_id` is outside.
+- `email` (.mbox / .eml): the Message-ID header, inside the thread root the message's own
+  headers state (the first References id, else In-Reply-To, else its own Message-ID). The
+  subject is never used. A message with no Message-ID joins nothing.
+- Every other format (WhatsApp text export, Slack, chat text, JSON chat, mapped) gives no
+  stable message id the reconstruction accepts: `format_not_supported`, it joins nothing
+  across exhibits (equal contents are still listed as possible duplicates).
 """
 
 from __future__ import annotations
@@ -27,7 +44,7 @@ from datetime import datetime
 from itertools import combinations, pairwise
 from typing import Literal
 
-from .ingest.parsers import ParseResult
+from .ingest.parsers import ParseResult, RawMessage
 from .schemas.evidence import (
     EvidenceEvent,
     MessageRef,
@@ -55,11 +72,21 @@ from .schemas.reconstruction import (
     SourceOrder,
 )
 
-RECONSTRUCTION_REVISION = "1"
+RECONSTRUCTION_REVISION = "2"
 """Bump when a grouping, time, reply or ordering rule changes."""
-GROUNDED_FORMATS = ("discord",)
-"""Importers whose export states the conversation id its native message ids belong to
-(DiscordChatExporter `channel.id`). Other formats join nothing across exhibits yet."""
+GROUNDED_FORMATS = ("discord", "telegram", "email")
+"""Importers whose export states the conversation its native message ids belong to (see the
+module docstring for each rule). Other formats join nothing across exhibits."""
+TELEGRAM_CHAT_SCOPED = (
+    "private_supergroup",
+    "public_supergroup",
+    "private_channel",
+    "public_channel",
+)
+"""Telegram export chat types whose message ids are numbered per chat (not per account)."""
+EMAIL_NAMESPACE = "email:message-id"
+"""The exhibit-level id scope of a grounded email export; each message joins inside its own
+thread root (`email:thread:<root>`)."""
 
 
 @dataclass(frozen=True)
@@ -75,6 +102,8 @@ class ObservedMessage:
     """Opaque digest of the account's label and native id (never returned)."""
     local_reply: ReplyLink | None = None
     """The Phase 01 projection's reply link inside the exhibit."""
+    reply_outside: bool = False
+    """The export places this message's reply target in another conversation."""
 
 
 @dataclass(frozen=True)
@@ -86,16 +115,102 @@ class Reconstruction:
     counts: ReconstructionCounts
 
 
-def grounded_namespace(importer: str, parsed: ParseResult) -> tuple[NamespaceState, str | None]:
-    """(state, namespace) of one readable message exhibit. Grounded only when the adapter read
-    one conversation id from the export itself (not the fallback to the exhibit's own id)."""
-    if importer not in GROUNDED_FORMATS:
-        return "format_not_supported", None
+@dataclass(frozen=True)
+class Namespaces:
+    """How one readable message exhibit's native ids may join (`read_namespaces`)."""
+
+    state: NamespaceState
+    namespace: str | None
+    """The exhibit's id scope when grounded (`discord:channel:<id>`, `telegram:chat:<id>`,
+    `email:message-id`), else None."""
+    per_message: tuple[str | None, ...]
+    """The namespace each parsed message joins in (None: it joins nothing)."""
+    reply_outside: frozenset[str] = frozenset()
+    """Native ids of messages whose reply target the export places in another conversation."""
+
+    def namespaces(self) -> set[str]:
+        return {n for n in self.per_message if n is not None}
+
+
+def _payload(data: bytes) -> dict[str, object]:
+    try:
+        doc = json.loads(data)
+    except ValueError:  # includes UnicodeDecodeError and JSONDecodeError
+        return {}
+    return doc if isinstance(doc, dict) else {}
+
+
+def _raw_messages(doc: Mapping[str, object]) -> list[dict[str, object]]:
+    raw = doc.get("messages")
+    return [m for m in raw if isinstance(m, dict)] if isinstance(raw, list) else []
+
+
+def _one_conversation(parsed: ParseResult) -> str | None:
+    """The one conversation id the adapter read from the export (not the fallback to the
+    exhibit's own id), else None."""
     convs = {m.conversation_id for m in parsed.messages}
     conv = next(iter(convs)) if len(convs) == 1 else None
     if conv is None or conv == parsed.source_id or len(conv) > NATIVE_ID_MAX:
-        return "no_conversation_id", None
-    return "grounded", f"{importer}:channel:{conv}"
+        return None
+    return conv
+
+
+def _whole(
+    state: NamespaceState, ns: str | None, parsed: ParseResult, outside: frozenset[str]
+) -> Namespaces:
+    return Namespaces(state, ns, (ns,) * len(parsed.messages), outside)
+
+
+def _discord(parsed: ParseResult, data: bytes) -> Namespaces:
+    conv = _one_conversation(parsed)
+    if conv is None:
+        return _whole("no_conversation_id", None, parsed, frozenset())
+    outside = set()
+    for m in _raw_messages(_payload(data)):
+        ref = m.get("reference")
+        chan = ref.get("channelId") if isinstance(ref, dict) else None
+        if chan not in (None, "") and str(chan) != conv and m.get("id") is not None:
+            outside.add(str(m["id"]))
+    return _whole("grounded", f"discord:channel:{conv}", parsed, frozenset(outside))
+
+
+def _telegram(parsed: ParseResult, data: bytes) -> Namespaces:
+    doc = _payload(data)
+    conv = _one_conversation(parsed)
+    if conv is None or doc.get("type") not in TELEGRAM_CHAT_SCOPED or str(doc.get("id")) != conv:
+        return _whole("no_conversation_id", None, parsed, frozenset())
+    outside = frozenset(
+        str(m["id"])
+        for m in _raw_messages(doc)
+        if m.get("reply_to_peer_id") not in (None, "") and m.get("id") is not None
+    )
+    return _whole("grounded", f"telegram:chat:{conv}", parsed, outside)
+
+
+def _email_thread(m: RawMessage) -> str | None:
+    """`email:thread:<root>`, the root the message's own headers state (the first References
+    id, else In-Reply-To, else its own Message-ID). The importer's subject fallback is never
+    used. None without a Message-ID."""
+    if m.source_message_id is None:
+        return None
+    conv = m.conversation_id
+    root = conv if conv is not None and not conv.startswith("subject:") else m.source_message_id
+    return f"email:thread:{root}" if len(root) <= NATIVE_ID_MAX else None
+
+
+def read_namespaces(importer: str, parsed: ParseResult, data: bytes) -> Namespaces:
+    """The identity rule of one readable message exhibit (module docstring). `data` is its
+    stored bytes, read for the chat type and reply scope only, never for text."""
+    if importer == "discord":
+        return _discord(parsed, data)
+    if importer == "telegram":
+        return _telegram(parsed, data)
+    if importer == "email":
+        per = tuple(_email_thread(m) for m in parsed.messages)
+        if not any(per):
+            return Namespaces("no_conversation_id", None, per)
+        return Namespaces("grounded", EMAIL_NAMESPACE, per)
+    return _whole("format_not_supported", None, parsed, frozenset())
 
 
 def _digest(*parts: str | None) -> str:
@@ -103,7 +218,7 @@ def _digest(*parts: str | None) -> str:
 
 
 def observed_messages(
-    parsed: ParseResult, events: Sequence[EvidenceEvent], namespace: str | None
+    parsed: ParseResult, events: Sequence[EvidenceEvent], ns: Namespaces
 ) -> list[ObservedMessage]:
     """One exhibit's messages (its parse and its Phase 01 events, in source order) as the
     reconstruction reads them. Text is reduced to an opaque digest here and dropped."""
@@ -120,8 +235,9 @@ def observed_messages(
             content_key=_digest(raw.text),
             account_key=_digest(raw.speaker, raw.speaker_id),
             local_reply=ev.reply,
+            reply_outside=raw.reply_to is not None and raw.source_message_id in ns.reply_outside,
         )
-        for raw, ev in zip(parsed.messages, events, strict=True)
+        for raw, ev, namespace in zip(parsed.messages, events, ns.per_message, strict=True)
     ]
 
 
@@ -407,6 +523,14 @@ class _Replies:
             return None
         target = min(m.occurrence.reply_to for m in replying if m.occurrence.reply_to)
         cited = [m.occurrence.ref for m in replying if m.occurrence.reply_to == target]
+        if any(m.reply_outside for m in replying if m.occurrence.reply_to == target):
+            # The export places the target in another conversation: never resolved here.
+            return RecordReply(
+                native_target_id=target,
+                status="target_missing",
+                observation_class="observed_fact",
+                cited=tuple(cited),
+            )
         ns = _namespace_of(replying)
         targets = (
             self.by_nsid.get((ns, target), set())

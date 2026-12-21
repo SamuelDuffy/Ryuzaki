@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<smses count="3">
+  <sms protocol="0" address="+44 7700 900123" date="1700002000000" type="1" body="Synthetic other zero" read="1" _id="11" />
+  <sms protocol="0" address="+447700900456" date="1700002060000" type="1" body="Synthetic other one" read="1" _id="12" />
+  <sms protocol="0" address="07700 900789" date="1700002120000" type="2" body="Synthetic other two" read="1" _id="13" />
+</smses>

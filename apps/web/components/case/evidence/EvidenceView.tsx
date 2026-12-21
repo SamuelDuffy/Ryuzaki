@@ -334,7 +334,11 @@ export default function EvidenceView() {
   };
 
   // ---- Conversations ----
-  const conversations = useMemo(() => (view === "conv" ? conversationsOf(all) : []), [view, all]);
+  // Listed only once every message of the scope is read (or the cap is reached): a conversation's
+  // key is its lowest row, which a later page can still lower, so a key picked from a partial
+  // list would stop matching and the chosen conversation would never open.
+  const convReading = convNeedsMore && !convCapped;
+  const conversations = useMemo(() => (view === "conv" && !convReading ? conversationsOf(all) : []), [view, all, convReading]);
   const cv = loc.params.cv ?? null;
   const convSelected = conversations.find((c) => c.key === cv) ?? (selected?.event ? conversations.find((c) => c.rows.includes(selected)) : null) ?? null;
   const convRows = useMemo(() => {
@@ -553,11 +557,15 @@ export default function EvidenceView() {
   // ---- Scroll: kept per view and query, restored after the rows render; the open row is shown ----
   const scrollBox = useRef<HTMLDivElement | null>(null);
   const scrollKey = `${caseId}|${view}|${cv ?? ""}|${JSON.stringify([sel.fileIds, sel.accountRefs, vk.kinds, sel.from, sel.to, filters, searchId])}`;
-  const restored = useRef("");
+  // Restored once per list element, and only into rows read for this query: on Back the first
+  // render still shows the previous view's rows (`refreshing`), and the list element is then
+  // replaced when its own rows arrive, so a restore made earlier would be lost.
+  const restored = useRef<{ key: string; box: HTMLDivElement | null }>({ key: "", box: null });
   useLayoutEffect(() => {
     const box = scrollBox.current;
-    if (!box || !data || restored.current === scrollKey) return;
-    restored.current = scrollKey;
+    if (!box || !data || pages.refreshing) return;
+    if (restored.current.key === scrollKey && restored.current.box === box) return;
+    restored.current = { key: scrollKey, box };
     const top = scrollAt.get(scrollKey);
     if (top) box.scrollTop = top;
   });
@@ -725,7 +733,7 @@ export default function EvidenceView() {
         current={convSelected}
         tz={sel.tz}
         capped={convCapped}
-        reading={convNeedsMore && !convCapped}
+        reading={convReading}
         loaded={convLoaded}
         total={n}
         sort={sort}
@@ -806,7 +814,8 @@ export default function EvidenceView() {
   const run = searchRun.kind === "ready" ? searchRun.run : null;
   let titleMeta = "";
   if (data && (view === "gallery" || view === "map")) titleMeta = `${plural(data.facets.n_exhibits, "exhibit")} in scope · times in ${zoneName(sel.tz)}`;
-  else if (data && view === "conv") titleMeta = `${plural(conversations.length, "conversation")} · ${plural(n, "message")} · times in ${zoneName(sel.tz)}`;
+  else if (data && view === "conv")
+    titleMeta = `${convReading ? "reading conversations" : plural(conversations.length, "conversation")} · ${plural(n, "message")} · times in ${zoneName(sel.tz)}`;
   else if (data)
     titleMeta = `${plural(n, noun.replace(/s$/, ""), noun)} · ${data.dated.n.toLocaleString("en-GB")} dated · ${data.undated.n.toLocaleString("en-GB")} undated (shown separately) · times in ${zoneName(sel.tz)}`;
 

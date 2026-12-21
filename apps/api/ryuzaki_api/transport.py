@@ -739,6 +739,9 @@ CaseEventName = Literal[
     "hash_set_imported",
     "hash_set_removed",
     "case_clock_declaration_saved",
+    "audio_mark_saved",
+    "audio_mark_deleted",
+    "audio_conditions_saved",
     "investigation_job_created",
     "investigation_job_run",
     # XCASE: cross-case correlation pool membership and queries.
@@ -746,10 +749,33 @@ CaseEventName = Literal[
     "correlation_pool_left",
     "correlation_queried",
     "correlation_searched",
+    # XCASE-PHONE: the examiner's identifier-column declaration of a record exhibit.
+    "identifier_columns_declared",
+    "identifier_columns_cleared",
     # Case findings: ids, revisions, counts and hashes only.
     "finding_saved",
     "finding_deleted",
     "findings_report_exported",
+    # Phase 10 cross-platform eligibility: ids, codes and directions only.
+    "cross_platform_spec_declared",
+    "cross_platform_spec_withdrawn",
+    "cross_platform_enrollment_added",
+    "cross_platform_enrollment_withdrawn",
+    # LE01 custody log: ids, codes, role labels and hashes only.
+    "custody_item_registered",
+    "custody_transferred",
+    "custody_received",
+    "custody_relinked",
+    "custody_corrected",
+    # LE03 legal holds, deferred expiry, purge and restore.
+    "legal_hold_placed",
+    "legal_hold_released",
+    "deletion_blocked",
+    "retention_expiry_deferred",
+    "case_purged",
+    "case_restore_refused",
+    "case_restored",
+    "purged_case_destroyed",
 ]
 
 
@@ -797,8 +823,11 @@ class CaseEvent(_Out):
             "evidence_message",
             "artifact_image",
             "artifact_record",
+            "artifact_audio",
+            "artifact_audio_overview",
             "artifact_locations",
             "search_context",
+            "artifact_identifiers",
         ]
         | None
     ) = None
@@ -881,7 +910,8 @@ class CaseEvent(_Out):
     """review_stage_released / review_decision_recorded (ER07): the stage (0 = the first)."""
     n_stages: int | None = None
     declaration_sha256: str | None = None
-    """review_session_started (ER07): the declared stage plan's count and SHA-256."""
+    """review_session_started (ER07): the declared stage plan's count and SHA-256;
+    identifier_columns_declared (XCASE-PHONE): the declaration's SHA-256 (never column names)."""
     released_file_ids: list[str] | None = None
     released_context: list[str] | None = None
     """review_stage_released (ER07): what the stage released (exhibit labels and context item
@@ -1003,6 +1033,29 @@ class CaseEvent(_Out):
     n_hashes: int | None = None
     """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
     hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
+    custody_item_id: str | None = None
+    custody_event_id: str | None = None
+    custody_condition: str | None = None
+    supersedes_event_id: str | None = None
+    acknowledges_event_id: str | None = None
+    n_requests: int | None = None
+    """custody_* (LE01): the item, the event appended, the condition code, the event a
+    correction supersedes or a receipt acknowledges, and the linked exhibit and request counts.
+    `reason_code` is the transfer's reason or the correction's. Parties, locations and the
+    description stay in the trail as SHA-256 only."""
+    hold_id: str | None = None
+    hold_basis: str | None = None
+    release_reason: str | None = None
+    deletion_kind: str | None = None
+    n_holds: int | None = None
+    purge_reason: str | None = None
+    scope_sha256: str | None = None
+    n_missing: int | None = None
+    n_changed: int | None = None
+    n_unexpected: int | None = None
+    """LE03: the hold and its basis or release reason; what deletion a hold refused
+    (case_delete, exhibit_delete, purge) and how many holds were active; a purge's reason and
+    the digest of the scope the examiner confirmed; a refused restore's manifest differences."""
 
 
 class CaseHistoryResponse(_Out):

@@ -1,0 +1,7 @@
+/* BT03: format facts and original playback. */
+.root { display: grid; gap: var(--sp-3); min-width: 0; font-size: var(--fs-sm); }
+.player { display: grid; gap: var(--sp-2); min-width: 0; }
+.player audio { width: 100%; max-width: 560px; }
+.hint { margin: 0; color: var(--text-2); font-size: var(--fs-xs); }
+.error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+.notes { margin: 0; padding-left: 18px; color: var(--text-2); font-size: var(--fs-xs); }

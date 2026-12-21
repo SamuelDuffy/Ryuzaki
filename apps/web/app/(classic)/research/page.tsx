@@ -16,6 +16,10 @@ export default function WorkbenchPage() {
         <Link href="/research/failures">Method failures</Link>: documented failures and null results from a local
         reference corpus, with independence labels.
       </p>
+      <p className="hint">
+        <Link href="/research/fusion">Evidence-channel fusion</Link>: lexical only against lexical with timing and reply
+        structure, from the exploratory Phase 07 results (experimental, release gate not met).
+      </p>
     </>
   );
 }
