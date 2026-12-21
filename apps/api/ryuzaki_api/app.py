@@ -120,6 +120,9 @@ from .research_phase06 import research_phase06_router  # Phase 06 research view,
 # isort: split
 from .citations import resolve_citations as _citations  # noqa: F401  (shared citation resolver)
 
+# isort: split
+from .examiner_report import issue_examiner_report as _examiner_report  # noqa: F401  (FF12)
+
 log = logging.getLogger("ryuzaki_api.access")
 
 

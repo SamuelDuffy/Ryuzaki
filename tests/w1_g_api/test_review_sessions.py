@@ -480,6 +480,12 @@ def _probes(
                 ("PUT", "/findings/{finding_id}", {"json": {}}),
                 ("DELETE", "/findings/{finding_id}", snap),
                 ("POST", "/findings/report", {"json": {}}),
+                # FF12 examiner reports: findings, notes and retained exports (refused).
+                ("POST", "/examiner-reports", {"json": {}}),
+                ("POST", "/examiner-reports/plan", {"json": {}}),
+                ("GET", "/examiner-reports", snap),
+                ("GET", "/examiner-reports/{report_id}", snap),
+                ("GET", "/examiner-reports/{report_id}/download", snap),
                 # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
                 ("POST", "/redactions", {"json": {}}),
                 ("GET", "/redactions", snap),

@@ -229,6 +229,11 @@ export function describeEvent(e: CaseEvent): string {
       return "You deleted a finding";
     case "findings_report_exported":
       return `Downloaded a findings report: ${plural(e.n_items ?? 0, "finding")}, no message text (document ${(e.export_sha256 ?? "").slice(0, 12)})`;
+    // FF12: report id, counts and hashes only; the findings and notes stay in the retained ZIP.
+    case "examiner_report_issued":
+      return `Issued an examiner report: ${plural(e.n_items ?? 0, "finding")}, ${plural(e.n_cited ?? 0, "cited record")}, ${plural(e.n_originals ?? 0, "original")}${e.package_includes?.includes("note_text") ? ", note text" : ""}${e.contains_message_text ? ", holds message text" : ""} (ZIP ${(e.package_sha256 ?? "").slice(0, 12)})`;
+    case "examiner_report_downloaded":
+      return `Downloaded the retained examiner report ${(e.report_id ?? "").slice(0, 8)} (${e.format === "html" ? "printable page" : `ZIP ${(e.package_sha256 ?? "").slice(0, 12)}`})`;
     case "acquisitions_saved":
       return `You declared acquisition inputs (save ${e.plan_revision ?? 1}: ${plural(e.n_candidates ?? 0, "candidate")}, ${(e.n_authorized ?? 0).toLocaleString("en-GB")} authorized)`;
     case "acquisitions_deleted":

@@ -207,6 +207,9 @@ _CASE_EVENTS = frozenset(
         "finding_saved",
         "finding_deleted",
         "findings_report_exported",
+        # FF12 unified examiner report (examiner_report.py): ids, counts and hashes only.
+        "examiner_report_issued",
+        "examiner_report_downloaded",
         # Phase 10 cross-platform eligibility: ids, codes and directions only.
         "cross_platform_spec_declared",
         "cross_platform_spec_withdrawn",

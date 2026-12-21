@@ -1,0 +1,19 @@
+From: dispatch@harbour.invalid
+To: desk@harbour.invalid
+Subject: Synthetic handover checklist
+Date: Thu, 12 Mar 2026 21:45:00 -0400
+Message-ID: <report-fixture-1@harbour.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+Synthetic body: checklist attached.
+--b1
+Content-Type: text/plain; name="checklist.txt"
+Content-Disposition: attachment; filename="checklist.txt"
+Content-Transfer-Encoding: base64
+
+U3ludGhldGljIGF0dGFjaG1lbnQ6IGhhbmRvdmVyIGNoZWNrbGlzdCBmb3IgdGhlIHJlcG9ydCBmaXh0dXJlLgo=
+--b1--

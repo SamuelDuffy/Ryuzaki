@@ -758,6 +758,9 @@ CaseEventName = Literal[
     "finding_saved",
     "finding_deleted",
     "findings_report_exported",
+    # FF12 unified examiner report: ids, counts and hashes only.
+    "examiner_report_issued",
+    "examiner_report_downloaded",
     # Phase 10 cross-platform eligibility: ids, codes and directions only.
     "cross_platform_spec_declared",
     "cross_platform_spec_withdrawn",
@@ -947,6 +950,12 @@ class CaseEvent(_Out):
     holds, how many redacted copies (RP10) it holds, which examiner text the examiner opted in
     to (note_text, tag_labels, query_text), and whether an included original holds message
     text. `export_sha256` is the manifest's SHA-256 and `n_items` its item count."""
+    report_id: str | None = None
+    package_sha256: str | None = None
+    """examiner_report_issued / examiner_report_downloaded (FF12): the report, and the SHA-256
+    of its retained ZIP. On issue `export_sha256` is report.json's SHA-256, `n_items` the
+    findings, `n_cited` the distinct cited records, with the inclusion counts above; on download
+    `export_sha256` is the SHA-256 of the bytes sent and `format` is `zip` or `html`."""
     plan_revision: int | None = None
     n_candidates: int | None = None
     n_authorized: int | None = None

@@ -20721,6 +20721,428 @@
         }
       }
     },
+    "/v1/cases/{case_id}/examiner-reports/plan": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The cited records of the selected findings: resolved now, and what can be included",
+        "description": "Metadata only: nothing is recorded and no content is returned (the findings' text is\nread by the findings list).",
+        "operationId": "plan_examiner_report_v1_cases__case_id__examiner_reports_plan_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExaminerReportPlanIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExaminerReportPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/examiner-reports": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Issue an examiner report of the selected findings (verified, retained, recorded)",
+        "operationId": "issue_examiner_report_v1_cases__case_id__examiner_reports_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExaminerReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExaminerReportIssued"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's issued examiner reports (immutable export records, newest first)",
+        "operationId": "list_examiner_reports_v1_cases__case_id__examiner_reports_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExaminerReportList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/examiner-reports/{report_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Reopen an issued report: its integrity, the retained document, citations now",
+        "operationId": "reopen_examiner_report_v1_cases__case_id__examiner_reports__report_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Report Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExaminerReportReopened"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/examiner-reports/{report_id}/download": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Download the exact retained report (ZIP, or its printable page), recorded",
+        "operationId": "download_examiner_report_v1_cases__case_id__examiner_reports__report_id__download_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "report_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Report Id"
+            }
+          },
+          {
+            "name": "part",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "zip",
+                "html"
+              ],
+              "type": "string",
+              "default": "zip",
+              "title": "Part"
+            }
+          },
+          {
+            "name": "retention_ack",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal.",
+              "default": false,
+              "title": "Retention Ack"
+            },
+            "description": "Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/zip": {},
+              "text/html": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -28327,6 +28749,8 @@
               "finding_saved",
               "finding_deleted",
               "findings_report_exported",
+              "examiner_report_issued",
+              "examiner_report_downloaded",
               "cross_platform_spec_declared",
               "cross_platform_spec_withdrawn",
               "cross_platform_enrollment_added",
@@ -29304,6 +29728,28 @@
               }
             ],
             "title": "Contains Message Text"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "package_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Sha256"
           },
           "plan_revision": {
             "anyOf": [
@@ -41995,6 +42441,366 @@
           "history"
         ],
         "title": "ExaminationRequest"
+      },
+      "ExaminerReportDocument": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "examiner-report-v1",
+            "title": "Schema Version",
+            "default": "examiner-report-v1"
+          },
+          "report_id": {
+            "type": "string",
+            "title": "Report Id"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued At"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          },
+          "method": {
+            "$ref": "#/components/schemas/ReportMethod"
+          },
+          "inclusions": {
+            "$ref": "#/components/schemas/ReportInclusions"
+          },
+          "exhibit": {
+            "$ref": "#/components/schemas/ReportExhibitLink"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_id",
+          "issued_at",
+          "case_id",
+          "case_name",
+          "snapshot",
+          "findings",
+          "records",
+          "n_unavailable",
+          "method",
+          "inclusions",
+          "exhibit",
+          "limits"
+        ],
+        "title": "ExaminerReportDocument",
+        "description": "The issued report. Findings and notes are examiner text; nothing here is computed,\nscored or inferred, and no message text is copied."
+      },
+      "ExaminerReportIssued": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/ExaminerReportRecord"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PackageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record",
+          "checks"
+        ],
+        "title": "ExaminerReportIssued"
+      },
+      "ExaminerReportList": {
+        "properties": {
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ExaminerReportRecord"
+            },
+            "type": "array",
+            "title": "Reports"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reports"
+        ],
+        "title": "ExaminerReportList"
+      },
+      "ExaminerReportPlan": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ReportPlanRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "records",
+          "n_unavailable"
+        ],
+        "title": "ExaminerReportPlan"
+      },
+      "ExaminerReportPlanIn": {
+        "properties": {
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Finding Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_ids"
+        ],
+        "title": "ExaminerReportPlanIn"
+      },
+      "ExaminerReportRecord": {
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Report Id"
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Issued At"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "exhibit_manifest_sha256": {
+            "type": "string",
+            "title": "Exhibit Manifest Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_findings": {
+            "type": "integer",
+            "title": "N Findings"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          },
+          "note_text": {
+            "type": "boolean",
+            "title": "Note Text"
+          },
+          "n_originals": {
+            "type": "integer",
+            "title": "N Originals"
+          },
+          "n_previews": {
+            "type": "integer",
+            "title": "N Previews"
+          },
+          "n_redacted": {
+            "type": "integer",
+            "title": "N Redacted"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_id",
+          "issued_at",
+          "snapshot_id",
+          "file_name",
+          "report_sha256",
+          "package_sha256",
+          "exhibit_manifest_sha256",
+          "n_bytes",
+          "n_findings",
+          "n_records",
+          "n_unavailable",
+          "note_text",
+          "n_originals",
+          "n_previews",
+          "n_redacted",
+          "contains_message_text",
+          "audit"
+        ],
+        "title": "ExaminerReportRecord",
+        "description": "The immutable export record kept beside the retained ZIP."
+      },
+      "ExaminerReportReopened": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/ExaminerReportRecord"
+          },
+          "integrity": {
+            "$ref": "#/components/schemas/ReportIntegrity"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExaminerReportDocument"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "citations_now": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedCitation"
+            },
+            "type": "array",
+            "title": "Citations Now"
+          },
+          "n_expired": {
+            "type": "integer",
+            "title": "N Expired"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record",
+          "integrity",
+          "document",
+          "citations_now",
+          "n_expired"
+        ],
+        "title": "ExaminerReportReopened"
+      },
+      "ExaminerReportRequest": {
+        "properties": {
+          "finding_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Finding Ids"
+          },
+          "include_note_text": {
+            "type": "boolean",
+            "title": "Include Note Text",
+            "default": false
+          },
+          "include_originals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Originals"
+          },
+          "include_previews": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Previews"
+          },
+          "include_redacted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Redacted"
+          },
+          "accept_unavailable": {
+            "type": "boolean",
+            "title": "Accept Unavailable",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finding_ids"
+        ],
+        "title": "ExaminerReportRequest",
+        "description": "What the report holds. Nothing beyond the findings and references is included unless\nnamed here; every inclusion is the examiner's explicit opt-in."
       },
       "ExcludeControl": {
         "properties": {
@@ -56418,6 +57224,109 @@
         "title": "OutcomeRates",
         "description": "How often each decision was given for one kind of validation pair."
       },
+      "PackageBreadcrumb": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "title": "Search Id"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "query_sha256": {
+            "type": "string",
+            "title": "Query Sha256"
+          },
+          "query_length": {
+            "type": "integer",
+            "title": "Query Length"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          },
+          "sort": {
+            "type": "string",
+            "const": "evidence_order",
+            "title": "Sort"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "index_revision": {
+            "type": "string",
+            "title": "Index Revision"
+          },
+          "derivatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Derivatives"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Audit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "query_sha256",
+          "query_length",
+          "scope",
+          "filters",
+          "sort",
+          "snapshot_id",
+          "index_revision",
+          "derivatives",
+          "created_at"
+        ],
+        "title": "PackageBreadcrumb",
+        "description": "A bookmark's DiscoveryBreadcrumb. `query` is set only with the `query_text` opt-in; the\nrun can be reproduced in the case by its `search_id`, or anywhere with the query."
+      },
       "PackageCheck": {
         "properties": {
           "name": {
@@ -56441,6 +57350,474 @@
           "detail"
         ],
         "title": "PackageCheck"
+      },
+      "PackageDerivative": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "text_ocr",
+              "redacted"
+            ],
+            "title": "Kind"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "pending",
+              "approved",
+              "revoked"
+            ],
+            "title": "Status"
+          },
+          "included": {
+            "type": "boolean",
+            "title": "Included"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine"
+          },
+          "engine_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine Version"
+          },
+          "audit": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Audit"
+          },
+          "redaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackageRedaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "kind",
+          "derivative_sha256",
+          "status",
+          "included",
+          "label"
+        ],
+        "title": "PackageDerivative",
+        "description": "A derivative of the item, never the original: an RP07 preview (bytes only with the\npreview opt-in) or an RP04 OCR text derivative (metadata only: its text is not copied)."
+      },
+      "PackageExclusion": {
+        "properties": {
+          "what": {
+            "type": "string",
+            "enum": [
+              "message_text",
+              "original_bytes",
+              "previews",
+              "ocr_text",
+              "note_text",
+              "tag_labels",
+              "query_text",
+              "display_labels"
+            ],
+            "title": "What"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "what",
+          "n_items",
+          "rule"
+        ],
+        "title": "PackageExclusion"
+      },
+      "PackageNote": {
+        "properties": {
+          "note_id": {
+            "type": "string",
+            "title": "Note Id"
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/ReviewAnchor"
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created"
+          },
+          "updated": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale"
+          },
+          "body_sha256": {
+            "type": "string",
+            "title": "Body Sha256"
+          },
+          "body_length": {
+            "type": "integer",
+            "title": "Body Length"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note_id",
+          "anchor",
+          "rev",
+          "created",
+          "updated",
+          "stale",
+          "body_sha256",
+          "body_length"
+        ],
+        "title": "PackageNote"
+      },
+      "PackageOriginal": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "included",
+              "not_requested",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "ref_not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "label": {
+            "type": "string",
+            "const": "original",
+            "title": "Label",
+            "default": "original"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "file_id",
+          "file_sha256"
+        ],
+        "title": "PackageOriginal",
+        "description": "The item's original exhibit: included (with its path), not requested, or requested but\nunavailable. An unavailable original stays as an explicit reference by exhibit and hash."
+      },
+      "PackageRedaction": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "original_file_id": {
+            "type": "string",
+            "title": "Original File Id"
+          },
+          "original_file_sha256": {
+            "type": "string",
+            "title": "Original File Sha256"
+          },
+          "n_instructions": {
+            "type": "integer",
+            "title": "N Instructions"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          },
+          "check_revision": {
+            "type": "string",
+            "title": "Check Revision"
+          },
+          "n_checks": {
+            "type": "integer",
+            "title": "N Checks"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "sidecar_path": {
+            "type": "string",
+            "title": "Sidecar Path"
+          },
+          "sidecar_sha256": {
+            "type": "string",
+            "title": "Sidecar Sha256"
+          },
+          "approved_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Seq"
+          },
+          "approval_audit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExportAuditRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "target",
+          "original_file_id",
+          "original_file_sha256",
+          "n_instructions",
+          "report_sha256",
+          "check_revision",
+          "n_checks",
+          "passed",
+          "sidecar_path",
+          "sidecar_sha256"
+        ],
+        "title": "PackageRedaction",
+        "description": "A redacted copy (RP10) included in place of the original: what it was made from, the\nleakage report it passed at build, and where the full instructions and report are\n(`sidecar_path`). The copy's bytes are `PackageDerivative.path`."
+      },
+      "PackageReview": {
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_follow_up",
+                  "not_relevant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev",
+            "default": 0
+          },
+          "bookmarked": {
+            "type": "boolean",
+            "title": "Bookmarked",
+            "default": false
+          },
+          "tags": {
+            "items": {
+              "$ref": "#/components/schemas/PackageTag"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "breadcrumb": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackageBreadcrumb"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/PackageNote"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PackageReview"
+      },
+      "PackageTag": {
+        "properties": {
+          "tag_id": {
+            "type": "string",
+            "title": "Tag Id"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag_id"
+        ],
+        "title": "PackageTag"
       },
       "PageEntry": {
         "properties": {
@@ -62177,6 +63554,373 @@
         ],
         "title": "ReplyLink",
         "description": "A reply the source records natively. Resolved only inside the same exhibit (the one\nnamespace the importer confirms) and only when exactly one message there has the target\nid. Several candidates stay `ambiguous`, none `target_missing`: never a guess."
+      },
+      "ReportExhibitLink": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "const": "exhibit/",
+            "title": "Path",
+            "default": "exhibit/"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_version": {
+            "type": "string",
+            "title": "Package Version"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "manifest_sha256",
+          "package_version",
+          "n_items"
+        ],
+        "title": "ReportExhibitLink"
+      },
+      "ReportFinding": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/CaseFinding"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "record_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Record Indexes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "finding",
+          "revision",
+          "saved_at",
+          "record_indexes"
+        ],
+        "title": "ReportFinding"
+      },
+      "ReportInclusions": {
+        "properties": {
+          "note_text": {
+            "type": "boolean",
+            "title": "Note Text"
+          },
+          "n_notes": {
+            "type": "integer",
+            "title": "N Notes"
+          },
+          "n_originals": {
+            "type": "integer",
+            "title": "N Originals"
+          },
+          "n_previews": {
+            "type": "integer",
+            "title": "N Previews"
+          },
+          "n_redacted": {
+            "type": "integer",
+            "title": "N Redacted"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/PackageExclusion"
+            },
+            "type": "array",
+            "title": "Excluded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note_text",
+          "n_notes",
+          "n_originals",
+          "n_previews",
+          "n_redacted",
+          "contains_message_text",
+          "excluded"
+        ],
+        "title": "ReportInclusions",
+        "description": "What the examiner opted in to and what the report leaves out (fixed rules)."
+      },
+      "ReportIntegrity": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "changed",
+              "missing"
+            ],
+            "title": "Status"
+          },
+          "recorded_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded Sha256"
+          },
+          "stored_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stored Sha256"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "recorded_sha256",
+          "stored_sha256",
+          "detail"
+        ],
+        "title": "ReportIntegrity"
+      },
+      "ReportMethod": {
+        "properties": {
+          "report_version": {
+            "type": "string",
+            "const": "examiner-report-v1",
+            "title": "Report Version",
+            "default": "examiner-report-v1"
+          },
+          "renderer_revision": {
+            "type": "string",
+            "title": "Renderer Revision"
+          },
+          "citation_contract": {
+            "type": "string",
+            "title": "Citation Contract"
+          },
+          "exhibit_package_version": {
+            "type": "string",
+            "title": "Exhibit Package Version"
+          },
+          "export": {
+            "$ref": "#/components/schemas/ExportMethod"
+          },
+          "preview_revision": {
+            "type": "string",
+            "title": "Preview Revision"
+          },
+          "viewer_revision": {
+            "type": "string",
+            "title": "Viewer Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "renderer_revision",
+          "citation_contract",
+          "exhibit_package_version",
+          "export",
+          "preview_revision",
+          "viewer_revision"
+        ],
+        "title": "ReportMethod"
+      },
+      "ReportPlanRecord": {
+        "properties": {
+          "citation": {
+            "$ref": "#/components/schemas/ResolvedCitation"
+          },
+          "cited_by": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Cited By"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ExhibitPlanItem"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "citation",
+          "cited_by",
+          "plan"
+        ],
+        "title": "ReportPlanRecord",
+        "description": "One cited record before issue: the shared resolver's answer now, the findings that cite\nit, and what the exhibit builder can include for it (RP09 plan item; metadata only)."
+      },
+      "ReportRecord": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_malformed",
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "locator_out_of_range",
+                  "derivative_not_found",
+                  "derivative_changed",
+                  "derivative_not_approved",
+                  "derivative_revoked"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "artifact_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Kind"
+          },
+          "opens_with": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "evidence_message",
+                  "artifact_record",
+                  "artifact_image",
+                  "artifact_audio"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opens With"
+          },
+          "cited_by": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Cited By"
+          },
+          "review": {
+            "$ref": "#/components/schemas/PackageReview"
+          },
+          "original": {
+            "$ref": "#/components/schemas/PackageOriginal"
+          },
+          "derivatives": {
+            "items": {
+              "$ref": "#/components/schemas/PackageDerivative"
+            },
+            "type": "array",
+            "title": "Derivatives"
+          },
+          "viewer_anchor": {
+            "type": "string",
+            "title": "Viewer Anchor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "status",
+          "cited_by",
+          "review",
+          "original",
+          "derivatives",
+          "viewer_anchor"
+        ],
+        "title": "ReportRecord",
+        "description": "One cited record (each once, in first-cited order; `index` is its item in the exhibit\npackage). The citation fields are the shared resolver's answer at issue time."
       },
       "ReportResponse": {
         "properties": {
