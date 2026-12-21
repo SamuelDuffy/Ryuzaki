@@ -1,0 +1,34 @@
+{
+ "id": 771016,
+ "messages": [
+  {
+   "date": "2028-12-10T09:17:00",
+   "date_unixtime": "1860052620",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160100,
+   "text": "other account note 0 (1015)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T09:37:00",
+   "date_unixtime": "1860053820",
+   "from": "acct-1015-1",
+   "from_id": "user10151",
+   "id": 10160101,
+   "text": "other account note 1 (1015)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T10:04:00",
+   "date_unixtime": "1860055440",
+   "from": "acct-1015-2",
+   "from_id": "user10152",
+   "id": 10160102,
+   "text": "other account note 2 (1015)",
+   "type": "message"
+  }
+ ],
+ "name": "synthetic group",
+ "type": "private_group"
+}

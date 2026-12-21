@@ -1,0 +1,17 @@
+{
+ "files": {
+  "E1": "E1.txt",
+  "E2": "E2.txt",
+  "E3": "E3.txt"
+ },
+ "grounded": false,
+ "n_conflict_records": 0,
+ "n_conflicts": 2,
+ "n_joined": 0,
+ "n_observations": 28,
+ "n_records": 28,
+ "n_reply_targets_absent": 0,
+ "n_shared_clean": 3,
+ "platform": "whatsapp",
+ "thread": 1015
+}

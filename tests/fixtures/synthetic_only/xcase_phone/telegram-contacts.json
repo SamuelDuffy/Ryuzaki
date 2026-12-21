@@ -1,0 +1,5 @@
+{"name": "synthetic", "type": "personal_chat", "id": 77, "messages": [
+ {"id": 1, "type": "message", "date": "2026-01-01T10:00:00", "from": "Sam Synth", "from_id": "user1001", "text": "synthetic tide note"},
+ {"id": 2, "type": "message", "date": "2026-01-01T10:01:00", "from": "Sam Synth", "from_id": "user1001", "text": "", "media_type": "contact", "contact_information": {"first_name": "Synthetic", "last_name": "Contact", "phone_number": "+44 7700 900123"}},
+ {"id": 3, "type": "message", "date": "2026-01-01T10:02:00", "from": "Sam Synth", "from_id": "user1001", "text": "", "contact_information": {"first_name": "Other", "phone_number": "07700 900456"}}
+]}

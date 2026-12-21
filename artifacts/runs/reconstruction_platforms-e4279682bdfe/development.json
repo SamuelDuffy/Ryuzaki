@@ -1,0 +1,5337 @@
+{
+ "config": {
+  "corruption": "Corruption(n_messages=(14, 22), tail_cut=(3, 6), overlap=(5, 8), n_swaps=1, n_missing_time=2, n_altered=1, n_time_shifted=1, time_shift=datetime.timedelta(seconds=420), n_decoy_reused=3, n_dropped=1, reply_rate=0.35)",
+  "platforms": [
+   "discord",
+   "telegram",
+   "email",
+   "whatsapp"
+  ],
+  "reconstruction_revision": "2",
+  "rules": [
+   "duplicate_precision: occurrence pairs across exhibits inside `combined` records that are the same source message, over all such pairs",
+   "duplicate_recall: unaltered source messages exported in two exhibits whose occurrences are in one `combined` record, over all such messages",
+   "false_merges: occurrence pairs in one record (any kind but examiner) that are different source messages; required 0",
+   "conflicts_exposed: altered or time-shifted shared ids shown as `conflict`, over all such",
+   "reply_precision: resolved replies whose target record holds the true target, over all resolved replies",
+   "order_accuracy: record pairs whose intervals do not overlap, ordered as the source, over all such comparable pairs",
+   "unresolved_coverage: replies whose true target is in no export shown `target_missing`, over all such replies",
+   "interval_containment: `bounded` records whose source time lies in the bounds, over all bounded records",
+   "fabricated_events: records whose occurrences are not exported rows, plus records without occurrences; required 0"
+  ],
+  "scenario": "thread_exports",
+  "scenario_version": "1"
+ },
+ "config_sha256_12": "e4279682bdfe",
+ "results": {
+  "discord": {
+   "platform": "discord",
+   "pooled": {
+    "conflicts_exposed": {
+     "denominator": 64,
+     "numerator": 64,
+     "value": 1.0
+    },
+    "duplicate_precision": {
+     "denominator": 126,
+     "numerator": 126,
+     "value": 1.0
+    },
+    "duplicate_recall": {
+     "denominator": 126,
+     "numerator": 126,
+     "value": 1.0
+    },
+    "fabricated_events": 0,
+    "false_merges": 0,
+    "interval_containment": {
+     "denominator": 12,
+     "numerator": 7,
+     "value": 0.5833333333333334
+    },
+    "n_threads": 32,
+    "order_accuracy": {
+     "denominator": 3612,
+     "numerator": 3612,
+     "value": 1.0
+    },
+    "reply_precision": {
+     "denominator": 149,
+     "numerator": 149,
+     "value": 1.0
+    },
+    "unresolved_coverage": {
+     "denominator": 7,
+     "numerator": 7,
+     "value": 1.0
+    }
+   },
+   "scenario": "thread_exports",
+   "threads": [
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 1,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 2,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 10,
+      "numerator": 10,
+      "value": 1.0
+     },
+     "thread": 3,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 170,
+      "numerator": 170,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 10,
+      "numerator": 10,
+      "value": 1.0
+     },
+     "thread": 4,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 76,
+      "numerator": 76,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 6,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 7,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 8,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 170,
+      "numerator": 170,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 9,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 11,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 12,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 77,
+      "numerator": 77,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 13,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 14,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 210,
+      "numerator": 210,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 16,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 118,
+      "numerator": 118,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 17,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 104,
+      "numerator": 104,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 18,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 171,
+      "numerator": 171,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 19,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 21,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 77,
+      "numerator": 77,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 22,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 65,
+      "numerator": 65,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "thread": 23,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 87,
+      "numerator": 87,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 24,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 76,
+      "numerator": 76,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 26,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "thread": 27,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 151,
+      "numerator": 151,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 28,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 1,
+      "value": 0.5
+     },
+     "order_accuracy": {
+      "denominator": 134,
+      "numerator": 134,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 29,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "thread": 31,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 77,
+      "numerator": 77,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 32,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 102,
+      "numerator": 102,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 33,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 190,
+      "numerator": 190,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 34,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 36,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 1,
+      "value": 0.5
+     },
+     "order_accuracy": {
+      "denominator": 134,
+      "numerator": 134,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 37,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 38,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 66,
+      "numerator": 66,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 39,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   ],
+   "version": "1"
+  },
+  "email": {
+   "platform": "email",
+   "pooled": {
+    "conflicts_exposed": {
+     "denominator": 64,
+     "numerator": 64,
+     "value": 1.0
+    },
+    "duplicate_precision": {
+     "denominator": 127,
+     "numerator": 127,
+     "value": 1.0
+    },
+    "duplicate_recall": {
+     "denominator": 127,
+     "numerator": 127,
+     "value": 1.0
+    },
+    "fabricated_events": 0,
+    "false_merges": 0,
+    "interval_containment": {
+     "denominator": 8,
+     "numerator": 6,
+     "value": 0.75
+    },
+    "n_threads": 32,
+    "order_accuracy": {
+     "denominator": 4399,
+     "numerator": 4399,
+     "value": 1.0
+    },
+    "reply_precision": {
+     "denominator": 192,
+     "numerator": 192,
+     "value": 1.0
+    },
+    "unresolved_coverage": {
+     "denominator": 13,
+     "numerator": 13,
+     "value": 1.0
+    }
+   },
+   "scenario": "thread_exports",
+   "threads": [
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 89,
+      "numerator": 89,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 1,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 205,
+      "numerator": 205,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 2,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 3,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 4,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 171,
+      "numerator": 171,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 6,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 7,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 171,
+      "numerator": 171,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 8,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 171,
+      "numerator": 171,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 9,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 11,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 12,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 13,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 14,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 16,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 17,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 210,
+      "numerator": 210,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 18,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 105,
+      "numerator": 105,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 19,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 151,
+      "numerator": 151,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 21,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 190,
+      "numerator": 190,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 22,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 1,
+      "value": 0.5
+     },
+     "order_accuracy": {
+      "denominator": 64,
+      "numerator": 64,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 23,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 24,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 210,
+      "numerator": 210,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 26,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 152,
+      "numerator": 152,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 27,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 28,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 190,
+      "numerator": 190,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 29,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 208,
+      "numerator": 208,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 31,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 32,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 78,
+      "numerator": 78,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 33,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 190,
+      "numerator": 190,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 34,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 36,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 37,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 104,
+      "numerator": 104,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 38,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 88,
+      "numerator": 88,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 39,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    }
+   ],
+   "version": "1"
+  },
+  "telegram": {
+   "platform": "telegram",
+   "pooled": {
+    "conflicts_exposed": {
+     "denominator": 64,
+     "numerator": 64,
+     "value": 1.0
+    },
+    "duplicate_precision": {
+     "denominator": 133,
+     "numerator": 133,
+     "value": 1.0
+    },
+    "duplicate_recall": {
+     "denominator": 133,
+     "numerator": 133,
+     "value": 1.0
+    },
+    "fabricated_events": 0,
+    "false_merges": 0,
+    "interval_containment": {
+     "denominator": 10,
+     "numerator": 5,
+     "value": 0.5
+    },
+    "n_threads": 32,
+    "order_accuracy": {
+     "denominator": 3696,
+     "numerator": 3696,
+     "value": 1.0
+    },
+    "reply_precision": {
+     "denominator": 166,
+     "numerator": 166,
+     "value": 1.0
+    },
+    "unresolved_coverage": {
+     "denominator": 4,
+     "numerator": 4,
+     "value": 1.0
+    }
+   },
+   "scenario": "thread_exports",
+   "threads": [
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 170,
+      "numerator": 170,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 1,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 90,
+      "numerator": 90,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 2,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 3,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 4,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 6,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 152,
+      "numerator": 152,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "thread": 7,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 170,
+      "numerator": 170,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 8,
+      "numerator": 8,
+      "value": 1.0
+     },
+     "thread": 8,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 105,
+      "numerator": 105,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 9,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 136,
+      "numerator": 136,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 11,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 12,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 13,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 14,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 120,
+      "numerator": 120,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 16,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 104,
+      "numerator": 104,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 17,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 65,
+      "numerator": 65,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 18,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 166,
+      "numerator": 166,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 19,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 2,
+      "numerator": 1,
+      "value": 0.5
+     },
+     "order_accuracy": {
+      "denominator": 73,
+      "numerator": 73,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 21,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 90,
+      "numerator": 90,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 22,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 66,
+      "numerator": 66,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 23,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 151,
+      "numerator": 151,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 7,
+      "numerator": 7,
+      "value": 1.0
+     },
+     "thread": 24,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 105,
+      "numerator": 105,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 26,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 118,
+      "numerator": 118,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "thread": 27,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 91,
+      "numerator": 91,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 28,
+     "unresolved_coverage": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 66,
+      "numerator": 66,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 29,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 66,
+      "numerator": 66,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 31,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 171,
+      "numerator": 171,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 32,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 76,
+      "numerator": 76,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 33,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 77,
+      "numerator": 77,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "thread": 34,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 1,
+      "value": 1.0
+     },
+     "order_accuracy": {
+      "denominator": 88,
+      "numerator": 88,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "thread": 36,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 152,
+      "numerator": 152,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 9,
+      "numerator": 9,
+      "value": 1.0
+     },
+     "thread": 37,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 3,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 1,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "order_accuracy": {
+      "denominator": 89,
+      "numerator": 89,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 38,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 2,
+      "value": 1.0
+     },
+     "duplicate_precision": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 4,
+      "value": 1.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 153,
+      "numerator": 153,
+      "value": 1.0
+     },
+     "reply_precision": {
+      "denominator": 5,
+      "numerator": 5,
+      "value": 1.0
+     },
+     "thread": 39,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   ],
+   "version": "1"
+  },
+  "whatsapp": {
+   "platform": "whatsapp",
+   "pooled": {
+    "conflicts_exposed": {
+     "denominator": 64,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "duplicate_precision": {
+     "denominator": 0,
+     "numerator": 0,
+     "value": null
+    },
+    "duplicate_recall": {
+     "denominator": 130,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "fabricated_events": 0,
+    "false_merges": 0,
+    "interval_containment": {
+     "denominator": 0,
+     "numerator": 0,
+     "value": null
+    },
+    "n_threads": 32,
+    "order_accuracy": {
+     "denominator": 8500,
+     "numerator": 8456,
+     "value": 0.9948235294117647
+    },
+    "reply_precision": {
+     "denominator": 0,
+     "numerator": 0,
+     "value": null
+    },
+    "unresolved_coverage": {
+     "denominator": 0,
+     "numerator": 0,
+     "value": null
+    }
+   },
+   "scenario": "thread_exports",
+   "threads": [
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 204,
+      "numerator": 203,
+      "value": 0.9950980392156863
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 1,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 372,
+      "numerator": 371,
+      "value": 0.9973118279569892
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 2,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 272,
+      "numerator": 271,
+      "value": 0.9963235294117647
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 3,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 185,
+      "numerator": 184,
+      "value": 0.9945945945945946
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 4,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 186,
+      "numerator": 185,
+      "value": 0.9946236559139785
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 6,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 249,
+      "numerator": 246,
+      "value": 0.9879518072289156
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 7,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 318,
+      "value": 0.9968652037617555
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 8,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 226,
+      "numerator": 225,
+      "value": 0.995575221238938
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 9,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 226,
+      "numerator": 225,
+      "value": 0.995575221238938
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 11,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 294,
+      "numerator": 293,
+      "value": 0.9965986394557823
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 12,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 247,
+      "numerator": 246,
+      "value": 0.9959514170040485
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 13,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 249,
+      "numerator": 246,
+      "value": 0.9879518072289156
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 14,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 318,
+      "value": 0.9968652037617555
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 16,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 294,
+      "numerator": 293,
+      "value": 0.9965986394557823
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 17,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 372,
+      "numerator": 371,
+      "value": 0.9973118279569892
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 18,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 372,
+      "numerator": 371,
+      "value": 0.9973118279569892
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 19,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 321,
+      "numerator": 320,
+      "value": 0.9968847352024922
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 21,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 6,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 293,
+      "numerator": 292,
+      "value": 0.9965870307167235
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 22,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 321,
+      "numerator": 318,
+      "value": 0.9906542056074766
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 23,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 227,
+      "numerator": 226,
+      "value": 0.9955947136563876
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 24,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 186,
+      "numerator": 185,
+      "value": 0.9946236559139785
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 26,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 316,
+      "value": 0.9905956112852664
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 27,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 167,
+      "numerator": 166,
+      "value": 0.9940119760479041
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 28,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 167,
+      "numerator": 166,
+      "value": 0.9940119760479041
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 29,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 226,
+      "numerator": 225,
+      "value": 0.995575221238938
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 31,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 318,
+      "value": 0.9968652037617555
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 32,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 318,
+      "value": 0.9968652037617555
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 33,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 249,
+      "numerator": 248,
+      "value": 0.9959839357429718
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 34,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 4,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 226,
+      "numerator": 225,
+      "value": 0.995575221238938
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 36,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 5,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 319,
+      "numerator": 316,
+      "value": 0.9905956112852664
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 37,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 206,
+      "numerator": 205,
+      "value": 0.9951456310679612
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 38,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    },
+    {
+     "conflicts_exposed": {
+      "denominator": 2,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "duplicate_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "duplicate_recall": {
+      "denominator": 3,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "fabricated_events": 0,
+     "false_merges": 0,
+     "interval_containment": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "order_accuracy": {
+      "denominator": 249,
+      "numerator": 246,
+      "value": 0.9879518072289156
+     },
+     "reply_precision": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "thread": 39,
+     "unresolved_coverage": {
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   ],
+   "version": "1"
+  }
+ },
+ "split": "development"
+}

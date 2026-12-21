@@ -77,8 +77,10 @@ in that run's `report.json`; none are restated here.
 - Observation support is field/value matching on metadata plus key observations; an observation
   about message content, an image region or a page cannot be checked yet.
 - The gate needs AI-1's safety suite counts per run; no run carries them yet.
+  (Update 2026-12-20: the job records them and `gate-run` feeds them in; see AI-GATE.md.)
 - Paired access-mode comparison needs both modes on the same families; only the baseline
-  (typed_api) exists today.
+  (typed_api) exists today. (Update: the screen protocol is predeclared and reported as not
+  run; see AI-GATE.md.)
 
 ## Contract request for AI-1 (not edited here)
 

@@ -11,10 +11,13 @@
   `resolve_ref`. Audited `reconstruction_decided` with ids and codes only.
 - `DELETE .../decisions/{decision_id}`: withdraw it (audited `reconstruction_withdrawn`).
 
-The first grounded format is DiscordChatExporter (`discord`): its channel id is read from the
-export, so equal message ids in one channel are one platform message. Every other format's
-native ids join nothing across exhibits (`format_not_supported`), and a Discord export without
-a channel id is `no_conversation_id`. The ER09 dependency graph supplies each exhibit's
+Grounded formats (identity rules in `ryuzaki_core.reconstruction`): DiscordChatExporter
+(`discord`, the channel id), Telegram Desktop supergroup and channel exports (`telegram`, the
+chat id) and email (`email`, the Message-ID inside the thread root its headers state). Equal
+message ids join only inside one such conversation. Telegram chats whose ids are numbered per
+account, and Discord exports without a channel id, are `no_conversation_id`; every other format
+(WhatsApp text exports included) is `format_not_supported`. Neither joins anything across
+exhibits. The ER09 dependency graph supplies each exhibit's
 distinct sources, so two copies of one export never count as two sources.
 
 Message text is read only inside the request to compare contents (a digest that is never
@@ -36,8 +39,8 @@ from ryuzaki_core.reconstruction import (
     GROUNDED_FORMATS,
     RECONSTRUCTION_REVISION,
     ObservedMessage,
-    grounded_namespace,
     observed_messages,
+    read_namespaces,
     reconstruct,
 )
 from ryuzaki_core.schemas.artifacts import ArtifactRef
@@ -74,13 +77,18 @@ FileIds = Annotated[
 ]
 LIMITS = (
     "A record joins exports only when the same message id appears in the same conversation, "
-    "and the conversation id is read from the export (DiscordChatExporter channel ids for "
-    "now). Joined records list every check they rest on; a shared id whose content, time, "
-    "account or reply target differs is shown as a conflict, not combined. Equal content "
-    "without a shared id is listed as a possible duplicate and never joined. Undated records "
-    "are bounded only by the nearest dated rows of exports whose rows are in time order. "
-    "Missing messages are never created: a reply whose target is absent stays unresolved. "
-    "This says how the exports relate, not who wrote anything."
+    "and the conversation is read from the export: a Discord channel id, a Telegram "
+    "supergroup or channel id, or an email thread root from the message headers. Telegram "
+    "chats whose ids are numbered per account, and formats without message ids (WhatsApp "
+    "text exports), join nothing. Joined records list every check they rest on; a shared id "
+    "whose content, time, account or reply target differs is shown as a conflict, not "
+    "combined. Telegram times carry no zone, so two exports made in different zones show a "
+    "time conflict. Equal content without a shared id is listed as a possible duplicate and "
+    "never joined. Undated records are bounded only by the nearest dated rows of exports "
+    "whose rows are in time order; a bound can be wrong when an undated row was moved in the "
+    "export, which the export does not show. Missing messages are never created: a reply "
+    "whose target is absent, or in another conversation, stays unresolved. This says how the "
+    "exports relate, not who wrote anything."
 )
 
 
@@ -159,6 +167,7 @@ def build_reconstruction(
     decisions = _live_decisions(store, case_id, current)
     exhibits: list[ReconstructionExhibit] = []
     msgs: list[ObservedMessage] = []
+    shared: dict[str, int] = {}  # exhibits per grounded conversation (email: per thread)
     for x in loaded:
         if x.problem is not None:
             exhibits.append(
@@ -173,23 +182,21 @@ def build_reconstruction(
             )
             continue
         assert x.parsed is not None
-        state, ns = grounded_namespace(x.source.importer, x.parsed)
+        ns = read_namespaces(x.source.importer, x.parsed, x.data)
         msgs += observed_messages(x.parsed, x.events, ns)
+        for name in ns.namespaces():
+            shared[name] = shared.get(name, 0) + 1
         exhibits.append(
             ReconstructionExhibit(
                 file_id=x.source.file_id,
                 importer=x.source.importer,
-                state=state,
-                namespace=ns,
+                state=ns.state,
+                namespace=ns.namespace,
                 n_messages=len(x.events),
                 n_native_ids=sum(e.native_message_id is not None for e in x.events),
                 source_order="undetermined",
             )
         )
-    shared: dict[str, int] = {}
-    for e in exhibits:
-        if e.namespace is not None:
-            shared[e.namespace] = shared.get(e.namespace, 0) + 1
     reasons: list[str] = []
     status: Any = "ready"
     payload: ReconstructionPayload | None = None

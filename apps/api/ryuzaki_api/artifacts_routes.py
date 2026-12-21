@@ -13,8 +13,9 @@
   route's (snapshot, scope digest, source availability), so a changed case, query or
   availability never continues a page.
 - `POST /v1/cases/{case_id}/artifacts/content`: an image's original bytes (PNG or JPEG only),
-  recorded as viewed (`content_viewed`, kind `artifact_image`) before they are returned, sent
-  `no-store`, `nosniff` and `CSP: sandbox`.
+  or a WAV recording's original bytes (BT03, the whole exhibit, never re-encoded), recorded as
+  viewed (`content_viewed`, kind `artifact_image` / `artifact_audio`) before they are
+  returned, sent `no-store`, `nosniff` and `CSP: sandbox`.
 - `POST /v1/cases/{case_id}/artifacts/view`: the audited view of a record (its cells, kind
   `artifact_record`) or of a message (delegated unchanged to the Phase 01 message view).
 
@@ -305,7 +306,7 @@ def _artifact_rows(
         meta = read.image
         placed = image_time(meta.time) if image and meta is not None else PlacedTime(None, None)
         provided = {"dimensions"} if x.dimensions is not None else set()
-        if x.artifact_kind == "video":
+        if x.artifact_kind in ("video", "audio"):
             provided.add("streams")
         if placed.timestamp is not None and placed.timestamp.utc is not None:
             provided.add("time")
@@ -829,10 +830,14 @@ def _kept_bytes(store: CaseStore, case_id: str, ref: ArtifactRef) -> bytes:
     "/{case_id}/artifacts/content",
     response_class=Response,
     responses={
-        200: {"content": {"image/png": {}, "image/jpeg": {}}, "description": "The image bytes"},
+        200: {
+            "content": {"image/png": {}, "image/jpeg": {}, "audio/wav": {}},
+            "description": "The image bytes, or the WAV recording's original bytes",
+        },
         **error_responses(400, 404, 409, 422, 500),
     },
-    summary="An image's original bytes by its ref (recorded as viewed before they are returned)",
+    summary="An image's or a WAV recording's original bytes by its ref (recorded as viewed "
+    "before they are returned)",
 )
 def artifact_content(
     case_id: CaseIdPath, body: ArtifactContentRequest, svc: Svc, store: Store
@@ -840,14 +845,21 @@ def artifact_content(
     case = _get(store, case_id)
     ref = body.ref
     read = resolve_ref(svc, store, case, ref)
-    if read.exhibit.artifact_kind != "image" or ref.derivative is not None:
+    kind = read.exhibit.artifact_kind
+    if kind not in ("image", "audio") or ref.derivative is not None:
         raise _content_unsupported()
+    if kind == "audio" and not isinstance(ref.locator, WholeLocator):
+        raise _content_unsupported()  # BT03: the whole original; a range plays inside it
     data = _kept_bytes(store, case_id, ref)
-    media = next((m for sig, m in _IMAGE_TYPES if data.startswith(sig)), None)
+    media: str | None
+    if kind == "audio":
+        media = "audio/wav" if data[:4] == b"RIFF" and data[8:12] == b"WAVE" else None
+    else:
+        media = next((m for sig, m in _IMAGE_TYPES if data.startswith(sig)), None)
     if media is None:
         raise _content_unsupported()
     # Recorded before the bytes are returned: no unrecorded viewing (500 and no bytes on failure).
-    _record_artifact_view(store, case_id, ref, data, "artifact_image")
+    _record_artifact_view(store, case_id, ref, data, f"artifact_{kind}")
     return Response(
         content=data,
         media_type=media,

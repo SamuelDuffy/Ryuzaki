@@ -34,7 +34,14 @@ from typing import Annotated, Any
 
 from fastapi import Path as PathParam
 from fastapi import Query, Response
-from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator, PageLocator, ReviewAnchor
+from ryuzaki_core.schemas.artifacts import (
+    ArtifactRef,
+    AudioRangeLocator,
+    ImageLocator,
+    PageLocator,
+    ReviewAnchor,
+    WholeLocator,
+)
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN
 
 from .artifacts_routes import _admits_base, _admits_fields, _Exhibit, _load_exhibits, _sort_key
@@ -204,10 +211,27 @@ def _item_targets(
             status = "not_found"
         elif (src.file_sha256, src.parse_revision) != (it.ref.file_sha256, it.ref.parse_revision):
             status = "revision_incompatible"
-        elif aid not in live:
+        elif aid not in live and not _audio_range_live(svc, store, case, it.ref, live):
             status = "not_found"
         out.append(_Target(aid, it.ref, status, it.expected_rev))
     return out
+
+
+def _audio_range_live(
+    svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactRef, live: set[str]
+) -> bool:
+    """BT03: a sample range of a listed recording is its own review item (state, bookmark,
+    notes) when its exhibit's row is listed and the range resolves (RP01 checks)."""
+    if not isinstance(ref.locator, AudioRangeLocator) or ref.derivative is not None:
+        return False
+    whole = ref.model_copy(update={"locator": WholeLocator()})
+    if whole.artifact_id() not in live:
+        return False
+    try:
+        resolve_ref(svc, store, case, ref)
+    except ApiError:
+        return False
+    return True
 
 
 def _range_targets(

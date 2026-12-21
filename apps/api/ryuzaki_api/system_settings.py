@@ -159,7 +159,7 @@ def effective_settings(
             tool_id="investigation_model",
             label="Investigation model agent",
             available=model_agent_enabled(st),
-            controlled_by="Settings.investigation_model_endpoint and _revision",
+            controlled_by="RYUZAKI_MODEL_ENDPOINT and RYUZAKI_MODEL_REVISION (see Models)",
             when_absent="Investigation jobs use the deterministic baseline only.",
         ),
         ToolOut(

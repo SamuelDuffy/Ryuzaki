@@ -179,6 +179,13 @@ export function describeEvent(e: CaseEvent): string {
       return `Added ${e.file_id ?? "a file"} (device log)`;
     case "case_clock_declaration_saved":
       return `Saved clock declaration version ${e.declaration_version ?? "?"} for ${e.file_id ?? "a device log"} (experimental)`;
+    // BT03: examiner records on a recording (ids and closed-list reasons only).
+    case "audio_mark_saved":
+      return `Marked a possible discontinuity in ${e.file_id ?? "a recording"} (${(e.reason_code ?? "").replaceAll("_", " ")})`;
+    case "audio_mark_deleted":
+      return `Removed a possible-discontinuity mark from ${e.file_id ?? "a recording"}`;
+    case "audio_conditions_saved":
+      return `Declared recording conditions version ${e.declaration_version ?? "?"} for ${e.file_id ?? "a recording"}`;
     // RP02 intake: ids, digests, sizes, types and fixed codes only (never a file name).
     case "intake_batch_opened":
       return `Intake batch opened for ${plural(e.n_items ?? 0, "file")}`;
@@ -243,6 +250,15 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
     case "dependency_withdrawn":
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
+    // Phase 10: ids, codes and directions stay in the trail; no account or key is named here.
+    case "cross_platform_spec_declared":
+      return `You declared a cross-platform specification (known ${e.file_id ?? "an exhibit"})`;
+    case "cross_platform_spec_withdrawn":
+      return "You withdrew a cross-platform specification";
+    case "cross_platform_enrollment_added":
+      return "You added an entry to the cross-platform enrollment record";
+    case "cross_platform_enrollment_withdrawn":
+      return "You withdrew an entry from the cross-platform enrollment record";
     case "reconstruction_decided":
       return "You made a conversation reconstruction decision";
     case "reconstruction_withdrawn":
@@ -279,6 +295,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Searched ${plural(e.n_cases ?? 0, "other case")} in the pool for ${e.file_id ?? "an exhibit"}'s identifiers: ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")}`;
     case "correlation_searched":
       return `Searched from case ${(e.peer_case_id ?? "").slice(0, 8) || "in the pool"} (correlation pool): ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")} here`;
+    // XCASE-PHONE: declaration hash only, never column names.
+    case "identifier_columns_declared":
+      return `You declared the identifier columns of ${e.file_id ?? "a record exhibit"}`;
+    case "identifier_columns_cleared":
+      return `You withdrew the identifier columns of ${e.file_id ?? "a record exhibit"}`;
     // Optional 11: mention reviews and entities (ids only; never a value or a label).
     case "entity_mention_reviewed":
       return `You ${MENTION_ACTION[e.action ?? ""] ?? "reviewed"} a mention in ${e.file_id ?? "an exhibit"}`;
@@ -301,6 +322,34 @@ export function describeEvent(e: CaseEvent): string {
       return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
     case "retention_enforced":
       return `${e.retention_action === "share" ? "Sharing" : "Export"} ${RETENTION_OUTCOME[e.retention_outcome ?? ""] ?? "checked"} under retention policy revision ${e.policy_revision ?? 1}${e.retention_rule === "retention_period_ended" ? " (retention period ended)" : ""}`;
+    // LE01 custody (ids, codes and role labels; parties and locations stay out of the trail).
+    case "custody_item_registered":
+      return `Custody item ${e.custody_item_id ?? ""} registered by the ${role(e.actor_role)} (${plural(e.n_exhibits ?? 0, "exhibit")} linked)`;
+    case "custody_transferred":
+      return `Custody of ${e.custody_item_id ?? ""} transferred (${(e.reason_code ?? "").replaceAll("_", " ")}), recorded by the ${role(e.actor_role)}`;
+    case "custody_received":
+      return `Receipt of ${e.custody_item_id ?? ""} acknowledged (transfer ${e.acknowledges_event_id ?? ""}) by the ${role(e.actor_role)}`;
+    case "custody_relinked":
+      return `Custody item ${e.custody_item_id ?? ""} relinked (${plural(e.n_exhibits ?? 0, "exhibit")}, ${plural(e.n_requests ?? 0, "request")})`;
+    case "custody_corrected":
+      return `Custody entry ${e.supersedes_event_id ?? ""} of ${e.custody_item_id ?? ""} corrected by the ${role(e.actor_role)} (the original is kept)`;
+    // LE03 holds, expiry, purge and restore.
+    case "legal_hold_placed":
+      return `Legal hold ${e.hold_id ?? ""} placed by the ${role(e.actor_role)} (${(e.hold_basis ?? "").replaceAll("_", " ")})`;
+    case "legal_hold_released":
+      return `Legal hold ${e.hold_id ?? ""} released by the ${role(e.actor_role)} (${(e.release_reason ?? "").replaceAll("_", " ")})`;
+    case "deletion_blocked":
+      return `Deletion refused under ${plural(e.n_holds ?? 1, "legal hold")} (${(e.deletion_kind ?? "").replaceAll("_", " ")}${e.file_id ? ` of ${e.file_id}` : ""})`;
+    case "retention_expiry_deferred":
+      return "Retention period ended: the case is kept until an explicit purge";
+    case "case_purged":
+      return `Case purged by the ${role(e.actor_role)} after review of its scope (${plural(e.n_items ?? 0, "file")})`;
+    case "case_restore_refused":
+      return `Restore refused: ${e.n_missing ?? 0} missing, ${e.n_changed ?? 0} changed, ${e.n_unexpected ?? 0} unexpected files`;
+    case "case_restored":
+      return `Case restored by the ${role(e.actor_role)}: every file matched its purge manifest`;
+    case "purged_case_destroyed":
+      return `Purged case destroyed by the ${role(e.actor_role)}`;
     // file-triage: hash sets (id, use and count; never the set's name).
     case "hash_set_imported":
       return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
@@ -353,6 +402,9 @@ export function describeEvent(e: CaseEvent): string {
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
       if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
       if (e.kind === "artifact_record") return `Opened a record${where}`;
+      if (e.kind === "artifact_audio") return `Played the original recording${where}`;
+      if (e.kind === "artifact_audio_overview") return `Viewed a waveform overview of a recording${where}`;
+      if (e.kind === "artifact_identifiers") return `Viewed ${plural(n, "parsed identifier")} (phone numbers, device ids)${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;

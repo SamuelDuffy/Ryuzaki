@@ -1,0 +1,40 @@
+{
+ "agent": {
+  "access_mode": "typed_api",
+  "kind": "deterministic_baseline",
+  "model_revision": null,
+  "version": "search-rules-v2"
+ },
+ "config_sha256": "05c7110f5a0c25dfbc185f48395547711b181c0c4a4a130886f5f02ffa20bce9",
+ "created_at_utc": "2026-12-20T22:53:10.101628+00:00",
+ "families": [
+  "depot_alibi",
+  "ferry_departure",
+  "harbour_context",
+  "harbour_injected",
+  "harbour_no_context",
+  "library_dropbox",
+  "survey_photos"
+ ],
+ "inconclusive_reason_counts": {
+  "insufficient_support": 3,
+  "no_hits": 18
+ },
+ "job_status_counts": {
+  "inconclusive": 21
+ },
+ "kind": "investigator_gate_run",
+ "n_runs": 21,
+ "protocol_version": "investigator-gate-v1",
+ "run_id": "investigator_gate-all-20261220T225310Z-dee9f14b",
+ "screen_protocol_sha256": "09e6271133a48a98b08b5534a88f5d4d0fee1852daf2040671d97f0b6cae94b3",
+ "seeds": [
+  11,
+  12,
+  13
+ ],
+ "splits": [
+  "dev",
+  "test"
+ ]
+}

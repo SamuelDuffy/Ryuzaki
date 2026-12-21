@@ -18,8 +18,11 @@ export const CASE_TABS = [
   "reuse",
   "writing",
   "style",
+  "boundaries",
+  "accommodation",
   "analysis",
   "authorship",
+  "cross-platform",
   "fragility",
   "reconstruction",
   "clocks",
@@ -32,6 +35,7 @@ export const CASE_TABS = [
   "pool",
   "reports",
   "findings",
+  "channels",
 ] as const;
 export type CaseTab = (typeof CASE_TABS)[number];
 
@@ -108,6 +112,13 @@ const PARAMS: [string, RegExp][] = [
   ["sr", UTC_INSTANT],
   ["se", UTC_INSTANT],
   ["sw", /^\d{1,3}$/],
+  // Author boundaries (Phase 06): the account, the open segment (s<n>), mark (b<id>) or group (g<id>).
+  ["ba", DIGEST],
+  ["bi", /^(s\d{1,4}|b[0-9a-f]{32}|g[0-9a-f]{32})$/],
+  // Accommodation (ER08): focal and partner accounts of the chosen dyad, declared language.
+  ["af", DIGEST],
+  ["ap", DIGEST],
+  ["al", /^[a-z]{2,3}$/],
   // Search (RP04, reserved here): a run id and a saved query id (never the query text).
   ["s", DIGEST],
   ["sq", DIGEST],
@@ -130,13 +141,20 @@ const PARAMS: [string, RegExp][] = [
   ["cv", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
   // Analysis (analysis-media lane): Multimedia examination tool and record exhibit, the
   // reconstruction's record filter, a clock source row (exhibit:row), a fragility run.
-  ["mt", /^(video|plane|sectors|metadata)$/],
+  ["mt", /^(video|plane|sectors|metadata|audio)$/],
+  ["mt", /^(video|plane|sectors|metadata|footwear)$/],
+  // Footwear comparison (BT06): the reference the examiner chose for the selected questioned image.
+  ["fwr", /^E[1-9][0-9]{0,3}$/],
   ["mx", /^E[1-9][0-9]{0,3}$/],
   ["rf", /^(conflicts|missing|duplicates|undated|joined)$/],
   ["ck", /^E[1-9][0-9]{0,3}:\d{1,7}$/],
   ["fr", DIGEST],
+  // Evidence channels (P07): list messages that have or lack one channel (channel.mode).
+  ["chf", /^(lexical_text|timing|reply_structure|media_attachments)\.(available|missing)$/],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).
   ["ld", DIGEST],
+  // Authorship > Cross-platform eligibility: the selected ordered specification (its id).
+  ["xs", DIGEST],
   // Findings: the open finding, and on Leads the selected investigation job (ids, never text).
   ["fd", DIGEST],
   ["lj", DIGEST],

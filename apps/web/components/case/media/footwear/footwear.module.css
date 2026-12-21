@@ -1,0 +1,34 @@
+/* BT06 footwear review: viewers, marks and the side-by-side comparison. Tokens only. */
+.viewport {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2, var(--surface));
+  touch-action: none;
+  user-select: none;
+  min-width: 0;
+}
+.viewport:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.img { position: absolute; left: 0; top: 0; transform-origin: 0 0; image-rendering: pixelated; pointer-events: none; }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.layer rect, .layer circle { vector-effect: non-scaling-stroke; stroke-width: 2; }
+.layer text { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; vector-effect: non-scaling-stroke; font-weight: 600; }
+.point circle { fill: var(--accent); stroke: var(--surface); }
+.point text { fill: var(--accent); }
+.pending circle { fill: none; stroke: var(--accent); stroke-dasharray: 3 2; }
+.pending rect { fill: none; stroke: var(--accent); stroke-dasharray: 4 3; }
+.region rect { fill: none; stroke: var(--warn); }
+.region text { fill: var(--warn); }
+.impression rect { fill: none; stroke: var(--accent); stroke-dasharray: 6 4; }
+
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); min-width: 0; }
+@container exam (max-width: 720px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+.side { display: grid; gap: 6px; min-width: 0; }
+.sideHead { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-semibold); color: var(--text); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); }
+.controls label { display: inline-flex; align-items: center; gap: 6px; }
+.stack { display: grid; gap: var(--sp-3); min-width: 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cellInput { width: 100%; min-width: 8rem; }
