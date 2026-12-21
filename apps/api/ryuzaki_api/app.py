@@ -93,6 +93,7 @@ from .audio_review import audio_overview as _audio_overview  # noqa: F401  (BT03
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
 from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
 from .sqlite_inspect import sqlite_inspect as _sqlite_inspect  # noqa: F401  (LOWLEVEL, on cases_router)
+from .video_structure import video_structure as _video_structure  # noqa: F401  (wave 7 gap 4)
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
 # isort: split
