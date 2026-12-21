@@ -532,6 +532,8 @@ def _probes(
                 ("DELETE", "/footwear/comparisons/{comparison_id}", snap),
                 ("PUT", "/footwear/gallery", {"json": {}}),
                 ("POST", "/sectors/check", {"json": {}}),
+                # Gap 10 tower and BSSID reference lookup: reads record keys (refused).
+                ("POST", "/radio-reference/lookup", {"json": {}}),
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),

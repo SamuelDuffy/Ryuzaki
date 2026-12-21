@@ -2285,6 +2285,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/radio-reference/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up record tower and BSSID keys in the offline reference (experimental) */
+        post: operations["lookup_radio_keys_v1_cases__case_id__radio_reference_lookup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/redactions": {
         parameters: {
             query?: never;
@@ -3160,6 +3177,40 @@ export interface paths {
         post?: never;
         /** Withdraw a specimen or unit from the enrollment record (kept in the audit trail) */
         delete: operations["withdraw_enrollment_entry_v1_cases__case_id__cross_platform_enrollment__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radio-reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The installed offline tower and BSSID reference */
+        get: operations["reference_status_v1_radio_reference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radio-reference/records/{line}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replay one reference record from the installed reference */
+        get: operations["replay_record_v1_radio_reference_records__line__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6636,6 +6687,13 @@ export interface components {
         CasePlaneMeasureResponse: {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["PlaneMeasureResult"];
+        };
+        /** CaseRadioLookupResponse */
+        CaseRadioLookupResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            result: components["schemas"]["RadioLookupResult"];
         };
         /** CaseReconstructionResponse */
         CaseReconstructionResponse: {
@@ -14556,6 +14614,70 @@ export interface components {
             payload: components["schemas"]["LocationsPayload"];
         };
         /**
+         * LookupDeclaration
+         * @description Which record exhibit to read keys from, the column(s) holding the key, and the time zone
+         *     of its record times (to compare them with the observed dates; none = not compared). A cell
+         *     key is one column already written `site/sector`, or two columns (site, sector) joined with
+         *     `/`. A BSSID key is one column.
+         */
+        LookupDeclaration: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Key Type
+             * @enum {string}
+             */
+            key_type: "cell" | "bssid";
+            /** Key Columns */
+            key_columns: string[];
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /**
+         * LookupRow
+         * @description One input record's lookup. `ref` opens the input record (RP01 record locator);
+         *     `key_written` is the key as the record writes it; `key` the compared form.
+         */
+        LookupRow: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Source */
+            source: number;
+            /**
+             * Key Type
+             * @enum {string}
+             */
+            key_type: "cell" | "bssid";
+            /** Key Written */
+            key_written?: string | null;
+            /** Key */
+            key?: string | null;
+            /**
+             * Conversions
+             * @default []
+             */
+            conversions: ("bssid_lowercased" | "bssid_separators_normalised" | "bssid_dotted_groups")[];
+            /**
+             * Event Time Status
+             * @enum {string}
+             */
+            event_time_status: "compared" | "time_absent" | "time_unreadable" | "time_not_wall_clock" | "time_zone_undeclared" | "local_time_nonexistent";
+            /**
+             * Time Utc
+             * @default []
+             */
+            time_utc: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "known" | "conflicting" | "stale" | "absent" | "key_missing" | "key_invalid";
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["ReferenceLink"][];
+        };
+        /**
          * LrBounds
          * @description The log10 LR range the validation data empirically support (ELUB). Reported next to the
          *     LR, never applied to it: an LR outside the range rests on extrapolation by the calibration.
@@ -17151,6 +17273,109 @@ export interface components {
             /** Sha256 */
             sha256: string;
         };
+        /** RadioLookupPayload */
+        RadioLookupPayload: {
+            /**
+             * Payload Version
+             * @default radio-lookup-v1
+             * @constant
+             */
+            payload_version: "radio-lookup-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Scope
+             * @default reference_location_of_transmitter
+             * @constant
+             */
+            scope: "reference_location_of_transmitter";
+            /**
+             * Excludes
+             * @default [
+             *       "device_position",
+             *       "person_attribution"
+             *     ]
+             */
+            excludes: ("device_position" | "person_attribution")[];
+            /**
+             * Statement
+             * @default A reference location is where the offline reference places a tower or access point, within its stated precision. It is not where any device was, and it does not attribute any record to a person.
+             */
+            statement: string;
+            reference: components["schemas"]["ReferenceProvenance"];
+            /** Sources */
+            sources: components["schemas"]["LookupDeclaration"][];
+            /** Rows */
+            rows: components["schemas"]["LookupRow"][];
+            /** Records */
+            records: components["schemas"]["ReferenceRecord"][];
+            /** Limits */
+            limits: string[];
+        };
+        /** RadioLookupRequest */
+        RadioLookupRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Reference Revision */
+            reference_revision?: string | null;
+            /** Sources */
+            sources: components["schemas"]["LookupDeclaration"][];
+        };
+        /**
+         * RadioLookupResult
+         * @description `AnalysisResult` with the lookup payload typed (same JSON and `result_id`).
+         */
+        RadioLookupResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["RadioLookupPayload"];
+        };
         /** ReaderCapabilities */
         ReaderCapabilities: {
             /** Reader */
@@ -17704,6 +17929,135 @@ export interface components {
             fields?: string[];
             /** Regions */
             regions?: components["schemas"]["Polygon"][];
+        };
+        /** ReferenceLink */
+        ReferenceLink: {
+            /** Record Index */
+            record_index: number;
+            /**
+             * Stale Reasons
+             * @default []
+             */
+            stale_reasons: ("not_seen_within_window_of_snapshot" | "event_before_first_seen" | "event_after_last_seen")[];
+        };
+        /**
+         * ReferenceProvenance
+         * @description The reference a lookup was read from: the manifest plus the hashes it was verified by.
+         */
+        ReferenceProvenance: {
+            /**
+             * Format
+             * @default radio-reference-v1
+             * @constant
+             */
+            format: "radio-reference-v1";
+            /** Reference Id */
+            reference_id: string;
+            /** Revision */
+            revision: string;
+            /**
+             * Snapshot Date
+             * Format: date
+             */
+            snapshot_date: string;
+            /** Datum */
+            datum: string;
+            /**
+             * Cell Key Form
+             * @constant
+             */
+            cell_key_form: "site/sector";
+            /** Stale After Days */
+            stale_after_days: number;
+            /** Licence */
+            licence: string;
+            /** Synthetic */
+            synthetic: boolean;
+            /** Data Sha256 */
+            data_sha256: string;
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** N Records */
+            n_records: number;
+            /** N Cell */
+            n_cell: number;
+            /** N Bssid */
+            n_bssid: number;
+        };
+        /**
+         * ReferenceRecord
+         * @description One reference row: its line in the reference CSV (header = line 1), the key as written
+         *     and in compared form, the coordinates as written and as decimal degrees, the precision
+         *     radius, the observed dates and the reference's own source label.
+         */
+        ReferenceRecord: {
+            /** Line */
+            line: number;
+            /** Record Id */
+            record_id: string;
+            /**
+             * Key Type
+             * @enum {string}
+             */
+            key_type: "cell" | "bssid";
+            /** Key */
+            key: string;
+            /** Key Written */
+            key_written: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Lat Written */
+            lat_written: string;
+            /** Lon Written */
+            lon_written: string;
+            /**
+             * Precision Status
+             * @enum {string}
+             */
+            precision_status: "stated" | "not_stated";
+            /** Precision M */
+            precision_m?: number | null;
+            /**
+             * First Seen
+             * Format: date
+             */
+            first_seen: string;
+            /**
+             * Last Seen
+             * Format: date
+             */
+            last_seen: string;
+            /** Source */
+            source: string;
+        };
+        /**
+         * ReferenceRecordReplay
+         * @description One reference record replayed from the current reference file, with the CSV line exactly
+         *     as written and the provenance it was verified against.
+         */
+        ReferenceRecordReplay: {
+            reference: components["schemas"]["ReferenceProvenance"];
+            record: components["schemas"]["ReferenceRecord"];
+            /** Written */
+            written: string;
+        };
+        /** ReferenceStatus */
+        ReferenceStatus: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Rejected Lines
+             * @default []
+             */
+            rejected_lines: number[];
+            reference?: components["schemas"]["ReferenceProvenance"] | null;
         };
         /** RegionPair */
         RegionPair: {
@@ -31542,6 +31896,68 @@ export interface operations {
             };
         };
     };
+    lookup_radio_keys_v1_cases__case_id__radio_reference_lookup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadioLookupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseRadioLookupResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_redactions_v1_cases__case_id__redactions_get: {
         parameters: {
             query?: {
@@ -35228,6 +35644,78 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reference_status_v1_radio_reference_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceStatus"];
+                };
+            };
+        };
+    };
+    replay_record_v1_radio_reference_records__line__get: {
+        parameters: {
+            query: {
+                revision: string;
+                data_sha256?: string | null;
+            };
+            header?: never;
+            path: {
+                line: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceRecordReplay"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

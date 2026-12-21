@@ -1,0 +1,225 @@
+{
+  "synthetic_only": true,
+  "note": "Staged expected states. Written by hand; only tests read it.",
+  "reference": {
+    "reference_id": "harbour-synthetic",
+    "revision": "v1"
+  },
+  "cell": {
+    "C01": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C02": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C03": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C04": {
+      "state": "stale",
+      "event_time": "compared"
+    },
+    "C05": {
+      "state": "stale",
+      "event_time": "compared"
+    },
+    "C06": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C07": {
+      "state": "conflicting",
+      "event_time": "compared"
+    },
+    "C08": {
+      "state": "conflicting",
+      "event_time": "compared"
+    },
+    "C09": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C10": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C11": {
+      "state": "conflicting",
+      "event_time": "compared"
+    },
+    "C12": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C13": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C14": {
+      "state": "stale",
+      "event_time": "compared"
+    },
+    "C15": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C16": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C17": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C18": {
+      "state": "known",
+      "event_time": "compared"
+    },
+    "C19": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C20": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C21": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C22": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C23": {
+      "state": "absent",
+      "event_time": "local_time_nonexistent"
+    },
+    "C24": {
+      "state": "known",
+      "event_time": "time_absent"
+    },
+    "C25": {
+      "state": "known",
+      "event_time": "time_unreadable"
+    },
+    "C26": {
+      "state": "key_missing",
+      "event_time": "compared"
+    },
+    "C27": {
+      "state": "absent",
+      "event_time": "compared"
+    },
+    "C28": {
+      "state": "stale",
+      "event_time": "compared"
+    }
+  },
+  "bssid": {
+    "W01": {
+      "state": "known",
+      "conversions": [],
+      "event_time": "compared",
+      "why": "one current record"
+    },
+    "W02": {
+      "state": "known",
+      "conversions": [
+        "bssid_separators_normalised"
+      ],
+      "event_time": "compared",
+      "why": "hyphens"
+    },
+    "W03": {
+      "state": "conflicting",
+      "conversions": [
+        "bssid_lowercased"
+      ],
+      "event_time": "compared",
+      "why": "two batches"
+    },
+    "W04": {
+      "state": "stale",
+      "conversions": [],
+      "event_time": "compared",
+      "why": "last seen 2024-05-01"
+    },
+    "W05": {
+      "state": "absent",
+      "conversions": [],
+      "event_time": "compared",
+      "why": "not in the reference"
+    },
+    "W06": {
+      "state": "key_invalid",
+      "conversions": [],
+      "event_time": "compared",
+      "why": "not hexadecimal"
+    },
+    "W07": {
+      "state": "key_missing",
+      "conversions": [],
+      "event_time": "compared",
+      "why": "no BSSID written"
+    },
+    "W08": {
+      "state": "known",
+      "conversions": [
+        "bssid_separators_normalised"
+      ],
+      "event_time": "compared",
+      "why": "bare hex"
+    },
+    "W09": {
+      "state": "known",
+      "conversions": [
+        "bssid_dotted_groups"
+      ],
+      "event_time": "compared",
+      "why": "dotted groups"
+    },
+    "W10": {
+      "state": "known",
+      "conversions": [],
+      "event_time": "local_time_nonexistent",
+      "why": "skipped hour"
+    }
+  },
+  "stale_reasons": {
+    "C04": [
+      "not_seen_within_window_of_snapshot"
+    ],
+    "C05": [
+      "not_seen_within_window_of_snapshot",
+      "event_before_first_seen"
+    ],
+    "C14": [
+      "event_before_first_seen"
+    ],
+    "C28": [
+      "event_before_first_seen"
+    ],
+    "W04": [
+      "not_seen_within_window_of_snapshot",
+      "event_after_last_seen"
+    ]
+  },
+  "linked_records": {
+    "C07": [
+      "R-C04",
+      "R-C05"
+    ],
+    "C15": [
+      "R-C08",
+      "R-C09"
+    ],
+    "W03": [
+      "R-W02",
+      "R-W03"
+    ]
+  }
+}

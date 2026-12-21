@@ -80,6 +80,7 @@ from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on ca
 from .lead_reviews import list_lead_reviews as _lead_reviews  # noqa: F401  (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .plane_measure import measure_plane_route as _plane_measure  # noqa: F401  (on cases_router)
+from .radio_reference import radio_reference_router
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
 from .review_sessions import start_review_session as _review  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
@@ -222,6 +223,7 @@ def create_app(
     app.include_router(review_router)
     app.include_router(alternatives_router)
     app.include_router(cases_router)
+    app.include_router(radio_reference_router)
     app.include_router(account_sample_router)
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)

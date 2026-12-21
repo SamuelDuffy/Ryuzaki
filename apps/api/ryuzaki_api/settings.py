@@ -26,6 +26,30 @@ def default_cases_dir() -> Path:
     return Path(env) if env else _REPO_ROOT / "data" / "cases"
 
 
+RADIO_REFERENCE_DIR_ENV = "RYUZAKI_RADIO_REFERENCE_DIR"
+_SYNTHETIC_RADIO_REFERENCE = (
+    _REPO_ROOT
+    / "tests"
+    / "fixtures"
+    / "synthetic_only"
+    / "radio_reference"
+    / "reference"
+    / "harbour-synthetic-v1"
+)
+
+
+def default_radio_reference_dir() -> Path:
+    """The offline tower and BSSID reference (gap 10): `RYUZAKI_RADIO_REFERENCE_DIR`, else an
+    imported reference in data/reference/radio/ (gitignored, written by
+    scripts/import_radio_reference.py), else the synthetic fixture. Every lookup names the
+    reference it read, including whether it is synthetic."""
+    env = os.environ.get(RADIO_REFERENCE_DIR_ENV)
+    if env:
+        return Path(env)
+    imported = _REPO_ROOT / "data" / "reference" / "radio"
+    return imported if (imported / "reference.json").is_file() else _SYNTHETIC_RADIO_REFERENCE
+
+
 MODEL_ENDPOINT_ENV = "RYUZAKI_MODEL_ENDPOINT"
 MODEL_REVISION_ENV = "RYUZAKI_MODEL_REVISION"
 MODEL_DEPLOYMENT_ENV = "RYUZAKI_MODEL_DEPLOYMENT"
@@ -114,6 +138,9 @@ class Settings:
     model_deployment: Literal["workstation", "agency_server"] = field(
         default_factory=lambda: _deployment(os.environ.get(MODEL_DEPLOYMENT_ENV))
     )
+
+    # Offline tower and BSSID reference (gap 10): one folder, never fetched online.
+    radio_reference_dir: Path = field(default_factory=default_radio_reference_dir)
 
     @property
     def max_request_bytes(self) -> int:
