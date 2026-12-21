@@ -7720,6 +7720,1057 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-overview": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Format facts and a deterministic waveform overview of one WAV recording's sample range (descriptive; recorded as viewed)",
+        "operationId": "audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioOverviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseAudioOverviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The examiner's records for one WAV recording: declared conditions, possible-discontinuity marks and reviewed ranges",
+        "operationId": "audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioRecords"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Mark a sample range as a possible discontinuity, with a reason from a closed list (examiner observation)",
+        "operationId": "create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioMarkIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioMarkOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks/{mark_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Remove a possible-discontinuity mark",
+        "operationId": "delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          },
+          {
+            "name": "mark_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Mark Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-conditions": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare the recording conditions of a WAV recording (device, app, codec chain, acquisition notes)",
+        "operationId": "put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioConditionsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingConditions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/speech": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Speech-to-text and translation: runtimes, supported input, and each WAV exhibit's coverage gaps and derivatives (metadata only)",
+        "operationId": "speech_status_v1_cases__case_id__speech_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^E[1-9][0-9]{0,3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/transcribe": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Transcribe a WAV recording with the pinned local speech model (a pending transcript, or 422 with the coverage gap; never echoed)",
+        "operationId": "transcribe_v1_cases__case_id__exhibits__file_id__transcribe_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranscribeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/speech/{derivative_id}/translate": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Translate an approved transcript for the declared pair with the pinned local model (a pending translation; redacted segments are not sent)",
+        "operationId": "translate_v1_cases__case_id__speech__derivative_id__translate_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/speech/{derivative_id}/view": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A transcript's segments beside one translation (recorded as viewed before it is returned; redacted segments have no text)",
+        "operationId": "view_transcript_v1_cases__case_id__speech__derivative_id__view_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/speech/{derivative_id}/redactions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Redact an interval of a transcript: its segments leave search, translation, views and export at once",
+        "operationId": "redact_interval_v1_cases__case_id__speech__derivative_id__redactions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechTranscriptSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/speech/{derivative_id}/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "An approved transcript and its approved translations as one canonical JSON document, without redacted text (recorded as exported first)",
+        "operationId": "export_transcript_v1_cases__case_id__speech__derivative_id__export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/search": {
       "post": {
         "tags": [
@@ -16360,484 +17411,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExhibitPackageResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-overview": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Format facts and a deterministic waveform overview of one WAV recording's sample range (descriptive; recorded as viewed)",
-        "operationId": "audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AudioOverviewRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseAudioOverviewResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-records": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The examiner's records for one WAV recording: declared conditions, possible-discontinuity marks and reviewed ranges",
-        "operationId": "audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AudioRecords"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Mark a sample range as a possible discontinuity, with a reason from a closed list (examiner observation)",
-        "operationId": "create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AudioMarkIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AudioMarkOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks/{mark_id}": {
-      "delete": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Remove a possible-discontinuity mark",
-        "operationId": "delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          },
-          {
-            "name": "mark_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Mark Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-conditions": {
-      "put": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Declare the recording conditions of a WAV recording (device, app, codec chain, acquisition notes)",
-        "operationId": "put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AudioConditionsUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecordingConditions"
                 }
               }
             }
@@ -35236,6 +35809,47 @@
         "title": "CoverageCount",
         "description": "One count with its unit and, where it is a share, its denominator."
       },
+      "CoverageGap": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "recording_unreadable",
+              "codec_unsupported",
+              "sample_rate_unsupported",
+              "channels_unsupported",
+              "no_frames",
+              "language_mismatch",
+              "language_undetermined",
+              "language_pair_unsupported",
+              "no_speech",
+              "segment_out_of_range"
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivative Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "detail"
+        ],
+        "title": "CoverageGap"
+      },
       "CoverageInterval": {
         "properties": {
           "file_id": {
@@ -37793,7 +38407,11 @@
           },
           "kind": {
             "type": "string",
-            "const": "text_ocr",
+            "enum": [
+              "text_ocr",
+              "text_transcript",
+              "text_translation"
+            ],
             "title": "Kind"
           },
           "derivative_sha256": {
@@ -37815,6 +38433,39 @@
           "approved_seq": {
             "type": "integer",
             "title": "Approved Seq"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "source_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Language"
+          },
+          "source_derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Derivative Id"
           }
         },
         "additionalProperties": false,
@@ -37829,7 +38480,7 @@
           "approved_seq"
         ],
         "title": "DerivativeProvenance",
-        "description": "Where an OCR hit's text came from: an approved derivative, never the original."
+        "description": "Where a derivative hit's text came from: an approved derivative, never the original.\nLE10: a transcript names the language the model heard; a translation names its source\ntranscript and both languages."
       },
       "DerivativeRecord": {
         "properties": {
@@ -37842,7 +38493,9 @@
             "type": "string",
             "enum": [
               "text_ocr",
-              "redacted"
+              "redacted",
+              "text_transcript",
+              "text_translation"
             ],
             "title": "Kind"
           },
@@ -37918,6 +38571,28 @@
               }
             ],
             "title": "Revoked Seq"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "source_derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Derivative Id"
           }
         },
         "additionalProperties": false,
@@ -37938,7 +38613,7 @@
           "added_seq"
         ],
         "title": "DerivativeRecord",
-        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed.\nRP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it\nis never indexed, `n_words` counts its instructions, and it is approved only when its\nleakage checks pass."
+        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed.\nRP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it\nis never indexed, `n_words` counts its instructions, and it is approved only when its\nleakage checks pass.\nLE10: a `text_transcript` (method `asr`) is a WAV recording's speech as a pinned local model\nheard it, `n_words` counting its segments; a `text_translation` (method `translation`)\ntranslates one transcript (`source_derivative_id`) and is indexed only while that\ntranscript is approved."
       },
       "DerivativeRef": {
         "properties": {
@@ -60123,6 +60798,27 @@
         "title": "Rect",
         "description": "An axis-aligned rectangle on the original pixel grid (`x1`, `y1` exclusive)."
       },
+      "RedactRequest": {
+        "properties": {
+          "sample_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Start"
+          },
+          "sample_end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Sample End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sample_start",
+          "sample_end"
+        ],
+        "title": "RedactRequest"
+      },
       "RedactedCell": {
         "properties": {
           "column": {
@@ -64838,6 +65534,27 @@
                 "type": "null"
               }
             ]
+          },
+          "segment_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Index"
+          },
+          "segment_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -65042,6 +65759,27 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/DerivativeProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "segment_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Index"
+          },
+          "segment_ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
               },
               {
                 "type": "null"
@@ -66005,6 +66743,67 @@
         ],
         "title": "SectorsResult",
         "description": "`AnalysisResult` with the sectors payload typed (same JSON and `result_id`)."
+      },
+      "SegmentView": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "redacted": {
+            "type": "boolean",
+            "title": "Redacted"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "translation_truncated": {
+            "type": "boolean",
+            "title": "Translation Truncated",
+            "default": false
+          },
+          "translation_state": {
+            "type": "string",
+            "enum": [
+              "shown",
+              "none",
+              "withheld",
+              "untranslated"
+            ],
+            "title": "Translation State",
+            "default": "none"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "ref",
+          "text",
+          "redacted"
+        ],
+        "title": "SegmentView"
       },
       "SelectionRules": {
         "properties": {
@@ -67156,6 +67955,412 @@
         ],
         "title": "SpecSource",
         "description": "One account of one case file, pinned to the file's exact bytes."
+      },
+      "SpeechEngine": {
+        "properties": {
+          "runtime": {
+            "type": "string",
+            "enum": [
+              "whisper_cpp",
+              "llama_cpp",
+              "ollama"
+            ],
+            "title": "Runtime"
+          },
+          "runtime_version": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Runtime Version"
+          },
+          "model_id": {
+            "type": "string",
+            "title": "Model Id"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "title": "Revision"
+          },
+          "weights_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Weights Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runtime",
+          "runtime_version",
+          "model_id",
+          "revision",
+          "weights_sha256"
+        ],
+        "title": "SpeechEngine",
+        "description": "What produced a derivative: the runtime and the pinned model it was verified to run."
+      },
+      "SpeechExhibit": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "title": "Parse Revision"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
+          },
+          "sample_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Rate"
+          },
+          "channels": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channels"
+          },
+          "n_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Frames"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageGap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "transcripts": {
+            "items": {
+              "$ref": "#/components/schemas/SpeechTranscriptSummary"
+            },
+            "type": "array",
+            "title": "Transcripts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "codec",
+          "sample_rate",
+          "channels",
+          "n_frames",
+          "eligible",
+          "gaps",
+          "transcripts"
+        ],
+        "title": "SpeechExhibit"
+      },
+      "SpeechRedaction": {
+        "properties": {
+          "redaction_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Redaction Id"
+          },
+          "sample_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Sample Start"
+          },
+          "sample_end": {
+            "type": "integer",
+            "title": "Sample End"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "redaction_id",
+          "sample_start",
+          "sample_end",
+          "seq"
+        ],
+        "title": "SpeechRedaction",
+        "description": "An examiner-redacted interval of a transcript: every segment it touches is withheld from\nsearch, translation, views and export (the transcript's bytes are not rewritten)."
+      },
+      "SpeechRuntimeState": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_configured",
+              "unavailable",
+              "pin_mismatch"
+            ],
+            "title": "State"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "evaluation_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "unevaluated",
+                  "dev_only",
+                  "passed_release_gate",
+                  "failed_release_gate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evaluation Status"
+          },
+          "configured_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Configured By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "detail",
+          "configured_by"
+        ],
+        "title": "SpeechRuntimeState"
+      },
+      "SpeechStatus": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "speech-status-v1",
+            "title": "Schema Version",
+            "default": "speech-status-v1"
+          },
+          "supported_format": {
+            "$ref": "#/components/schemas/SupportedFormat"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          },
+          "translation_pairs": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Translation Pairs"
+          },
+          "asr": {
+            "$ref": "#/components/schemas/SpeechRuntimeState"
+          },
+          "translation": {
+            "$ref": "#/components/schemas/SpeechRuntimeState"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/SpeechExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supported_format",
+          "languages",
+          "translation_pairs",
+          "asr",
+          "translation",
+          "exhibits"
+        ],
+        "title": "SpeechStatus"
+      },
+      "SpeechTranscriptSummary": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/DerivativeRecord"
+          },
+          "declared_language": {
+            "type": "string",
+            "title": "Declared Language"
+          },
+          "detected_language": {
+            "type": "string",
+            "title": "Detected Language"
+          },
+          "n_segments": {
+            "type": "integer",
+            "title": "N Segments"
+          },
+          "n_dropped": {
+            "type": "integer",
+            "title": "N Dropped"
+          },
+          "redactions": {
+            "items": {
+              "$ref": "#/components/schemas/SpeechRedaction"
+            },
+            "type": "array",
+            "title": "Redactions"
+          },
+          "redacted_segments": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Redacted Segments"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/SpeechEngine"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/SpeechTranslationSummary"
+            },
+            "type": "array",
+            "title": "Translations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record",
+          "declared_language",
+          "detected_language",
+          "n_segments",
+          "n_dropped",
+          "redactions",
+          "redacted_segments",
+          "engine",
+          "translations"
+        ],
+        "title": "SpeechTranscriptSummary"
+      },
+      "SpeechTranslationSummary": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/DerivativeRecord"
+          },
+          "source_language": {
+            "type": "string",
+            "title": "Source Language"
+          },
+          "target_language": {
+            "type": "string",
+            "title": "Target Language"
+          },
+          "n_segments": {
+            "type": "integer",
+            "title": "N Segments"
+          },
+          "withheld": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Withheld"
+          },
+          "untranslated": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Untranslated"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpeechEngine"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "record",
+          "source_language",
+          "target_language",
+          "n_segments",
+          "withheld",
+          "untranslated",
+          "engine"
+        ],
+        "title": "SpeechTranslationSummary"
       },
       "SqliteInspectPayload": {
         "properties": {
@@ -69508,6 +70713,33 @@
         "title": "StyleGroupsSave",
         "description": "Replace the account's style groups (grouping only; marks are not touched)."
       },
+      "SupportedFormat": {
+        "properties": {
+          "container": {
+            "type": "string",
+            "const": "wav",
+            "title": "Container",
+            "default": "wav"
+          },
+          "codec": {
+            "type": "string",
+            "title": "Codec",
+            "default": "pcm_s16le"
+          },
+          "sample_rate": {
+            "type": "integer",
+            "title": "Sample Rate",
+            "default": 16000
+          },
+          "channels": {
+            "type": "integer",
+            "title": "Channels",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "SupportedFormat"
+      },
       "TableEntry": {
         "properties": {
           "name": {
@@ -70952,6 +72184,70 @@
         ],
         "title": "ToolOut"
       },
+      "TranscribeRequest": {
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "language"
+        ],
+        "title": "TranscribeRequest"
+      },
+      "TranscriptView": {
+        "properties": {
+          "transcript": {
+            "$ref": "#/components/schemas/SpeechTranscriptSummary"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpeechTranslationSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentView"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transcript",
+          "translation",
+          "segments"
+        ],
+        "title": "TranscriptView"
+      },
+      "TranslateRequest": {
+        "properties": {
+          "target_language": {
+            "type": "string",
+            "const": "en",
+            "title": "Target Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target_language"
+        ],
+        "title": "TranslateRequest"
+      },
       "TurnLatencyPayload": {
         "properties": {
           "payload_version": {
@@ -71943,6 +73239,25 @@
         ],
         "title": "VideoTimingResult",
         "description": "`AnalysisResult` with the video-timing payload typed (same JSON and `result_id`)."
+      },
+      "ViewRequest": {
+        "properties": {
+          "translation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ViewRequest"
       },
       "WalFrame": {
         "properties": {

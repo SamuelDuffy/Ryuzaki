@@ -1170,6 +1170,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Format facts and a deterministic waveform overview of one WAV recording's sample range (descriptive; recorded as viewed) */
+        post: operations["audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The examiner's records for one WAV recording: declared conditions, possible-discontinuity marks and reviewed ranges */
+        get: operations["audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a sample range as a possible discontinuity, with a reason from a closed list (examiner observation) */
+        post: operations["create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks/{mark_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a possible-discontinuity mark */
+        delete: operations["delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/audio-conditions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Declare the recording conditions of a WAV recording (device, app, codec chain, acquisition notes) */
+        put: operations["put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/speech": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Speech-to-text and translation: runtimes, supported input, and each WAV exhibit's coverage gaps and derivatives (metadata only) */
+        get: operations["speech_status_v1_cases__case_id__speech_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/transcribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transcribe a WAV recording with the pinned local speech model (a pending transcript, or 422 with the coverage gap; never echoed) */
+        post: operations["transcribe_v1_cases__case_id__exhibits__file_id__transcribe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/speech/{derivative_id}/translate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate an approved transcript for the declared pair with the pinned local model (a pending translation; redacted segments are not sent) */
+        post: operations["translate_v1_cases__case_id__speech__derivative_id__translate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/speech/{derivative_id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A transcript's segments beside one translation (recorded as viewed before it is returned; redacted segments have no text) */
+        post: operations["view_transcript_v1_cases__case_id__speech__derivative_id__view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/speech/{derivative_id}/redactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redact an interval of a transcript: its segments leave search, translation, views and export at once */
+        post: operations["redact_interval_v1_cases__case_id__speech__derivative_id__redactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/speech/{derivative_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An approved transcript and its approved translations as one canonical JSON document, without redacted text (recorded as exported first) */
+        post: operations["export_transcript_v1_cases__case_id__speech__derivative_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/search": {
         parameters: {
             query?: never;
@@ -2485,91 +2672,6 @@ export interface paths {
         put?: never;
         /** Build an offline exhibit package of the selected items (verified, recorded) */
         post: operations["create_exhibit_package_v1_cases__case_id__exhibit_packages_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Format facts and a deterministic waveform overview of one WAV recording's sample range (descriptive; recorded as viewed) */
-        post: operations["audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-records": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The examiner's records for one WAV recording: declared conditions, possible-discontinuity marks and reviewed ranges */
-        get: operations["audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark a sample range as a possible discontinuity, with a reason from a closed list (examiner observation) */
-        post: operations["create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-marks/{mark_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a possible-discontinuity mark */
-        delete: operations["delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/exhibits/{file_id}/audio-conditions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Declare the recording conditions of a WAV recording (device, app, codec chain, acquisition notes) */
-        put: operations["put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -8399,6 +8501,18 @@ export interface components {
             /** Denominator Name */
             denominator_name?: string | null;
         };
+        /** CoverageGap */
+        CoverageGap: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "recording_unreadable" | "codec_unsupported" | "sample_rate_unsupported" | "channels_unsupported" | "no_frames" | "language_mismatch" | "language_undetermined" | "language_pair_unsupported" | "no_speech" | "segment_out_of_range";
+            /** Detail */
+            detail: string;
+            /** Derivative Id */
+            derivative_id?: string | null;
+        };
         /**
          * CoverageInterval
          * @description A half-open UTC interval during which an exhibit is declared to have been recording.
@@ -9312,16 +9426,18 @@ export interface components {
         };
         /**
          * DerivativeProvenance
-         * @description Where an OCR hit's text came from: an approved derivative, never the original.
+         * @description Where a derivative hit's text came from: an approved derivative, never the original.
+         *     LE10: a transcript names the language the model heard; a translation names its source
+         *     transcript and both languages.
          */
         DerivativeProvenance: {
             /** Derivative Id */
             derivative_id: string;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "text_ocr";
+            kind: "text_ocr" | "text_transcript" | "text_translation";
             /** Derivative Sha256 */
             derivative_sha256: string;
             /** Method */
@@ -9332,6 +9448,12 @@ export interface components {
             engine_version: string;
             /** Approved Seq */
             approved_seq: number;
+            /** Language */
+            language?: string | null;
+            /** Source Language */
+            source_language?: string | null;
+            /** Source Derivative Id */
+            source_derivative_id?: string | null;
         };
         /**
          * DerivativeRecord
@@ -9340,6 +9462,10 @@ export interface components {
          *     RP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it
          *     is never indexed, `n_words` counts its instructions, and it is approved only when its
          *     leakage checks pass.
+         *     LE10: a `text_transcript` (method `asr`) is a WAV recording's speech as a pinned local model
+         *     heard it, `n_words` counting its segments; a `text_translation` (method `translation`)
+         *     translates one transcript (`source_derivative_id`) and is indexed only while that
+         *     transcript is approved.
          */
         DerivativeRecord: {
             /** Derivative Id */
@@ -9348,7 +9474,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "text_ocr" | "redacted";
+            kind: "text_ocr" | "redacted" | "text_transcript" | "text_translation";
             /** Derivative Sha256 */
             derivative_sha256: string;
             /** File Id */
@@ -9381,6 +9507,10 @@ export interface components {
             approved_seq?: number | null;
             /** Revoked Seq */
             revoked_seq?: number | null;
+            /** Language */
+            language?: string | null;
+            /** Source Derivative Id */
+            source_derivative_id?: string | null;
         };
         /**
          * DerivativeRef
@@ -17620,6 +17750,13 @@ export interface components {
             /** Y1 */
             y1: number;
         };
+        /** RedactRequest */
+        RedactRequest: {
+            /** Sample Start */
+            sample_start: number;
+            /** Sample End */
+            sample_end: number;
+        };
         /** RedactedCell */
         RedactedCell: {
             /** Column */
@@ -19304,6 +19441,9 @@ export interface components {
             /** Spans */
             spans: components["schemas"]["ContextSpan"][];
             derivative?: components["schemas"]["DerivativeProvenance"] | null;
+            /** Segment Index */
+            segment_index?: number | null;
+            segment_ref?: components["schemas"]["ArtifactRef"] | null;
         };
         /** SearchExhibitCount */
         SearchExhibitCount: {
@@ -19378,6 +19518,9 @@ export interface components {
             /** Regions */
             regions?: components["schemas"]["ImageLocator"][] | null;
             derivative?: components["schemas"]["DerivativeProvenance"] | null;
+            /** Segment Index */
+            segment_index?: number | null;
+            segment_ref?: components["schemas"]["ArtifactRef"] | null;
         };
         /** SearchRequest */
         SearchRequest: {
@@ -19721,6 +19864,29 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["SectorsPayload"];
+        };
+        /** SegmentView */
+        SegmentView: {
+            /** Index */
+            index: number;
+            ref: components["schemas"]["ArtifactRef"];
+            /** Text */
+            text: string | null;
+            /** Redacted */
+            redacted: boolean;
+            /** Translation */
+            translation?: string | null;
+            /**
+             * Translation Truncated
+             * @default false
+             */
+            translation_truncated: boolean;
+            /**
+             * Translation State
+             * @default none
+             * @enum {string}
+             */
+            translation_state: "shown" | "none" | "withheld" | "untranslated";
         };
         /**
          * SelectionRules
@@ -20199,6 +20365,133 @@ export interface components {
             mapping?: components["schemas"]["FieldMapping"] | null;
             /** Mapping Source */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+        };
+        /**
+         * SpeechEngine
+         * @description What produced a derivative: the runtime and the pinned model it was verified to run.
+         */
+        SpeechEngine: {
+            /**
+             * Runtime
+             * @enum {string}
+             */
+            runtime: "whisper_cpp" | "llama_cpp" | "ollama";
+            /** Runtime Version */
+            runtime_version: string;
+            /** Model Id */
+            model_id: string;
+            /** Revision */
+            revision: string;
+            /** Weights Sha256 */
+            weights_sha256: string;
+        };
+        /** SpeechExhibit */
+        SpeechExhibit: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Codec */
+            codec: string | null;
+            /** Sample Rate */
+            sample_rate: number | null;
+            /** Channels */
+            channels: number | null;
+            /** N Frames */
+            n_frames: number | null;
+            /** Eligible */
+            eligible: boolean;
+            /** Gaps */
+            gaps: components["schemas"]["CoverageGap"][];
+            /** Transcripts */
+            transcripts: components["schemas"]["SpeechTranscriptSummary"][];
+        };
+        /**
+         * SpeechRedaction
+         * @description An examiner-redacted interval of a transcript: every segment it touches is withheld from
+         *     search, translation, views and export (the transcript's bytes are not rewritten).
+         */
+        SpeechRedaction: {
+            /** Redaction Id */
+            redaction_id: string;
+            /** Sample Start */
+            sample_start: number;
+            /** Sample End */
+            sample_end: number;
+            /** Seq */
+            seq: number;
+        };
+        /** SpeechRuntimeState */
+        SpeechRuntimeState: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "available" | "not_configured" | "unavailable" | "pin_mismatch";
+            /** Detail */
+            detail: string;
+            /** Model Id */
+            model_id?: string | null;
+            /** Revision */
+            revision?: string | null;
+            /** Evaluation Status */
+            evaluation_status?: ("unevaluated" | "dev_only" | "passed_release_gate" | "failed_release_gate") | null;
+            /** Configured By */
+            configured_by: string[];
+        };
+        /** SpeechStatus */
+        SpeechStatus: {
+            /**
+             * Schema Version
+             * @default speech-status-v1
+             * @constant
+             */
+            schema_version: "speech-status-v1";
+            supported_format: components["schemas"]["SupportedFormat"];
+            /** Languages */
+            languages: string[];
+            /** Translation Pairs */
+            translation_pairs: string[][];
+            asr: components["schemas"]["SpeechRuntimeState"];
+            translation: components["schemas"]["SpeechRuntimeState"];
+            /** Exhibits */
+            exhibits: components["schemas"]["SpeechExhibit"][];
+        };
+        /** SpeechTranscriptSummary */
+        SpeechTranscriptSummary: {
+            record: components["schemas"]["DerivativeRecord"];
+            /** Declared Language */
+            declared_language: string;
+            /** Detected Language */
+            detected_language: string;
+            /** N Segments */
+            n_segments: number;
+            /** N Dropped */
+            n_dropped: number;
+            /** Redactions */
+            redactions: components["schemas"]["SpeechRedaction"][];
+            /** Redacted Segments */
+            redacted_segments: number[];
+            engine: components["schemas"]["SpeechEngine"];
+            /** Translations */
+            translations: components["schemas"]["SpeechTranslationSummary"][];
+        };
+        /** SpeechTranslationSummary */
+        SpeechTranslationSummary: {
+            record: components["schemas"]["DerivativeRecord"];
+            /** Source Language */
+            source_language: string;
+            /** Target Language */
+            target_language: string;
+            /** N Segments */
+            n_segments: number;
+            /** Withheld */
+            withheld: number[];
+            /** Untranslated */
+            untranslated: number[];
+            engine: components["schemas"]["SpeechEngine"] | null;
         };
         /** SqliteInspectPayload */
         SqliteInspectPayload: {
@@ -21145,6 +21438,30 @@ export interface components {
             /** Groups */
             groups?: components["schemas"]["StyleGroupIn"][];
         };
+        /** SupportedFormat */
+        SupportedFormat: {
+            /**
+             * Container
+             * @default wav
+             * @constant
+             */
+            container: "wav";
+            /**
+             * Codec
+             * @default pcm_s16le
+             */
+            codec: string;
+            /**
+             * Sample Rate
+             * @default 16000
+             */
+            sample_rate: number;
+            /**
+             * Channels
+             * @default 1
+             */
+            channels: number;
+        };
         /**
          * TableEntry
          * @description One `sqlite_master` entry. `sql` is the schema statement as stored (structure, not row
@@ -21723,6 +22040,29 @@ export interface components {
             /** When Absent */
             when_absent: string;
         };
+        /** TranscribeRequest */
+        TranscribeRequest: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "es" | "en";
+        };
+        /** TranscriptView */
+        TranscriptView: {
+            transcript: components["schemas"]["SpeechTranscriptSummary"];
+            translation: components["schemas"]["SpeechTranslationSummary"] | null;
+            /** Segments */
+            segments: components["schemas"]["SegmentView"][];
+        };
+        /** TranslateRequest */
+        TranslateRequest: {
+            /**
+             * Target Language
+             * @constant
+             */
+            target_language: "en";
+        };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
             /**
@@ -22120,6 +22460,11 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["VideoTimingPayload"];
+        };
+        /** ViewRequest */
+        ViewRequest: {
+            /** Translation Id */
+            translation_id?: string | null;
         };
         /** WalFrame */
         WalFrame: {
@@ -26990,6 +27335,737 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioOverviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseAudioOverviewResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioRecords"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioMarkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioMarkOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+                mark_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioConditionsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingConditions"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    speech_status_v1_cases__case_id__speech_get: {
+        parameters: {
+            query?: {
+                file_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechStatus"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    transcribe_v1_cases__case_id__exhibits__file_id__transcribe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranscribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    translate_v1_cases__case_id__speech__derivative_id__translate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    view_transcript_v1_cases__case_id__speech__derivative_id__view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    redact_interval_v1_cases__case_id__speech__derivative_id__redactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedactRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechTranscriptSummary"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_transcript_v1_cases__case_id__speech__derivative_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description malformed_request */
@@ -32335,339 +33411,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExhibitPackageResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    audio_overview_v1_cases__case_id__exhibits__file_id__audio_overview_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AudioOverviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseAudioOverviewResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    audio_records_v1_cases__case_id__exhibits__file_id__audio_records_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AudioRecords"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AudioMarkIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AudioMarkOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_audio_mark_v1_cases__case_id__exhibits__file_id__audio_marks__mark_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-                mark_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    put_audio_conditions_v1_cases__case_id__exhibits__file_id__audio_conditions_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AudioConditionsUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingConditions"];
                 };
             };
             /** @description malformed_request */
