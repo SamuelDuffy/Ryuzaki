@@ -1,0 +1,42 @@
+{
+ "add_exhibit": {
+  "max_ms": 632.26,
+  "n": 2000,
+  "p50_ms": 16.69,
+  "p95_ms": 26.73
+ },
+ "add_total_s": 36.03,
+ "gallery_page_by_cursor": {
+  "max_ms": 1307.38,
+  "n": 10,
+  "p50_ms": 623.81,
+  "p95_ms": 1307.38
+ },
+ "gallery_page_cold_ms": 1668.78,
+ "gallery_page_warm": {
+  "max_ms": 1334.61,
+  "n": 10,
+  "p50_ms": 621.22,
+  "p95_ms": 1334.61
+ },
+ "manifest": {
+  "max_ms": 941.03,
+  "n": 5,
+  "p50_ms": 697.04,
+  "p95_ms": 941.03
+ },
+ "manifest_hash_matches": 2000,
+ "n_in_scope": 2000,
+ "n_photos": 2000,
+ "originals_byte_identical_on_disk": 2000,
+ "page_size": 60,
+ "peak_rss_mb": 310.3,
+ "preview_status_cold_ms": 170.09,
+ "preview_status_warm": {
+  "max_ms": 38.69,
+  "n": 10,
+  "p50_ms": 35.25,
+  "p95_ms": 38.69
+ },
+ "previews_ready_on_page": 60
+}
