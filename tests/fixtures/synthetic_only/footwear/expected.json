@@ -1,0 +1,143 @@
+{
+  "synthetic_only": true,
+  "width": 240,
+  "height": 400,
+  "files": {
+    "E1-questioned-partial.png": {
+      "sha256": "753e3250b0c1705cd28e3fe4c1b1501d0e52758fbf034bb13f3e8e89385d8d22",
+      "file_id": "E1"
+    },
+    "E2-reference-S1.png": {
+      "sha256": "3fb6f302aa32dd1343b7105acae474ff6eda51207d237201572c0146ae775fe3",
+      "file_id": "E2"
+    },
+    "E3-reference-S1-copy.png": {
+      "sha256": "0ee73d2c1f6c5896b63e6ab669af7f21e299001173f3ef92c0820edbb0f6d21d",
+      "file_id": "E3"
+    },
+    "E4-reference-S2.png": {
+      "sha256": "f61149c8fd6835cb5a46099d7f0270a596185cecca8601df7c09e294a01d2c05",
+      "file_id": "E4"
+    },
+    "E5-questioned-blurred.png": {
+      "sha256": "aa7d796444037468669aa19fc6fc52063057530d76da6611051f9f9363bab14b",
+      "file_id": "E5"
+    }
+  },
+  "transform": {
+    "matrix": [
+      0.768,
+      0.224,
+      -0.224,
+      0.768,
+      40.0,
+      20.0
+    ],
+    "scale": 0.8,
+    "maps": "reference px -> questioned px"
+  },
+  "scales": {
+    "E1": {
+      "start": {
+        "x": 120,
+        "y": 393
+      },
+      "end": {
+        "x": 224,
+        "y": 393
+      },
+      "length_mm": 100.0
+    },
+    "E2": {
+      "start": {
+        "x": 10,
+        "y": 393
+      },
+      "end": {
+        "x": 140,
+        "y": 393
+      },
+      "length_mm": 100.0
+    },
+    "E4": {
+      "start": {
+        "x": 10,
+        "y": 393
+      },
+      "end": {
+        "x": 140,
+        "y": 393
+      },
+      "length_mm": 100.0
+    }
+  },
+  "impression_region": {
+    "E1": {
+      "x0": 20,
+      "y0": 30,
+      "x1": 200,
+      "y1": 240
+    }
+  },
+  "pairs": [
+    {
+      "pair_id": "p1",
+      "reference": {
+        "x": 94,
+        "y": 70
+      },
+      "questioned": {
+        "x": 97,
+        "y": 95
+      }
+    },
+    {
+      "pair_id": "p2",
+      "reference": {
+        "x": 143,
+        "y": 109
+      },
+      "questioned": {
+        "x": 126,
+        "y": 136
+      }
+    },
+    {
+      "pair_id": "p3",
+      "reference": {
+        "x": 110,
+        "y": 161
+      },
+      "questioned": {
+        "x": 88,
+        "y": 168
+      }
+    },
+    {
+      "pair_id": "p4",
+      "reference": {
+        "x": 133,
+        "y": 57
+      },
+      "questioned": {
+        "x": 129,
+        "y": 94
+      }
+    }
+  ],
+  "gallery": {
+    "E2": {
+      "physical_shoe": "S1",
+      "design": "A",
+      "size": "10"
+    },
+    "E4": {
+      "physical_shoe": "S2",
+      "design": "B",
+      "size": "9"
+    }
+  },
+  "copies": {
+    "E3": "E2"
+  }
+}

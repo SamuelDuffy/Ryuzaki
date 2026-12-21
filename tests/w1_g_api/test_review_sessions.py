@@ -317,6 +317,25 @@ def _probes(
             [("GET", f"{c}/style-change?file_id=E3", snap)],
             [("GET", f"{c}/style-change?account_ref={prior.focus}&{window}", snap)],
         ),
+        # ER08: refused during a session (default; its reads are not limited to released files).
+        ("GET", "/v1/cases/{case_id}/accommodation"): (
+            [
+                ("GET", f"{c}/accommodation", snap),
+                ("GET", f"{c}/accommodation?file_id=E1", snap),
+            ],
+            [],
+        ),
+        ("GET", "/v1/cases/{case_id}/accommodation/dyad"): (
+            [
+                (
+                    "GET",
+                    f"{c}/accommodation/dyad?{sid}&focal_account_ref={prior.focus}"
+                    f"&partner_account_ref={'a' * 32}",
+                    snap,
+                )
+            ],
+            [],
+        ),
         ("GET", "/v1/cases/{case_id}/writing-features"): (
             [("GET", f"{c}/writing-features?file_id=E3", snap)],
             [("GET", f"{c}/writing-features", snap)],
@@ -487,6 +506,10 @@ def _probes(
                 ("GET", "/investigations/{job_id}/leads", snap),
                 ("GET", "/investigations/{job_id}/lead-summaries", snap),
                 ("POST", "/investigations/{job_id}/leads/{lead_id}/review", snap),
+                # Evidence-first notes review: reads notes and records in their own storage.
+                ("GET", "/investigations/{job_id}/notes-review", snap),
+                ("PUT", "/investigations/{job_id}/notes-authorization", {"json": {}}),
+                ("POST", "/investigations/{job_id}/reconcile", snap),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),
@@ -494,19 +517,40 @@ def _probes(
                 ("POST", "/dependencies/declarations", {"json": {}}),
                 ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
                 ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                # BT03 audio review: the overview reduces original samples; the records are
+                # the examiner's own storage.
+                ("POST", "/exhibits/{file_id}/audio-overview", {"json": {}}),
+                ("GET", "/exhibits/{file_id}/audio-records", snap),
+                ("POST", "/exhibits/{file_id}/audio-marks", {"json": {}}),
+                ("DELETE", "/exhibits/{file_id}/audio-marks/{mark_id}", snap),
+                ("PUT", "/exhibits/{file_id}/audio-conditions", {"json": {}}),
                 # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
                 ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
                 ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),
                 ("POST", "/measure/plane", {"json": {}}),
+                # BT06 footwear review: examiner declarations in their own storage, refused.
+                ("GET", "/footwear", snap),
+                ("PUT", "/footwear/images/{file_id}", {"json": {}}),
+                ("DELETE", "/footwear/images/{file_id}", snap),
+                ("PUT", "/footwear/comparisons", {"json": {}}),
+                ("DELETE", "/footwear/comparisons/{comparison_id}", snap),
+                ("PUT", "/footwear/gallery", {"json": {}}),
                 ("POST", "/sectors/check", {"json": {}}),
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # P07 evidence channels: reads every scoped exhibit's context (refused).
+                ("GET", "/evidence-channels", snap),
                 # XCASE: pool membership and cross-case correlation.
                 ("GET", "/correlation-pool", snap),
                 ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),
                 ("DELETE", "/correlation-pool", snap),
                 ("POST", "/correlations", {"json": {}}),
+                # XCASE-PHONE: identifier columns and parsed identifiers (refused by default).
+                ("GET", "/exhibits/{file_id}/identifier-columns", snap),
+                ("PUT", "/exhibits/{file_id}/identifier-columns", {"json": {}}),
+                ("DELETE", "/exhibits/{file_id}/identifier-columns", snap),
+                ("POST", "/identifiers", {"json": {}}),
                 # Optional 11 entity mentions: the examiner's records in their own storage.
                 ("POST", "/entities/mentions", {"json": {}}),
                 ("POST", "/entities/mentions/review", {"json": {}}),
@@ -529,11 +573,36 @@ def _probes(
                 ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
                 ("GET", "/retention", snap),
                 ("PUT", "/retention", {"json": {}}),
+                # LE01 custody log and LE03 holds, purge scope and purge.
+                ("GET", "/custody", snap),
+                ("POST", "/custody/items", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/transfers", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/receipts", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/links", {"json": {}}),
+                ("POST", "/custody/items/{item_id}/corrections", {"json": {}}),
+                ("GET", "/holds", snap),
+                ("POST", "/holds", {"json": {}}),
+                ("POST", "/holds/{hold_id}/release", {"json": {}}),
+                ("GET", "/purge-scope", snap),
+                ("POST", "/purge", {"json": {}}),
                 # file-triage: file checks read every exhibit's bytes; hash sets their storage.
                 ("GET", "/file-checks", snap),
                 ("GET", "/hash-sets", snap),
                 ("POST", "/hash-sets", {"json": {}}),
                 ("DELETE", "/hash-sets/{set_id}", snap),
+                # Phase 10 cross-platform eligibility: specifications, diagnostics (read the
+                # two sides' messages) and the enrollment record, in their own storage.
+                ("GET", "/cross-platform", snap),
+                ("POST", "/cross-platform/specs", {"json": {}}),
+                ("DELETE", "/cross-platform/specs/{spec_id}", snap),
+                ("GET", "/cross-platform/specs/{spec_id}/eligibility", snap),
+                ("POST", "/cross-platform/enrollment/specimens", {"json": {}}),
+                ("POST", "/cross-platform/enrollment/units", {"json": {}}),
+                ("DELETE", "/cross-platform/enrollment/{entry_id}", snap),
+                # P06 boundary review: the examiner's marks and groups in their own storage.
+                ("GET", "/boundary-review", snap),
+                ("PUT", "/boundary-review/marks", {"json": {}}),
+                ("PUT", "/boundary-review/groups", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

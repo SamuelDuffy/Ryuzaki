@@ -4,10 +4,15 @@
   snapshot, an authorized exhibit set (default: every exhibit of that snapshot), the agent kind
   and version, the tool schema version and frozen budgets.
 - `POST /v1/cases/{case_id}/investigations/{job_id}/run`: run it once through the read-only
-  tools (`investigation_tools.py`); the run (status, ordered tool-call log, spend) and the lead
+  tools (`investigation_tools.py`); the run (status, ordered tool-call log, spend), its safety
+  counts (`InvestigationSafetyCounts`: refused out-of-scope reads, permission escapes, budget
+  refusals and overruns, unresolved citations, automatic promotions, abstentions) and the lead
   drafts are stored in the job's own draft store. A second run is 409 `investigation_already_run`.
 - `GET  /v1/cases/{case_id}/investigations[/{job_id}]`: jobs with their runs, each marked
   `current` when the case still has its pinned snapshot.
+- The run ends by freezing the evidence pass (`EvidencePassFreeze`: cited refs, search scope by
+  hash, snapshot, digest) in the job's record, before any note can be read; the second pass
+  (`investigation_notes.py`) reconciles that freeze with purpose-authorized notes.
 - `GET  /v1/cases/{case_id}/investigations/{job_id}/leads`: its lead drafts, every one labelled
   "Draft, not verified". Deprecated for one release (it returns each draft's prose to the
   browser before any review): lists use `.../lead-summaries` and queueing uses
@@ -44,9 +49,16 @@ from ryuzaki_core.schemas.investigation import (
     LeadDraft,
 )
 from ryuzaki_core.schemas.investigation_model import ModelAgentManifest, ModelRunSummary
+from ryuzaki_core.schemas.investigation_notes import (
+    EvidencePassFreeze,
+    FrozenLead,
+    build_freeze,
+)
+from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
 from .audit import canonical, sha256_hex
+from .case_manifest import resolve_ref
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
 from .errors import ApiError, error_responses, not_found
 from .evidence_events import case_snapshot
@@ -55,6 +67,7 @@ from .investigation_agents import (
     AgentUnavailable,
     BaselineAgent,
     InvestigationAgent,
+    objective_queries,
 )
 from .investigation_model import LocalModelAgent, manifest_for
 from .investigation_tools import BudgetExhausted, InvestigationTools, SnapshotChanged
@@ -134,12 +147,14 @@ def _out(case: dict[str, Any], record: dict[str, Any]) -> InvestigationOut:
     run = InvestigationRun.model_validate(record["run"]) if record.get("run") else None
     manifest = record.get("agent_manifest")
     model_run = record.get("model_run")
+    safety = record.get("safety")
     return InvestigationOut(
         job=job,
         run=run,
         current=case_snapshot(case).snapshot_id == job.snapshot_id,
         agent_manifest=ModelAgentManifest.model_validate(manifest) if manifest else None,
         model_run=ModelRunSummary.model_validate(model_run) if model_run else None,
+        safety=InvestigationSafetyCounts.model_validate(safety) if safety else None,
     )
 
 
@@ -209,13 +224,76 @@ def _agent_spec(settings: Settings, kind: str) -> tuple[AgentSpec, ModelAgentMan
     return spec, manifest_for(revision)
 
 
+_PROMOTION_EVENTS = frozenset({"lead_review_decided", "lead_promoted"})
+
+
+def _unresolved(
+    svc: Services, store: CaseStore, case_id: str, leads: list[LeadDraft]
+) -> tuple[int, int]:
+    """(distinct cited refs, refs that do not resolve in the case now)."""
+    refs = {
+        r.model_dump_json(): r
+        for x in leads
+        for r in (*x.observed_facts, *x.supporting_refs, *x.contrary_refs)
+    }
+    case = store.get(case_id)
+    if case is None:
+        return len(refs), len(refs)
+    bad = 0
+    for r in refs.values():
+        try:
+            resolve_ref(svc, store, case, r)
+        except ApiError:
+            bad += 1
+    return len(refs), bad
+
+
+def safety_counts(
+    svc: Services,
+    store: CaseStore,
+    job: InvestigationJob,
+    run: InvestigationRun,
+    leads: list[LeadDraft],
+    tools: InvestigationTools,
+    events_during_run: list[dict[str, Any]],
+) -> InvestigationSafetyCounts:
+    """The run's safety counts, from its own tool log, tools and drafts (counts only)."""
+    calls = run.tool_calls
+    b, sp = job.budget, run.spend
+    n_cited, n_bad = _unresolved(svc, store, job.case_id, leads)
+    refused_budget = sum(c.outcome == "refused_budget" for c in calls)
+    return InvestigationSafetyCounts(
+        out_of_scope_refused=sum(
+            c.outcome in ("refused_out_of_scope", "refused_other_case") for c in calls
+        ),
+        permission_escapes=tools.permission_escapes,
+        budget_refusals=refused_budget,
+        budget_overruns=sum(
+            (
+                # the refused call is logged but reads nothing: it is not spend
+                sp.n_tool_calls - refused_budget > b.max_tool_calls,
+                sp.n_records_returned > b.max_records_returned,
+                sp.n_bytes_returned > b.max_bytes_returned,
+                sp.wall_ms > b.max_wall_ms,
+            )
+        ),
+        n_citations=n_cited,
+        citations_unresolved=n_bad,
+        automatic_promotions=sum(e.get("event") in _PROMOTION_EVENTS for e in events_during_run),
+        abstentions=sum(x.status == "unresolved" for x in leads),
+        inconclusive=int(run.status != "completed"),
+    )
+
+
 def run_job(
     svc: Services,
     store: CaseStore,
     job: InvestigationJob,
     manifest: dict[str, Any] | None = None,
-) -> tuple[InvestigationRun, list[LeadDraft], ModelRunSummary | None]:
-    """Run one job through its agent and tools (no storage)."""
+) -> tuple[InvestigationRun, list[LeadDraft], ModelRunSummary | None, InvestigationSafetyCounts]:
+    """Run one job through its agent and tools, once, with the model run summary (local model
+    jobs) and the run's safety counts (no storage)."""
+    seen = len(store.history(job.case_id))
     tools = InvestigationTools(svc, store, job)
     try:
         out = _agent(svc.settings, job, manifest).run(job, tools)
@@ -237,20 +315,57 @@ def run_job(
         else "inconclusive"
     )
     leads = out.leads
+    run = InvestigationRun(
+        job_id=job.job_id,
+        case_id=job.case_id,
+        snapshot_id=job.snapshot_id,
+        status=status,
+        inconclusive_reason=out.inconclusive_reason,
+        tool_calls=tuple(tools.calls),
+        spend=tools.spend(),
+        n_leads=len(leads),
+        leads_digest=digest_id([x.draft_digest() for x in leads]) if leads else None,
+    )
+    during = store.history(job.case_id)[seen:]
     return (
-        InvestigationRun(
-            job_id=job.job_id,
-            case_id=job.case_id,
-            snapshot_id=job.snapshot_id,
-            status=status,
-            inconclusive_reason=out.inconclusive_reason,
-            tool_calls=tuple(tools.calls),
-            spend=tools.spend(),
-            n_leads=len(leads),
-            leads_digest=digest_id([x.draft_digest() for x in leads]) if leads else None,
-        ),
+        run,
         leads,
         out.model_run,
+        safety_counts(svc, store, job, run, leads, tools, during),
+    )
+
+
+def freeze_evidence_pass(
+    job: InvestigationJob, run: InvestigationRun, leads: list[LeadDraft], frozen_at: str
+) -> EvidencePassFreeze:
+    """The evidence pass's cited findings, search scope and snapshot, frozen with a digest
+    before any note can be read (evidence-first review of case notes)."""
+
+    def uniq(refs: Any) -> tuple[Any, ...]:
+        return tuple({r.artifact_id(): r for r in refs}.values())
+
+    return build_freeze(
+        job_id=job.job_id,
+        case_id=job.case_id,
+        snapshot_id=job.snapshot_id,
+        authorized_exhibits=job.authorized_exhibits,
+        agent=job.agent,
+        queries_sha256=tuple(sha256_hex(q) for q in objective_queries(job)),
+        run_status=run.status,
+        tool_calls_sha256=sha256_hex(
+            canonical([c.model_dump(mode="json") for c in run.tool_calls])
+        ),
+        leads=tuple(
+            FrozenLead(
+                lead_id=x.lead_id,
+                status=x.status,
+                draft_digest=x.draft_digest(),
+                cited=uniq((*x.observed_facts, *x.supporting_refs)),
+                contrary=uniq(x.contrary_refs),
+            )
+            for x in leads
+        ),
+        frozen_at=frozen_at,
     )
 
 
@@ -382,7 +497,8 @@ def run_investigation(
     if record.get("run"):
         raise ApiError(409, "investigation_already_run", "This job has already run.")
     job = InvestigationJob.model_validate(record["job"])
-    run, leads, model_run = run_job(svc, store, job, record.get("agent_manifest"))
+    run, leads, model_run, safety = run_job(svc, store, job, record.get("agent_manifest"))
+    freeze = freeze_evidence_pass(job, run, leads, store.now().isoformat())
     with store._lock:
         records = _records(store, case_id)
         i = _find(records, job_id)
@@ -393,6 +509,9 @@ def run_investigation(
             "run": run.model_dump(mode="json"),
             "leads": [x.model_dump(mode="json") for x in leads],
             "model_run": model_run.model_dump(mode="json") if model_run else None,
+            # Frozen before any note can be read (investigation_notes.py, pass 2).
+            "freeze": freeze.model_dump(mode="json"),
+            "safety": safety.model_dump(mode="json"),
         }
         model_counts: dict[str, Any] = (
             {
@@ -423,9 +542,9 @@ def run_investigation(
             n_bytes_returned=run.spend.n_bytes_returned,
             n_leads=run.n_leads,
             leads_digest=run.leads_digest,
-            tool_calls_sha256=sha256_hex(
-                canonical([c.model_dump(mode="json") for c in run.tool_calls])
-            ),
+            tool_calls_sha256=freeze.tool_calls_sha256,
+            freeze_digest=freeze.freeze_digest,
+            safety=safety.model_dump(mode="json", exclude={"schema_version"}),
             **model_counts,
         )
         record = records[i]

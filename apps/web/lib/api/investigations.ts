@@ -17,6 +17,13 @@ export type LeadDraft = S["LeadDraft"] | S["LeadDraftV2"];
 /** A lead without its interpretation (ids, status, claim kind, cited count, review state). */
 export type LeadSummary = S["LeadSummary"];
 export type LeadSummariesResponse = S["LeadSummariesResponse"];
+/** Evidence-first notes review: the frozen evidence pass, the notes authorization and the
+ *  reconciliation. Ids, refs, states and digests only: never note text or a lead's prose. */
+export type NotesReview = S["InvestigationNotesReviewOut"];
+export type NotesAuthorizationIn = S["NotesAuthorizationIn"];
+export type NoteSource = S["NotesAuthorizationIn"]["sources"][number];
+export type ReconciliationRow = S["ReconciliationRow"];
+export type PriorRecordRef = S["PriorRecordRef"];
 
 const path = (caseId: string) => `/v1/cases/${encodeURIComponent(caseId)}/investigations`;
 
@@ -37,5 +44,16 @@ export const investigationsApi = {
   /** The job's leads with no interpretation (originals first outside the review pane). */
   leadSummaries(caseId: string, jobId: string): Promise<LeadSummariesResponse> {
     return request("GET", `${path(caseId)}/${encodeURIComponent(jobId)}/lead-summaries`);
+  },
+  notesReview(caseId: string, jobId: string): Promise<NotesReview> {
+    return request("GET", `${path(caseId)}/${encodeURIComponent(jobId)}/notes-review`);
+  },
+  /** The examiner's explicit, recorded permission for the second pass to read notes. */
+  authorizeNotes(caseId: string, jobId: string, body: NotesAuthorizationIn): Promise<NotesReview> {
+    return request("PUT", `${path(caseId)}/${encodeURIComponent(jobId)}/notes-authorization`, body);
+  },
+  /** Run the second pass once: compare the frozen evidence pass with the authorized notes. */
+  reconcile(caseId: string, jobId: string): Promise<NotesReview> {
+    return request("POST", `${path(caseId)}/${encodeURIComponent(jobId)}/reconcile`);
   },
 };

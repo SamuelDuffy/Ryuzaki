@@ -94,6 +94,13 @@ test("five views in the section nav; a view never changes the shared type scope"
   await shot(page, "02-files", "Evidence > Files", "Files: whole files with type, size, SHA-256 and file checks.");
 
   // Conversations: grouped by exhibit and native conversation id; choosing one lists its messages.
+  // Regression (CI, PR #113): a conversation picked while later pages were still being read got
+  // a key that a later page changed, so its messages never opened. Slow pages widen that window.
+  const laterPages = /\/artifacts\?.*cursor=/;
+  await page.route(laterPages, async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
   await tab(page, "Conversations").click();
   await expect(page).toHaveURL(/vw=conv/);
   expect(page.url()).not.toMatch(/[?&]k=/);
@@ -101,8 +108,10 @@ test("five views in the section nav; a view never changes the shared type scope"
   await expect(convs.first()).toBeVisible({ timeout: 30_000 });
   await convs.first().click();
   await expect(page).toHaveURL(/cv=E\d+\.[0-9a-f]{32}\.\d+/);
+  await expect(list(page).getByText(/^reading [\d,]+ of [\d,]+ messages…$/)).toHaveCount(0, { timeout: 30_000 });
   await expect(rows(page).first()).toBeVisible();
   for (const r of await rows(page).all()) expect(await r.getAttribute("data-ref")).not.toBeNull();
+  await page.unroute(laterPages);
   await shot(page, "03-conversations", "Evidence > Conversations", "Conversations beside the chosen conversation's messages.");
   // The conversation is a ref, never the native id or any text.
   expect(decodeURIComponent(page.url())).not.toMatch(/chan-|gate-|subject/);

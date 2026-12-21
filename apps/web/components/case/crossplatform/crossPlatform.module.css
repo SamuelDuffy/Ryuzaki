@@ -1,0 +1,10 @@
+/* Cross-platform eligibility: the two ordered sides of a specification and the enrollment tables. */
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--sp-3); }
+.side { margin: 0; padding: var(--sp-3); border: 1px solid var(--line); border-radius: var(--r-md); min-width: 0; }
+.side > legend { padding: 0 4px; font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text); }
+.code { font-size: var(--fs-xs); color: var(--text-3); }
+.verdictless { padding: var(--sp-3) var(--sp-4); display: grid; gap: 4px; }
+.verdictless > p { margin: 0; }
+.pad { padding: var(--sp-3) var(--sp-4); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-2); height: var(--control-h); }
+.tables { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); min-width: 0; }

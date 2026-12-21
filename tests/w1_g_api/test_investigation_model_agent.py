@@ -285,8 +285,13 @@ def test_model_agent_drafts_a_validated_lead_through_the_scoped_tools(
     created = next(e for e in events if e.get("event") == "investigation_job_created")
     assert created["prompt_sha256"] == manifest["prompt_sha256"]
     assert created["tool_schema_sha256"] == manifest["tool_schema_sha256"]
-    done = next(e for e in events if e.get("event") == "investigation_job_run")
+    (done,) = [e for e in events if e.get("event") == "investigation_job_run"]
     assert (done["model_stop_reason"], done["n_model_turns"]) == ("submitted", 4)
+    # One run, one event: the model counts, the evidence-pass freeze and the safety counts.
+    assert len(fake.payloads) == 4
+    assert done["freeze_digest"] and done["tool_calls_sha256"]
+    assert done["safety"]["permission_escapes"] == 0
+    assert ran["safety"]["n_citations"] >= 2 and ran["agent_manifest"] == manifest
 
 
 def test_citations_that_do_not_resolve_are_dropped_and_flagged(

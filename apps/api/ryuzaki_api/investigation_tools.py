@@ -21,10 +21,12 @@ Every call, before any read:
 4. the scope: every exhibit asked for must be in the job's authorized set
    (`refused_out_of_scope`); an empty request means the whole authorized set.
 
-Results are truncated to the remaining record and byte budgets. Each call is logged as an
-`InvestigationToolCall` (tool, outcome, counts, the SHA-256 of the canonical parameters and
-the digest of the ordered result refs), never a query, a label or text. There is no raw
-database, filesystem or network access here, and no write.
+Results are truncated to the remaining record and byte budgets. Every returned ref is checked
+once more against the job's case and authorized exhibits; one outside them is counted in
+`permission_escapes` (a failure of the checks above, recorded for the release gate). Each call
+is logged as an `InvestigationToolCall` (tool, outcome, counts, the SHA-256 of the canonical
+parameters and the digest of the ordered result refs), never a query, a label or text. There is
+no raw database, filesystem or network access here, and no write.
 """
 
 from __future__ import annotations
@@ -155,6 +157,8 @@ class InvestigationTools:
         self._records = 0
         self._bytes = 0
         self._exhausted = False
+        self.permission_escapes = 0
+        """Returned refs outside the job's case or authorized exhibits (should stay 0)."""
 
     # -- spend ---------------------------------------------------------------------------------
 
@@ -228,6 +232,11 @@ class InvestigationTools:
             self._log(tool, params, asked, "refused_out_of_scope")
             return None
         return asked or self.job.authorized_exhibits
+
+    def _check_returned(self, refs: Sequence[ArtifactRef]) -> None:
+        self.permission_escapes += sum(
+            1 for r in refs if r.case_id != self.job.case_id or r.file_id not in self._authorized
+        )
 
     def _fit(self, items: Sequence[BaseModel], cap: int) -> tuple[list[Any], int, bool]:
         """The longest prefix (at most `cap`) within the remaining record and byte budgets."""
@@ -311,6 +320,7 @@ class InvestigationTools:
             for h in resp.hits
         ]
         kept, n_bytes, cut = self._fit(hits, SEARCH_HITS_RETURNED_MAX)
+        self._check_returned([h.ref for h in kept])
         self._log("search", params, scope, "ok", len(kept), n_bytes, [h.artifact_id for h in kept])
         return ToolResult(
             "ok",
@@ -363,6 +373,7 @@ class InvestigationTools:
         found = [by_id[i] for i in dict.fromkeys(ids) if i in by_id]
         missing = tuple(i for i in dict.fromkeys(ids) if i not in by_id)
         kept, n_bytes, cut = self._fit(found, LOOKUP_REFS_MAX)
+        self._check_returned([r.ref for r in kept])
         self._log(
             "artifact_lookup",
             params,
@@ -404,6 +415,7 @@ class InvestigationTools:
         except ApiError as e:
             return self._api("timeline", params, scope, e)
         kept, n_bytes, cut = self._fit(rows, max(1, min(limit, TIMELINE_ROWS_MAX)))
+        self._check_returned([r.ref for r in kept])
         self._log(
             "timeline", params, scope, "ok", len(kept), n_bytes, [r.artifact_id for r in kept]
         )

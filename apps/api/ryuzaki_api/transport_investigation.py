@@ -17,6 +17,7 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationRun,
 )
 from ryuzaki_core.schemas.investigation_model import ModelAgentManifest, ModelRunSummary
+from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import AnyLeadDraft
 
 from .transport import _In, _Out
@@ -55,6 +56,9 @@ class InvestigationOut(_Out):
     creation."""
     model_run: ModelRunSummary | None = None
     """Local model jobs, once run: turns, tokens, rejected calls and dropped citations."""
+    safety: InvestigationSafetyCounts | None = None
+    """The run's safety counts (None before it runs, and for runs stored before they were
+    recorded)."""
     verification: Literal["Draft, not verified"] = VERIFICATION_LABEL
 
 

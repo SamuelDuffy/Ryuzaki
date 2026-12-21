@@ -1,0 +1,66 @@
+{
+ "id": 771016,
+ "messages": [
+  {
+   "date": "2028-12-10T11:43:00",
+   "date_unixtime": "1860061380",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160110,
+   "text": "tag the rope at dock two (1015.10)",
+   "type": "message"
+  },
+  {
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160111,
+   "text": "check the gate at north (1015.11)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T12:36:00",
+   "date_unixtime": "1860064560",
+   "from": "acct-1015-2",
+   "from_id": "user10152",
+   "id": 10160113,
+   "text": "log the pallet at north (1015.13)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T12:36:00",
+   "date_unixtime": "1860064560",
+   "from": "acct-1015-1",
+   "from_id": "user10151",
+   "id": 10160114,
+   "text": "count the berth at north (1015.14) (amended)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T12:48:00",
+   "date_unixtime": "1860065280",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160115,
+   "text": "clear the tender at pier six (1015.15)",
+   "type": "message"
+  },
+  {
+   "date": "2028-12-10T13:16:00",
+   "date_unixtime": "1860066960",
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160117,
+   "text": "tag the crate at the yard (1015.17)",
+   "type": "message"
+  },
+  {
+   "from": "acct-1015-0",
+   "from_id": "user10150",
+   "id": 10160116,
+   "text": "log the crate at pier six (1015.16)",
+   "type": "message"
+  }
+ ],
+ "name": "synthetic group",
+ "type": "private_supergroup"
+}

@@ -20,8 +20,12 @@ member under an ER07 review session exposes only its released exhibits.
 
 Identifiers come from fields readers already parse: the exhibit's intake SHA-256, the sender's
 native account id (namespaced by importer, the native-account-keys rule), email sender and
-recipient addresses (case-folded). The same display name with different native ids, or with no
-native id, is reported as a collision and never as a match. Only identifiers and refs are
+recipient addresses (case-folded), and (xcase-v2, parser `ident-v1`, `identifiers.py`) phone
+numbers and device ids from SMS-backup addresses, Telegram shared contact cards and the declared
+identifier columns of record exhibits. The same display name with different native ids, or with
+no native id, is reported as a collision and never as a match; so are the same digits under a
+different normalization context (an E.164 number against a national or country-less one) and
+one device id in another written form. Only identifiers and refs are
 returned and nothing is logged beyond ids: never message text, file names or display names.
 """
 
@@ -35,7 +39,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from fastapi import Response
-from ryuzaki_core.schemas.artifacts import ArtifactRef, MessageLocator, WholeLocator
+from ryuzaki_core.identifiers import parse_phone, phone_collision_keys
+from ryuzaki_core.schemas.artifacts import ArtifactRef, MessageLocator, RecordLocator, WholeLocator
 from ryuzaki_core.schemas.correlation import (
     CORRELATION_REFS_MAX,
     CorrelationHit,
@@ -55,12 +60,23 @@ from ryuzaki_core.schemas.correlation import (
     UncorrelatedField,
 )
 from ryuzaki_core.schemas.evidence import SnapshotSource, digest_id, exhibit_number
+from ryuzaki_core.schemas.identifiers import IdentifierSource, ParsedIdentifier
 
 from .audit import sha256_hex
 from .case_manifest import resolve_ref
-from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
+from .cases import (
+    CaseIdPath,
+    CaseStore,
+    Store,
+    _audit_failed,
+    _get,
+    _write_atomic,
+    artifact_entries,
+    cases_router,
+)
 from .errors import ApiError, error_responses
 from .evidence_events import _load, case_snapshot, snapshot_source
+from .identifiers import ExhibitIdentifiers, exhibit_identifiers, ref_identifiers
 from .routes import Services, Svc
 
 _POOL_FILE = "correlation_pool.json"
@@ -69,8 +85,12 @@ LIMITS = (
     "platform account id, or the same email address. It does not show that two cases concern "
     "the same person, device or copy history; a shared address or a forwarded file also "
     "matches. Display names are never identifiers: a same-named account is a collision, not a "
-    "match. Phone numbers and device ids are not parsed by any reader yet, so they are not "
-    "compared. Only cases that joined this pool are searched."
+    "match. A phone number matches only as the same E.164 number; a number written without a "
+    "country is never matched, and the same digits under another country or normalization are a "
+    "collision. A device id matches only as the same typed value (IMEI, IMEISV, serial, "
+    "advertising id); another written form of one IMEI, or a serial differing in letter case, "
+    "is a collision. Device ids and record phone numbers are read only from columns the "
+    "examiner declared. Only cases that joined this pool are searched."
 )
 
 
@@ -200,7 +220,103 @@ class _Index:
     names: dict[str, dict[tuple[str, str | None, str | None], list[int]]] = field(
         default_factory=dict
     )
+    exact: dict[tuple[str, str, str], list[_IdEntry]] = field(default_factory=dict)
+    loose: dict[tuple[str, str, str], list[_IdEntry]] = field(default_factory=dict)
     n_unreadable: int = 0
+
+
+# -- phone numbers and device ids (xcase-v2) --------------------------------------------------
+
+_SOURCE_FIELD: dict[IdentifierSource, IdentifierField] = {
+    "sms_backup_address": "sms_address",
+    "telegram_shared_contact": "shared_contact_phone",
+    "record_column": "record_column",
+}
+
+
+@dataclass(frozen=True)
+class _IdEntry:
+    """One parsed phone number or device id where a member case holds it."""
+
+    kind: IdentifierKind
+    namespace: str
+    value: str
+    file_id: str
+    field: IdentifierField
+    item: int
+
+
+def _typed(p: ParsedIdentifier) -> tuple[IdentifierKind, str, str] | None:
+    """The compared (kind, namespace, value) of a parsed value; None when it is not an
+    identifier (a short code, a sender name, an invalid value)."""
+    if p.phone is not None:
+        if p.phone.status == "e164" and p.phone.e164 is not None:
+            return "phone_number", "e164", p.phone.e164
+        if p.phone.status == "ambiguous" and p.phone.digits is not None:
+            return "phone_number", "no_country", p.phone.digits
+        return None
+    d = p.device
+    if d is None or d.value is None:
+        return None
+    return "device_id", d.kind, d.value
+
+
+def _loose_keys(kind: str, namespace: str, value: str) -> set[tuple[str, str, str]]:
+    """Keys under which another written form of the same value is a collision, never a match."""
+    if kind == "phone_number":
+        return {("phone", "digits", k) for k in phone_collision_keys(parse_phone(value))}
+    if namespace in ("imei", "imeisv"):
+        return {("device", "imei_body", value[:14])}
+    if namespace == "serial":
+        return {("device", "serial", value.casefold())}
+    return set()
+
+
+def _loose_reason(ident: CorrelationIdentifier, e: _IdEntry) -> HitReason:
+    if ident.kind == "phone_number":
+        both = ident.namespace == e.namespace == "no_country"
+        return "same_digits_no_country" if both else "same_digits_different_normalization"
+    if ident.namespace == "serial":
+        return "same_serial_different_case"
+    return "same_imei_body_different_form"
+
+
+def _add_ids(x: _Index, ex: ExhibitIdentifiers) -> None:
+    for p in ex.identifiers:
+        t = _typed(p)
+        if t is None:
+            continue
+        e = _IdEntry(t[0], t[1], t[2], ex.source.file_id, _SOURCE_FIELD[p.source], p.item)
+        x.exact.setdefault(t, []).append(e)
+        for k in _loose_keys(*t):
+            x.loose.setdefault(k, []).append(e)
+
+
+def _id_hits(ident: CorrelationIdentifier, x: _Index) -> list[CorrelationHit]:
+    """Matches (the same typed value, never a country-less number) and collisions (the same
+    value under another normalization context or written form)."""
+    own = (ident.kind, ident.namespace, ident.value)
+    matchable = ident.namespace != "no_country"
+    groups: dict[tuple[str, IdentifierField, HitReason, str, str], list[int]] = {}
+    seen: set[_IdEntry] = set()
+    if matchable:
+        for e in x.exact.get(own, []):
+            seen.add(e)
+            groups.setdefault((e.file_id, e.field, "identical_value", "", ""), []).append(e.item)
+    for k in sorted(_loose_keys(*own)):
+        for e in x.loose.get(k, []):
+            if e in seen:
+                continue
+            seen.add(e)
+            gk = (e.file_id, e.field, _loose_reason(ident, e), e.namespace, e.value)
+            groups.setdefault(gk, []).append(e.item)
+    out = []
+    for (fid, f_, reason, ns, val), items in sorted(
+        groups.items(), key=lambda kv: (exhibit_number(kv[0][0]), kv[0][1:])
+    ):
+        other = (ns, val) if ns else (None, None)
+        out.append(_hit(x, fid, sorted(set(items)), f_, reason, other))
+    return out
 
 
 def _add(d: dict[Any, _Rows], key: Any, file_id: str, row: int) -> None:
@@ -214,10 +330,13 @@ def _index(svc: Services, store: CaseStore, case: dict[str, Any]) -> tuple[_Inde
     for s in snapshot.sources:
         x.sha[s.file_sha256].append(s.file_id)
     for f in case["files"]:
+        ex = exhibit_identifiers(store, case_id, f, message=True)
+        _add_ids(x, ex)
         ids = _message_ids(svc, store, case_id, f)
         fid = ids.source.file_id
-        if not ids.readable:
+        if not ids.readable or ex.status == "unavailable":
             x.n_unreadable += 1
+        if not ids.readable:
             continue
         for i, r in enumerate(ids.rows):
             if r.native is not None:
@@ -229,6 +348,10 @@ def _index(svc: Services, store: CaseStore, case: dict[str, Any]) -> tuple[_Inde
             if r.name is not None:
                 ns, nid = r.native if r.native is not None else (None, None)
                 x.names.setdefault(r.name, {}).setdefault((fid, ns, nid), []).append(i)
+    for art in artifact_entries(case):
+        ex = exhibit_identifiers(store, case_id, art, message=False)
+        x.n_unreadable += ex.status == "unavailable"
+        _add_ids(x, ex)
     return x, snapshot.snapshot_id
 
 
@@ -252,10 +375,19 @@ def _hit(
     other: tuple[str | None, str | None] = (None, None),
 ) -> CorrelationHit:
     whole = _whole(x, file_id)
-    refs = tuple(
-        whole.model_copy(update={"locator": MessageLocator(row_index=r)})
-        for r in rows[:CORRELATION_REFS_MAX]
-    )
+    refs: tuple[ArtifactRef, ...]
+    if field_ == "record_column":
+        refs = tuple(
+            whole.model_copy(update={"locator": RecordLocator(record_index=r)})
+            for r in rows[:CORRELATION_REFS_MAX]
+        )
+    elif field_ in ("sms_address", "shared_contact_phone"):
+        refs = ()  # rows of a whole exhibit: the exhibit is the ref and `n_refs` counts them
+    else:
+        refs = tuple(
+            whole.model_copy(update={"locator": MessageLocator(row_index=r)})
+            for r in rows[:CORRELATION_REFS_MAX]
+        )
     return CorrelationHit(
         case_id=x.case_id,
         relation="match" if reason == "identical_value" else "collision",
@@ -293,6 +425,8 @@ _ADDRESS_FIELDS: tuple[IdentifierField, ...] = ("sender_address", "recipient_add
 
 
 def _hits(ident: CorrelationIdentifier, name: str | None, x: _Index) -> list[CorrelationHit]:
+    if ident.kind in ("phone_number", "device_id"):
+        return _id_hits(ident, x)
     if ident.kind == "file_sha256":
         return [
             _hit(x, fid, [], "exhibit_sha256", "identical_value")
@@ -345,6 +479,7 @@ def _query(svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactR
         "phone_number": "not_parsed",
         "device_id": "not_parsed",
     }
+    _query_ids(q, store, case, ref)
     if ref.locator.kind != "message" or ref.derivative is not None:
         return q
     f = next(x for x in case["files"] if x["file_id"] == ref.file_id)
@@ -381,6 +516,34 @@ def _query(svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactR
     if addresses:
         q.kinds["email_address"] = "extracted"
     return q
+
+
+def _query_ids(q: _Query, store: CaseStore, case: dict[str, Any], ref: ArtifactRef) -> None:
+    """The queried artifact's phone numbers and device ids (`ident-v1`), and their kind status."""
+    ex, found = ref_identifiers(store, case, ref)
+    seen: set[tuple[IdentifierKind, str, str, IdentifierField]] = set()
+    for p in found:
+        t = _typed(p)
+        f_ = _SOURCE_FIELD[p.source]
+        if t is None or (*t, f_) in seen:
+            continue
+        seen.add((*t, f_))
+        q.identifiers.append(
+            (CorrelationIdentifier(kind=t[0], namespace=t[1], value=t[2], field=f_), None)
+        )
+    has = {s[0] for s in seen}
+    kind: IdentifierKind
+    for kind in ("phone_number", "device_id"):
+        status: KindStatus
+        if kind in has:
+            status = "extracted"
+        elif ex.status == "not_declared":
+            status = "not_declared"
+        elif ex.status == "not_parsed" or (kind == "device_id" and ex.kind != "record"):
+            status = "not_parsed"
+        else:
+            status = "not_in_artifact"
+        q.kinds[kind] = status
 
 
 # -- routes -----------------------------------------------------------------------------------

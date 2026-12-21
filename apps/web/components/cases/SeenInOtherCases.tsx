@@ -2,7 +2,8 @@
 
 // XCASE: "Seen in other cases" in the artifact detail pane. On request (each query is audited in
 // this case and in every pool case it searches), the selected artifact's identifiers (file
-// SHA-256, platform account id, email addresses) are looked up in the other cases of this case's
+// SHA-256, platform account id, email addresses, and from xcase-v2 phone numbers and device ids)
+// are looked up in the other cases of this case's
 // correlation pool. One row per hit: the identifier, the other case, the exhibit and field there,
 // and whether it is a match (identical value) or a collision (same display name only: never a
 // match). Identifiers and refs only; no message text. Pool membership is set in Overview.
@@ -21,8 +22,8 @@ const KIND: Record<string, string> = {
   file_sha256: "File SHA-256",
   native_account: "Account id",
   email_address: "Email address",
-  phone_number: "Phone numbers",
-  device_id: "Device ids",
+  phone_number: "Phone number",
+  device_id: "Device id",
 };
 const FIELD: Record<string, string> = {
   exhibit_sha256: "exhibit hash",
@@ -30,11 +31,33 @@ const FIELD: Record<string, string> = {
   sender_address: "sender address",
   recipient_address: "recipient address",
   sender_display_name: "sender display name",
+  sms_address: "SMS address",
+  shared_contact_phone: "shared contact",
+  record_column: "declared column",
 };
 const REASON: Record<string, string> = {
   identical_value: "Match",
   same_display_name_different_native_id: "Not a match: same display name, different account id",
   same_display_name_no_native_id: "Not a match: same display name, no account id to compare",
+  same_digits_different_normalization: "Not a match: same digits, different country or normalization",
+  same_digits_no_country: "Not a match: same digits, no country stated on either side",
+  same_imei_body_different_form: "Not a match: same IMEI body, another written form",
+  same_serial_different_case: "Not a match: serial differs in letter case",
+};
+const NAMESPACE: Record<string, string> = {
+  e164: "E.164",
+  no_country: "no country stated",
+  imei: "IMEI",
+  imeisv: "IMEISV",
+  serial: "serial",
+  advertising_id: "advertising id",
+};
+const STATUS_NOTE: Record<string, string> = { not_parsed: "no reader parses them from this item", not_declared: "its identifier columns are not declared" };
+
+const otherLabel = (hit: CorrelationHit) => {
+  if (!hit.other_value) return "";
+  if (hit.field === "sender_display_name") return ` · account id ${hit.other_value}`;
+  return ` · there: ${hit.other_value} (${NAMESPACE[hit.other_namespace ?? ""] ?? hit.other_namespace})`;
 };
 
 type Row = { key: string; ident: CorrelationIdentifier | null; hit: CorrelationHit };
@@ -99,8 +122,10 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
     i.hits.forEach((hit, n) => rows.push({ key: `${i.identifier.kind}:${i.identifier.field}:${i.identifier.value}:${n}`, ident: i.identifier, hit }));
   for (const u of data.uncorrelated) u.hits.forEach((hit, n) => rows.push({ key: `u:${n}`, ident: null, hit }));
   const nMatch = rows.filter((r) => r.hit.relation === "match").length;
-  const notParsed = data.kinds.filter((k) => k.status === "not_parsed").map((k) => KIND[k.kind]?.toLowerCase() ?? k.kind);
-  const checked = data.identifiers.map((i) => `${KIND[i.identifier.kind]} (${FIELD[i.identifier.field]})`);
+  const notCompared = data.kinds
+    .filter((k) => k.status === "not_parsed" || k.status === "not_declared")
+    .map((k) => `${KIND[k.kind]?.toLowerCase() ?? k.kind}s (${STATUS_NOTE[k.status]})`);
+  const checked = [...new Set(data.identifiers.map((i) => `${KIND[i.identifier.kind]} (${FIELD[i.identifier.field]})`))];
   return (
     <>
       <p className={s.facts} data-testid="xcase-summary">
@@ -136,6 +161,7 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
                 <tr key={`${key}:${hit.case_id}:${hit.exhibit.file_id}:${hit.field}`} data-relation={hit.relation}>
                   <td>
                     {ident ? KIND[ident.kind] : "Sender name"}
+                    {ident && NAMESPACE[ident.namespace] && <span className={s.sub}>{NAMESPACE[ident.namespace]}</span>}
                     <span className={s.sub} title={ident?.value}>
                       {ident ? shortValue(ident) : "display name only"}
                     </span>
@@ -146,8 +172,8 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
                       {names.get(hit.case_id) ?? "Case"} ({hit.case_id.slice(0, 8)}) · <a href={href(hit)}>{hit.exhibit.file_id}</a> {FIELD[hit.field]}
                     </span>
                     <span className={s.sub}>
-                      {hit.field === "exhibit_sha256" ? "whole exhibit" : plural(hit.n_refs, "item")}
-                      {hit.other_value ? ` · account id ${hit.other_value}` : ""}
+                      {hit.field === "exhibit_sha256" ? "whole exhibit" : plural(hit.n_refs, hit.field === "sms_address" || hit.field === "shared_contact_phone" ? "row" : "item")}
+                      {otherLabel(hit)}
                     </span>
                   </td>
                 </tr>
@@ -156,7 +182,7 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
           </table>
         </div>
       )}
-      {!!notParsed.length && <p className={s.facts}>Not compared: {notParsed.join(" and ")} (no reader parses them yet).</p>}
+      {!!notCompared.length && <p className={s.facts}>Not compared: {notCompared.join(" and ")}.</p>}
       <details className={m.fold}>
         <summary>What a match means</summary>
         <p className={s.facts}>{data.limits}</p>
