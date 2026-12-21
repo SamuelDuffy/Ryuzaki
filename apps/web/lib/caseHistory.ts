@@ -314,6 +314,19 @@ export function describeEvent(e: CaseEvent): string {
       return `Processing run ${e.lab_run_id ?? ""} retried (attempt ${e.attempt ?? 2}, ${plural(e.n_items ?? 0, "item")})`;
     case "lab_run_cancelled":
       return `Processing run ${e.lab_run_id ?? ""} cancelled`;
+    // Gap 9 approved job specs: ids, codes and role labels (source names stay out of the trail).
+    case "job_spec_submitted":
+      return `Job spec ${e.job_spec_id ?? ""} submitted for request ${e.lab_request_id ?? ""} by the ${role(e.actor_role)} (${plural(e.n_items ?? 0, "source")})`;
+    case "job_spec_approved":
+      return `Job spec ${e.job_spec_id ?? ""} approved by the ${role(e.actor_role)}`;
+    case "job_spec_invalidated":
+      return `Job spec ${e.job_spec_id ?? ""} approval invalidated (${words(e.reason_code ?? "source_changed")}, ${plural(e.n_items ?? 1, "source")})`;
+    case "job_spec_executed":
+      return `Job spec ${e.job_spec_id ?? ""} executed by the ${role(e.actor_role)} (${plural(e.n_items ?? 0, "source")})`;
+    case "job_spec_resumed":
+      return `Job spec ${e.job_spec_id ?? ""} resumed under its idempotency key`;
+    case "job_spec_run_linked":
+      return `Job spec ${e.job_spec_id ?? ""} registered as processing run ${e.lab_run_id ?? ""}`;
     case "retention_declared":
       return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
     case "retention_enforced":

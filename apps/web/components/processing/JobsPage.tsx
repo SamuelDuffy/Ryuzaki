@@ -22,6 +22,8 @@ import u from "@/components/ui/ui.module.css";
 import { Crumbs } from "@/components/global/frames";
 import g from "@/components/global/global.module.css";
 import { CaseLink, Progress, RunState, plural } from "./parts";
+import { jobSpecsApi, type JobSpecs, type Throughput } from "@/lib/api/jobSpecs";
+import { JobSpecsPanel, ThroughputPanel } from "./JobAutomation";
 
 const duration = (s: number | null | undefined) => {
   if (s === null || s === undefined) return "";
@@ -36,9 +38,14 @@ export function JobsPage() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState<RunStatus | "">("");
   const [zone, setZone] = useState("UTC");
+  const [specs, setSpecs] = useState<JobSpecs | null>(null);
+  const [throughput, setThroughput] = useState<Throughput | null>(null);
   const load = useCallback(async () => {
     try {
-      setJobs(await jobsApi.list());
+      const [j, s, t] = await Promise.all([jobsApi.list(), jobSpecsApi.list(), jobSpecsApi.throughput()]);
+      setJobs(j);
+      setSpecs(s);
+      setThroughput(t);
       setError("");
     } catch {
       setError("Jobs need the Ryuzaki service running on this computer.");
@@ -132,7 +139,7 @@ export function JobsPage() {
       />
       <ViewHeader
         title="Jobs"
-        description="Every intake batch and lab run, with status, attempts and timings."
+        description="Every intake batch and lab run, approved job specs, and throughput with its sources."
         help={
           <HelpTip title="Jobs">
             One list of the processing on this computer. A batch that a
@@ -217,6 +224,8 @@ export function JobsPage() {
           />
         </Panel>
       )}
+      {specs && <JobSpecsPanel specs={specs} zone={zone} onChanged={() => void load()} />}
+      {throughput && <ThroughputPanel t={throughput} zone={zone} />}
       {!jobs && !error && <p className={g.note}>Reading jobs…</p>}
     </main>
   );
