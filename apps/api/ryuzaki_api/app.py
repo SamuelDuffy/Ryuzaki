@@ -102,11 +102,13 @@ from .entities import entities_overview as _entities  # noqa: F401  (optional 11
 from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
 from .identifiers import artifact_identifiers as _identifiers  # noqa: F401  (XCASE-PHONE)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
+from .job_specs import lab_job_specs as _job_specs  # noqa: F401  (gap 9, cases and lab routers)
 from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 from .lifecycle import get_holds as _holds  # noqa: F401  (LE03, cases and lab routers)
 from .model_runtime.service import models_router  # Settings > Models: local model runtime
 from .system_settings import settings_router  # Settings: effective settings, read-only
+from .throughput import lab_throughput as _throughput  # noqa: F401  (gap 9, on lab_router)
 
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)

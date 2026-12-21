@@ -179,6 +179,13 @@ _CASE_EVENTS = frozenset(
         "lab_run_cancelled",
         "retention_declared",
         "retention_enforced",
+        # Gap 9 approved job specs (job_specs.py): ids, digests, codes and role labels.
+        "job_spec_submitted",
+        "job_spec_approved",
+        "job_spec_invalidated",
+        "job_spec_executed",
+        "job_spec_resumed",
+        "job_spec_run_linked",
         # file-triage: imported known-file hash sets (ids, counts and a hash only).
         "hash_set_imported",
         "hash_set_removed",

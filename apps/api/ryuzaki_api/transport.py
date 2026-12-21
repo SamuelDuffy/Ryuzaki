@@ -736,6 +736,13 @@ CaseEventName = Literal[
     "lab_run_cancelled",
     "retention_declared",
     "retention_enforced",
+    # Gap 9 approved job specs.
+    "job_spec_submitted",
+    "job_spec_approved",
+    "job_spec_invalidated",
+    "job_spec_executed",
+    "job_spec_resumed",
+    "job_spec_run_linked",
     "hash_set_imported",
     "hash_set_removed",
     "case_clock_declaration_saved",
@@ -1016,6 +1023,9 @@ class CaseEvent(_Out):
     """lab_request_submitted / lab_request_updated: priority, due date, linked exhibit count."""
     attempt: int | None = None
     """lab_run_started / lab_run_retried: the run's attempt number (1 = the first)."""
+    job_spec_id: str | None = None
+    """job_spec_* (gap 9): the approved job spec (`reason_code` carries an invalidation's
+    reason, `n_items` its source count)."""
     policy_revision: int | None = None
     retention_basis: str | None = None
     retain_until: str | None = None
