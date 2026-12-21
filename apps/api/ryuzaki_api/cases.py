@@ -223,6 +223,11 @@ _CASE_EVENTS = frozenset(
         "case_restore_refused",
         "case_restored",
         "purged_case_destroyed",
+        # FF11 portable backup (export) and restore, recorded separately.
+        "case_backup_created",
+        "case_backup_downloaded",
+        "case_backup_restored",
+        "case_backup_restore_refused",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
