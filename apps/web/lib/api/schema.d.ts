@@ -2098,6 +2098,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/citations/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve cited refs in this case and say whether their originals were opened
+         * @description Metadata only: each citation's status, reason, position and opening view, and (with
+         *     `opened_since_seq`) whether its original was viewed after that trail position. Nothing is
+         *     recorded and no content is returned.
+         */
+        post: operations["resolve_citations_v1_cases__case_id__citations_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/lead-reviews": {
         parameters: {
             query?: never;
@@ -2861,7 +2883,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A job's lead drafts with their prose (deprecated: use lead-summaries)
+         * A job's lead drafts, prose only once revealed in review (deprecated)
          * @deprecated
          */
         get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
@@ -3210,6 +3232,79 @@ export interface paths {
         put?: never;
         /** Reconcile the frozen evidence pass with the authorized notes, once */
         post: operations["reconcile_notes_v1_cases__case_id__investigations__job_id__reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/examiner-reports/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The cited records of the selected findings: resolved now, and what can be included
+         * @description Metadata only: nothing is recorded and no content is returned (the findings' text is
+         *     read by the findings list).
+         */
+        post: operations["plan_examiner_report_v1_cases__case_id__examiner_reports_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/examiner-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's issued examiner reports (immutable export records, newest first) */
+        get: operations["list_examiner_reports_v1_cases__case_id__examiner_reports_get"];
+        put?: never;
+        /** Issue an examiner report of the selected findings (verified, retained, recorded) */
+        post: operations["issue_examiner_report_v1_cases__case_id__examiner_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/examiner-reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reopen an issued report: its integrity, the retained document, citations now */
+        get: operations["reopen_examiner_report_v1_cases__case_id__examiner_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/examiner-reports/{report_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the exact retained report (ZIP, or its printable page), recorded */
+        get: operations["download_examiner_report_v1_cases__case_id__examiner_reports__report_id__download_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6079,7 +6174,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "examiner_report_issued" | "examiner_report_downloaded" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6245,6 +6340,10 @@ export interface components {
             package_includes?: string[] | null;
             /** Contains Message Text */
             contains_message_text?: boolean | null;
+            /** Report Id */
+            report_id?: string | null;
+            /** Package Sha256 */
+            package_sha256?: string | null;
             /** Plan Revision */
             plan_revision?: number | null;
             /** N Candidates */
@@ -7105,6 +7204,30 @@ export interface components {
             estimate?: components["schemas"]["LengthEstimate"] | null;
         };
         /**
+         * CitationGate
+         * @description Whether assisted interpretation that rests on these citations may be shown now.
+         */
+        CitationGate: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Satisfied */
+            satisfied: boolean;
+            /** Blocked By */
+            blocked_by: ("no_citations" | "citation_unavailable" | "not_openable" | "originals_not_opened") | null;
+            /** N Cited */
+            n_cited: number;
+            /** N Available */
+            n_available: number;
+            /** N Opened */
+            n_opened: number;
+            /** Citations */
+            citations: components["schemas"]["ResolvedCitation"][];
+        };
+        /**
          * CitationObservation
          * @description What the draft says one cited artifact shows: one field and its value or digest.
          */
@@ -7121,6 +7244,13 @@ export interface components {
             span?: components["schemas"]["TextSpan"] | null;
             /** Span Sha256 */
             span_sha256?: string | null;
+        };
+        /** CitationResolveIn */
+        CitationResolveIn: {
+            /** Citations */
+            citations: unknown[];
+            /** Opened Since Seq */
+            opened_since_seq?: number | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -10815,6 +10945,150 @@ export interface components {
             runs: components["schemas"]["ProcessingRun"][];
         };
         /**
+         * ExaminerReportDocument
+         * @description The issued report. Findings and notes are examiner text; nothing here is computed,
+         *     scored or inferred, and no message text is copied.
+         */
+        ExaminerReportDocument: {
+            /**
+             * Schema Version
+             * @default examiner-report-v1
+             * @constant
+             */
+            schema_version: "examiner-report-v1";
+            /** Report Id */
+            report_id: string;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Case Id */
+            case_id: string;
+            /** Case Name */
+            case_name: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Findings */
+            findings: components["schemas"]["ReportFinding"][];
+            /** Records */
+            records: components["schemas"]["ReportRecord"][];
+            /** N Unavailable */
+            n_unavailable: number;
+            method: components["schemas"]["ReportMethod"];
+            inclusions: components["schemas"]["ReportInclusions"];
+            exhibit: components["schemas"]["ReportExhibitLink"];
+            /** Limits */
+            limits: string;
+        };
+        /** ExaminerReportIssued */
+        ExaminerReportIssued: {
+            record: components["schemas"]["ExaminerReportRecord"];
+            /** Checks */
+            checks: components["schemas"]["PackageCheck"][];
+        };
+        /** ExaminerReportList */
+        ExaminerReportList: {
+            /** Reports */
+            reports: components["schemas"]["ExaminerReportRecord"][];
+        };
+        /** ExaminerReportPlan */
+        ExaminerReportPlan: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Records */
+            records: components["schemas"]["ReportPlanRecord"][];
+            /** N Unavailable */
+            n_unavailable: number;
+        };
+        /** ExaminerReportPlanIn */
+        ExaminerReportPlanIn: {
+            /** Finding Ids */
+            finding_ids: string[];
+        };
+        /**
+         * ExaminerReportRecord
+         * @description The immutable export record kept beside the retained ZIP.
+         */
+        ExaminerReportRecord: {
+            /** Report Id */
+            report_id: string;
+            /**
+             * Issued At
+             * Format: date-time
+             */
+            issued_at: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** File Name */
+            file_name: string;
+            /** Report Sha256 */
+            report_sha256: string;
+            /** Package Sha256 */
+            package_sha256: string;
+            /** Exhibit Manifest Sha256 */
+            exhibit_manifest_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** N Findings */
+            n_findings: number;
+            /** N Records */
+            n_records: number;
+            /** N Unavailable */
+            n_unavailable: number;
+            /** Note Text */
+            note_text: boolean;
+            /** N Originals */
+            n_originals: number;
+            /** N Previews */
+            n_previews: number;
+            /** N Redacted */
+            n_redacted: number;
+            /** Contains Message Text */
+            contains_message_text: boolean;
+            audit: components["schemas"]["ExportAuditRef"];
+        };
+        /** ExaminerReportReopened */
+        ExaminerReportReopened: {
+            record: components["schemas"]["ExaminerReportRecord"];
+            integrity: components["schemas"]["ReportIntegrity"];
+            document: components["schemas"]["ExaminerReportDocument"] | null;
+            /** Citations Now */
+            citations_now: components["schemas"]["ResolvedCitation"][];
+            /** N Expired */
+            n_expired: number;
+        };
+        /**
+         * ExaminerReportRequest
+         * @description What the report holds. Nothing beyond the findings and references is included unless
+         *     named here; every inclusion is the examiner's explicit opt-in.
+         */
+        ExaminerReportRequest: {
+            /** Finding Ids */
+            finding_ids: string[];
+            /**
+             * Include Note Text
+             * @default false
+             */
+            include_note_text: boolean;
+            /** Include Originals */
+            include_originals?: string[];
+            /** Include Previews */
+            include_previews?: string[];
+            /** Include Redacted */
+            include_redacted?: string[];
+            /**
+             * Accept Unavailable
+             * @default false
+             */
+            accept_unavailable: boolean;
+        };
+        /**
          * ExcludeControl
          * @description `plane_measurement` only: re-run without one control point of one view.
          */
@@ -13415,6 +13689,8 @@ export interface components {
             verification: "Draft, not verified";
             /** Leads */
             leads: (components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"])[];
+            /** Withheld Lead Ids */
+            withheld_lead_ids?: string[];
         };
         /** InvestigationNotesReviewOut */
         InvestigationNotesReviewOut: {
@@ -14200,6 +14476,8 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
             /** Opened */
             opened: boolean;
         };
@@ -16098,6 +16376,45 @@ export interface components {
             inconsistent: components["schemas"]["ValidatedRate"];
             misleading_lr: components["schemas"]["ValidatedRate"];
         };
+        /**
+         * PackageBreadcrumb
+         * @description A bookmark's DiscoveryBreadcrumb. `query` is set only with the `query_text` opt-in; the
+         *     run can be reproduced in the case by its `search_id`, or anywhere with the query.
+         */
+        PackageBreadcrumb: {
+            /** Search Id */
+            search_id: string;
+            /** Query */
+            query?: string | null;
+            /** Query Sha256 */
+            query_sha256: string;
+            /** Query Length */
+            query_length: number;
+            scope: components["schemas"]["SearchScope"];
+            filters: components["schemas"]["SearchFilters"];
+            /**
+             * Sort
+             * @constant
+             */
+            sort: "evidence_order";
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Index Revision */
+            index_revision: string;
+            /** Derivatives */
+            derivatives: string[];
+            /** Rank */
+            rank?: number | null;
+            /** Artifact Id */
+            artifact_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Audit */
+            audit?: components["schemas"]["ExportAuditRef"][];
+        };
         /** PackageCheck */
         PackageCheck: {
             /** Name */
@@ -16106,6 +16423,173 @@ export interface components {
             ok: boolean;
             /** Detail */
             detail: string;
+        };
+        /**
+         * PackageDerivative
+         * @description A derivative of the item, never the original: an RP07 preview (bytes only with the
+         *     preview opt-in) or an RP04 OCR text derivative (metadata only: its text is not copied).
+         */
+        PackageDerivative: {
+            /** Derivative Id */
+            derivative_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preview" | "text_ocr" | "redacted";
+            /** Derivative Sha256 */
+            derivative_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "pending" | "approved" | "revoked";
+            /** Included */
+            included: boolean;
+            /** Path */
+            path?: string | null;
+            /** Label */
+            label: string;
+            /** Method */
+            method?: string | null;
+            /** Engine */
+            engine?: string | null;
+            /** Engine Version */
+            engine_version?: string | null;
+            /** Audit */
+            audit?: components["schemas"]["ExportAuditRef"][];
+            redaction?: components["schemas"]["PackageRedaction"] | null;
+        };
+        /** PackageExclusion */
+        PackageExclusion: {
+            /**
+             * What
+             * @enum {string}
+             */
+            what: "message_text" | "original_bytes" | "previews" | "ocr_text" | "note_text" | "tag_labels" | "query_text" | "display_labels";
+            /** N Items */
+            n_items: number;
+            /** Rule */
+            rule: string;
+        };
+        /** PackageNote */
+        PackageNote: {
+            /** Note Id */
+            note_id: string;
+            anchor: components["schemas"]["ReviewAnchor"];
+            /** Rev */
+            rev: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+            /** Stale */
+            stale: boolean;
+            /** Body Sha256 */
+            body_sha256: string;
+            /** Body Length */
+            body_length: number;
+            /** Body */
+            body?: string | null;
+        };
+        /**
+         * PackageOriginal
+         * @description The item's original exhibit: included (with its path), not requested, or requested but
+         *     unavailable. An unavailable original stays as an explicit reference by exhibit and hash.
+         */
+        PackageOriginal: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "included" | "not_requested" | "unavailable";
+            /** Reason */
+            reason?: ("ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "ref_not_found") | null;
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Media Type */
+            media_type?: string | null;
+            /** Path */
+            path?: string | null;
+            /**
+             * Label
+             * @default original
+             * @constant
+             */
+            label: "original";
+        };
+        /**
+         * PackageRedaction
+         * @description A redacted copy (RP10) included in place of the original: what it was made from, the
+         *     leakage report it passed at build, and where the full instructions and report are
+         *     (`sidecar_path`). The copy's bytes are `PackageDerivative.path`.
+         */
+        PackageRedaction: {
+            /** Label */
+            label: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "message" | "record" | "image";
+            /** Original File Id */
+            original_file_id: string;
+            /** Original File Sha256 */
+            original_file_sha256: string;
+            /** N Instructions */
+            n_instructions: number;
+            /** Report Sha256 */
+            report_sha256: string;
+            /** Check Revision */
+            check_revision: string;
+            /** N Checks */
+            n_checks: number;
+            /** Passed */
+            passed: boolean;
+            /** Sidecar Path */
+            sidecar_path: string;
+            /** Sidecar Sha256 */
+            sidecar_sha256: string;
+            /** Approved Seq */
+            approved_seq?: number | null;
+            approval_audit?: components["schemas"]["ExportAuditRef"] | null;
+        };
+        /** PackageReview */
+        PackageReview: {
+            /** State */
+            state?: ("reviewed" | "needs_follow_up" | "not_relevant") | null;
+            /**
+             * Rev
+             * @default 0
+             */
+            rev: number;
+            /**
+             * Bookmarked
+             * @default false
+             */
+            bookmarked: boolean;
+            /** Tags */
+            tags?: components["schemas"]["PackageTag"][];
+            breadcrumb?: components["schemas"]["PackageBreadcrumb"] | null;
+            /** Notes */
+            notes?: components["schemas"]["PackageNote"][];
+        };
+        /** PackageTag */
+        PackageTag: {
+            /** Tag Id */
+            tag_id: string;
+            /** Tag */
+            tag?: string | null;
         };
         /** PageEntry */
         PageEntry: {
@@ -18263,6 +18747,134 @@ export interface components {
              */
             basis: "native_reply_id_same_exhibit";
         };
+        /** ReportExhibitLink */
+        ReportExhibitLink: {
+            /**
+             * Path
+             * @default exhibit/
+             * @constant
+             */
+            path: "exhibit/";
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Package Version */
+            package_version: string;
+            /** N Items */
+            n_items: number;
+        };
+        /** ReportFinding */
+        ReportFinding: {
+            /** Number */
+            number: number;
+            finding: components["schemas"]["CaseFinding"];
+            /** Revision */
+            revision: number;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Record Indexes */
+            record_indexes: number[];
+        };
+        /**
+         * ReportInclusions
+         * @description What the examiner opted in to and what the report leaves out (fixed rules).
+         */
+        ReportInclusions: {
+            /** Note Text */
+            note_text: boolean;
+            /** N Notes */
+            n_notes: number;
+            /** N Originals */
+            n_originals: number;
+            /** N Previews */
+            n_previews: number;
+            /** N Redacted */
+            n_redacted: number;
+            /** Contains Message Text */
+            contains_message_text: boolean;
+            /** Excluded */
+            excluded: components["schemas"]["PackageExclusion"][];
+        };
+        /** ReportIntegrity */
+        ReportIntegrity: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "changed" | "missing";
+            /** Recorded Sha256 */
+            recorded_sha256: string | null;
+            /** Stored Sha256 */
+            stored_sha256: string | null;
+            /** Detail */
+            detail: string;
+        };
+        /** ReportMethod */
+        ReportMethod: {
+            /**
+             * Report Version
+             * @default examiner-report-v1
+             * @constant
+             */
+            report_version: "examiner-report-v1";
+            /** Renderer Revision */
+            renderer_revision: string;
+            /** Citation Contract */
+            citation_contract: string;
+            /** Exhibit Package Version */
+            exhibit_package_version: string;
+            export: components["schemas"]["ExportMethod"];
+            /** Preview Revision */
+            preview_revision: string;
+            /** Viewer Revision */
+            viewer_revision: string;
+        };
+        /**
+         * ReportPlanRecord
+         * @description One cited record before issue: the shared resolver's answer now, the findings that cite
+         *     it, and what the exhibit builder can include for it (RP09 plan item; metadata only).
+         */
+        ReportPlanRecord: {
+            citation: components["schemas"]["ResolvedCitation"];
+            /** Cited By */
+            cited_by: number[];
+            plan: components["schemas"]["ExhibitPlanItem"];
+        };
+        /**
+         * ReportRecord
+         * @description One cited record (each once, in first-cited order; `index` is its item in the exhibit
+         *     package). The citation fields are the shared resolver's answer at issue time.
+         */
+        ReportRecord: {
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
+            /** Detail */
+            detail?: string | null;
+            /** Artifact Kind */
+            artifact_kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported") | null;
+            /** Opens With */
+            opens_with?: ("evidence_message" | "artifact_record" | "artifact_image" | "artifact_audio") | null;
+            /** Cited By */
+            cited_by: number[];
+            review: components["schemas"]["PackageReview"];
+            original: components["schemas"]["PackageOriginal"];
+            /** Derivatives */
+            derivatives: components["schemas"]["PackageDerivative"][];
+            /** Viewer Anchor */
+            viewer_anchor: string;
+        };
         /**
          * ReportResponse
          * @description Job metadata around the shared ComparisonReport contract.
@@ -18366,6 +18978,38 @@ export interface components {
             root: string;
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
+        };
+        /**
+         * ResolvedCitation
+         * @description One citation as the server resolved it now.
+         */
+        ResolvedCitation: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string | null;
+            ref: components["schemas"]["ArtifactRef"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
+            /** Detail */
+            detail?: string | null;
+            /** Artifact Kind */
+            artifact_kind?: string | null;
+            /** Opens With */
+            opens_with?: ("evidence_message" | "artifact_record" | "artifact_image" | "artifact_audio") | null;
+            /** Opened */
+            opened?: boolean | null;
         };
         /** RestoreOut */
         RestoreOut: {
@@ -31187,6 +31831,59 @@ export interface operations {
             };
         };
     };
+    resolve_citations_v1_cases__case_id__citations_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CitationResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationGate"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_lead_reviews_v1_cases__case_id__lead_reviews_get: {
         parameters: {
             query?: never;
@@ -35698,6 +36395,297 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvestigationNotesReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    plan_examiner_report_v1_cases__case_id__examiner_reports_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminerReportPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminerReportPlan"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_examiner_reports_v1_cases__case_id__examiner_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminerReportList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    issue_examiner_report_v1_cases__case_id__examiner_reports_post: {
+        parameters: {
+            query?: {
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExaminerReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminerReportIssued"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reopen_examiner_report_v1_cases__case_id__examiner_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExaminerReportReopened"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    download_examiner_report_v1_cases__case_id__examiner_reports__report_id__download_get: {
+        parameters: {
+            query?: {
+                part?: "zip" | "html";
+                /** @description Go ahead although the case's retention policy warns (the acknowledgement is recorded). Has no effect on a refusal. */
+                retention_ack?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "application/zip": unknown;
+                    "text/html": unknown;
                 };
             };
             /** @description malformed_request */

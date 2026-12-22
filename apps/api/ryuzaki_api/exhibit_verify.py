@@ -21,6 +21,14 @@ on its own). It checks that:
 
 It prints one JSON object (`ok`, `manifest_sha256`, `checks`) and exits 0 when every check
 passes, 1 otherwise. `--extract DIR` writes the files into an empty DIR after a passing check.
+
+`--citations FILE` (a JSON list of cited `ArtifactRef`s, as an assisted feature or the citation
+resolver gave them) replays each citation offline: it is `replayed` when the package has an
+available item with exactly that ref (case, exhibit, hash, parse revision, locator) and holds
+the original with that SHA-256; the answer names the item, the original's path, the locator
+and, for a message, its entry in the embedded export. Otherwise it is `unavailable` with one
+reason: `ref_malformed`, `not_in_package`, `item_unavailable`, `original_not_included` or
+`original_changed`. Every citation must replay for the `citations` check to pass.
 """
 
 from __future__ import annotations
@@ -272,8 +280,63 @@ def _check_redacted(files: dict[str, bytes], manifest: dict[str, Any]) -> _Check
     return not bad, "; ".join(bad) or f"{len(copies)} redacted copies match their reports"
 
 
+def _ref_id(ref: Any) -> str:
+    """RP01 `ArtifactRef.artifact_id()`: the digest of the ref's canonical JSON."""
+    return _sha(_canonical(ref).encode())[:32]
+
+
+def replay_citations(
+    files: dict[str, bytes], manifest: dict[str, Any], cited: Any
+) -> list[dict[str, Any]]:
+    """Each citation replayed against the package (module docstring)."""
+    raw_items = manifest.get("items")
+    items: list[Any] = raw_items if isinstance(raw_items, list) else []
+    by_id = {it.get("artifact_id"): it for it in items if isinstance(it, dict)}
+    out: list[dict[str, Any]] = []
+    for i, ref in enumerate(cited if isinstance(cited, list) else [cited]):
+        row: dict[str, Any] = {"index": i, "status": "unavailable"}
+        out.append(row)
+        if not isinstance(ref, dict) or not isinstance(ref.get("locator"), dict):
+            row["reason"] = "ref_malformed"
+            continue
+        aid = _ref_id(ref)
+        row["artifact_id"] = aid
+        it = by_id.get(aid)
+        if it is None or _canonical(it.get("ref")) != _canonical(ref):
+            row["reason"] = "not_in_package"
+            continue
+        row["item_index"] = it.get("index")
+        if it.get("status") != "available":
+            row["reason"] = "item_unavailable"
+            row["item_reason"] = it.get("reason")
+            continue
+        raw_orig = it.get("original")
+        orig: dict[str, Any] = raw_orig if isinstance(raw_orig, dict) else {}
+        path = orig.get("path")
+        data = files.get(path) if orig.get("status") == "included" and path else None
+        if data is None:
+            row["reason"] = "original_not_included"
+            continue
+        if _sha(data) != ref.get("file_sha256"):
+            row["reason"] = "original_changed"
+            continue
+        row.update(
+            status="replayed",
+            file_id=ref.get("file_id"),
+            file_sha256=ref.get("file_sha256"),
+            parse_revision=ref.get("parse_revision"),
+            locator=ref.get("locator"),
+            original_path=path,
+            export_index=it.get("export_index"),
+        )
+    return out
+
+
 def verify_files(
-    files: dict[str, bytes], problems: list[str], expect: str | None
+    files: dict[str, bytes],
+    problems: list[str],
+    expect: str | None,
+    citations: Any = None,
 ) -> dict[str, Any]:
     """Every check over a package's files (name -> bytes)."""
     checks: list[dict[str, Any]] = []
@@ -303,16 +366,26 @@ def verify_files(
             else "manifest is not the one recorded in the case history"
         )
         check("recorded", (ok, detail))
-    return {
+    replayed: list[dict[str, Any]] | None = None
+    if citations is not None:
+        replayed = replay_citations(files, manifest or {}, citations)
+        n = sum(r["status"] == "replayed" for r in replayed)
+        check(
+            "citations", (bool(replayed) and n == len(replayed), f"{n} of {len(replayed)} replayed")
+        )
+    result: dict[str, Any] = {
         "ok": all(c["ok"] for c in checks),
         "manifest_sha256": manifest_sha,
         "checks": checks,
     }
+    if replayed is not None:
+        result["citations"] = replayed
+    return result
 
 
-def verify(path: Path, expect: str | None = None) -> dict[str, Any]:
+def verify(path: Path, expect: str | None = None, citations: Any = None) -> dict[str, Any]:
     r = read_package(path)
-    return verify_files(r.files, r.problems, expect)
+    return verify_files(r.files, r.problems, expect, citations)
 
 
 def _extract(path: Path, dest: Path) -> None:
@@ -332,8 +405,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("package", type=Path)
     ap.add_argument("--expect-manifest-sha256", dest="expect")
     ap.add_argument("--extract", type=Path)
+    ap.add_argument("--citations", type=Path, help="a JSON list of cited refs to replay")
     a = ap.parse_args(argv)
-    result = verify(a.package, a.expect)
+    cited = None
+    if a.citations is not None:
+        try:
+            cited = json.loads(a.citations.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            raise SystemExit("citations: expected a readable JSON list") from None
+    result = verify(a.package, a.expect, cited)
     print(json.dumps(result, indent=1, sort_keys=True))
     if result["ok"] and a.extract is not None:
         _extract(a.package, a.extract)

@@ -28,6 +28,7 @@ from ryuzaki_api.investigation_agents import (
     check_local_endpoint,
 )
 from ryuzaki_api.investigation_tools import InvestigationTools, SnapshotChanged
+from ryuzaki_api.investigations import stored_lead_drafts
 from ryuzaki_api.settings import Settings
 from ryuzaki_core.schemas.artifacts import ArtifactRef, MessageLocator
 from ryuzaki_core.schemas.investigation import (
@@ -123,11 +124,14 @@ def _run(c: TestClient, case_id: str, job_id: str) -> dict[str, Any]:
 
 
 def _leads(c: TestClient, case_id: str, job_id: str) -> list[dict[str, Any]]:
+    """The stored drafts (in process: the HTTP read withholds prose until review reveals it)."""
     r = c.get(f"/v1/cases/{case_id}/investigations/{job_id}/leads")
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["verification"] == "Draft, not verified"
-    leads: list[dict[str, Any]] = body["leads"]
+    store = c.app.state.cases  # type: ignore[attr-defined]
+    leads = [d.model_dump(mode="json") for d in stored_lead_drafts(store, case_id, job_id)]
+    assert body["leads"] == [] and body["withheld_lead_ids"] == [x["lead_id"] for x in leads]
     return leads
 
 

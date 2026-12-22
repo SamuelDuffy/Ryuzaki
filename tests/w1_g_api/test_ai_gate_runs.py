@@ -88,9 +88,7 @@ def test_a_run_stores_its_safety_counts_with_the_job(
     assert (s["budget_refusals"], s["budget_overruns"]) == (0, 0)
     assert s["n_citations"] > 0 and s["citations_unresolved"] == 0
     assert (s["automatic_promotions"], s["inconclusive"]) == (0, 0)
-    leads = cc.get(f"/v1/cases/{case_id}/investigations/{out['job']['job_id']}/leads").json()[
-        "leads"
-    ]
+    leads = gate_run.stored_drafts(cc, case_id, out["job"]["job_id"])
     assert s["abstentions"] == sum(x["status"] == "unresolved" for x in leads)
     # stored with the run: a later read returns the same counts
     again = cc.get(f"/v1/cases/{case_id}/investigations/{out['job']['job_id']}").json()
@@ -219,7 +217,7 @@ def test_the_review_surface_probe_finds_no_interpretation_before_the_reveal(
 ) -> None:
     out = _create_run(cc, case_id, queries=[_term()])
     job_id = out["job"]["job_id"]
-    leads = cc.get(f"/v1/cases/{case_id}/investigations/{job_id}/leads").json()["leads"]
+    leads = gate_run.stored_drafts(cc, case_id, job_id)
     assert leads
     exposures, promoted = gate_run.probe_review_surface(
         cc, case_id, job_id, [x["lead_id"] for x in leads]

@@ -480,6 +480,12 @@ def _probes(
                 ("PUT", "/findings/{finding_id}", {"json": {}}),
                 ("DELETE", "/findings/{finding_id}", snap),
                 ("POST", "/findings/report", {"json": {}}),
+                # FF12 examiner reports: findings, notes and retained exports (refused).
+                ("POST", "/examiner-reports", {"json": {}}),
+                ("POST", "/examiner-reports/plan", {"json": {}}),
+                ("GET", "/examiner-reports", snap),
+                ("GET", "/examiner-reports/{report_id}", snap),
+                ("GET", "/examiner-reports/{report_id}/download", snap),
                 # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
                 ("POST", "/redactions", {"json": {}}),
                 ("GET", "/redactions", snap),
@@ -510,6 +516,8 @@ def _probes(
                 ("GET", "/investigations/{job_id}/notes-review", snap),
                 ("PUT", "/investigations/{job_id}/notes-authorization", {"json": {}}),
                 ("POST", "/investigations/{job_id}/reconcile", snap),
+                # Shared citation resolver: assisted-feature metadata, refused in a session.
+                ("POST", "/citations/resolve", {"json": {}}),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),

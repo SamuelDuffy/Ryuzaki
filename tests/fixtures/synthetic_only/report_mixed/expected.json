@@ -1,0 +1,43 @@
+{
+ "synthetic_only": true,
+ "purpose": "FF12 examiner report: clip, PDF, mail and mail-attachment citations beside harbour_demo and harbour_mixed (E1-E10)",
+ "exhibits": {
+  "E11": {
+   "filename": "../video_timing/original-vfr.mp4",
+   "media_type": "video/mp4",
+   "role": "clip",
+   "reader": "unsupported",
+   "note": "a short synthetic MP4 clip (the BT02 video_timing fixture); no video reader on main, so it is cited as the whole file",
+   "sha256": "2e22aacc8a2b26959f0bbed7b172d3b512b841c39d0d175328bd300b04469b61",
+   "size": 1994
+  },
+  "E12": {
+   "filename": "statement.pdf",
+   "media_type": "application/pdf",
+   "role": "pdf",
+   "reader": "unsupported",
+   "note": "a one-page synthetic PDF statement; cited as the whole file until a document reader (FF04) gives page positions",
+   "sha256": "bc8ea3a61110242a9de02b371f1edd04892dad4550b482f2e549815a936a7cc3",
+   "size": 623
+  },
+  "E13": {
+   "filename": "mail-with-attachment.eml",
+   "media_type": "message/rfc822",
+   "role": "mail",
+   "reader": "unsupported",
+   "note": "a synthetic RFC 822 message with one base64 attachment (checklist.txt)",
+   "sha256": "4ffba96542df5036f2f391b084500a58713964fb8a55bbfb0fd06796ddb9701e",
+   "size": 585,
+   "attachment_sha256": "c359fb902b7455d07bd7baede746d0e36ae87bbc9881682149d81ffb461cedda"
+  },
+  "E14": {
+   "filename": "checklist-attachment.txt",
+   "media_type": "text/plain",
+   "role": "mail_attachment",
+   "reader": "unsupported",
+   "note": "the attachment of E13 as the examiner exported it; its bytes equal the decoded attachment (attachment_sha256)",
+   "sha256": "c359fb902b7455d07bd7baede746d0e36ae87bbc9881682149d81ffb461cedda",
+   "size": 65
+  }
+ }
+}

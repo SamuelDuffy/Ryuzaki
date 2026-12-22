@@ -67,4 +67,7 @@ class InvestigationLeadsResponse(_Out):
     verification: Literal["Draft, not verified"] = VERIFICATION_LABEL
     """Every lead is an agent draft: never a finding until a reviewer verifies it."""
     leads: list[AnyLeadDraft]
-    """`investigation-lead-v2` from the current baseline; jobs run before it keep v1."""
+    """Only the drafts whose review revealed them in its current round (the citation gate);
+    `investigation-lead-v2` from the current baseline; jobs run before it keep v1."""
+    withheld_lead_ids: list[str] = Field(default_factory=list)
+    """Every other lead of the job: its prose stays withheld until its originals are opened."""

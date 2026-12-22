@@ -34,6 +34,8 @@ const EXPORTS = new Set([
   "report_exported",
   "derivative_approved",
   "findings_report_exported",
+  "examiner_report_issued",
+  "examiner_report_downloaded",
 ]);
 
 function ExportRecord({
