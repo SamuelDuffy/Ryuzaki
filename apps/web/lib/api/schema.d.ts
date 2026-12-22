@@ -2098,6 +2098,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/citations/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve cited refs in this case and say whether their originals were opened
+         * @description Metadata only: each citation's status, reason, position and opening view, and (with
+         *     `opened_since_seq`) whether its original was viewed after that trail position. Nothing is
+         *     recorded and no content is returned.
+         */
+        post: operations["resolve_citations_v1_cases__case_id__citations_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/lead-reviews": {
         parameters: {
             query?: never;
@@ -2861,7 +2883,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A job's lead drafts with their prose (deprecated: use lead-summaries)
+         * A job's lead drafts, prose only once revealed in review (deprecated)
          * @deprecated
          */
         get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
@@ -7105,6 +7127,30 @@ export interface components {
             estimate?: components["schemas"]["LengthEstimate"] | null;
         };
         /**
+         * CitationGate
+         * @description Whether assisted interpretation that rests on these citations may be shown now.
+         */
+        CitationGate: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Satisfied */
+            satisfied: boolean;
+            /** Blocked By */
+            blocked_by: ("no_citations" | "citation_unavailable" | "not_openable" | "originals_not_opened") | null;
+            /** N Cited */
+            n_cited: number;
+            /** N Available */
+            n_available: number;
+            /** N Opened */
+            n_opened: number;
+            /** Citations */
+            citations: components["schemas"]["ResolvedCitation"][];
+        };
+        /**
          * CitationObservation
          * @description What the draft says one cited artifact shows: one field and its value or digest.
          */
@@ -7121,6 +7167,13 @@ export interface components {
             span?: components["schemas"]["TextSpan"] | null;
             /** Span Sha256 */
             span_sha256?: string | null;
+        };
+        /** CitationResolveIn */
+        CitationResolveIn: {
+            /** Citations */
+            citations: unknown[];
+            /** Opened Since Seq */
+            opened_since_seq?: number | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -13415,6 +13468,8 @@ export interface components {
             verification: "Draft, not verified";
             /** Leads */
             leads: (components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"])[];
+            /** Withheld Lead Ids */
+            withheld_lead_ids?: string[];
         };
         /** InvestigationNotesReviewOut */
         InvestigationNotesReviewOut: {
@@ -14200,6 +14255,8 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
             /** Opened */
             opened: boolean;
         };
@@ -18366,6 +18423,38 @@ export interface components {
             root: string;
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
+        };
+        /**
+         * ResolvedCitation
+         * @description One citation as the server resolved it now.
+         */
+        ResolvedCitation: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string | null;
+            ref: components["schemas"]["ArtifactRef"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
+            /** Detail */
+            detail?: string | null;
+            /** Artifact Kind */
+            artifact_kind?: string | null;
+            /** Opens With */
+            opens_with?: ("evidence_message" | "artifact_record" | "artifact_image" | "artifact_audio") | null;
+            /** Opened */
+            opened?: boolean | null;
         };
         /** RestoreOut */
         RestoreOut: {
@@ -31169,6 +31258,59 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_citations_v1_cases__case_id__citations_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CitationResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationGate"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

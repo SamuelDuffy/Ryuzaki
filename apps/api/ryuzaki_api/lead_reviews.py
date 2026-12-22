@@ -56,17 +56,14 @@ from fastapi import Path as PathParam
 from fastapi import Response
 from ryuzaki_core.schemas.artifacts import (
     ArtifactRef,
-    ImageLocator,
-    MessageLocator,
-    RecordLocator,
     ResolveStatus,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, exhibit_number
 from ryuzaki_core.schemas.investigation import LEAD_ID_PATTERN, InvestigationJob, LeadDraft
 from ryuzaki_core.schemas.investigation_v2 import LeadDraftV2, load_lead_draft
 
+from . import citations
 from .audit import sha256_hex
-from .case_manifest import resolve_ref
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
 from .errors import ApiError, error_responses, not_found
 from .evidence_events import case_snapshot
@@ -112,8 +109,9 @@ _STATUS: dict[str, ResolveStatus] = {
     "revision_incompatible": "revision_incompatible",
     "source_unavailable": "source_unavailable",
     "locator_unsupported": "locator_unsupported",
-    "ref_not_found": "locator_out_of_range",
+    "locator_out_of_range": "locator_out_of_range",
 }
+"""The shared resolver's reasons as RP01 resolve statuses (a derivative reason: unavailable)."""
 
 
 # -- storage ----------------------------------------------------------------------------------
@@ -200,62 +198,27 @@ def _originals(draft: LeadDraft) -> list[ArtifactRef]:
 
 
 def _viewable(r: ArtifactRef) -> bool:
-    return r.derivative is None and isinstance(
-        r.locator, MessageLocator | RecordLocator | ImageLocator
-    )
+    return citations.opens_with(r) is not None
 
 
 def _status(svc: Services, store: CaseStore, case: dict[str, Any], r: ArtifactRef) -> ResolveStatus:
-    try:
-        resolve_ref(svc, store, case, r)
-    except ApiError as e:
-        return _STATUS.get(e.code, "source_unavailable")
-    return "ok"
+    c = citations.resolve_citation(svc, store, case, r)
+    if c.reason is None:
+        return "ok"
+    return _STATUS.get(c.reason, "source_unavailable")
 
 
-def _record_view_ids(
-    svc: Services, store: CaseStore, case: dict[str, Any], r: ArtifactRef
-) -> set[str]:
-    """A cited record's id, and the id of the same record as the artifact table refers to it
-    (its locator with the reader's line, native id and time), which is the ref the detail view
-    sends."""
-    ids = {r.artifact_id()}
-    loc = r.locator
-    if isinstance(loc, RecordLocator):
-        try:
-            read = resolve_ref(svc, store, case, r)
-        except ApiError:
-            return ids
-        e = read.records[loc.record_index]
-        table = RecordLocator(
-            record_index=e.record_index,
-            source_line=e.source_line,
-            native_record_id=e.native_record_id,
-            native_time=e.native_time,
-        )
-        ids.add(r.model_copy(update={"locator": table}).artifact_id())
-    return ids
-
-
-def _opens(e: dict[str, Any], r: ArtifactRef, record_ids: set[str]) -> bool:
-    """Whether a `content_viewed` event showed the content of the cited original `r`."""
-    if e.get("event") != "content_viewed" or r.derivative is not None:
-        return False
-    if (e.get("file_id"), e.get("file_sha256"), e.get("parse_revision")) != (
-        r.file_id,
-        r.file_sha256,
-        r.parse_revision,
-    ):
-        return False
-    loc = r.locator
-    if isinstance(loc, MessageLocator):
-        return e.get("kind") == "evidence_message" and e.get("row_index") == loc.row_index
-    if isinstance(loc, ImageLocator):
-        # The image view shows the whole image; a cited region is an overlay on it.
-        return e.get("kind") == "artifact_image"
-    if isinstance(loc, RecordLocator):
-        return e.get("kind") == "artifact_record" and e.get("artifact_id") in record_ids
-    return False
+def _opened(
+    svc: Services,
+    store: CaseStore,
+    case: dict[str, Any],
+    r: ArtifactRef,
+    after: list[dict[str, Any]],
+) -> bool:
+    """Whether the cited original was opened in this round (the shared citation gate's test:
+    the exact exhibit revision, the locator's own view, never a preview or a redacted copy)."""
+    ids = citations.view_ids(svc, store, case, r)
+    return any(citations.opens(e, r, ids) for e in after)
 
 
 def _round_events(
@@ -281,6 +244,19 @@ def _round_events(
         for e in after
     )
     return int(history[start]["seq"]), revealed, after
+
+
+def revealed_lead_ids(svc: Services, store: CaseStore, case_id: str, job_id: str) -> set[str]:
+    """The job's leads whose review revealed the interpretation in its current round, after the
+    same invalidation check as every review read (call under the store's lock). Cached and
+    exported reads of a draft's prose use this, so they keep the review's gate."""
+    _, records = _load(svc, store, case_id)
+    history = store.history(case_id)
+    return {
+        r["draft"]["lead_id"]
+        for r in records
+        if r["draft"]["job_id"] == job_id and _round_events(history, r)[1]
+    }
 
 
 # -- invalidation -----------------------------------------------------------------------------
@@ -372,13 +348,14 @@ def _out(
     start, revealed, after = _round_events(history, rec)
     originals = []
     for r in _originals(draft):
-        ids = _record_view_ids(svc, store, case, r)
+        c = citations.resolve_citation(svc, store, case, r)
         originals.append(
             LeadOriginal(
                 artifact_id=r.artifact_id(),
                 ref=r,
-                status=_status(svc, store, case, r),
-                opened=start is not None and any(_opens(e, r, ids) for e in after),
+                status=_STATUS.get(c.reason, "source_unavailable") if c.reason else "ok",
+                reason=c.reason,
+                opened=start is not None and _opened(svc, store, case, r, after),
             )
         )
     decisions = [LeadDecisionOut.model_validate(d) for d in rec["decisions"]]
@@ -467,10 +444,10 @@ def _refs_ok(
             raise ApiError(
                 422,
                 "citation_not_viewable",
-                "Every cited original must be a message, a record or an image that the "
-                "artifact detail can open.",
+                "Every cited original must be a message, a record, an image or a recording "
+                "that the artifact detail can open.",
             )
-        resolve_ref(svc, store, case, r)  # RP01's codes
+        citations.resolve_read(svc, store, case, r)  # RP01's codes, plus derivative reasons
 
 
 # -- routes -----------------------------------------------------------------------------------

@@ -13,10 +13,12 @@
 - The run ends by freezing the evidence pass (`EvidencePassFreeze`: cited refs, search scope by
   hash, snapshot, digest) in the job's record, before any note can be read; the second pass
   (`investigation_notes.py`) reconciles that freeze with purpose-authorized notes.
-- `GET  /v1/cases/{case_id}/investigations/{job_id}/leads`: its lead drafts, every one labelled
-  "Draft, not verified". Deprecated for one release (it returns each draft's prose to the
-  browser before any review): lists use `.../lead-summaries` and queueing uses
-  `.../leads/{lead_id}/review` (both in `lead_reviews.py`).
+- `GET  /v1/cases/{case_id}/investigations/{job_id}/leads`: the stored (cached) drafts under the
+  same originals-first gate as the review: a draft's prose is returned only once its review's
+  current round revealed it (every cited original opened); every other lead is listed by id in
+  `withheld_lead_ids`. Deprecated: lists use `.../lead-summaries` and queueing uses
+  `.../leads/{lead_id}/review` (both in `lead_reviews.py`). The evaluation harness reads the
+  drafts in process with `stored_lead_drafts`, never over HTTP.
 
 The agent is the deterministic baseline unless a local model is configured
 (`Settings.investigation_model_endpoint`, loopback only; off by default): asking for
@@ -56,8 +58,8 @@ from ryuzaki_core.schemas.investigation_notes import (
 from ryuzaki_core.schemas.investigation_safety import InvestigationSafetyCounts
 from ryuzaki_core.schemas.investigation_v2 import load_lead_draft
 
+from . import citations
 from .audit import canonical, sha256_hex
-from .case_manifest import resolve_ref
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, _write_atomic, cases_router
 from .errors import ApiError, error_responses, not_found
 from .evidence_events import case_snapshot
@@ -199,12 +201,9 @@ def _unresolved(
     case = store.get(case_id)
     if case is None:
         return len(refs), len(refs)
-    bad = 0
-    for r in refs.values():
-        try:
-            resolve_ref(svc, store, case, r)
-        except ApiError:
-            bad += 1
+    bad = sum(
+        citations.resolve_citation(svc, store, case, r).status != "available" for r in refs.values()
+    )
     return len(refs), bad
 
 
@@ -489,17 +488,32 @@ def run_investigation(
     "/{case_id}/investigations/{job_id}/leads",
     response_model=InvestigationLeadsResponse,
     responses=error_responses(400, 404),
-    summary="A job's lead drafts with their prose (deprecated: use lead-summaries)",
+    summary="A job's lead drafts, prose only once revealed in review (deprecated)",
     deprecated=True,
 )
 def list_investigation_leads(
-    case_id: CaseIdPath, job_id: JobIdPath, response: Response, store: Store
+    case_id: CaseIdPath, job_id: JobIdPath, response: Response, svc: Svc, store: Store
 ) -> InvestigationLeadsResponse:
+    from .lead_reviews import revealed_lead_ids
+
     response.headers["Cache-Control"] = "no-store"
-    _get(store, case_id)
+    with store._lock:
+        _get(store, case_id)
+        records = _records(store, case_id)
+        record = records[_find(records, job_id)]
+        shown = revealed_lead_ids(svc, store, case_id, job_id)
+    drafts = [load_lead_draft(x) for x in record.get("leads", [])]
+    return InvestigationLeadsResponse(
+        job_id=job_id,
+        leads=[d for d in drafts if d.lead_id in shown],
+        withheld_lead_ids=[d.lead_id for d in drafts if d.lead_id not in shown],
+    )
+
+
+def stored_lead_drafts(store: CaseStore, case_id: str, job_id: str) -> list[LeadDraft]:
+    """A job's stored drafts, prose included, for the in-process evaluation harness (graded
+    against a sealed key on synthetic cases). No route serves this: the product's reads go
+    through the citation gate."""
     with store._lock:
         records = _records(store, case_id)
-    record = records[_find(records, job_id)]
-    return InvestigationLeadsResponse(
-        job_id=job_id, leads=[load_lead_draft(x) for x in record.get("leads", [])]
-    )
+        return [load_lead_draft(x) for x in records[_find(records, job_id)].get("leads", [])]

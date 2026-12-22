@@ -150,3 +150,36 @@ def test_queue_by_id_refuses_unknown_and_stale_leads(
     r = cc.post(f"{base}/{leads[0]['lead_id']}/review")
     assert r.status_code == 409 and r.json()["code"] == "lead_snapshot_stale"
     assert _summaries(cc, case_id, job_id)["current"] is False
+
+
+def test_the_cached_draft_read_keeps_the_originals_first_gate(
+    cc: TestClient,
+    case_id: str,
+) -> None:
+    """`GET .../investigations/{job}/leads` (the stored drafts) withholds every lead's prose
+    until its own review revealed it in the current round, and again once it is reopened."""
+    job_id, leads = _job_leads(cc, case_id)
+    base = f"/v1/cases/{case_id}/investigations/{job_id}"
+    ids = [x["lead_id"] for x in leads]
+    r = cc.get(f"{base}/leads")
+    assert r.status_code == 200 and r.json()["leads"] == []
+    assert r.json()["withheld_lead_ids"] == ids
+    _assert_hidden(r.text, leads)
+    rv = cc.post(f"{base}/leads/{ids[0]}/review").json()
+    rid = rv["review_id"]
+    assert cc.post(_url(case_id, rid, "start"), json={"round": 1}).status_code == 200
+    for o in rv["originals"]:
+        v = cc.post(f"/v1/cases/{case_id}/artifacts/view", json={"ref": o["ref"]})
+        assert v.status_code == 200, v.text
+    _assert_hidden(cc.get(f"{base}/leads").text, leads)  # opened, not yet revealed
+    assert cc.post(_url(case_id, rid, "reveal"), json={"round": 1}).status_code == 200
+    got = cc.get(f"{base}/leads").json()
+    assert [x["lead_id"] for x in got["leads"]] == [ids[0]]
+    assert got["leads"][0]["scoped_claim"] == leads[0]["scoped_claim"]
+    assert got["withheld_lead_ids"] == ids[1:]
+    # A changed case reopens the review: the cached prose is withheld again.
+    m = cc.get(f"/v1/cases/{case_id}/manifest").json()
+    last = m["exhibits"][-1]["source"]["file_id"]
+    assert cc.delete(f"/v1/cases/{case_id}/files/{last}").status_code == 204
+    again = cc.get(f"{base}/leads").json()
+    assert again["leads"] == [] and again["withheld_lead_ids"] == ids
