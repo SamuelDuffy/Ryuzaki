@@ -573,6 +573,13 @@ def _probes(
                 ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
                 ("GET", "/retention", snap),
                 ("PUT", "/retention", {"json": {}}),
+                # Gap 9: approved job specs (their storage, and execution opens intake).
+                ("GET", "/lab/job-specs", snap),
+                ("POST", "/lab/job-specs", {"json": {}}),
+                ("GET", "/lab/job-specs/{spec_id}", snap),
+                ("POST", "/lab/job-specs/{spec_id}/approve", {"json": {}}),
+                ("POST", "/lab/job-specs/{spec_id}/check", {"json": {}}),
+                ("POST", "/lab/job-specs/{spec_id}/execute", {"json": {}}),
                 # LE01 custody log and LE03 holds, purge scope and purge.
                 ("GET", "/custody", snap),
                 ("POST", "/custody/items", {"json": {}}),

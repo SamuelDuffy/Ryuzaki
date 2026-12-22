@@ -18707,6 +18707,532 @@
         }
       }
     },
+    "/v1/cases/{case_id}/lab/job-specs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Submit a job spec: a scoped request with declared sources, awaiting approval",
+        "operationId": "create_job_spec_v1_cases__case_id__lab_job_specs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSpecCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's job specs with approval state, status and committed output",
+        "operationId": "list_job_specs_v1_cases__case_id__lab_job_specs_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One job spec: approval, execution, items and committed output",
+        "operationId": "get_job_spec_v1_cases__case_id__lab_job_specs__spec_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^J[1-9][0-9]{0,3}$",
+              "title": "Spec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/approve": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Approve a job spec: binds the reviewed scope digest",
+        "operationId": "approve_job_spec_v1_cases__case_id__lab_job_specs__spec_id__approve_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^J[1-9][0-9]{0,3}$",
+              "title": "Spec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSpecApprove"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Compare the runner's sources with the declared ones (a change invalidates)",
+        "operationId": "check_job_spec_v1_cases__case_id__lab_job_specs__spec_id__check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^J[1-9][0-9]{0,3}$",
+              "title": "Spec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSpecCheck"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/execute": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Execute an approved spec once (the same idempotency key resumes it)",
+        "operationId": "execute_job_spec_v1_cases__case_id__lab_job_specs__spec_id__execute_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^J[1-9][0-9]{0,3}$",
+              "title": "Spec Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobSpecExecute"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/holds": {
       "get": {
         "tags": [
@@ -22003,6 +22529,27 @@
         }
       }
     },
+    "/v1/lab/job-specs": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Every job spec on this computer: approval state, status and committed count",
+        "operationId": "lab_job_specs_v1_lab_job_specs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobSpecsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/lab/jobs": {
       "get": {
         "tags": [
@@ -22232,6 +22779,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HoldsQueueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/lab/throughput": {
+      "get": {
+        "tags": [
+          "lab"
+        ],
+        "summary": "Stage latency, failures, counts and review-queue metrics, each with provenance",
+        "operationId": "lab_throughput_v1_lab_throughput_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThroughputResponse"
                 }
               }
             }
@@ -28234,6 +28802,12 @@
               "lab_run_cancelled",
               "retention_declared",
               "retention_enforced",
+              "job_spec_submitted",
+              "job_spec_approved",
+              "job_spec_invalidated",
+              "job_spec_executed",
+              "job_spec_resumed",
+              "job_spec_run_linked",
               "hash_set_imported",
               "hash_set_removed",
               "case_clock_declaration_saved",
@@ -29695,6 +30269,17 @@
               }
             ],
             "title": "Attempt"
+          },
+          "job_spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Job Spec Id"
           },
           "policy_revision": {
             "anyOf": [
@@ -35442,6 +36027,40 @@
         ],
         "title": "Correspondence",
         "description": "Frame correspondence by presentation time between a transcode and the original it is\ndeclared to come from. No alignment is fitted: both timelines are read as written."
+      },
+      "CountRow": {
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "job_status",
+              "item_state",
+              "approval_state",
+              "executions"
+            ],
+            "title": "Group"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group",
+          "key",
+          "n",
+          "provenance"
+        ],
+        "title": "CountRow"
       },
       "CoverageCount": {
         "properties": {
@@ -43294,6 +43913,48 @@
         ],
         "title": "FailureCorpusInfo"
       },
+      "FailureCount": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intake_failure",
+              "spec_invalidation"
+            ],
+            "title": "Kind"
+          },
+          "n_events": {
+            "type": "integer",
+            "title": "N Events"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "kind",
+          "n_events",
+          "n_items",
+          "n_cases",
+          "provenance"
+        ],
+        "title": "FailureCount"
+      },
       "FailureSearchResponse": {
         "properties": {
           "corpus_id": {
@@ -49361,6 +50022,254 @@
         ],
         "title": "InvestigationsResponse"
       },
+      "JobApproval": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Role"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "role",
+          "scope_digest"
+        ],
+        "title": "JobApproval"
+      },
+      "JobExecution": {
+        "properties": {
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+            "title": "Idempotency Key"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Role"
+          },
+          "intake_batch_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "title": "Intake Batch Id"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^P[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id",
+            "description": "The lab run wrapping the batch; None until it is registered (a resume registers it if a stopped process did not)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "idempotency_key",
+          "at",
+          "role",
+          "intake_batch_id"
+        ],
+        "title": "JobExecution"
+      },
+      "JobInvalidation": {
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "source_changed",
+              "source_missing",
+              "received_bytes_differ"
+            ],
+            "title": "Reason"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest"
+          },
+          "n_sources_affected": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Sources Affected"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "at",
+          "reason",
+          "scope_digest",
+          "n_sources_affected"
+        ],
+        "title": "JobInvalidation"
+      },
+      "JobItemOut": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Index",
+            "description": "Index of the declared source it receives."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending_upload",
+              "receiving",
+              "stored",
+              "probing",
+              "needs_mapping",
+              "needs_declaration",
+              "needs_label",
+              "ready",
+              "committing",
+              "committed",
+              "failed",
+              "duplicate",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_large",
+                  "digest_mismatch",
+                  "unreadable",
+                  "not_utf8",
+                  "invalid_json",
+                  "type_mismatch_refused",
+                  "label_unavailable",
+                  "case_full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The exhibit it was committed as."
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "source_index",
+          "state"
+        ],
+        "title": "JobItemOut"
+      },
+      "JobOutput": {
+        "properties": {
+          "exhibit_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Exhibit Ids"
+          },
+          "n_committed": {
+            "type": "integer",
+            "title": "N Committed"
+          },
+          "n_duplicate": {
+            "type": "integer",
+            "title": "N Duplicate"
+          },
+          "n_failed": {
+            "type": "integer",
+            "title": "N Failed"
+          },
+          "n_cancelled": {
+            "type": "integer",
+            "title": "N Cancelled"
+          },
+          "n_pending": {
+            "type": "integer",
+            "title": "N Pending"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exhibit_ids",
+          "n_committed",
+          "n_duplicate",
+          "n_failed",
+          "n_cancelled",
+          "n_pending"
+        ],
+        "title": "JobOutput",
+        "description": "The execution's committed output, read from its intake batch every time."
+      },
       "JobRow": {
         "properties": {
           "job_id": {
@@ -49512,6 +50421,575 @@
           "elapsed_seconds"
         ],
         "title": "JobRow"
+      },
+      "JobScope": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "request_id": {
+            "type": "string",
+            "pattern": "^R[1-9][0-9]{0,3}$",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "intake_files",
+            "title": "Kind",
+            "default": "intake_files"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/JobSource"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "request_id",
+          "sources"
+        ],
+        "title": "JobScope",
+        "description": "The scoped request an approval binds to."
+      },
+      "JobSource": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[^/\\\\\\x00-\\x1f\\x7f]{1,255}$",
+            "title": "Name"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "size",
+          "sha256"
+        ],
+        "title": "JobSource",
+        "description": "One declared source file of a job: its flat name, size and SHA-256."
+      },
+      "JobSpec": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "job-spec-v1",
+            "title": "Schema Version",
+            "default": "job-spec-v1"
+          },
+          "spec_id": {
+            "type": "string",
+            "pattern": "^J[1-9][0-9]{0,3}$",
+            "title": "Spec Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/JobScope"
+          },
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "submitted_by_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Submitted By Role"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobApproval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invalidation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobInvalidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "scope",
+          "scope_digest",
+          "submitted_at",
+          "submitted_by_role"
+        ],
+        "title": "JobSpec"
+      },
+      "JobSpecApprove": {
+        "properties": {
+          "scope_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scope Digest",
+            "description": "The scope digest the approver reviewed. A different digest is refused (409 scope_digest_mismatch): an approval binds exactly one scoped request."
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role",
+            "default": "lab_manager"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scope_digest"
+        ],
+        "title": "JobSpecApprove"
+      },
+      "JobSpecCheck": {
+        "properties": {
+          "observed": {
+            "items": {
+              "$ref": "#/components/schemas/JobSource"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Observed",
+            "description": "The sources as the runner finds them now (a missing file is left out)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed"
+        ],
+        "title": "JobSpecCheck"
+      },
+      "JobSpecCreate": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "pattern": "^R[1-9][0-9]{0,3}$",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "intake_files",
+            "title": "Kind",
+            "default": "intake_files"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/JobSource"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role",
+            "default": "examiner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request_id",
+          "sources"
+        ],
+        "title": "JobSpecCreate"
+      },
+      "JobSpecExecute": {
+        "properties": {
+          "observed": {
+            "items": {
+              "$ref": "#/components/schemas/JobSource"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Observed",
+            "description": "The sources as the runner finds them now (a missing file is left out)."
+          },
+          "idempotency_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{7,127}$",
+            "title": "Idempotency Key",
+            "description": "The same key resumes the spec's execution; a different key is refused."
+          },
+          "actor_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Actor Role",
+            "default": "examiner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observed",
+          "idempotency_key"
+        ],
+        "title": "JobSpecExecute"
+      },
+      "JobSpecListResponse": {
+        "properties": {
+          "specs": {
+            "items": {
+              "$ref": "#/components/schemas/JobSpecOut"
+            },
+            "type": "array",
+            "title": "Specs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "specs"
+        ],
+        "title": "JobSpecListResponse"
+      },
+      "JobSpecOut": {
+        "properties": {
+          "spec": {
+            "$ref": "#/components/schemas/JobSpec"
+          },
+          "approval_state": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "approved",
+              "invalidated"
+            ],
+            "title": "Approval State"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_approval",
+                  "approved",
+                  "invalidated"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_input",
+                  "running",
+                  "succeeded",
+                  "completed_with_errors",
+                  "cancelled",
+                  "abandoned"
+                ]
+              }
+            ],
+            "title": "Status"
+          },
+          "replayed": {
+            "type": "boolean",
+            "title": "Replayed",
+            "default": false
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/JobItemOut"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec",
+          "approval_state",
+          "status"
+        ],
+        "title": "JobSpecOut"
+      },
+      "JobSpecRow": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "blinded": {
+            "type": "boolean",
+            "title": "Blinded"
+          },
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "intake_files",
+            "title": "Kind"
+          },
+          "n_sources": {
+            "type": "integer",
+            "title": "N Sources"
+          },
+          "bytes_declared": {
+            "type": "integer",
+            "title": "Bytes Declared"
+          },
+          "scope_digest": {
+            "type": "string",
+            "title": "Scope Digest"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "submitted_by_role": {
+            "type": "string",
+            "enum": [
+              "requester",
+              "lab_manager",
+              "examiner",
+              "custodian"
+            ],
+            "title": "Submitted By Role"
+          },
+          "approval_state": {
+            "type": "string",
+            "enum": [
+              "awaiting_approval",
+              "approved",
+              "invalidated"
+            ],
+            "title": "Approval State"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "requester",
+                  "lab_manager",
+                  "examiner",
+                  "custodian"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By Role"
+          },
+          "invalidated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidated At"
+          },
+          "invalidation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidation Reason"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_approval",
+                  "approved",
+                  "invalidated"
+                ]
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "awaiting_input",
+                  "running",
+                  "succeeded",
+                  "completed_with_errors",
+                  "cancelled",
+                  "abandoned"
+                ]
+              }
+            ],
+            "title": "Status"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "n_committed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Committed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "case_name",
+          "blinded",
+          "spec_id",
+          "request_id",
+          "kind",
+          "n_sources",
+          "bytes_declared",
+          "scope_digest",
+          "submitted_at",
+          "submitted_by_role",
+          "approval_state",
+          "approved_at",
+          "approved_by_role",
+          "invalidated_at",
+          "invalidation_reason",
+          "status",
+          "run_id",
+          "n_committed"
+        ],
+        "title": "JobSpecRow"
+      },
+      "JobSpecsResponse": {
+        "properties": {
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/JobSpecRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_by_approval": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "N By Approval"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rows",
+          "n_by_approval"
+        ],
+        "title": "JobSpecsResponse"
       },
       "JobStatusResponse": {
         "properties": {
@@ -59332,6 +60810,67 @@
         "title": "ProfileRulesResponse",
         "description": "The deployed profile's per-register rules, so clients never hard-code them."
       },
+      "Provenance": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "audit_trail",
+              "intake_batches",
+              "job_specs",
+              "lead_reviews"
+            ],
+            "title": "Source"
+          },
+          "events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Events",
+            "default": []
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "audit_seq_first": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Seq First"
+          },
+          "audit_seq_last": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Seq Last"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "n_records",
+          "n_cases"
+        ],
+        "title": "Provenance",
+        "description": "Where a number comes from, so it can be recomputed from the case files and the trail."
+      },
       "PurgeArea": {
         "properties": {
           "area": {
@@ -64220,6 +65759,82 @@
         ],
         "title": "ReviewOpItem"
       },
+      "ReviewQueueMetric": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "open",
+              "verified",
+              "rejected",
+              "unresolved",
+              "promoted",
+              "invalidations",
+              "oldest_open_age",
+              "queued_to_first_decision"
+            ],
+            "title": "Metric"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "reviews",
+              "events",
+              "seconds"
+            ],
+            "title": "Unit"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "insufficient_samples",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "p95_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Seconds"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "unit",
+          "n",
+          "status",
+          "provenance"
+        ],
+        "title": "ReviewQueueMetric"
+      },
       "ReviewRangeIn": {
         "properties": {
           "anchor_id": {
@@ -68729,6 +70344,81 @@
         ],
         "title": "StabilitySection"
       },
+      "StageLatency": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "check_and_commit",
+              "end_to_end",
+              "approval_wait"
+            ],
+            "title": "Stage"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "insufficient_samples",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "p50_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Seconds"
+          },
+          "p95_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Seconds"
+          },
+          "max_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Seconds"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "n",
+          "status",
+          "p50_seconds",
+          "p95_seconds",
+          "max_seconds",
+          "provenance"
+        ],
+        "title": "StageLatency"
+      },
       "StateChange": {
         "properties": {
           "at": {
@@ -70982,6 +72672,75 @@
         ],
         "title": "ThreadResult",
         "description": "`AnalysisResult` with the thread payload typed (same JSON and `result_id`)."
+      },
+      "ThroughputResponse": {
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of"
+          },
+          "n_cases": {
+            "type": "integer",
+            "title": "N Cases"
+          },
+          "audit_entries": {
+            "type": "integer",
+            "title": "Audit Entries"
+          },
+          "audit_head_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Head Sha256"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageLatency"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/FailureCount"
+            },
+            "type": "array",
+            "title": "Failures"
+          },
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/CountRow"
+            },
+            "type": "array",
+            "title": "Counts"
+          },
+          "review_queue": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewQueueMetric"
+            },
+            "type": "array",
+            "title": "Review Queue"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "as_of",
+          "n_cases",
+          "audit_entries",
+          "audit_head_sha256",
+          "stages",
+          "failures",
+          "counts",
+          "review_queue"
+        ],
+        "title": "ThroughputResponse"
       },
       "TimelineBucket": {
         "properties": {

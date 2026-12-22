@@ -2873,6 +2873,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/lab/job-specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's job specs with approval state, status and committed output */
+        get: operations["list_job_specs_v1_cases__case_id__lab_job_specs_get"];
+        put?: never;
+        /** Submit a job spec: a scoped request with declared sources, awaiting approval */
+        post: operations["create_job_spec_v1_cases__case_id__lab_job_specs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One job spec: approval, execution, items and committed output */
+        get: operations["get_job_spec_v1_cases__case_id__lab_job_specs__spec_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a job spec: binds the reviewed scope digest */
+        post: operations["approve_job_spec_v1_cases__case_id__lab_job_specs__spec_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare the runner's sources with the declared ones (a change invalidates) */
+        post: operations["check_job_spec_v1_cases__case_id__lab_job_specs__spec_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lab/job-specs/{spec_id}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute an approved spec once (the same idempotency key resumes it) */
+        post: operations["execute_job_spec_v1_cases__case_id__lab_job_specs__spec_id__execute_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/holds": {
         parameters: {
             query?: never;
@@ -3692,6 +3778,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/lab/job-specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every job spec on this computer: approval state, status and committed count */
+        get: operations["lab_job_specs_v1_lab_job_specs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lab/jobs": {
         parameters: {
             query?: never;
@@ -3752,6 +3855,23 @@ export interface paths {
         };
         /** Every case's legal holds and expiry, and the purged cases awaiting restore or destroy */
         get: operations["holds_queue_v1_lab_holds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/lab/throughput": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stage latency, failures, counts and review-queue metrics, each with provenance */
+        get: operations["lab_throughput_v1_lab_throughput_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6079,7 +6199,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "job_spec_submitted" | "job_spec_approved" | "job_spec_invalidated" | "job_spec_executed" | "job_spec_resumed" | "job_spec_run_linked" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6327,6 +6447,8 @@ export interface components {
             n_exhibits?: number | null;
             /** Attempt */
             attempt?: number | null;
+            /** Job Spec Id */
+            job_spec_id?: string | null;
             /** Policy Revision */
             policy_revision?: number | null;
             /** Retention Basis */
@@ -8433,6 +8555,19 @@ export interface components {
              * @default []
              */
             dropped_original_display_indexes: number[];
+        };
+        /** CountRow */
+        CountRow: {
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "job_status" | "item_state" | "approval_state" | "executions";
+            /** Key */
+            key: string;
+            /** N */
+            n: number;
+            provenance: components["schemas"]["Provenance"];
         };
         /**
          * CoverageCount
@@ -11375,6 +11510,23 @@ export interface components {
              */
             independence_labels: string[];
         };
+        /** FailureCount */
+        FailureCount: {
+            /** Code */
+            code: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "intake_failure" | "spec_invalidation";
+            /** N Events */
+            n_events: number;
+            /** N Items */
+            n_items: number;
+            /** N Cases */
+            n_cases: number;
+            provenance: components["schemas"]["Provenance"];
+        };
         /** FailureSearchResponse */
         FailureSearchResponse: {
             /** Corpus Id */
@@ -13574,6 +13726,102 @@ export interface components {
             /** Model Agent Enabled */
             model_agent_enabled: boolean;
         };
+        /** JobApproval */
+        JobApproval: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /** Scope Digest */
+            scope_digest: string;
+        };
+        /** JobExecution */
+        JobExecution: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /** Intake Batch Id */
+            intake_batch_id: string;
+            /**
+             * Run Id
+             * @description The lab run wrapping the batch; None until it is registered (a resume registers it if a stopped process did not).
+             */
+            run_id?: string | null;
+        };
+        /** JobInvalidation */
+        JobInvalidation: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "source_changed" | "source_missing" | "received_bytes_differ";
+            /** Scope Digest */
+            scope_digest: string;
+            /** N Sources Affected */
+            n_sources_affected: number;
+        };
+        /** JobItemOut */
+        JobItemOut: {
+            /** Item Id */
+            item_id: string;
+            /**
+             * Source Index
+             * @description Index of the declared source it receives.
+             */
+            source_index: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            /** Failure Code */
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            /**
+             * File Id
+             * @description The exhibit it was committed as.
+             */
+            file_id?: string | null;
+            /** Duplicate Of */
+            duplicate_of?: string | null;
+        };
+        /**
+         * JobOutput
+         * @description The execution's committed output, read from its intake batch every time.
+         */
+        JobOutput: {
+            /** Exhibit Ids */
+            exhibit_ids: string[];
+            /** N Committed */
+            n_committed: number;
+            /** N Duplicate */
+            n_duplicate: number;
+            /** N Failed */
+            n_failed: number;
+            /** N Cancelled */
+            n_cancelled: number;
+            /** N Pending */
+            n_pending: number;
+        };
         /** JobRow */
         JobRow: {
             /** Job Id */
@@ -13628,6 +13876,212 @@ export interface components {
             finished_at: string | null;
             /** Elapsed Seconds */
             elapsed_seconds: number | null;
+        };
+        /**
+         * JobScope
+         * @description The scoped request an approval binds to.
+         */
+        JobScope: {
+            /** Case Id */
+            case_id: string;
+            /** Request Id */
+            request_id: string;
+            /**
+             * Kind
+             * @default intake_files
+             * @constant
+             */
+            kind: "intake_files";
+            /** Sources */
+            sources: components["schemas"]["JobSource"][];
+        };
+        /**
+         * JobSource
+         * @description One declared source file of a job: its flat name, size and SHA-256.
+         */
+        JobSource: {
+            /** Name */
+            name: string;
+            /** Size */
+            size: number;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** JobSpec */
+        JobSpec: {
+            /**
+             * Schema Version
+             * @default job-spec-v1
+             * @constant
+             */
+            schema_version: "job-spec-v1";
+            /** Spec Id */
+            spec_id: string;
+            scope: components["schemas"]["JobScope"];
+            /** Scope Digest */
+            scope_digest: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Submitted By Role
+             * @enum {string}
+             */
+            submitted_by_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            approval?: components["schemas"]["JobApproval"] | null;
+            invalidation?: components["schemas"]["JobInvalidation"] | null;
+            execution?: components["schemas"]["JobExecution"] | null;
+        };
+        /** JobSpecApprove */
+        JobSpecApprove: {
+            /**
+             * Scope Digest
+             * @description The scope digest the approver reviewed. A different digest is refused (409 scope_digest_mismatch): an approval binds exactly one scoped request.
+             */
+            scope_digest: string;
+            /**
+             * Actor Role
+             * @default lab_manager
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+        };
+        /** JobSpecCheck */
+        JobSpecCheck: {
+            /**
+             * Observed
+             * @description The sources as the runner finds them now (a missing file is left out).
+             */
+            observed: components["schemas"]["JobSource"][];
+        };
+        /** JobSpecCreate */
+        JobSpecCreate: {
+            /** Request Id */
+            request_id: string;
+            /**
+             * Kind
+             * @default intake_files
+             * @constant
+             */
+            kind: "intake_files";
+            /** Sources */
+            sources: components["schemas"]["JobSource"][];
+            /**
+             * Actor Role
+             * @default examiner
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+        };
+        /** JobSpecExecute */
+        JobSpecExecute: {
+            /**
+             * Observed
+             * @description The sources as the runner finds them now (a missing file is left out).
+             */
+            observed: components["schemas"]["JobSource"][];
+            /**
+             * Idempotency Key
+             * @description The same key resumes the spec's execution; a different key is refused.
+             */
+            idempotency_key: string;
+            /**
+             * Actor Role
+             * @default examiner
+             * @enum {string}
+             */
+            actor_role: "requester" | "lab_manager" | "examiner" | "custodian";
+        };
+        /** JobSpecListResponse */
+        JobSpecListResponse: {
+            /** Specs */
+            specs: components["schemas"]["JobSpecOut"][];
+        };
+        /** JobSpecOut */
+        JobSpecOut: {
+            spec: components["schemas"]["JobSpec"];
+            /**
+             * Approval State
+             * @enum {string}
+             */
+            approval_state: "awaiting_approval" | "approved" | "invalidated";
+            /** Status */
+            status: ("awaiting_approval" | "approved" | "invalidated") | ("awaiting_input" | "running" | "succeeded" | "completed_with_errors" | "cancelled" | "abandoned");
+            /**
+             * Replayed
+             * @default false
+             */
+            replayed: boolean;
+            /**
+             * Items
+             * @default []
+             */
+            items: components["schemas"]["JobItemOut"][];
+            output?: components["schemas"]["JobOutput"] | null;
+        };
+        /** JobSpecRow */
+        JobSpecRow: {
+            /** Case Id */
+            case_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Blinded */
+            blinded: boolean;
+            /** Spec Id */
+            spec_id: string;
+            /** Request Id */
+            request_id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "intake_files";
+            /** N Sources */
+            n_sources: number;
+            /** Bytes Declared */
+            bytes_declared: number;
+            /** Scope Digest */
+            scope_digest: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * Submitted By Role
+             * @enum {string}
+             */
+            submitted_by_role: "requester" | "lab_manager" | "examiner" | "custodian";
+            /**
+             * Approval State
+             * @enum {string}
+             */
+            approval_state: "awaiting_approval" | "approved" | "invalidated";
+            /** Approved At */
+            approved_at: string | null;
+            /** Approved By Role */
+            approved_by_role: ("requester" | "lab_manager" | "examiner" | "custodian") | null;
+            /** Invalidated At */
+            invalidated_at: string | null;
+            /** Invalidation Reason */
+            invalidation_reason: string | null;
+            /** Status */
+            status: ("awaiting_approval" | "approved" | "invalidated") | ("awaiting_input" | "running" | "succeeded" | "completed_with_errors" | "cancelled" | "abandoned");
+            /** Run Id */
+            run_id: string | null;
+            /** N Committed */
+            n_committed: number | null;
+        };
+        /** JobSpecsResponse */
+        JobSpecsResponse: {
+            /** Rows */
+            rows: components["schemas"]["JobSpecRow"][];
+            /** N By Approval */
+            n_by_approval: {
+                [key: string]: number;
+            };
         };
         /**
          * JobStatusResponse
@@ -17263,6 +17717,30 @@ export interface components {
             /** Unsupported Registers */
             unsupported_registers: string[];
         };
+        /**
+         * Provenance
+         * @description Where a number comes from, so it can be recomputed from the case files and the trail.
+         */
+        Provenance: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "audit_trail" | "intake_batches" | "job_specs" | "lead_reviews";
+            /**
+             * Events
+             * @default []
+             */
+            events: string[];
+            /** N Records */
+            n_records: number;
+            /** N Cases */
+            n_cases: number;
+            /** Audit Seq First */
+            audit_seq_first?: number | null;
+            /** Audit Seq Last */
+            audit_seq_last?: number | null;
+        };
         /** PurgeArea */
         PurgeArea: {
             /**
@@ -19072,6 +19550,31 @@ export interface components {
             status: "applied" | "conflict" | "revision_incompatible" | "not_found";
             current: components["schemas"]["ReviewItemState"];
         };
+        /** ReviewQueueMetric */
+        ReviewQueueMetric: {
+            /**
+             * Metric
+             * @enum {string}
+             */
+            metric: "open" | "verified" | "rejected" | "unresolved" | "promoted" | "invalidations" | "oldest_open_age" | "queued_to_first_decision";
+            /** Value */
+            value: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "reviews" | "events" | "seconds";
+            /** N */
+            n: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_samples" | "unavailable";
+            /** P95 Seconds */
+            p95_seconds?: number | null;
+            provenance: components["schemas"]["Provenance"];
+        };
         /**
          * ReviewRangeIn
          * @description A Shift-range, resolved on the server by position in the pinned snapshot and the
@@ -20763,6 +21266,28 @@ export interface components {
              */
             rows: components["schemas"]["StabilityRow"][];
         };
+        /** StageLatency */
+        StageLatency: {
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "upload" | "check_and_commit" | "end_to_end" | "approval_wait";
+            /** N */
+            n: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "insufficient_samples" | "unavailable";
+            /** P50 Seconds */
+            p50_seconds: number | null;
+            /** P95 Seconds */
+            p95_seconds: number | null;
+            /** Max Seconds */
+            max_seconds: number | null;
+            provenance: components["schemas"]["Provenance"];
+        };
         /**
          * StateChange
          * @description One step of a request's state history (also in the audit trail).
@@ -21673,6 +22198,28 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["ThreadPayload"];
+        };
+        /** ThroughputResponse */
+        ThroughputResponse: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            /** N Cases */
+            n_cases: number;
+            /** Audit Entries */
+            audit_entries: number;
+            /** Audit Head Sha256 */
+            audit_head_sha256: string | null;
+            /** Stages */
+            stages: components["schemas"]["StageLatency"][];
+            /** Failures */
+            failures: components["schemas"]["FailureCount"][];
+            /** Counts */
+            counts: components["schemas"]["CountRow"][];
+            /** Review Queue */
+            review_queue: components["schemas"]["ReviewQueueMetric"][];
         };
         /**
          * TimelineBucket
@@ -34332,6 +34879,383 @@ export interface operations {
             };
         };
     };
+    list_job_specs_v1_cases__case_id__lab_job_specs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecListResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_job_spec_v1_cases__case_id__lab_job_specs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSpecCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_job_spec_v1_cases__case_id__lab_job_specs__spec_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_job_spec_v1_cases__case_id__lab_job_specs__spec_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSpecApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_job_spec_v1_cases__case_id__lab_job_specs__spec_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSpecCheck"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    execute_job_spec_v1_cases__case_id__lab_job_specs__spec_id__execute_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobSpecExecute"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_holds_v1_cases__case_id__holds_get: {
         parameters: {
             query?: never;
@@ -36793,6 +37717,26 @@ export interface operations {
             };
         };
     };
+    lab_job_specs_v1_lab_job_specs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSpecsResponse"];
+                };
+            };
+        };
+    };
     list_jobs_v1_lab_jobs_get: {
         parameters: {
             query?: {
@@ -36963,6 +37907,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HoldsQueueResponse"];
+                };
+            };
+        };
+    };
+    lab_throughput_v1_lab_throughput_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThroughputResponse"];
                 };
             };
         };
