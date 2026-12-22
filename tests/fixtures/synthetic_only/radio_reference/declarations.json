@@ -1,0 +1,36 @@
+{
+  "synthetic_only": true,
+  "note": "The examiner's declarations. Not truth.",
+  "exhibits": {
+    "E3": {
+      "filename": "E3-wifi-scan.csv",
+      "declaration": {
+        "device_kind": "other_device_log",
+        "time_column": "scan_time",
+        "record_id_column": "scan_id",
+        "time_format": "iso_local",
+        "resolution_s": 1,
+        "rounding": "floor"
+      }
+    }
+  },
+  "lookups": {
+    "cell": {
+      "file_id": "E1",
+      "key_type": "cell",
+      "key_columns": [
+        "site",
+        "sector"
+      ],
+      "time_zone": "Europe/London"
+    },
+    "bssid": {
+      "file_id": "E3",
+      "key_type": "bssid",
+      "key_columns": [
+        "bssid"
+      ],
+      "time_zone": "America/New_York"
+    }
+  }
+}

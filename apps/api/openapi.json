@@ -15246,6 +15246,89 @@
         }
       }
     },
+    "/v1/cases/{case_id}/radio-reference/lookup": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Look up record tower and BSSID keys in the offline reference (experimental)",
+        "operationId": "lookup_radio_keys_v1_cases__case_id__radio_reference_lookup_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RadioLookupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseRadioLookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/redactions": {
       "post": {
         "tags": [
@@ -20636,6 +20719,117 @@
           },
           "500": {
             "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/radio-reference": {
+      "get": {
+        "tags": [
+          "radio-reference"
+        ],
+        "summary": "The installed offline tower and BSSID reference",
+        "operationId": "reference_status_v1_radio_reference_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/radio-reference/records/{line}": {
+      "get": {
+        "tags": [
+          "radio-reference"
+        ],
+        "summary": "Replay one reference record from the installed reference",
+        "operationId": "replay_record_v1_radio_reference_records__line__get",
+        "parameters": [
+          {
+            "name": "line",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Line"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "title": "Revision"
+            }
+          },
+          {
+            "name": "data_sha256",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Data Sha256"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceRecordReplay"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -30837,6 +31031,31 @@
         ],
         "title": "CasePlaneMeasureResponse",
         "description": "A `plane_measurement` result (experimental) on one image of the case snapshot."
+      },
+      "CaseRadioLookupResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RadioLookupResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseRadioLookupResponse"
       },
       "CaseReconstructionResponse": {
         "properties": {
@@ -52309,6 +52528,163 @@
         "title": "LocationsResult",
         "description": "`AnalysisResult` with the locations payload typed (same JSON and `result_id`)."
       },
+      "LookupDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "key_type": {
+            "type": "string",
+            "enum": [
+              "cell",
+              "bssid"
+            ],
+            "title": "Key Type"
+          },
+          "key_columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Key Columns"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){1,2}|[+-]\\d{2}:\\d{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "key_type",
+          "key_columns"
+        ],
+        "title": "LookupDeclaration",
+        "description": "Which record exhibit to read keys from, the column(s) holding the key, and the time zone\nof its record times (to compare them with the observed dates; none = not compared). A cell\nkey is one column already written `site/sector`, or two columns (site, sector) joined with\n`/`. A BSSID key is one column."
+      },
+      "LookupRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source"
+          },
+          "key_type": {
+            "type": "string",
+            "enum": [
+              "cell",
+              "bssid"
+            ],
+            "title": "Key Type"
+          },
+          "key_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 201
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Written"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 201
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "conversions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "bssid_lowercased",
+                "bssid_separators_normalised",
+                "bssid_dotted_groups"
+              ]
+            },
+            "type": "array",
+            "title": "Conversions",
+            "default": []
+          },
+          "event_time_status": {
+            "type": "string",
+            "enum": [
+              "compared",
+              "time_absent",
+              "time_unreadable",
+              "time_not_wall_clock",
+              "time_zone_undeclared",
+              "local_time_nonexistent"
+            ],
+            "title": "Event Time Status"
+          },
+          "time_utc": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Time Utc",
+            "default": []
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "known",
+              "conflicting",
+              "stale",
+              "absent",
+              "key_missing",
+              "key_invalid"
+            ],
+            "title": "State"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceLink"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Links",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "source",
+          "key_type",
+          "event_time_status",
+          "state"
+        ],
+        "title": "LookupRow",
+        "description": "One input record's lookup. `ref` opens the input record (RP01 record locator);\n`key_written` is the key as the record writes it; `key` the compared form."
+      },
       "LrBounds": {
         "properties": {
           "method": {
@@ -59834,6 +60210,241 @@
         ],
         "title": "QuerySubject"
       },
+      "RadioLookupPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "radio-lookup-v1",
+            "title": "Payload Version",
+            "default": "radio-lookup-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "scope": {
+            "type": "string",
+            "const": "reference_location_of_transmitter",
+            "title": "Scope",
+            "default": "reference_location_of_transmitter"
+          },
+          "excludes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "device_position",
+                "person_attribution"
+              ]
+            },
+            "type": "array",
+            "title": "Excludes",
+            "default": [
+              "device_position",
+              "person_attribution"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "A reference location is where the offline reference places a tower or access point, within its stated precision. It is not where any device was, and it does not attribute any record to a person."
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceProvenance"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LookupDeclaration"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LookupRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference",
+          "sources",
+          "rows",
+          "records",
+          "limits"
+        ],
+        "title": "RadioLookupPayload"
+      },
+      "RadioLookupRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "reference_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Revision"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LookupDeclaration"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sources"
+        ],
+        "title": "RadioLookupRequest"
+      },
+      "RadioLookupResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/RadioLookupPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "RadioLookupResult",
+        "description": "`AnalysisResult` with the lookup payload typed (same JSON and `result_id`)."
+      },
       "ReaderCapabilities": {
         "properties": {
           "reader": {
@@ -61293,6 +61904,305 @@
         ],
         "title": "RedactionRequest",
         "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
+      },
+      "ReferenceLink": {
+        "properties": {
+          "record_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Record Index"
+          },
+          "stale_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "not_seen_within_window_of_snapshot",
+                "event_before_first_seen",
+                "event_after_last_seen"
+              ]
+            },
+            "type": "array",
+            "title": "Stale Reasons",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_index"
+        ],
+        "title": "ReferenceLink"
+      },
+      "ReferenceProvenance": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "radio-reference-v1",
+            "title": "Format",
+            "default": "radio-reference-v1"
+          },
+          "reference_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+            "title": "Reference Id"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "snapshot_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Snapshot Date"
+          },
+          "datum": {
+            "type": "string",
+            "title": "Datum"
+          },
+          "cell_key_form": {
+            "type": "string",
+            "const": "site/sector",
+            "title": "Cell Key Form"
+          },
+          "stale_after_days": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Stale After Days"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "data_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Data Sha256"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "n_cell": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Cell"
+          },
+          "n_bssid": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bssid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_id",
+          "revision",
+          "snapshot_date",
+          "datum",
+          "cell_key_form",
+          "stale_after_days",
+          "licence",
+          "synthetic",
+          "data_sha256",
+          "manifest_sha256",
+          "n_records",
+          "n_cell",
+          "n_bssid"
+        ],
+        "title": "ReferenceProvenance",
+        "description": "The reference a lookup was read from: the manifest plus the hashes it was verified by."
+      },
+      "ReferenceRecord": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Line"
+          },
+          "record_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Record Id"
+          },
+          "key_type": {
+            "type": "string",
+            "enum": [
+              "cell",
+              "bssid"
+            ],
+            "title": "Key Type"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Key"
+          },
+          "key_written": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Key Written"
+          },
+          "lat": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon"
+          },
+          "lat_written": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Lat Written"
+          },
+          "lon_written": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Lon Written"
+          },
+          "precision_status": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "not_stated"
+            ],
+            "title": "Precision Status"
+          },
+          "precision_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Precision M"
+          },
+          "first_seen": {
+            "type": "string",
+            "format": "date",
+            "title": "First Seen"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Seen"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "line",
+          "record_id",
+          "key_type",
+          "key",
+          "key_written",
+          "lat",
+          "lon",
+          "lat_written",
+          "lon_written",
+          "precision_status",
+          "first_seen",
+          "last_seen",
+          "source"
+        ],
+        "title": "ReferenceRecord",
+        "description": "One reference row: its line in the reference CSV (header = line 1), the key as written\nand in compared form, the coordinates as written and as decimal degrees, the precision\nradius, the observed dates and the reference's own source label."
+      },
+      "ReferenceRecordReplay": {
+        "properties": {
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceProvenance"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ReferenceRecord"
+          },
+          "written": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Written"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference",
+          "record",
+          "written"
+        ],
+        "title": "ReferenceRecordReplay",
+        "description": "One reference record replayed from the current reference file, with the CSV line exactly\nas written and the provenance it was verified against."
+      },
+      "ReferenceStatus": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "rejected_lines": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Rejected Lines",
+            "default": []
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReferenceStatus"
       },
       "RegionPair": {
         "properties": {

@@ -1,0 +1,13 @@
+{
+  "format": "radio-reference-v1",
+  "reference_id": "harbour-synthetic",
+  "revision": "v1",
+  "snapshot_date": "2026-06-30",
+  "datum": "WGS84",
+  "cell_key_form": "site/sector",
+  "stale_after_days": 365,
+  "licence": "Synthetic test data, no licence needed. Not real tower or AP locations.",
+  "synthetic": true,
+  "data_file": "reference.csv",
+  "data_sha256": "c6ecd01024998d85342c223329b66dd83cacf4e563e509c2f76d73dc86ba4549"
+}

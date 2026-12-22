@@ -207,7 +207,12 @@ export default function EvidenceView() {
   // Media and Locations are offered when the case has evidence for them (an image exhibit; a
   // reader that provides location). Otherwise the view falls back to All artifacts, as before.
   const hasImages = others.some((e) => e.artifact_kind === "image");
-  const hasLocations = others.some((e) => e.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
+  // Record exhibits can be looked up in the offline tower and BSSID reference (gap 10), whose
+  // areas are drawn on the same map.
+  const recordExhibits = others
+    .filter((e) => e.source.importer === "device_log_csv")
+    .map((e) => ({ file_id: e.source.file_id, label: e.n_artifacts == null ? "records" : `${e.n_artifacts} records` }));
+  const hasLocations = recordExhibits.length > 0 || others.some((e) => e.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
   const asked: ViewKey = VIEW_OF[vwParam ?? ""] ?? "all";
   const missing = !!manifest && ((asked === "gallery" && !hasImages) || (asked === "map" && !hasLocations));
   const view: ViewKey = missing ? "all" : asked;
@@ -719,7 +724,7 @@ export default function EvidenceView() {
   else if (view === "map")
     body = (
       <div className={x.pad}>
-        <LocationView caseId={caseId} scope={loc.scope} snapshotId={data.snapshot.snapshot_id} epoch={epoch} selectedKey={wantedX} onPick={(ref) => onSelect({ ...sel, message: null }, artifactParam(ref))} />
+        <LocationView caseId={caseId} scope={loc.scope} snapshotId={data.snapshot.snapshot_id} epoch={epoch} selectedKey={wantedX} onPick={(ref) => onSelect({ ...sel, message: null }, artifactParam(ref))} recordExhibits={recordExhibits} />
       </div>
     );
   else if (!all.length && !wanted)

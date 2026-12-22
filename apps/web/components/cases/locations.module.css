@@ -47,3 +47,16 @@
 @media (min-width: 1301px) and (max-width: 1560px) {
   .table thead th, .table td { padding-left: 6px; padding-right: 6px; }
 }
+
+/* Gap 10 reference areas: an outline with a faint fill and a dash, never a point and never the
+   device-accuracy blue, so a tower or access point area can't be read as a device position. */
+.area { fill: rgb(120 120 120 / 0.06); stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 6 4; }
+.areaOn { fill: rgb(120 120 120 / 0.14); stroke: var(--ink); stroke-width: 2; }
+.lookup { display: grid; gap: 10px; min-width: 0; border-top: 1px solid var(--rule-soft); padding-top: 12px; }
+.lookupForm { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.lookupForm > div { grid-column: 1 / -1; }
+.refRec + .refRec { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule-soft); }
+.replayBtn { font: inherit; font-size: 12px; color: var(--blue); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.replay { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; font-size: 13px; min-width: 0; }
+.line { font-size: 12px; overflow-wrap: anywhere; }
+.lookupForm fieldset { align-content: start; }

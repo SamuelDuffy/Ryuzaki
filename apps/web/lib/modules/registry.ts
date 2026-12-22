@@ -158,7 +158,7 @@ export const MODULES: ModuleDef[] = [
     label: "Locations",
     nav: "child",
     summary: "Location points as written by their sources, on a local plane and as a table.",
-    help: "Nothing is snapped, rounded or inferred. Points that cannot be plotted are listed with the reason. No map tiles: nothing leaves this computer.",
+    help: "Nothing is snapped, rounded or inferred. Points that cannot be plotted are listed with the reason. Tower and BSSID reference areas are dashed outlines with their stated precision, never device positions. No map tiles: nothing leaves this computer.",
     destination: { kind: "hash", tab: "evidence", params: { vw: "map" } },
     evidenceTypes: ["record", "image"],
     requiredInputs: [],
@@ -575,6 +575,7 @@ export const MODULES: ModuleDef[] = [
   within({ id: "footwear", evidenceTypes: ["image"], host: "media", label: "Footwear comparison", summary: "A questioned impression beside an examiner-chosen reference, with quality states and marked correspondences.", where: "Analysis > Multimedia examination > Footwear comparison", specs: ["case-footwear"], kind: "experimental", gate: "Examiner-marked comparison only: no retrieval, ranking or source attribution.", section: "analysis" }),
   within({ id: "video-timing", evidenceTypes: ["video"], host: "media", label: "Video timing", summary: "Timing map of a video exhibit.", where: "Analysis > Multimedia examination > Video timing, or Evidence > select a video", specs: ["case-video-timing"], kind: "experimental", gate: "Frame times as the container states them; not verified against a clock.", section: "analysis" }),
   within({ id: "sqlite-inspect", evidenceTypes: ["unsupported", "document"], host: "evidence", label: "SQLite inspection", summary: "Pages, freelist and page bytes of a SQLite exhibit.", where: "Evidence > select a SQLite exhibit > Inspect", specs: ["case-sqlite-inspect"], kind: "experimental", gate: "Low-level structure as read; recovered content is not interpreted.", section: "analysis" }),
+  within({ id: "reference-lookup", evidenceTypes: ["record"], host: "evidence", label: "Tower and BSSID reference", summary: "Cell and BSSID keys of record exhibits looked up in one offline reference, drawn as areas with their precision.", where: "Evidence > Locations > Tower and BSSID reference", specs: ["case-reference-lookup"], kind: "experimental", gate: "Read against a synthetic reference only; no licensed reference has been imported and checked against surveyed locations.", section: "evidence" }),
   within({ id: "sector-check", evidenceTypes: ["record"], host: "media", label: "Sector check", summary: "Sector-level checks on a record.", where: "Analysis > Multimedia examination > Cell-sector consistency, or Evidence > select a record", specs: ["case-sectors"], kind: "experimental", gate: "Checks of the bytes as stored; not a validated recovery method.", section: "analysis" }),
   within({ id: "parser-compare", evidenceTypes: ["message", "record"], host: "evidence", label: "Parser comparison", summary: "Two parsers over an SMS-backup XML export.", where: "Evidence > select an SMS-backup exhibit > Parser comparison", specs: ["case-parser-compare"], kind: "experimental", gate: "Shows where parsers disagree; neither is declared correct.", section: "analysis" }),
 
