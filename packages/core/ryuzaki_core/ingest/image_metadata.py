@@ -62,6 +62,8 @@ _DATE_TIME = 0x0132
 _DATE_TIME_ORIGINAL = 0x9003
 _OFFSET_TIME = 0x9010
 _OFFSET_TIME_ORIGINAL = 0x9011
+_ORIENTATION = 0x0112
+_SHORT = 3
 _ASCII, _RATIONAL = 2, 5
 _POINTER_TYPES = (4, 13)  # LONG, IFD
 _TYPE_SIZE = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4}
@@ -109,6 +111,9 @@ class ImageMetadata:
     time: TimeReading
     gps: LocationReading | None
     """None when the image has no GPS IFD; a reading (maybe `unreadable`) otherwise."""
+    orientation: int | None = None
+    """IFD0 `Orientation` (1-8) when it reads; None when absent or unreadable (FF02)."""
+    orientation_status: ReadStatus = "absent"
 
     @property
     def location_field(self) -> FieldStatus:
@@ -383,15 +388,37 @@ def _gps(t: _Tiff, gps: dict[int, _Entry]) -> LocationReading:
 
 def read_image_metadata(data: bytes) -> ImageMetadata:
     """The capture time and location a PNG's `eXIf` chunk states, each with its own status."""
-    unreadable = ImageMetadata(TimeReading("unreadable"), _unreadable_gps())
     try:
         chunk = exif_chunk(data)
-        if chunk is None:
-            return _NONE
-        t = _Tiff(chunk)
+    except (_Malformed, struct.error):
+        return ImageMetadata(TimeReading("unreadable"), _unreadable_gps(), None, "unreadable")
+    if chunk is None:
+        return _NONE
+    return read_exif(chunk)
+
+
+def _orientation(t: _Tiff, ifd0: dict[int, _Entry]) -> tuple[int | None, ReadStatus]:
+    entry = ifd0.get(_ORIENTATION)
+    if entry is None:
+        return None, "absent"
+    typ, count, at = entry
+    if typ != _SHORT or count != 1:
+        return None, "unreadable"
+    try:
+        (v,) = t._unpack("H", at)
+    except (_Malformed, struct.error):
+        return None, "unreadable"
+    return (v, "read") if 1 <= v <= 8 else (None, "unreadable")
+
+
+def read_exif(raw: bytes) -> ImageMetadata:
+    """The capture time, location and orientation of one EXIF TIFF structure (a PNG `eXIf`
+    body, a JPEG APP1 or WebP `EXIF` payload, or a TIFF file itself; FF02)."""
+    try:
+        t = _Tiff(raw)
         ifd0 = t.ifd(t.u32(4))
     except (_Malformed, struct.error):
-        return unreadable
+        return ImageMetadata(TimeReading("unreadable"), _unreadable_gps(), None, "unreadable")
     try:
         time = _time(t, ifd0)
     except (_Malformed, struct.error):
@@ -402,4 +429,5 @@ def read_image_metadata(data: bytes) -> ImageMetadata:
             gps = _gps(t, t.pointer(ifd0[_GPS_POINTER]))
         except (_Malformed, struct.error):
             gps = _unreadable_gps()
-    return ImageMetadata(time, gps)
+    orientation, status = _orientation(t, ifd0)
+    return ImageMetadata(time, gps, orientation, status)

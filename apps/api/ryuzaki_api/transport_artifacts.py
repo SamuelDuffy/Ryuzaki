@@ -18,6 +18,7 @@ from ryuzaki_core.schemas.artifacts import (
 )
 from ryuzaki_core.schemas.clocks import NativeTimeStatus
 from ryuzaki_core.schemas.evidence import AccountRef, Timestamp, digest_id
+from ryuzaki_core.schemas.image_formats import ImageFormatFacts
 
 from .transport import EvidenceMessageView, _In, _Out
 from .transport_review import ReviewFacets
@@ -118,6 +119,8 @@ class ArtifactRow(_Out):
     unsupported: tuple[FieldName, ...] = ()
     """Fields the exhibit's reader cannot read at all."""
     dimensions: ImageDimensions | None = None
+    image: ImageFormatFacts | None = None
+    """Images (FF02): format, codec, declared orientation and pages, from the header."""
     media_type: str | None = None
     n_bytes: int | None = None
     """Images and unsupported files: the exhibit's size."""

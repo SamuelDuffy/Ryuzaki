@@ -59,8 +59,8 @@ from .errors import ApiError, error_responses, not_found
 from .field_mapping import file_structure
 from .log_redaction import SafeStr
 from .review_blinding import (
+    active_session,
     history_visible,
-    is_released,
     not_released,
     review_session_guard,
     session_view,
@@ -314,6 +314,10 @@ class CaseStore:
         self._clock = clock
         self._audit = audit
         self._lock = threading.RLock()
+        # FF02: which exhibits a case releases, per exact case.json (inode, mtime, size). Every
+        # write replaces case.json (a new inode), so a changed case is always read again; this
+        # keeps reading N exhibits' bytes from parsing case.json N times (O(N^2) on a list).
+        self._release_cache: dict[str, tuple[tuple[int, int, int], frozenset[str] | None]] = {}
 
     def now(self) -> datetime:
         return self._clock()
@@ -727,9 +731,26 @@ class CaseStore:
                 raise
             return entry, True
 
+    def _released(self, case_id: str, file_id: str) -> bool:
+        """`is_released` for the case as stored now (call under the lock)."""
+        try:
+            st = (self._case_dir(case_id) / "case.json").stat()
+            key: tuple[int, int, int] | None = (st.st_ino, st.st_mtime_ns, st.st_size)
+        except OSError:
+            key = None
+        hit = self._release_cache.get(case_id)
+        if key is not None and hit is not None and hit[0] == key:
+            return hit[1] is None or file_id in hit[1]
+        case = self._read(case_id) or {}
+        session = active_session(case)  # an unreadable session raises: never cached
+        released = None if session is None else session.released_file_ids()
+        if key is not None:
+            self._release_cache[case_id] = (key, released)
+        return released is None or file_id in released
+
     def file_bytes(self, case_id: str, file_id: str) -> bytes | None:
         with self._lock:
-            if not is_released(self._read(case_id) or {}, file_id):
+            if not self._released(case_id, file_id):
                 raise not_released()
             try:
                 return self._file_path(case_id, file_id).read_bytes()

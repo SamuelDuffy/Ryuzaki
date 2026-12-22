@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
 import { PreviewFacts } from "./PreviewFacts";
+import { PreviewView } from "./PreviewView";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import { buttonClass } from "@/components/ui/primitives";
@@ -40,6 +41,7 @@ export function ImageView({ caseId, row, openSignal, measureOpen = false }: { ca
   const dims = row.dimensions;
   const loc = row.ref.locator;
   const region = loc.kind === "image" ? (loc.region ?? null) : null;
+  const previewOnly = row.image?.format === "tiff" || row.image?.format === "heic";
 
   useEffect(() => {
     live.current = true;
@@ -98,34 +100,47 @@ export function ImageView({ caseId, row, openSignal, measureOpen = false }: { ca
         )}
       </dl>
       <PreviewFacts caseId={caseId} row={row} />
-      {shown.status === "shown" && dims ? (
-        <div className={e.text} data-testid="artifact-image">
-          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height} initiallyOpen={measureOpen}>
-            {/* An object URL of the audited bytes: next/image can't take it. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shown.url} width={dims.width} height={dims.height} alt={`${row.ref.file_id} image`} />
-            <svg
-              className={a.overlay}
-              viewBox={`0 0 ${dims.width} ${dims.height}`}
-              preserveAspectRatio="none"
-              aria-hidden={!region}
-              role={region ? "img" : undefined}
-              aria-label={region ? "Region on the image" : undefined}
-              data-testid="region-overlay"
+      {/* FF02: TIFF and HEIC originals are not shown by browsers: a view-size preview is. */}
+      {previewOnly && <PreviewView caseId={caseId} row={row} openSignal={openSignal} />}
+      {!previewOnly &&
+        (shown.status === "shown" && dims ? (
+          <div className={e.text} data-testid="artifact-image">
+            <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height} initiallyOpen={measureOpen}>
+              {/* An object URL of the audited bytes: next/image can't take it. */}
+              {/* The stored grid, never turned by an EXIF tag, so regions and measurements line up. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={shown.url} width={dims.width} height={dims.height} alt={`${row.ref.file_id} image`} style={{ imageOrientation: "none" }} />
+              <svg
+                className={a.overlay}
+                viewBox={`0 0 ${dims.width} ${dims.height}`}
+                preserveAspectRatio="none"
+                aria-hidden={!region}
+                role={region ? "img" : undefined}
+                aria-label={region ? "Region on the image" : undefined}
+                data-testid="region-overlay"
+              >
+                {region && <polygon points={region.points.map((p) => `${p.x},${p.y}`).join(" ")} />}
+              </svg>
+            </MeasureTool>
+            <span className={e.sub}>
+              Original bytes, shown unchanged
+              {row.image?.orientation && row.image.orientation !== 1 ? " on the stored grid (orientation tag not applied)" : ""}. Recorded in the case history.
+            </span>
+          </div>
+        ) : (
+          <div className={e.openRow}>
+            <button
+              type="button"
+              className={buttonClass("primary", { small: true })}
+              data-inspector-open="true"
+              onClick={() => void show()}
+              disabled={shown.status === "loading"}
             >
-              {region && <polygon points={region.points.map((p) => `${p.x},${p.y}`).join(" ")} />}
-            </svg>
-          </MeasureTool>
-          <span className={e.sub}>Original bytes, shown unchanged. Recorded in the case history.</span>
-        </div>
-      ) : (
-        <div className={e.openRow}>
-          <button type="button" className={buttonClass("primary", { small: true })} data-inspector-open="true" onClick={() => void show()} disabled={shown.status === "loading"}>
-            {shown.status === "loading" ? "Opening…" : "Show image"}
-          </button>
-          <span className={e.sub}>Showing is recorded in the case history.</span>
-        </div>
-      )}
+              {shown.status === "loading" ? "Opening…" : "Show image"}
+            </button>
+            <span className={e.sub}>Showing is recorded in the case history.</span>
+          </div>
+        ))}
       {shown.status === "failed" && (
         <p className={e.warn} role="alert">
           {shown.message}

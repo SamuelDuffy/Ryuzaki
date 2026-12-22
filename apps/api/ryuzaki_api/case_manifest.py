@@ -34,6 +34,7 @@ from fastapi import File, Form, Response, UploadFile
 from pydantic import ValidationError
 from ryuzaki_core.ingest import PARSER_VERSION, artifact_readers
 from ryuzaki_core.ingest.artifact_readers import ArtifactReadError, ReaderName, RecordEntry
+from ryuzaki_core.ingest.image_formats import ImageHeader
 from ryuzaki_core.ingest.image_metadata import ImageMetadata
 from ryuzaki_core.schemas.artifacts import (
     ArtifactRef,
@@ -45,6 +46,7 @@ from ryuzaki_core.schemas.artifacts import (
     ImageLocator,
     ManifestExhibit,
     MessageLocator,
+    PageLocator,
     ReaderCapabilities,
     RecordLocator,
     VideoFrameLocator,
@@ -52,6 +54,7 @@ from ryuzaki_core.schemas.artifacts import (
 )
 from ryuzaki_core.schemas.evidence import EvidenceEvent, exhibit_number
 from ryuzaki_core.schemas.exhibit_files import ExhibitFile, ExhibitFiles, NamedCaseManifest
+from ryuzaki_core.schemas.image_formats import ImageFormatFacts
 
 from . import artifact_cache
 from .audit import sha256_hex
@@ -87,6 +90,14 @@ class ExhibitRead:
     """An image's own metadata, the reading its `time` and `location` capabilities state."""
     audio: tuple[int, int, int] | None = None
     """BT03: (stream_index, sample_rate, n_frames) of a decoded WAV recording."""
+    header: ImageHeader | None = None
+    """FF02: a JPEG, WebP, TIFF or HEIC exhibit's container header (grid, codec, pages)."""
+
+    @property
+    def image_facts(self) -> ImageFormatFacts | None:
+        return artifact_readers.image_facts(
+            self.exhibit.capabilities.reader, self.header, self.image
+        )
 
 
 # -- reading exhibits -------------------------------------------------------------------------
@@ -239,6 +250,7 @@ def _read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any]
         frames=got.frames,
         image=got.image,
         audio=got.audio,
+        header=got.header,
     )
 
 
@@ -299,6 +311,13 @@ def _in_range(read: ExhibitRead, ref: ArtifactRef) -> bool:
         return dims is not None and (
             loc.region is None or loc.region.within(dims.width, dims.height)
         )
+    if isinstance(loc, PageLocator):
+        # FF02: a page of a multi-page TIFF by its IFD index, a region on that page's grid.
+        pages = read.header.pages if read.header is not None else ()
+        if loc.page_index >= len(pages):
+            return False
+        page = pages[loc.page_index]
+        return loc.region is None or loc.region.within(page.width, page.height)
     if isinstance(loc, VideoFrameLocator):
         # BT02: a frame of an available timing map, in its stream's own time base. No frame
         # pixel grid is read yet, so a frame with a region does not resolve.

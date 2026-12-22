@@ -12,7 +12,7 @@
   are kept in the undated group, last. Facets count the whole scope. The cursor is the events
   route's (snapshot, scope digest, source availability), so a changed case, query or
   availability never continues a page.
-- `POST /v1/cases/{case_id}/artifacts/content`: an image's original bytes (PNG or JPEG only),
+- `POST /v1/cases/{case_id}/artifacts/content`: an image's original bytes (PNG, JPEG or WebP: FF02),
   or a WAV recording's original bytes (BT03, the whole exhibit, never re-encoded), recorded as
   viewed (`content_viewed`, kind `artifact_image` / `artifact_audio`) before they are
   returned, sent `no-store`, `nosniff` and `CSP: sandbox`.
@@ -326,6 +326,7 @@ def _artifact_rows(
                 missing=missing,
                 unsupported=unsupported,
                 dimensions=x.dimensions,
+                image=read.image_facts if image else None,
                 media_type=x.media_type,
                 n_bytes=x.n_bytes,
                 file_sha256=src.file_sha256,
@@ -831,7 +832,7 @@ def _kept_bytes(store: CaseStore, case_id: str, ref: ArtifactRef) -> bytes:
     response_class=Response,
     responses={
         200: {
-            "content": {"image/png": {}, "image/jpeg": {}, "audio/wav": {}},
+            "content": {"image/png": {}, "image/jpeg": {}, "image/webp": {}, "audio/wav": {}},
             "description": "The image bytes, or the WAV recording's original bytes",
         },
         **error_responses(400, 404, 409, 422, 500),
@@ -856,6 +857,8 @@ def artifact_content(
         media = "audio/wav" if data[:4] == b"RIFF" and data[8:12] == b"WAVE" else None
     else:
         media = next((m for sig, m in _IMAGE_TYPES if data.startswith(sig)), None)
+        if media is None and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            media = "image/webp"  # FF02: browsers render WebP; TIFF and HEIC show previews
     if media is None:
         raise _content_unsupported()
     # Recorded before the bytes are returned: no unrecorded viewing (500 and no bytes on failure).

@@ -47,6 +47,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import Response
 from ryuzaki_core.ingest import artifact_readers
 from ryuzaki_core.ingest.artifact_readers import ArtifactReadError
+from ryuzaki_core.ingest.image_formats import sniff as sniff_image
 from ryuzaki_core.ingest.mp4_timing import is_mp4_video as _is_mp4_video
 from ryuzaki_core.ingest.wav_audio import is_wav as _is_wav
 from starlette.datastructures import Headers
@@ -110,19 +111,27 @@ _EXT_TYPE = {
     ".png": "png",
     ".jpg": "jpeg",
     ".jpeg": "jpeg",
+    ".webp": "webp",
+    ".tif": "tiff",
+    ".tiff": "tiff",
+    ".heic": "heic",
+    ".heif": "heic",
     ".pdf": "pdf",
     **{s: "text" for s in _SUFFIXES},
 }
+_RASTER_TYPES = frozenset({"jpeg", "webp", "tiff", "heic"})
 # Text formats whose bytes must be UTF-8 (email may carry other declared charsets).
 _UTF8_SUFFIXES = frozenset({".txt", ".json", ".csv", ".jsonl", ".ndjson"})
 
 
 def detect_type(head: bytes) -> str:
-    """The type from the magic bytes only: png, jpeg, pdf, text (no NUL byte) or binary."""
+    """The type from the magic bytes only: png, jpeg, webp, tiff, heic (FF02), pdf, text (no NUL
+    byte) or binary."""
     if head.startswith(artifact_readers.PNG_SIGNATURE):
         return "png"
-    if head.startswith(b"\xff\xd8\xff"):
-        return "jpeg"
+    image = sniff_image(head)
+    if image is not None:
+        return image
     if head.startswith(b"%PDF-"):
         return "pdf"
     return "binary" if b"\x00" in head else "text"
@@ -535,6 +544,8 @@ class IntakeRunner:
         reader = item.get("reader")
         if reader is None and detected == "png":
             reader = "image_png"
+        if reader is None and detected in _RASTER_TYPES:
+            reader = artifact_readers.detect_reader(data).name  # FF02 (a BigTIFF: unsupported)
         if reader is None and detected == "binary" and _is_mp4_video(data):
             reader = "mp4_timing"  # BT02: an MP4 container with a video track
         if reader is None and detected == "binary" and _is_wav(data):
@@ -547,7 +558,11 @@ class IntakeRunner:
 
     def _read_artifact(self, item: dict[str, Any], data: bytes, reader: str) -> dict[str, Any]:
         r = artifact_readers.READERS[reader]  # type: ignore[index]
-        wanted = {"image_png": "png", "device_log_csv": "text"}.get(reader)
+        wanted = {
+            "image_png": "png",
+            "device_log_csv": "text",
+            **{r: fmt for r, fmt in artifact_readers.IMAGE_FORMAT_READERS.items()},
+        }.get(reader)
         if wanted is not None and item["detected_type"] != wanted:
             return {"state": "failed", "failure_code": "type_mismatch_refused"}
         if r.needs_declaration and item.get("declaration") is None:

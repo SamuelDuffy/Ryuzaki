@@ -1,0 +1,8 @@
+{
+ "commit": "fbff1d82cd34fc481d2d6ef36c56195c1c3eb2aa",
+ "machine": "arm64",
+ "note": "shared developer machine, other jobs running; in-process TestClient",
+ "pillow": "13.0.0",
+ "platform": "macOS-26.6.2-arm64-arm-64bit",
+ "python": "3.11.16"
+}

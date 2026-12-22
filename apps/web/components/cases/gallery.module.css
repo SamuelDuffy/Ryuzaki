@@ -22,3 +22,13 @@
 .caption .time { overflow-wrap: normal; }
 .state { margin: 0; display: grid; gap: 4px; justify-items: start; font-size: 13.5px; }
 .link { border: 0; background: none; padding: 0; color: var(--blue); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* FF02: gallery pages and the host's image coverage table (plain rules, no badges). */
+.pager { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--muted); }
+.pager button:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.support { font-size: 13px; color: var(--muted); }
+.support summary { cursor: pointer; width: fit-content; }
+.support table { margin-top: 6px; border-collapse: collapse; width: 100%; max-width: 46rem; }
+.support th, .support td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--rule-soft); font-weight: 400; overflow-wrap: anywhere; }
+.support thead th { color: var(--muted); font-weight: 600; }
+.support tbody th { color: var(--ink); font-weight: 600; }

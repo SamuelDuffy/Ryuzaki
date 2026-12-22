@@ -63,6 +63,12 @@ def main() -> int:
     ap.add_argument("--origin", action="append", required=True, help="allowed browser origin")
     ap.add_argument("--dir", type=Path, required=True, help="cases and audit trail (emptied)")
     ap.add_argument("--keep", action="store_true", help="restart over the same --dir")
+    ap.add_argument(
+        "--max-case-files",
+        type=int,
+        default=Settings.max_case_files,
+        help="files a case holds (FF02 raises it for its 2,000-photo check)",
+    )
     args = ap.parse_args()
     demo = _demo()
     tmp = _fresh(args.dir, args.keep)
@@ -81,7 +87,11 @@ def main() -> int:
         )
         profiles = {demo.PROFILE_NAME: profile}
         app = create_app(
-            settings=Settings(cases_dir=tmp / "cases", cors_origins=tuple(args.origin)),
+            settings=Settings(
+                cases_dir=tmp / "cases",
+                cors_origins=tuple(args.origin),
+                max_case_files=args.max_case_files,
+            ),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
             # ER01: the invented decisions (one excluded) for the Precedents page.
