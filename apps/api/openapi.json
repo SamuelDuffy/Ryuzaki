@@ -7228,6 +7228,385 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/playback": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Whether an exhibit is offered for playback, its streams and its declared proxies (metadata only)",
+        "operationId": "playback_profile_v1_cases__case_id__exhibits__file_id__playback_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/playback": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Open a playback stream of an exhibit's original bytes (or its declared proxy) at a cited instant (recorded as viewed first)",
+        "operationId": "open_playback_v1_cases__case_id__artifacts_playback_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaybackOpenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackStreamOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/playback/{stream_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One byte range of an open playback stream (bounded; the file is read for that range only)",
+        "operationId": "playback_bytes_v1_cases__case_id__playback__stream_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{20,64}$",
+              "title": "Stream Id"
+            }
+          },
+          {
+            "name": "range",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "206": {
+            "description": "One byte range of the played file (at most range_max bytes)",
+            "content": {
+              "video/mp4": {},
+              "audio/wav": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "416": {
+            "description": "range_not_satisfiable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Close an open playback stream",
+        "operationId": "close_playback_v1_cases__case_id__playback__stream_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{20,64}$",
+              "title": "Stream Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/playback/{stream_id}/reads": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "What an open playback stream has read from the exhibit so far (counts only)",
+        "operationId": "playback_reads_v1_cases__case_id__playback__stream_id__reads_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "stream_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{20,64}$",
+              "title": "Stream Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaybackReads"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts/previews": {
       "post": {
         "tags": [
@@ -28504,6 +28883,7 @@
                   "artifact_record",
                   "artifact_audio",
                   "artifact_audio_overview",
+                  "artifact_video",
                   "artifact_locations",
                   "search_context",
                   "artifact_identifiers"
@@ -28766,6 +29146,32 @@
               }
             ],
             "title": "Artifact Id"
+          },
+          "cited_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cited File Id"
+          },
+          "source_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "original",
+                  "proxy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Role"
           },
           "intake_batch_id": {
             "anyOf": [
@@ -31980,6 +32386,100 @@
         ],
         "title": "CitationObservation",
         "description": "What the draft says one cited artifact shows: one field and its value or digest."
+      },
+      "CitedInstant": {
+        "properties": {
+          "locator_kind": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "video_frame",
+              "audio_range"
+            ],
+            "title": "Locator Kind"
+          },
+          "stream_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream Index"
+          },
+          "pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pts"
+          },
+          "time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+/\\d+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base"
+          },
+          "sample_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Start"
+          },
+          "sample_end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample End"
+          },
+          "seconds": {
+            "type": "string",
+            "pattern": "^\\d+(/\\d+)?$",
+            "title": "Seconds"
+          },
+          "end_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+(/\\d+)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "locator_kind",
+          "seconds"
+        ],
+        "title": "CitedInstant",
+        "description": "The instant the opening ref names, on the played file's own presentation timeline."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -58363,6 +58863,409 @@
         "title": "PlaneView",
         "description": "One image of the scene plane with the examiner's BT04 declaration for it."
       },
+      "PlaybackOpenRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "proxy": {
+            "type": "boolean",
+            "title": "Proxy",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "PlaybackOpenRequest"
+      },
+      "PlaybackProfile": {
+        "properties": {
+          "profile_version": {
+            "type": "string",
+            "const": "1",
+            "title": "Profile Version",
+            "default": "1"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "container": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mp4",
+                  "wav"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "playable": {
+            "type": "boolean",
+            "title": "Playable"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "not_read_as_media",
+                "codec_not_in_playback_set",
+                "no_video_stream",
+                "fragmented_not_declared",
+                "sample_data_outside_file",
+                "source_unreadable"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/PlaybackStreamFacts"
+            },
+            "type": "array",
+            "title": "Streams",
+            "default": []
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+(/\\d+)?$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "transcode_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Of"
+          },
+          "proxies": {
+            "items": {
+              "$ref": "#/components/schemas/PlaybackProxy"
+            },
+            "type": "array",
+            "title": "Proxies",
+            "default": []
+          },
+          "range_max": {
+            "type": "integer",
+            "title": "Range Max",
+            "default": 1048576
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "kind",
+          "container",
+          "media_type",
+          "n_bytes",
+          "playable"
+        ],
+        "title": "PlaybackProfile",
+        "description": "Whether an exhibit is offered for playback, and why not (metadata only)."
+      },
+      "PlaybackProxy": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "playable": {
+            "type": "boolean",
+            "title": "Playable"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "not_read_as_media",
+                "codec_not_in_playback_set",
+                "no_video_stream",
+                "fragmented_not_declared",
+                "sample_data_outside_file",
+                "source_unreadable"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "playable"
+        ],
+        "title": "PlaybackProxy",
+        "description": "A declared transcode of this exhibit (BT02 `transcode_of`)."
+      },
+      "PlaybackReads": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "title": "Stream Id"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_requests": {
+            "type": "integer",
+            "title": "N Requests"
+          },
+          "bytes_read": {
+            "type": "integer",
+            "title": "Bytes Read"
+          },
+          "largest_read": {
+            "type": "integer",
+            "title": "Largest Read"
+          },
+          "distinct_bytes": {
+            "type": "integer",
+            "title": "Distinct Bytes"
+          },
+          "whole_file_reads": {
+            "type": "integer",
+            "title": "Whole File Reads"
+          },
+          "range_max": {
+            "type": "integer",
+            "title": "Range Max"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_id",
+          "n_bytes",
+          "n_requests",
+          "bytes_read",
+          "largest_read",
+          "distinct_bytes",
+          "whole_file_reads",
+          "range_max"
+        ],
+        "title": "PlaybackReads",
+        "description": "What a playback stream has read from the exhibit so far (bounded range reads)."
+      },
+      "PlaybackStreamFacts": {
+        "properties": {
+          "stream_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stream Index"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "video",
+              "audio",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
+          },
+          "codec_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec Name"
+          },
+          "in_playback_set": {
+            "type": "boolean",
+            "title": "In Playback Set"
+          },
+          "time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+/\\d+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_index",
+          "kind",
+          "in_playback_set"
+        ],
+        "title": "PlaybackStreamFacts"
+      },
+      "PlaybackStreamOut": {
+        "properties": {
+          "stream_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{20,64}$",
+            "title": "Stream Id"
+          },
+          "stream_path": {
+            "type": "string",
+            "title": "Stream Path"
+          },
+          "expires_in_seconds": {
+            "type": "integer",
+            "title": "Expires In Seconds"
+          },
+          "source_file_id": {
+            "type": "string",
+            "title": "Source File Id"
+          },
+          "source_role": {
+            "type": "string",
+            "enum": [
+              "original",
+              "proxy"
+            ],
+            "title": "Source Role"
+          },
+          "source_sha256": {
+            "type": "string",
+            "title": "Source Sha256"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "range_max": {
+            "type": "integer",
+            "title": "Range Max"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/PlaybackProfile"
+          },
+          "cited": {
+            "$ref": "#/components/schemas/CitedInstant"
+          },
+          "seek_seconds": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{6}$",
+            "title": "Seek Seconds"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProxyMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proxy_reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "original_not_video",
+                "no_playable_proxy",
+                "original_timing_not_available",
+                "proxy_timing_not_available",
+                "instant_outside_proxy"
+              ]
+            },
+            "type": "array",
+            "title": "Proxy Reasons",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_id",
+          "stream_path",
+          "expires_in_seconds",
+          "source_file_id",
+          "source_role",
+          "source_sha256",
+          "media_type",
+          "n_bytes",
+          "range_max",
+          "profile",
+          "cited",
+          "seek_seconds"
+        ],
+        "title": "PlaybackStreamOut"
+      },
       "Point": {
         "properties": {
           "x": {
@@ -59331,6 +60234,94 @@
         ],
         "title": "ProfileRulesResponse",
         "description": "The deployed profile's per-register rules, so clients never hard-code them."
+      },
+      "ProxyMapping": {
+        "properties": {
+          "original_file_id": {
+            "type": "string",
+            "title": "Original File Id"
+          },
+          "original_stream_index": {
+            "type": "integer",
+            "title": "Original Stream Index"
+          },
+          "original_pts": {
+            "type": "integer",
+            "title": "Original Pts"
+          },
+          "original_time_base": {
+            "type": "string",
+            "title": "Original Time Base"
+          },
+          "original_seconds": {
+            "type": "string",
+            "title": "Original Seconds"
+          },
+          "proxy_file_id": {
+            "type": "string",
+            "title": "Proxy File Id"
+          },
+          "proxy_stream_index": {
+            "type": "integer",
+            "title": "Proxy Stream Index"
+          },
+          "proxy_pts": {
+            "type": "integer",
+            "title": "Proxy Pts"
+          },
+          "proxy_time_base": {
+            "type": "string",
+            "title": "Proxy Time Base"
+          },
+          "proxy_seconds": {
+            "type": "string",
+            "title": "Proxy Seconds"
+          },
+          "match": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "within_frame"
+            ],
+            "title": "Match"
+          },
+          "offset_seconds": {
+            "type": "string",
+            "pattern": "^\\d+(/\\d+)?$",
+            "title": "Offset Seconds"
+          },
+          "disagreements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Disagreements",
+            "default": []
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule",
+            "default": "The proxy frame whose display interval [start, end) contains the original frame's presentation time; both presentation timelines start at their own first frame."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original_file_id",
+          "original_stream_index",
+          "original_pts",
+          "original_time_base",
+          "original_seconds",
+          "proxy_file_id",
+          "proxy_stream_index",
+          "proxy_pts",
+          "proxy_time_base",
+          "proxy_seconds",
+          "match",
+          "offset_seconds"
+        ],
+        "title": "ProxyMapping",
+        "description": "The cited original frame and the proxy frame shown at the same instant."
       },
       "PurgeArea": {
         "properties": {

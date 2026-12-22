@@ -57,6 +57,7 @@ _STATUS_CODES = {
     409: "conflict",
     413: "payload_too_large",
     415: "unsupported_media_type",
+    416: "range_not_satisfiable",
     422: "unusable_content",
     429: "rate_limited",
     503: "unavailable",

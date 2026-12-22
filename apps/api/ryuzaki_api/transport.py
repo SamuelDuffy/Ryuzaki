@@ -827,6 +827,7 @@ class CaseEvent(_Out):
             "artifact_record",
             "artifact_audio",
             "artifact_audio_overview",
+            "artifact_video",
             "artifact_locations",
             "search_context",
             "artifact_identifiers",
@@ -878,6 +879,10 @@ class CaseEvent(_Out):
     """case_file_added for a non-message exhibit (RP01): image, record or unsupported."""
     artifact_id: str | None = None
     """content_viewed of an artifact (RP03): the viewed ArtifactRef's id."""
+    cited_file_id: str | None = None
+    source_role: Literal["original", "proxy"] | None = None
+    """content_viewed of a playback stream (FF03): the exhibit the opening ref cites, and
+    whether the played file is that original or its declared proxy (`file_id`)."""
     intake_batch_id: str | None = None
     intake_item_id: str | None = None
     """intake_* and case_file_added from intake (RP02): the batch and item."""

@@ -141,8 +141,8 @@ const PARAMS: [string, RegExp][] = [
   ["cv", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
   // Analysis (analysis-media lane): Multimedia examination tool and record exhibit, the
   // reconstruction's record filter, a clock source row (exhibit:row), a fragility run.
-  ["mt", /^(video|plane|sectors|metadata|audio)$/],
-  ["mt", /^(video|plane|sectors|metadata|footwear)$/],
+  ["mt", /^(video|plane|sectors|metadata|audio|playback)$/],
+  ["mt", /^(video|plane|sectors|metadata|footwear|playback)$/],
   // Footwear comparison (BT06): the reference the examiner chose for the selected questioned image.
   ["fwr", /^E[1-9][0-9]{0,3}$/],
   ["mx", /^E[1-9][0-9]{0,3}$/],

@@ -3,7 +3,7 @@
 import type { ArtifactKind } from "@/lib/api/artifacts";
 import type { ValidationStatus } from "@/components/ui";
 
-export type ToolId = "video" | "plane" | "sectors" | "metadata" | "audio" | "footwear";
+export type ToolId = "video" | "plane" | "sectors" | "metadata" | "audio" | "footwear" | "playback";
 
 export type Tool = {
   id: ToolId;
@@ -83,6 +83,16 @@ export const TOOLS: Tool[] = [
     summary: "A questioned impression beside a reference you choose: declarations, image quality, point-pair alignment, marked regions and the gallery's stated limits.",
     help: "You declare each image as a questioned impression or a known reference with its lineage, and link format copies to their original. Quality states come from your coverage and scale marks and two versioned pixel measures. The alignment is fitted from your point pairs only. Nothing proposes, ranks or attributes a reference.",
     shortcut: "6",
+  },
+  {
+    id: "playback",
+    label: "Playback",
+    ref: "FF03",
+    kind: "video",
+    status: "descriptive",
+    summary: "An MP4 exhibit's original bytes played by your browser, seeking natively to a cited frame, with the bytes read shown; a declared proxy plays only when you ask, with its time mapping.",
+    help: "Offered when every stream's codec is in the declared playback set (H.264, VP9, AV1 video; AAC, Opus audio) and the file is whole. Opening is recorded as a view. The player reads bounded byte ranges, never the whole file at once. A proxy is a separate exhibit declared as a transcode of the original; the original is never replaced. Nothing is decoded or re-encoded by Ryuzaki.",
+    shortcut: "7",
   },
 ];
 

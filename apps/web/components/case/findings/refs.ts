@@ -47,6 +47,9 @@ export function refHref(base: string, r: ArtifactRef): string {
   // BT03: an audio range opens the exact range in Multimedia examination > Audio.
   if (r.locator.kind === "audio_range")
     return `${base}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: { mt: "audio", x: artifactParam(r) } })}`;
+  // FF03: a video frame opens the player at that frame in Multimedia examination > Playback.
+  if (r.locator.kind === "video_frame")
+    return `${base}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: { mt: "playback", x: artifactParam(r) } })}`;
   return `${base}${caseHash({ tab: "evidence", scope: { ...EMPTY_SCOPE, fileIds: [r.file_id] }, params: refParams(r) })}`;
 }
 

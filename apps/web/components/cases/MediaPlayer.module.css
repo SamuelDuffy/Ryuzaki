@@ -1,0 +1,12 @@
+/* FF03: media playback. */
+.root { display: grid; gap: var(--sp-3); min-width: 0; font-size: var(--fs-sm); }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.video { width: 100%; max-width: 720px; background: #000; border-radius: var(--radius-sm, 4px); }
+.goto { display: inline-flex; gap: var(--sp-1); align-items: center; }
+.goto input { width: 96px; }
+.rate { display: inline-flex; gap: var(--sp-1); align-items: center; }
+.mapping { display: grid; gap: var(--sp-2); }
+.mapping h4 { margin: 0; font-size: var(--fs-sm); }
+.muted { margin: 0; color: var(--text-2); }
+.hint { margin: 0; color: var(--text-2); font-size: var(--fs-xs); }
+.error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }

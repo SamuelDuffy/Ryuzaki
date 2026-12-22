@@ -9,6 +9,7 @@ import { ImageView } from "@/components/cases/ImageView";
 import { PreviewFacts } from "@/components/cases/PreviewFacts";
 import { SectorCheck } from "@/components/cases/SectorCheck";
 import { VideoTiming } from "@/components/cases/VideoTiming";
+import { MediaPlayer } from "@/components/cases/MediaPlayer";
 import { Facts, HelpTip, Panel } from "@/components/ui";
 import { AudioReview } from "./AudioReview";
 import { LoadState, examClass as x } from "../examine/ExamParts";
@@ -70,6 +71,7 @@ export function ToolResults({
           </>
         )}
         {tool.id === "sectors" && exhibit && <SectorRun exhibit={exhibit} sources={sources} />}
+        {tool.id === "playback" && row && <MediaPlayer caseId={caseId} row={row} x={w.loc.params.x} />}
         {tool.id === "audio" && row && <AudioReview row={row} filename={sources.find((v) => v.file_id === row.ref.file_id)?.filename ?? ""} />}
       </div>
     </Panel>

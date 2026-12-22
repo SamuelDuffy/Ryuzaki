@@ -1,11 +1,13 @@
 "use client";
 
 // BT03: a WAV exhibit's format facts (read from its own chunks; metadata only) and playback of
-// the original bytes. "Load original" fetches the exact exhibit bytes through the audited
-// content route (recorded as viewed before they are returned); the browser decodes the PCM
-// itself, nothing is re-encoded. The object URL lives for this selection only.
+// the original bytes. "Load original" opens an FF03 playback stream (recorded as viewed before
+// it exists); the browser reads the exhibit's own bytes by bounded ranges and decodes the PCM
+// itself, so a long recording seeks without being read whole. Nothing is re-encoded. The stream
+// is closed when this selection goes.
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
+import type { ArtifactRow } from "@/lib/api/artifacts";
+import { playbackApi, type PlaybackStream } from "@/lib/api/playback";
 import { audioApi, type AudioFormat } from "@/lib/api/audio";
 import { errorText } from "@/lib/api/client";
 import { AvailabilityState, Button, Facts } from "@/components/ui";
@@ -83,18 +85,18 @@ export function FormatNotes({ fmt }: { fmt: AudioFormat }) {
 export function OriginalPlayer({ caseId, row, player, onTime }: { caseId: string; row: ArtifactRow; player?: RefObject<HTMLAudioElement | null>; onTime?: (t: number) => void }) {
   const own = useRef<HTMLAudioElement | null>(null);
   const ref = player ?? own;
-  const [url, setUrl] = useState<string | null>(null);
+  const [stream, setStream] = useState<PlaybackStream | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url);
-  }, [url]);
+    if (stream) void playbackApi.close(stream).catch(() => undefined);
+  }, [stream]);
+  const url = stream ? playbackApi.url(stream) : null;
   const load = async () => {
     setBusy(true);
     setError("");
     try {
-      const blob = await artifactsApi.content(caseId, row.ref);
-      setUrl(URL.createObjectURL(blob));
+      setStream(await playbackApi.open(caseId, row.ref));
     } catch (e) {
       setError(errorText(e, "The original could not be read."));
     } finally {
@@ -104,7 +106,7 @@ export function OriginalPlayer({ caseId, row, player, onTime }: { caseId: string
   return (
     <div className={s.player} data-testid="audio-player">
       {url ? (
-        <audio ref={ref} controls src={url} preload="auto" aria-label={`Original recording ${row.ref.file_id}`} onTimeUpdate={(e) => onTime?.(e.currentTarget.currentTime)} />
+        <audio ref={ref} controls src={url} preload="metadata" aria-label={`Original recording ${row.ref.file_id}`} onTimeUpdate={(e) => onTime?.(e.currentTarget.currentTime)} />
       ) : (
         <Button small icon="external" onClick={() => void load()} disabled={busy} data-testid="audio-load">
           {busy ? "Loading original" : "Load original for playback"}

@@ -118,11 +118,12 @@ export default function MediaExamView() {
   const rows = page?.rows ?? [];
   const recordExhibits = sources.filter((v) => v.kind === "record");
   const selectedX = w.loc.params.x;
-  // The audio tool's selection may be a sample range of the row (`E1.<rev>.a0.<start>-<end>`).
+  // The audio tool's selection may be a sample range of the row (`E1.<rev>.a0.<start>-<end>`),
+  // the playback tool's a cited frame (`E1.<rev>.v0.<pts>`).
   const row =
     tool.kind === "record"
       ? null
-      : (rows.find((r) => artifactParam(r.ref) === selectedX || (tool.kind === "audio" && !!selectedX?.startsWith(`${r.ref.file_id}.${r.ref.parse_revision}.a`))) ?? null);
+      : (rows.find((r) => artifactParam(r.ref) === selectedX || (tool.kind === "audio" && !!selectedX?.startsWith(`${r.ref.file_id}.${r.ref.parse_revision}.a`)) || (tool.id === "playback" && !!selectedX?.startsWith(`${r.ref.file_id}.${r.ref.parse_revision}.v`))) ?? null);
   const mx = tool.kind === "record" ? (recordExhibits.find((v) => v.file_id === w.loc.params.mx) ?? null) : null;
   const evidenceHref = (params: Record<string, string>) =>
     `/case/${caseId}${caseHash({ tab: "evidence", scope: { ...w.loc.scope, fileIds: [params.f ?? ""] }, params })}`;

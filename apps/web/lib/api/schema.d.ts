@@ -1084,6 +1084,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/playback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether an exhibit is offered for playback, its streams and its declared proxies (metadata only) */
+        get: operations["playback_profile_v1_cases__case_id__exhibits__file_id__playback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/playback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a playback stream of an exhibit's original bytes (or its declared proxy) at a cited instant (recorded as viewed first) */
+        post: operations["open_playback_v1_cases__case_id__artifacts_playback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/playback/{stream_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One byte range of an open playback stream (bounded; the file is read for that range only) */
+        get: operations["playback_bytes_v1_cases__case_id__playback__stream_id__get"];
+        put?: never;
+        post?: never;
+        /** Close an open playback stream */
+        delete: operations["close_playback_v1_cases__case_id__playback__stream_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/playback/{stream_id}/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an open playback stream has read from the exhibit so far (counts only) */
+        get: operations["playback_reads_v1_cases__case_id__playback__stream_id__reads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts/previews": {
         parameters: {
             query?: never;
@@ -6119,7 +6188,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_video" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -6163,6 +6232,10 @@ export interface components {
             artifact_kind?: string | null;
             /** Artifact Id */
             artifact_id?: string | null;
+            /** Cited File Id */
+            cited_file_id?: string | null;
+            /** Source Role */
+            source_role?: ("original" | "proxy") | null;
             /** Intake Batch Id */
             intake_batch_id?: string | null;
             /** Intake Item Id */
@@ -7121,6 +7194,31 @@ export interface components {
             span?: components["schemas"]["TextSpan"] | null;
             /** Span Sha256 */
             span_sha256?: string | null;
+        };
+        /**
+         * CitedInstant
+         * @description The instant the opening ref names, on the played file's own presentation timeline.
+         */
+        CitedInstant: {
+            /**
+             * Locator Kind
+             * @enum {string}
+             */
+            locator_kind: "whole" | "video_frame" | "audio_range";
+            /** Stream Index */
+            stream_index?: number | null;
+            /** Pts */
+            pts?: number | null;
+            /** Time Base */
+            time_base?: string | null;
+            /** Sample Start */
+            sample_start?: number | null;
+            /** Sample End */
+            sample_end?: number | null;
+            /** Seconds */
+            seconds: string;
+            /** End Seconds */
+            end_seconds?: string | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -16895,6 +16993,157 @@ export interface components {
             image: components["schemas"]["ArtifactRef"];
             declaration: components["schemas"]["PlaneMeasureDeclaration"];
         };
+        /** PlaybackOpenRequest */
+        PlaybackOpenRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Proxy
+             * @default false
+             */
+            proxy: boolean;
+        };
+        /**
+         * PlaybackProfile
+         * @description Whether an exhibit is offered for playback, and why not (metadata only).
+         */
+        PlaybackProfile: {
+            /**
+             * Profile Version
+             * @default 1
+             * @constant
+             */
+            profile_version: "1";
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "audio" | "other";
+            /** Container */
+            container: ("mp4" | "wav") | null;
+            /** Media Type */
+            media_type: string | null;
+            /** N Bytes */
+            n_bytes: number;
+            /** Playable */
+            playable: boolean;
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("not_read_as_media" | "codec_not_in_playback_set" | "no_video_stream" | "fragmented_not_declared" | "sample_data_outside_file" | "source_unreadable")[];
+            /**
+             * Streams
+             * @default []
+             */
+            streams: components["schemas"]["PlaybackStreamFacts"][];
+            /** Duration Seconds */
+            duration_seconds?: string | null;
+            /** Transcode Of */
+            transcode_of?: string | null;
+            /**
+             * Proxies
+             * @default []
+             */
+            proxies: components["schemas"]["PlaybackProxy"][];
+            /**
+             * Range Max
+             * @default 1048576
+             */
+            range_max: number;
+        };
+        /**
+         * PlaybackProxy
+         * @description A declared transcode of this exhibit (BT02 `transcode_of`).
+         */
+        PlaybackProxy: {
+            /** File Id */
+            file_id: string;
+            /** Playable */
+            playable: boolean;
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("not_read_as_media" | "codec_not_in_playback_set" | "no_video_stream" | "fragmented_not_declared" | "sample_data_outside_file" | "source_unreadable")[];
+        };
+        /**
+         * PlaybackReads
+         * @description What a playback stream has read from the exhibit so far (bounded range reads).
+         */
+        PlaybackReads: {
+            /** Stream Id */
+            stream_id: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** N Requests */
+            n_requests: number;
+            /** Bytes Read */
+            bytes_read: number;
+            /** Largest Read */
+            largest_read: number;
+            /** Distinct Bytes */
+            distinct_bytes: number;
+            /** Whole File Reads */
+            whole_file_reads: number;
+            /** Range Max */
+            range_max: number;
+        };
+        /** PlaybackStreamFacts */
+        PlaybackStreamFacts: {
+            /** Stream Index */
+            stream_index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "video" | "audio" | "other";
+            /** Codec */
+            codec?: string | null;
+            /** Codec Name */
+            codec_name?: string | null;
+            /** In Playback Set */
+            in_playback_set: boolean;
+            /** Time Base */
+            time_base?: string | null;
+        };
+        /** PlaybackStreamOut */
+        PlaybackStreamOut: {
+            /** Stream Id */
+            stream_id: string;
+            /** Stream Path */
+            stream_path: string;
+            /** Expires In Seconds */
+            expires_in_seconds: number;
+            /** Source File Id */
+            source_file_id: string;
+            /**
+             * Source Role
+             * @enum {string}
+             */
+            source_role: "original" | "proxy";
+            /** Source Sha256 */
+            source_sha256: string;
+            /** Media Type */
+            media_type: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Range Max */
+            range_max: number;
+            profile: components["schemas"]["PlaybackProfile"];
+            cited: components["schemas"]["CitedInstant"];
+            /** Seek Seconds */
+            seek_seconds: string;
+            mapping?: components["schemas"]["ProxyMapping"] | null;
+            /**
+             * Proxy Reasons
+             * @default []
+             */
+            proxy_reasons: ("original_not_video" | "no_playable_proxy" | "original_timing_not_available" | "proxy_timing_not_available" | "instant_outside_proxy")[];
+        };
         /**
          * Point
          * @description A vertex on the original pixel grid (origin top-left, x right, y down). A vertex may lie
@@ -17262,6 +17511,49 @@ export interface components {
             };
             /** Unsupported Registers */
             unsupported_registers: string[];
+        };
+        /**
+         * ProxyMapping
+         * @description The cited original frame and the proxy frame shown at the same instant.
+         */
+        ProxyMapping: {
+            /** Original File Id */
+            original_file_id: string;
+            /** Original Stream Index */
+            original_stream_index: number;
+            /** Original Pts */
+            original_pts: number;
+            /** Original Time Base */
+            original_time_base: string;
+            /** Original Seconds */
+            original_seconds: string;
+            /** Proxy File Id */
+            proxy_file_id: string;
+            /** Proxy Stream Index */
+            proxy_stream_index: number;
+            /** Proxy Pts */
+            proxy_pts: number;
+            /** Proxy Time Base */
+            proxy_time_base: string;
+            /** Proxy Seconds */
+            proxy_seconds: string;
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "exact" | "within_frame";
+            /** Offset Seconds */
+            offset_seconds: string;
+            /**
+             * Disagreements
+             * @default []
+             */
+            disagreements: string[];
+            /**
+             * Rule
+             * @default The proxy frame whose display interval [start, end) contains the original frame's presentation time; both presentation timelines start at their own first frame.
+             */
+            rule: string;
         };
         /** PurgeArea */
         PurgeArea: {
@@ -26970,6 +27262,269 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    playback_profile_v1_cases__case_id__exhibits__file_id__playback_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackProfile"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_playback_v1_cases__case_id__artifacts_playback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaybackOpenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackStreamOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    playback_bytes_v1_cases__case_id__playback__stream_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                range?: string | null;
+            };
+            path: {
+                case_id: string;
+                stream_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One byte range of the played file (at most range_max bytes) */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "video/mp4": unknown;
+                    "audio/wav": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description range_not_satisfiable */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    close_playback_v1_cases__case_id__playback__stream_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                stream_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    playback_reads_v1_cases__case_id__playback__stream_id__reads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                stream_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaybackReads"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
