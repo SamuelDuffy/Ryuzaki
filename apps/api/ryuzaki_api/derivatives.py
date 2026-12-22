@@ -29,7 +29,7 @@ from pydantic import ValidationError
 from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 
-from . import search_index
+from . import chunk_index, search_index
 from .audit import sha256_hex
 from .case_manifest import resolve_ref
 from .cases import (
@@ -258,6 +258,7 @@ def revoke_derivative(
         with search_index.open_index(store._case_dir(case_id), create=False) as db:
             if db is not None:
                 search_index.remove_source(db, rec.file_id, rec.derivative_id)
+            chunk_index.drop_derivative(store._case_dir(case_id), rec.file_id, rec.derivative_id)
         if rec.kind == "redacted":
             from . import redaction  # RP10: the sanitized bytes are deleted, provenance stays
 

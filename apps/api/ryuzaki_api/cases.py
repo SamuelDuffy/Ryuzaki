@@ -46,7 +46,7 @@ from pydantic import ValidationError
 from ryuzaki_core.ingest import PARSER_VERSION
 from starlette.datastructures import Headers
 
-from . import search_index
+from . import chunk_index, search_index
 from .audit import AuditLog, sha256_hex
 from .case_lifecycle import (
     LifecycleUnreadable,
@@ -131,6 +131,8 @@ _CASE_EVENTS = frozenset(
         "intake_batch_abandoned",
         "search_run",
         "search_saved",
+        "chunk_index_built",
+        "hybrid_search_run",
         "derivative_added",
         "derivative_approved",
         "derivative_revoked",
@@ -770,6 +772,7 @@ class CaseStore:
             for kept in (self._case_dir(case["case_id"]) / "derivatives").glob(f"*/{file_id}"):
                 shutil.rmtree(kept, ignore_errors=True)
             search_index.drop_file(self._case_dir(case["case_id"]), file_id)  # RP04
+            chunk_index.drop_file(self._case_dir(case["case_id"]), file_id)  # SR02
             self._audit_safe("case_file_deleted", case_id=case["case_id"], file_id=file_id)
             log.info(
                 "case file deleted case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id)

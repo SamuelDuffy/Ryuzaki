@@ -208,6 +208,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Searched the case (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"}, ${plural(e.query_length ?? 0, "character")}): ${plural(e.n_hits ?? 0, "match")}`;
     case "search_saved":
       return `Saved a search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"})`;
+    // SR02: a chunk build by its counts; a Hybrid run (development only) by its hash and route.
+    case "chunk_index_built":
+      return `Chunked the case text (${plural(e.n_built ?? 0, "source")} built, ${(e.n_rebuilt ?? 0).toLocaleString("en-GB")} rebuilt, ${(e.n_reused ?? 0).toLocaleString("en-GB")} reused, ${(e.n_removed ?? 0).toLocaleString("en-GB")} removed, ${(e.n_failed ?? 0).toLocaleString("en-GB")} failed)`;
+    case "hybrid_search_run":
+      return `Ran a Hybrid development search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"}, route ${e.route ?? "not recorded"}): ${plural(e.n_results ?? 0, "result")}`;
     case "derivative_added":
       if (e.derivative_kind === "redacted") return redactedText(e);
       return e.derivative_kind === "preview" ? `Made a preview of an image${e.file_id ? ` in ${e.file_id}` : ""}` : `Added ${e.derivative_kind === "text_ocr" ? "an OCR text" : "a derived copy"} for ${e.file_id ?? "an exhibit"}, not yet approved`;

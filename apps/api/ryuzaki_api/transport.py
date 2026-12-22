@@ -692,6 +692,8 @@ CaseEventName = Literal[
     "intake_batch_abandoned",
     "search_run",
     "search_saved",
+    "chunk_index_built",
+    "hybrid_search_run",
     "derivative_added",
     "derivative_approved",
     "derivative_revoked",
@@ -1058,6 +1060,17 @@ class CaseEvent(_Out):
     """LE03: the hold and its basis or release reason; what deletion a hold refused
     (case_delete, exhibit_delete, purge) and how many holds were active; a purge's reason and
     the digest of the scope the examiner confirmed; a refused restore's manifest differences."""
+    n_built: int | None = None
+    n_rebuilt: int | None = None
+    n_reused: int | None = None
+    n_removed: int | None = None
+    n_failed: int | None = None
+    """chunk_index_built (SR02): the build (`job_id`) and its source counts."""
+    hybrid_id: str | None = None
+    route: str | None = None
+    n_results: int | None = None
+    """hybrid_search_run (SR02): the run's digest, its route (`hybrid` or `exact`) and result
+    count; the query as `query_sha256` and `query_length`, never the query."""
 
 
 class CaseHistoryResponse(_Out):

@@ -13,6 +13,7 @@ from typing import Literal
 
 from pydantic import Field
 from ryuzaki_core.schemas.artifacts import ArtifactRef, ResolveStatus
+from ryuzaki_core.schemas.citations import CitationUnavailableReason
 from ryuzaki_core.schemas.investigation import LeadStatus
 from ryuzaki_core.schemas.investigation_v2 import (
     AnyLeadDraft,
@@ -77,6 +78,8 @@ class LeadOriginal(_Out):
     ref: ArtifactRef
     status: ResolveStatus
     """Whether the ref resolves in the case now (RP01 `resolve_ref`)."""
+    reason: CitationUnavailableReason | None = None
+    """Why it does not, from the shared citation resolver (derivative reasons included)."""
     opened: bool
     """Its content was viewed (a `content_viewed` event of exactly this exhibit revision and
     artifact) after the current round began."""

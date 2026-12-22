@@ -84,6 +84,7 @@ from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redac
 from .review_sessions import start_review_session as _review  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_router)
+from .semantic_search import hybrid_search as _hybrid_search  # noqa: F401  (SR02 chunks + Hybrid)
 
 # isort: split
 from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
@@ -116,6 +117,9 @@ from .boundary_review import get_boundary_review as _boundaries  # noqa: F401  (
 from .cross_platform import cross_platform_overview as _xplat  # noqa: F401  (Phase 10)
 from .investigation_notes import get_notes_review as _notes_review  # noqa: F401  (after findings)
 from .research_phase06 import research_phase06_router  # Phase 06 research view, read-only
+
+# isort: split
+from .citations import resolve_citations as _citations  # noqa: F401  (shared citation resolver)
 
 log = logging.getLogger("ryuzaki_api.access")
 

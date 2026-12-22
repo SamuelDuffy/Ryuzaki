@@ -2098,6 +2098,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/citations/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve cited refs in this case and say whether their originals were opened
+         * @description Metadata only: each citation's status, reason, position and opening view, and (with
+         *     `opened_since_seq`) whether its original was viewed after that trail position. Nothing is
+         *     recorded and no content is returned.
+         */
+        post: operations["resolve_citations_v1_cases__case_id__citations_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/lead-reviews": {
         parameters: {
             query?: never;
@@ -2451,6 +2473,58 @@ export interface paths {
         put?: never;
         /** Check carrier sector records against a dated site inventory (experimental) */
         post: operations["check_sector_records_v1_cases__case_id__sectors_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/chunks/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The recent chunk builds of the case (ids, versions and counts; no text) */
+        get: operations["list_chunk_jobs_v1_cases__case_id__search_chunks_jobs_get"];
+        put?: never;
+        /** Chunk the case's text incrementally (changed sources only; audited) */
+        post: operations["build_chunks_v1_cases__case_id__search_chunks_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/chunks/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the chunk store covers, by source type and language (no build is run) */
+        get: operations["chunk_coverage_v1_cases__case_id__search_chunks_coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/hybrid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hybrid mode (explicit, unvalidated): exact and vector channels fused by rank */
+        post: operations["hybrid_search_v1_cases__case_id__search_hybrid_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2861,7 +2935,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A job's lead drafts with their prose (deprecated: use lead-summaries)
+         * A job's lead drafts, prose only once revealed in review (deprecated)
          * @deprecated
          */
         get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
@@ -6079,7 +6153,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "chunk_index_built" | "hybrid_search_run" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6381,6 +6455,22 @@ export interface components {
             n_changed?: number | null;
             /** N Unexpected */
             n_unexpected?: number | null;
+            /** N Built */
+            n_built?: number | null;
+            /** N Rebuilt */
+            n_rebuilt?: number | null;
+            /** N Reused */
+            n_reused?: number | null;
+            /** N Removed */
+            n_removed?: number | null;
+            /** N Failed */
+            n_failed?: number | null;
+            /** Hybrid Id */
+            hybrid_id?: string | null;
+            /** Route */
+            route?: string | null;
+            /** N Results */
+            n_results?: number | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -7104,6 +7194,150 @@ export interface components {
             known_tolerance: number;
             estimate?: components["schemas"]["LengthEstimate"] | null;
         };
+        /** ChunkCoverage */
+        ChunkCoverage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Record Version */
+            record_version: string;
+            chunking: components["schemas"]["ChunkingConfig"];
+            embedder: components["schemas"]["EmbedderPin"] | null;
+            /** Rows */
+            rows: components["schemas"]["ChunkCoverageRow"][];
+            /** N Sources Pending */
+            n_sources_pending: number;
+        };
+        /** ChunkCoverageRow */
+        ChunkCoverageRow: {
+            /**
+             * Source Type
+             * @enum {string}
+             */
+            source_type: "message" | "record" | "ocr" | "image" | "document" | "video" | "audio" | "other";
+            /** Language */
+            language: string;
+            /** Sources Available */
+            sources_available: number;
+            /** Sources Indexed */
+            sources_indexed: number;
+            /** Sources Failed */
+            sources_failed: number;
+            /** Sources Pending */
+            sources_pending: number;
+            /** Sources Unsupported */
+            sources_unsupported: number;
+            /** Units Indexed */
+            units_indexed: number;
+            /** Units Skipped */
+            units_skipped: number;
+            /** N Chunks */
+            n_chunks: number;
+        };
+        /**
+         * ChunkJob
+         * @description One incremental build: changed and new sources chunked, the rest reused, sources no
+         *     longer in the case (or no longer approved) removed.
+         */
+        ChunkJob: {
+            /** Job Id */
+            job_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Record Version */
+            record_version: string;
+            chunking: components["schemas"]["ChunkingConfig"];
+            embedder: components["schemas"]["EmbedderPin"] | null;
+            /** N Built */
+            n_built: number;
+            /** N Rebuilt */
+            n_rebuilt: number;
+            /** N Reused */
+            n_reused: number;
+            /** N Removed */
+            n_removed: number;
+            /** N Failed */
+            n_failed: number;
+            /** Sources */
+            sources: components["schemas"]["ChunkJobSource"][];
+        };
+        /** ChunkJobList */
+        ChunkJobList: {
+            /** Jobs */
+            jobs: components["schemas"]["ChunkJob"][];
+        };
+        /** ChunkJobSource */
+        ChunkJobSource: {
+            /** File Id */
+            file_id: string;
+            /** Derivative Id */
+            derivative_id?: string | null;
+            /**
+             * Source Type
+             * @enum {string}
+             */
+            source_type: "message" | "record" | "ocr" | "image" | "document" | "video" | "audio" | "other";
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "built" | "rebuilt" | "reused" | "removed";
+            /** State */
+            state?: ("indexed" | "failed" | "unsupported") | null;
+            /** N Units */
+            n_units: number;
+            /** N Skipped */
+            n_skipped: number;
+            /** N Chunks */
+            n_chunks: number;
+        };
+        /**
+         * ChunkingConfig
+         * @description How units are cut: windows of `window_tokens` tokens, each `stride_tokens` after the last
+         *     (so consecutive windows share `window_tokens - stride_tokens` tokens). A unit no longer
+         *     than one window is one chunk.
+         */
+        ChunkingConfig: {
+            /** Chunker Revision */
+            chunker_revision: string;
+            /** Window Tokens */
+            window_tokens: number;
+            /** Stride Tokens */
+            stride_tokens: number;
+        };
+        /**
+         * CitationGate
+         * @description Whether assisted interpretation that rests on these citations may be shown now.
+         */
+        CitationGate: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Satisfied */
+            satisfied: boolean;
+            /** Blocked By */
+            blocked_by: ("no_citations" | "citation_unavailable" | "not_openable" | "originals_not_opened") | null;
+            /** N Cited */
+            n_cited: number;
+            /** N Available */
+            n_available: number;
+            /** N Opened */
+            n_opened: number;
+            /** Citations */
+            citations: components["schemas"]["ResolvedCitation"][];
+        };
         /**
          * CitationObservation
          * @description What the draft says one cited artifact shows: one field and its value or digest.
@@ -7121,6 +7355,13 @@ export interface components {
             span?: components["schemas"]["TextSpan"] | null;
             /** Span Sha256 */
             span_sha256?: string | null;
+        };
+        /** CitationResolveIn */
+        CitationResolveIn: {
+            /** Citations */
+            citations: unknown[];
+            /** Opened Since Seq */
+            opened_since_seq?: number | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -9895,6 +10136,27 @@ export interface components {
             count?: number | null;
             /** Detail */
             detail: string;
+        };
+        /**
+         * EmbedderPin
+         * @description The text embedding a vector was made with. `synthetic` marks a deterministic stand-in
+         *     (character n-gram hashing) that is not a learned semantic model.
+         */
+        EmbedderPin: {
+            /** Model Id */
+            model_id: string;
+            /** Revision */
+            revision: string;
+            /** Dims */
+            dims: number;
+            /**
+             * Precision
+             * @default float32
+             * @constant
+             */
+            precision: "float32";
+            /** Synthetic */
+            synthetic: boolean;
         };
         /**
          * EnrollmentCell
@@ -12921,6 +13183,176 @@ export interface components {
             /** Due For Purge */
             due_for_purge: boolean;
         };
+        /** HybridChannel */
+        HybridChannel: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "lexical" | "semantic";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "used" | "refused" | "unavailable" | "not_run";
+            /** Reason */
+            reason?: string | null;
+            /** N Candidates */
+            n_candidates: number;
+            /** Depth */
+            depth: number;
+            /** Shortfall */
+            shortfall: number;
+        };
+        /**
+         * HybridCitation
+         * @description Where in the original a channel found the artifact.
+         */
+        HybridCitation: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "lexical" | "semantic";
+            ref: components["schemas"]["ArtifactRef"];
+            /** Field */
+            field: string;
+            /** Match Source */
+            match_source: string;
+            /** View Sha256 */
+            view_sha256: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Regions */
+            regions?: components["schemas"]["ImageLocator"][] | null;
+            derivative?: components["schemas"]["DerivativeProvenance"] | null;
+            /** Chunk Id */
+            chunk_id?: string | null;
+            /** Window Index */
+            window_index?: number | null;
+            /** N Windows */
+            n_windows?: number | null;
+            /** Opens With */
+            opens_with?: string | null;
+        };
+        /** HybridResult */
+        HybridResult: {
+            /** Rank */
+            rank: number;
+            /** Artifact Id */
+            artifact_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** Rrf Score */
+            rrf_score: number;
+            /** Lexical Rank */
+            lexical_rank: number | null;
+            /** Semantic Rank */
+            semantic_rank: number | null;
+            /** Semantic Similarity */
+            semantic_similarity: number | null;
+            /** N Windows Matched */
+            n_windows_matched: number;
+            /** Citations */
+            citations: components["schemas"]["HybridCitation"][];
+        };
+        /** HybridSearchRequest */
+        HybridSearchRequest: {
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "hybrid";
+            /** Query */
+            query: string;
+            scope?: components["schemas"]["SearchScope"];
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /** HybridSearchResponse */
+        HybridSearchResponse: {
+            /** Hybrid Id */
+            hybrid_id: string;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "hybrid";
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "hybrid" | "exact";
+            /**
+             * Validation
+             * @constant
+             */
+            validation: "unvalidated";
+            /** Gate */
+            gate: string;
+            /** Score Semantics */
+            score_semantics: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            scope: components["schemas"]["SearchScope"];
+            versions: components["schemas"]["HybridVersions"];
+            /** Channels */
+            channels: components["schemas"]["HybridChannel"][];
+            /** N Fused */
+            n_fused: number;
+            /** Final Shortfall */
+            final_shortfall: number;
+            /** Results */
+            results: components["schemas"]["HybridResult"][];
+            /** N Units Searched */
+            n_units_searched: number;
+            /** N Chunks Searched */
+            n_chunks_searched: number;
+            /** N Unverified */
+            n_unverified: number;
+            /** N Citations Unavailable */
+            n_citations_unavailable: number;
+            /** Coverage */
+            coverage: components["schemas"]["ChunkCoverageRow"][];
+            /** N Sources Pending */
+            n_sources_pending: number;
+        };
+        /** HybridVersions */
+        HybridVersions: {
+            /** Record Version */
+            record_version: string;
+            /** Store Revision */
+            store_revision: string;
+            chunking: components["schemas"]["ChunkingConfig"];
+            embedder: components["schemas"]["EmbedderPin"] | null;
+            /** Exact Index Revision */
+            exact_index_revision: string;
+            /** Protocol */
+            protocol: string;
+            /** Rrf K */
+            rrf_k: number;
+            /** Branch Depth */
+            branch_depth: number;
+            /** Final Cap */
+            final_cap: number;
+            /** Reviewer Depth */
+            reviewer_depth: number;
+            /** Routing Rule */
+            routing_rule: string;
+            /** Tie Rule */
+            tie_rule: string;
+            /**
+             * Lexical Order
+             * @default evidence_order
+             * @constant
+             */
+            lexical_order: "evidence_order";
+        };
         /** Hypothesis */
         Hypothesis: {
             /** Hypothesis Id */
@@ -13415,6 +13847,8 @@ export interface components {
             verification: "Draft, not verified";
             /** Leads */
             leads: (components["schemas"]["LeadDraft"] | components["schemas"]["LeadDraftV2"])[];
+            /** Withheld Lead Ids */
+            withheld_lead_ids?: string[];
         };
         /** InvestigationNotesReviewOut */
         InvestigationNotesReviewOut: {
@@ -14200,6 +14634,8 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
             /** Opened */
             opened: boolean;
         };
@@ -18366,6 +18802,38 @@ export interface components {
             root: string;
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
+        };
+        /**
+         * ResolvedCitation
+         * @description One citation as the server resolved it now.
+         */
+        ResolvedCitation: {
+            /**
+             * Schema Version
+             * @default citation-v1
+             * @constant
+             */
+            schema_version: "citation-v1";
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string | null;
+            ref: components["schemas"]["ArtifactRef"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("ref_malformed" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range" | "derivative_not_found" | "derivative_changed" | "derivative_not_approved" | "derivative_revoked") | null;
+            /** Detail */
+            detail?: string | null;
+            /** Artifact Kind */
+            artifact_kind?: string | null;
+            /** Opens With */
+            opens_with?: ("evidence_message" | "artifact_record" | "artifact_image" | "artifact_audio") | null;
+            /** Opened */
+            opened?: boolean | null;
         };
         /** RestoreOut */
         RestoreOut: {
@@ -31187,6 +31655,59 @@ export interface operations {
             };
         };
     };
+    resolve_citations_v1_cases__case_id__citations_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CitationResolveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CitationGate"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_lead_reviews_v1_cases__case_id__lead_reviews_get: {
         parameters: {
             query?: never;
@@ -32559,6 +33080,224 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_chunk_jobs_v1_cases__case_id__search_chunks_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChunkJobList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    build_chunks_v1_cases__case_id__search_chunks_jobs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChunkJob"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    chunk_coverage_v1_cases__case_id__search_chunks_coverage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChunkCoverage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    hybrid_search_v1_cases__case_id__search_hybrid_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HybridSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HybridSearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
