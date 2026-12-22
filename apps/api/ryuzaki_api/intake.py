@@ -9,10 +9,25 @@ Layout, inside the case directory (so it is deleted and expired with the case):
 
 Item states:
 
-    pending_upload -> receiving -> stored -> probing -> needs_mapping | needs_declaration |
-                                                        needs_label | ready
+    pending_upload -> receiving (<-> partial) -> stored -> probing -> needs_mapping |
+                        needs_declaration | needs_label | needs_confirmation | ready
     ready -> committing -> committed(E#)
     any pre-commit -> failed(code) | duplicate(of) | cancelled
+
+Large and resumable intake (FF05). A request carries at most `max_artifact_bytes`; a larger
+file (up to `intake_max_file_bytes`) is sent in chunks, each with `Upload-Offset` (and an
+optional `Upload-Chunk-SHA256`). Bytes count once their request has ended and been fsynced:
+`received_bytes` in batch.json is that durable offset, and anything past it in `.part` (a cut-off
+chunk, a killed process) is cut back before the upload resumes there (`partial`). The running
+SHA-256 is rebuilt from `.part` after a restart, reading it in bounded blocks. A file over
+`max_artifact_bytes` is hashed in blocks and kept whole and unread (`over_reader_limit`); the
+readers only ever see a bounded file. An archive (ZIP, gzip, tar, 7z, RAR) stops at
+`needs_confirmation` with what extraction would involve, read from its directory only: nothing
+is extracted unless the examiner asks, and member extraction is not offered yet, so the choice is
+to keep it whole. Commit links the staged file to `files/E#.bin` (no second copy), falling back to
+a bounded streaming copy where links are unsupported; a full disk fails the item as `disk_full`
+with no exhibit and nothing partial left. Per-file, per-batch and per-case byte limits and a free
+space reserve are checked before bytes are accepted.
 
 A file of no supported type is not a failure: it is `ready` with reader `unsupported` and
 commits as an exhibit, so no file is silently dropped. Commit is two-phase and idempotent:
@@ -29,6 +44,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import errno
 import hashlib
 import io
 import json
@@ -37,12 +53,14 @@ import os
 import re
 import secrets
 import shutil
+import struct
 import threading
+import zipfile
 from datetime import datetime
 from pathlib import Path, PurePath
 from typing import Annotated, Any
 
-from fastapi import Depends, Request, UploadFile
+from fastapi import Depends, Header, Request, UploadFile
 from fastapi import Path as PathParam
 from fastapi.responses import Response
 from ryuzaki_core.ingest import artifact_readers
@@ -60,7 +78,6 @@ from .cases import (
     _audit_failed,
     _get,
     _write_atomic,
-    _write_new,
     artifact_entries,
     cases_router,
     exhibit_ids,
@@ -72,10 +89,12 @@ from .settings import Settings
 from .transport_intake import (
     INTAKE_BATCH_ID_PATTERN,
     INTAKE_ITEM_ID_PATTERN,
+    SHA256_PATTERN,
     IntakeBatchCreate,
     IntakeBatchListResponse,
     IntakeBatchOut,
     IntakeItemOut,
+    IntakeNestedEstimate,
     IntakeRetryRequest,
 )
 
@@ -90,18 +109,48 @@ _PRE_COMMIT = frozenset(
     {
         "pending_upload",
         "receiving",
+        "partial",
         "stored",
         "probing",
         "needs_mapping",
         "needs_declaration",
         "needs_label",
+        "needs_confirmation",
         "ready",
         "failed",
         "duplicate",
     }
 )
-_RETRYABLE = frozenset({"failed", "needs_mapping", "needs_declaration", "needs_label", "duplicate"})
-_WAITING = frozenset({"pending_upload", "receiving", "needs_mapping", "needs_declaration"})
+_RETRYABLE = frozenset(
+    {
+        "failed",
+        "needs_mapping",
+        "needs_declaration",
+        "needs_label",
+        "needs_confirmation",
+        "duplicate",
+    }
+)
+_WAITING = frozenset(
+    {
+        "pending_upload",
+        "receiving",
+        "partial",
+        "needs_mapping",
+        "needs_declaration",
+        "needs_confirmation",
+    }
+)
+# Items whose declared bytes count against the case's byte limit (staged or still to come).
+_HOLDING = (_PRE_COMMIT - {"failed", "duplicate"}) | {"committing"}
+_BLOCK = 1024 * 1024  # bounded reads: hashing, copying, prefix rebuilds
+_DISK_FULL = frozenset({errno.ENOSPC, errno.EDQUOT})
+_NO_LINK = frozenset(
+    {errno.EXDEV, errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EMLINK, errno.ENOSYS}
+)
+# An archive's directory larger than this is not read for the estimate.
+_MAX_ARCHIVE_DIRECTORY = 32 * 1024 * 1024
+_ARCHIVE_SUFFIXES = (".zip", ".gz", ".tgz", ".tar", ".7z", ".rar", ".bz2", ".xz")
 _WORKING = frozenset({"stored", "probing", "ready", "committing"})
 _TERMINAL_BATCH = frozenset({"cancelled", "abandoned"})
 _OPEN_BATCH = frozenset({"open", "processing"})
@@ -128,6 +177,118 @@ def detect_type(head: bytes) -> str:
     return "binary" if b"\x00" in head else "text"
 
 
+def detect_container(head: bytes) -> str | None:
+    """An archive format from the magic bytes; `ooxml` (a ZIP that is an Office package) is
+    told apart later, from the directory."""
+    if head.startswith((b"PK\x03\x04", b"PK\x05\x06")):
+        return "zip"
+    if head.startswith(b"\x1f\x8b"):
+        return "gzip"
+    if head.startswith(b"7z\xbc\xaf\x27\x1c"):
+        return "7z"
+    if head.startswith(b"Rar!\x1a\x07"):
+        return "rar"
+    if head[257:262] == b"ustar":
+        return "tar"
+    return None
+
+
+def hash_file(path: Path) -> str:
+    """SHA-256 of a file, read in bounded blocks."""
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while block := f.read(_BLOCK):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _hash_prefix(path: Path, n: int) -> Any:
+    """A running SHA-256 over the first `n` bytes of a file (a resumed upload's state)."""
+    h = hashlib.sha256()
+    left = n
+    with path.open("rb") as f:
+        while left > 0 and (block := f.read(min(_BLOCK, left))):
+            h.update(block)
+            left -= len(block)
+    if left:
+        raise OSError(errno.EIO, "staged file shorter than its recorded offset")
+    return h
+
+
+def _copy_new(target: Path, staged: Path) -> None:
+    """A bounded streaming copy to a file that must not exist yet (O_EXCL)."""
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(fd, "wb") as out, staged.open("rb") as src:
+            while block := src.read(_BLOCK):
+                out.write(block)
+            out.flush()
+            os.fsync(out.fileno())
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+
+
+def place_original(target: Path, staged: Path) -> None:
+    """The staged bytes at `target`, which must not exist yet (FileExistsError if it does): a
+    hard link (no second copy on disk), else a bounded streaming copy."""
+    try:
+        os.link(staged, target)
+        return
+    except FileExistsError:
+        raise
+    except OSError as e:
+        if e.errno not in _NO_LINK:
+            raise
+    _copy_new(target, staged)
+
+
+def _zip_directory_size(path: Path) -> int | None:
+    """The central directory's size from the end record, or None if it cannot be found."""
+    size = path.stat().st_size
+    with path.open("rb") as f:
+        f.seek(max(0, size - 65_557))
+        tail = f.read()
+    at = tail.rfind(b"PK\x05\x06")
+    if at < 0 or len(tail) - at < 22:
+        return None
+    (cd_size,) = struct.unpack_from("<I", tail, at + 12)
+    return None if cd_size == 0xFFFFFFFF else int(cd_size)
+
+
+def nested_estimate(path: Path, container: str) -> dict[str, Any]:
+    """What extracting an archive would involve, from its directory only (nothing is
+    decompressed and no member name is kept). `container` may become `ooxml`."""
+    out: dict[str, Any] = {"container": container, "estimated": False}
+    try:
+        if container == "zip":
+            cd = _zip_directory_size(path)
+            if cd is None or cd > _MAX_ARCHIVE_DIRECTORY:
+                return out
+            with zipfile.ZipFile(path) as z:
+                infos = z.infolist()
+            if any(i.filename == "[Content_Types].xml" for i in infos):
+                out["container"] = "ooxml"
+            out.update(
+                estimated=True,
+                n_members=len(infos),
+                n_encrypted=sum(1 for i in infos if i.flag_bits & 0x1),
+                n_nested_archives=sum(
+                    1 for i in infos if i.filename.lower().endswith(_ARCHIVE_SUFFIXES)
+                ),
+                expanded_bytes=sum(i.file_size for i in infos),
+            )
+        elif container == "gzip":
+            with path.open("rb") as f:
+                f.seek(-4, os.SEEK_END)
+                (isize,) = struct.unpack("<I", f.read(4))
+            # ISIZE is the size modulo 4 GiB: a lower bound for a larger member.
+            out.update(estimated=True, n_members=1, expanded_bytes=int(isize))
+    except (OSError, zipfile.BadZipFile, ValueError, struct.error, NotImplementedError):
+        out = {"container": out["container"], "estimated": False}
+    return out
+
+
 def _suffix(name: str) -> str:
     return PurePath(name.lower()).suffix
 
@@ -143,6 +304,11 @@ def intake_body_limits(settings: Settings) -> tuple[tuple[str, re.Pattern[str], 
         r"/v1/cases/[0-9a-f]{32}/intake/batches/[0-9a-f]{16}/items/I[0-9]+/content"
     )
     return (("PUT", pattern, settings.max_artifact_bytes),)
+
+
+def chunk_bytes(settings: Settings) -> int:
+    """The chunk size the browser is told to use for a large file."""
+    return min(settings.intake_chunk_bytes, settings.max_artifact_bytes)
 
 
 def _now_iso(store: CaseStore) -> str:
@@ -190,6 +356,8 @@ class IntakeRunner:
         self._settings = svc.settings
         self._lock = store._lock
         self._receiving: set[tuple[str, str, str]] = set()
+        # The running SHA-256 of a chunked upload, with the offset it covers.
+        self._hashers: dict[tuple[str, str, str], tuple[int, Any]] = {}
         self._probing: set[tuple[str, str, str]] = set()
         self._recovered: set[str] = set()
         self._work: set[tuple[str, str]] = set()
@@ -359,14 +527,46 @@ class IntakeRunner:
             case = self._store._fresh(case)
             if n > s.max_case_files - len(exhibit_ids(case)):
                 raise ApiError(409, "case_full", f"A case holds at most {s.max_case_files} files.")
-            live = [b for b in self.batches(case["case_id"]) if b["state"] in _OPEN_BATCH]
+            batches = self.batches(case["case_id"])
+            live = [b for b in batches if b["state"] in _OPEN_BATCH]
             if len(live) >= s.intake_max_open_batches:
                 raise ApiError(
                     409,
                     "too_many_batches",
                     f"A case has at most {s.intake_max_open_batches} open intake batches.",
                 )
+            accepted = sum(i.size for i in body.items if i.size <= s.intake_max_file_bytes)
+            if self.case_bytes(case["case_id"], batches) + accepted > s.intake_max_case_bytes:
+                raise ApiError(
+                    413,
+                    "case_bytes_exceeded",
+                    f"A case holds at most {s.intake_max_case_bytes} bytes of exhibits and "
+                    "pending intake.",
+                )
+            if self.free_bytes() - accepted < s.intake_min_free_bytes:
+                raise ApiError(
+                    507,
+                    "insufficient_storage",
+                    "There is not enough free disk space for these files.",
+                )
             return self._create(case["case_id"], body, total)
+
+    def free_bytes(self) -> int:
+        """Free bytes on the disk that holds the cases."""
+        root: Path = self._store._root
+        while not root.exists() and root != root.parent:
+            root = root.parent
+        return int(shutil.disk_usage(root).free)
+
+    def case_bytes(self, case_id: str, batches: list[dict[str, Any]]) -> int:
+        """Bytes the case's exhibits hold on disk, plus the declared size of every item of an
+        open batch that is staged or still to come."""
+        files = self._store._case_dir(case_id) / "files"
+        held = sum(p.stat().st_size for p in files.glob("E*.bin")) if files.is_dir() else 0
+        for b in batches:
+            if b["state"] not in _TERMINAL_BATCH:
+                held += sum(int(i["size"]) for i in b["items"] if i["state"] in _HOLDING)
+        return held
 
     def _create(self, case_id: str, body: IntakeBatchCreate, total: int) -> dict[str, Any]:
         now = _now_iso(self._store)
@@ -399,7 +599,7 @@ class IntakeRunner:
             shutil.rmtree(d, ignore_errors=True)
             raise _audit_failed() from None
         for item in batch["items"]:
-            if item["size"] > self._settings.max_artifact_bytes:
+            if item["size"] > self._settings.intake_max_file_bytes:
                 self._fail(batch, item, "too_large")
         self._save(batch)
         self._recovered.add(case_id)
@@ -408,43 +608,150 @@ class IntakeRunner:
         )
         return batch
 
-    def begin_upload(self, case_id: str, batch_id: str, item_id: str) -> Path:
+    def begin_upload(
+        self, case_id: str, batch_id: str, item_id: str, offset: int | None = None
+    ) -> Path | None:
+        """Start receiving an item's bytes at `offset` (None: the whole file in this request).
+        A chunk must start where the durable bytes end. None when the disk has no room for the
+        rest (the item fails as `disk_full`)."""
+        key = (case_id, batch_id, item_id)
         with self._lock:
             batch = self._load(case_id, batch_id)
             if batch is None:
                 raise not_found()
             item = self._item(batch, item_id)
-            if batch["state"] in _TERMINAL_BATCH or item["state"] != "pending_upload":
+            if key in self._receiving:
+                raise ApiError(
+                    409, "upload_in_progress", "This item's bytes are already being received."
+                )
+            if batch["state"] in _TERMINAL_BATCH or item["state"] not in (
+                "pending_upload",
+                "partial",
+            ):
                 raise ApiError(409, "upload_not_expected", "This item is not waiting for its file.")
+            held = int(item.get("received_bytes", 0)) if item["state"] == "partial" else 0
+            start = 0 if offset is None else offset
+            if offset is not None and offset != held:
+                raise ApiError(
+                    409,
+                    "upload_offset_mismatch",
+                    f"The server holds {held} bytes of this file: send the rest from there.",
+                )
             part = self._staged(case_id, batch_id, item_id, "part")
-            part.unlink(missing_ok=True)
-            item["state"] = "receiving"
-            self._receiving.add((case_id, batch_id, item_id))
+            if self.free_bytes() - (item["size"] - start) < self._settings.intake_min_free_bytes:
+                part.unlink(missing_ok=True)
+                item["received_bytes"] = 0
+                self._fail(batch, item, "disk_full")
+                self._save(batch)
+                return None
+            if start == 0:
+                part.unlink(missing_ok=True)
+                part.touch(mode=0o600)
+            else:
+                os.truncate(part, start)
+            item.update(state="receiving", received_bytes=start)
+            self._receiving.add(key)
             self._save(batch)
             return part
 
+    def running_hash(self, case_id: str, batch_id: str, item_id: str, start: int) -> Any:
+        """The SHA-256 state over the first `start` bytes: kept from the last chunk, or rebuilt
+        from `.part` in bounded blocks (after a restart). Called outside the lock while the item
+        is `receiving` in this process."""
+        key = (case_id, batch_id, item_id)
+        kept = self._hashers.get(key)
+        if kept is not None and kept[0] == start:
+            return kept[1].copy()
+        if start == 0:
+            return hashlib.sha256()
+        return _hash_prefix(self._staged(case_id, batch_id, item_id, "part"), start)
+
+    def chunk_received(
+        self, case_id: str, batch_id: str, item_id: str, end: int, hasher: Any
+    ) -> dict[str, Any]:
+        """A chunk arrived in full and is fsynced: the durable offset moves to `end`."""
+        key = (case_id, batch_id, item_id)
+        with self._lock:
+            self._receiving.discard(key)
+            batch = self._load(case_id, batch_id)
+            if batch is None:
+                raise not_found()
+            item = self._item(batch, item_id)
+            if item.get("cancel_requested") or item["state"] != "receiving":
+                self._staged(*key, "part").unlink(missing_ok=True)
+                self._hashers.pop(key, None)
+                if item["state"] == "receiving":
+                    item["state"] = "cancelled"
+                self._save(batch)
+                return batch
+            item.update(state="partial", received_bytes=end)
+            self._hashers[key] = (end, hasher.copy())
+            self._save(batch)
+            return batch
+
+    def _settle_part(self, batch: dict[str, Any], item: dict[str, Any]) -> None:
+        """An upload that stopped: cut `.part` back to the durable offset and wait for the rest
+        (or for the whole file when nothing durable arrived)."""
+        key = (batch["case_id"], batch["batch_id"], item["item_id"])
+        part = self._staged(*key, "part")
+        held = int(item.get("received_bytes", 0))
+        if item.get("cancel_requested"):
+            part.unlink(missing_ok=True)
+            item["state"] = "cancelled"
+            return
+        try:
+            if held > 0 and part.stat().st_size >= held:
+                os.truncate(part, held)
+                item["state"] = "partial"
+                return
+        except OSError:
+            pass
+        part.unlink(missing_ok=True)
+        self._hashers.pop(key, None)
+        item.update(state="pending_upload", received_bytes=0)
+
     def abort_upload(self, case_id: str, batch_id: str, item_id: str) -> None:
-        """The request ended before the whole file arrived: wait for it again."""
+        """The request ended before its bytes arrived in full: keep what is durable."""
         with self._lock:
             self._receiving.discard((case_id, batch_id, item_id))
             batch = self._load(case_id, batch_id)
-            self._staged(case_id, batch_id, item_id, "part").unlink(missing_ok=True)
             if batch is None:
+                self._staged(case_id, batch_id, item_id, "part").unlink(missing_ok=True)
                 return
             item = self._item(batch, item_id)
             if item["state"] == "receiving":
-                item["state"] = "cancelled" if item.get("cancel_requested") else "pending_upload"
+                self._settle_part(batch, item)
                 self._save(batch)
+
+    def upload_disk_full(self, case_id: str, batch_id: str, item_id: str) -> dict[str, Any]:
+        """The disk filled while receiving: the item fails as `disk_full` and its partial
+        bytes are removed to free the space (Retry asks for the file again)."""
+        key = (case_id, batch_id, item_id)
+        with self._lock:
+            self._receiving.discard(key)
+            self._hashers.pop(key, None)
+            self._staged(*key, "part").unlink(missing_ok=True)
+            batch = self._load(case_id, batch_id)
+            if batch is None:
+                raise not_found()
+            item = self._item(batch, item_id)
+            if item["state"] == "receiving":
+                item["received_bytes"] = 0
+                self._fail(batch, item, "disk_full")
+                self._save(batch)
+            return batch
 
     def finish_upload(
         self, case_id: str, batch_id: str, item_id: str, n_bytes: int, digest: str, over: bool
     ) -> dict[str, Any]:
         with self._lock:
             self._receiving.discard((case_id, batch_id, item_id))
+            self._hashers.pop((case_id, batch_id, item_id), None)
             batch = self._load(case_id, batch_id)
             if batch is None:
                 raise not_found()
             item = self._item(batch, item_id)
+            item["received_bytes"] = 0
             part = self._staged(case_id, batch_id, item_id, "part")
             if item.get("cancel_requested") or item["state"] != "receiving":
                 part.unlink(missing_ok=True)
@@ -500,17 +807,54 @@ class IntakeRunner:
     def _probe(self, batch: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
         """What the stored bytes are. Runs outside the lock; returns the item's new fields."""
         path = self._staged(batch["case_id"], batch["batch_id"], item["item_id"], "bin")
+        # A file larger than the readers take is hashed in blocks and never held in memory.
+        large = int(item["n_bytes"]) > self._settings.max_artifact_bytes
+        data: bytes | None = None
         try:
-            data = path.read_bytes()
+            if large:
+                digest = hash_file(path)
+                with path.open("rb") as f:
+                    head = f.read(8192)
+            else:
+                data = path.read_bytes()
+                digest, head = sha256_hex(data), data[:8192]
         except OSError:
             return {"state": "failed", "failure_code": "digest_mismatch"}
-        if sha256_hex(data) != item["sha256"]:
+        if digest != item["sha256"]:
             return {"state": "failed", "failure_code": "digest_mismatch"}
         case = self._store._read(batch["case_id"]) or {"files": []}
         dup = None if item.get("add_separate") else self._duplicate_of(case, batch, item)
         if dup is not None:
             return {"state": "duplicate", "duplicate_of": dup}
-        return self._read_as(item, data)
+        container = detect_container(head)
+        if container is not None and item.get("reader") is None:
+            nested = nested_estimate(path, container)
+            if nested["container"] != "ooxml":
+                if item.get("nested_extraction") != "keep_whole":
+                    # Nothing is extracted without the examiner's explicit choice.
+                    return {
+                        "state": "needs_confirmation",
+                        "container": nested["container"],
+                        "nested": nested,
+                    }
+                return {
+                    "state": "ready",
+                    "reader": "unsupported",
+                    "container": nested["container"],
+                    "nested": nested,
+                    "unread_reason": "nested_not_extracted",
+                }
+            item_container = {"container": "ooxml", "nested": None}
+        else:
+            item_container = {"container": container, "nested": None}
+        if data is None:
+            return {
+                "state": "ready",
+                "reader": "unsupported",
+                "unread_reason": "over_reader_limit",
+                **item_container,
+            }
+        return {**item_container, **self._read_as(item, data)}
 
     @staticmethod
     def _duplicate_of(
@@ -727,7 +1071,7 @@ class IntakeRunner:
         """Phase 2: the bytes at files/E#.bin, written only where nothing is (O_EXCL). False
         when the label holds other bytes: an original, which is never overwritten."""
         if recovering and target.exists():
-            if sha256_hex(target.read_bytes()) == item["sha256"]:
+            if hash_file(target) == item["sha256"]:
                 return True
             if listed:
                 return False
@@ -735,7 +1079,7 @@ class IntakeRunner:
             # no entry names the file), so it is not an original: write it again.
             target.unlink()
         try:
-            _write_new(target, staged.read_bytes())
+            place_original(target, staged)
         except FileExistsError:
             return False
         return True
@@ -753,16 +1097,32 @@ class IntakeRunner:
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         staged = self._staged(case_id, batch["batch_id"], item["item_id"], "bin")
         listed = label in exhibit_ids(case)
-        if not self._place_bytes(target, staged, item, listed, recovering):
-            item.update(state="needs_label" if not recovering else "ready", file_id=None)
-            self._save(batch)
-            return
+        existed = target.exists()
         added = None
-        if not listed:
-            key, added = self._entry(item)
-            case.setdefault(key, []).append(added)
-            case["updated_at"] = added["added_at"]
-            self._store._write(case)
+        try:
+            if not self._place_bytes(target, staged, item, listed, recovering):
+                item.update(state="needs_label" if not recovering else "ready", file_id=None)
+                self._save(batch)
+                return
+            if not listed:
+                key, added = self._entry(item)
+                case.setdefault(key, []).append(added)
+                case["updated_at"] = added["added_at"]
+                self._store._write(case)
+        except OSError as e:
+            if e.errno not in _DISK_FULL:
+                raise
+            # One complete exhibit or none: undo the entry and the bytes this commit placed.
+            if added is not None:
+                case[key].remove(added)
+            if not listed and (recovering or not existed):
+                target.unlink(missing_ok=True)
+            item.update(state="ready", file_id=None)
+            self._fail(batch, item, "disk_full")
+            self._save(batch)
+            self._work.discard((case_id, batch["batch_id"]))
+            log.error("intake commit disk full item=%s", SafeStr(item["item_id"]))
+            return
         try:
             if not (recovering and self._audited(batch, item)):
                 self._commit_audit(item, batch)
@@ -793,8 +1153,31 @@ class IntakeRunner:
             if batch is None:
                 raise not_found()
             item = self._item(batch, item_id)
+            keys: list[str] = item.get("retry_keys") or []
+            if body.idempotency_key is not None and body.idempotency_key in keys:
+                return batch  # the same request again: already applied
             if batch["state"] in _TERMINAL_BATCH or item["state"] not in _RETRYABLE:
                 raise ApiError(409, "not_retryable", "This item cannot be retried now.")
+            if body.nested_extraction == "extract":
+                raise ApiError(
+                    422,
+                    "extraction_unsupported",
+                    "Archive members cannot be extracted yet: keep the archive whole.",
+                )
+            if body.nested_extraction is not None and item["state"] != "needs_confirmation":
+                raise ApiError(
+                    409, "not_retryable", "This item is not an archive awaiting a choice."
+                )
+            if (
+                item["state"] == "needs_confirmation"
+                and body.nested_extraction is None
+                and ("reader" not in sent)
+            ):
+                raise ApiError(
+                    409, "not_retryable", "An archive needs a choice: keep it whole or not at all."
+                )
+            if body.idempotency_key is not None:
+                item["retry_keys"] = [*keys, body.idempotency_key][-16:]
             if (
                 item["state"] == "duplicate"
                 and not body.add_separate
@@ -804,6 +1187,14 @@ class IntakeRunner:
                     409, "not_retryable", "A duplicate is added only as a separate exhibit."
                 )
             self._apply_retry(item, body, sent)
+            if body.nested_extraction is not None:
+                self._audit_safe(
+                    "intake_item_confirmed",
+                    batch,
+                    intake_item_id=item_id,
+                    file_sha256=item.get("sha256"),
+                    nested_extraction=body.nested_extraction,
+                )
             item["retries"] = int(item.get("retries", 0)) + 1  # LE04 jobs view: attempts
             staged = self._staged(case_id, batch_id, item_id, "bin").exists()
             item["state"] = "stored" if staged else "pending_upload"
@@ -830,6 +1221,8 @@ class IntakeRunner:
         if body.add_separate and item["state"] == "duplicate":
             item["add_separate"] = True
             item["separate_of"] = item.get("duplicate_of")
+        if body.nested_extraction is not None:
+            item["nested_extraction"] = body.nested_extraction
         item["failure_code"] = None
         item["duplicate_of"] = None
 
@@ -916,8 +1309,12 @@ class IntakeRunner:
         key = (batch["case_id"], batch["batch_id"], item["item_id"])
         state = item["state"]
         if state == "receiving" and key not in self._receiving:
-            self._staged(*key, "part").unlink(missing_ok=True)
-            item["state"] = "cancelled" if item.get("cancel_requested") else "pending_upload"
+            self._settle_part(batch, item)
+        elif state == "partial" and key not in self._receiving:
+            item["state"] = "receiving"
+            self._settle_part(batch, item)
+            if item["state"] == "partial":
+                return False
         elif state == "probing" and key not in self._probing:
             item["state"] = "stored"
         elif state == "stored":
@@ -932,7 +1329,7 @@ class IntakeRunner:
     def _recheck_stored(self, batch: dict[str, Any], item: dict[str, Any]) -> None:
         path = self._staged(batch["case_id"], batch["batch_id"], item["item_id"], "bin")
         try:
-            ok = sha256_hex(path.read_bytes()) == item.get("sha256")
+            ok = hash_file(path) == item.get("sha256")
         except OSError:
             ok = False
         if not ok:
@@ -945,7 +1342,7 @@ class IntakeRunner:
         target = self._store._file_path(batch["case_id"], item["file_id"])
         staged = self._staged(batch["case_id"], batch["batch_id"], item["item_id"], "bin")
         try:
-            on_disk = sha256_hex(target.read_bytes())
+            on_disk = hash_file(target)
         except FileNotFoundError:
             on_disk = None
         if on_disk == item["sha256"] or (on_disk is not None and staged.exists()):
@@ -1015,7 +1412,7 @@ def _collisions(
     return out
 
 
-def batch_out(store: CaseStore, batch: dict[str, Any]) -> IntakeBatchOut:
+def batch_out(store: CaseStore, batch: dict[str, Any], settings: Settings) -> IntakeBatchOut:
     case = store._read(batch["case_id"]) or {"files": []}
     names = _names(case)
     return IntakeBatchOut(
@@ -1040,11 +1437,26 @@ def batch_out(store: CaseStore, batch: dict[str, Any]) -> IntakeBatchOut:
                 name_collision=_collisions(i, batch, names),
                 requested_file_id=i.get("requested_file_id"),
                 file_id=i.get("file_id") if i["state"] in ("committing", "committed") else None,
-                upload_needed=i["state"] == "pending_upload",
+                upload_needed=i["state"] in ("pending_upload", "partial"),
+                received_bytes=item_received_bytes(i),
+                container=i.get("container"),
+                nested=IntakeNestedEstimate(**i["nested"]) if i.get("nested") else None,
+                nested_extraction=i.get("nested_extraction"),
+                unread_reason=i.get("unread_reason"),
             )
             for i in batch["items"]
         ],
+        chunk_bytes=chunk_bytes(settings),
+        max_file_bytes=settings.intake_max_file_bytes,
     )
+
+
+def item_received_bytes(item: dict[str, Any]) -> int:
+    if item["state"] in ("receiving", "partial"):
+        return int(item.get("received_bytes", 0))
+    if item.get("n_bytes") is not None:
+        return int(item["n_bytes"])
+    return 0
 
 
 _INTAKE = "/{case_id}/intake/batches"
@@ -1054,7 +1466,7 @@ _INTAKE = "/{case_id}/intake/batches"
     _INTAKE,
     status_code=201,
     response_model=IntakeBatchOut,
-    responses=error_responses(400, 404, 409, 413, 422, 500),
+    responses=error_responses(400, 404, 409, 413, 422, 500, 507),
     summary="Open an intake batch: one entry per file, then send each file's bytes",
 )
 def open_intake_batch(
@@ -1062,7 +1474,7 @@ def open_intake_batch(
 ) -> IntakeBatchOut:
     case = _get(store, case_id)
     runner.access(case_id)
-    return batch_out(store, runner.open_batch(case, body))
+    return batch_out(store, runner.open_batch(case, body), runner._settings)
 
 
 @cases_router.get(
@@ -1077,7 +1489,9 @@ def list_intake_batches(
     response.headers["Cache-Control"] = "no-store"
     _get(store, case_id)
     runner.access(case_id)
-    return IntakeBatchListResponse(batches=[batch_out(store, b) for b in runner.batches(case_id)])
+    return IntakeBatchListResponse(
+        batches=[batch_out(store, b, runner._settings) for b in runner.batches(case_id)]
+    )
 
 
 @cases_router.get(
@@ -1092,13 +1506,35 @@ def get_intake_batch(
     response.headers["Cache-Control"] = "no-store"
     _get(store, case_id)
     runner.access(case_id)
-    return batch_out(store, runner.batch(case_id, batch_id))
+    return batch_out(store, runner.batch(case_id, batch_id), runner._settings)
+
+
+def _append(f: Any, block: bytes) -> None:
+    """One received block onto `.part` (a full disk raises OSError ENOSPC here)."""
+    f.write(block)
+
+
+def _refuse_bad_chunk(
+    runner: IntakeRunner, key: tuple[str, str, str], over: bool, declared: str | None, h: Any
+) -> None:
+    """A chunk that is too long, or not what its SHA-256 says, is cut back off (the durable
+    bytes stay) and refused, so it can be sent again from the same offset."""
+    if not over and (declared is None or h.hexdigest() == declared):
+        return
+    runner.abort_upload(*key)
+    if over:
+        raise ApiError(
+            413, "chunk_too_large", "The chunk runs past the declared size or request limit."
+        )
+    raise ApiError(
+        422, "chunk_digest_mismatch", "The chunk's bytes differ from its SHA-256: send it again."
+    )
 
 
 @cases_router.put(
     _INTAKE + "/{batch_id}/items/{item_id}/content",
     response_model=IntakeBatchOut,
-    responses=error_responses(400, 404, 409, 413, 500),
+    responses=error_responses(400, 404, 409, 413, 422, 500),
     summary="Send one item's bytes (streamed; SHA-256 checked against the declared digest)",
     openapi_extra={
         "requestBody": {
@@ -1116,35 +1552,73 @@ async def upload_intake_item(
     request: Request,
     store: Store,
     runner: Runner,
+    upload_offset: Annotated[
+        int | None,
+        Header(
+            alias="Upload-Offset",
+            ge=0,
+            description="FF05: this chunk's first byte. Absent = the whole file in one request.",
+        ),
+    ] = None,
+    upload_chunk_sha256: Annotated[
+        str | None,
+        Header(
+            alias="Upload-Chunk-SHA256",
+            pattern=SHA256_PATTERN,
+            description="FF05: SHA-256 of this chunk; a chunk that differs is refused "
+            "(chunk_digest_mismatch) and can be sent again from the same offset.",
+        ),
+    ] = None,
 ) -> IntakeBatchOut:
     _get(store, case_id)
     runner.access(case_id)
-    part = runner.begin_upload(case_id, batch_id, item_id)
+    part = runner.begin_upload(case_id, batch_id, item_id, upload_offset)
+    if part is None:  # no room on the disk: the item failed as disk_full
+        return batch_out(store, runner.batch(case_id, batch_id), runner._settings)
+    chunked = upload_offset is not None
+    start = upload_offset or 0
+    size = int(runner._item(runner.batch(case_id, batch_id), item_id)["size"])
     limit = runner._settings.max_artifact_bytes
-    h = hashlib.sha256()
+    chunk_h = hashlib.sha256()
     n = 0
-    finished = False
+    over = finished = False
     try:
-        fd = os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "wb") as f:
-            async for chunk in request.stream():
-                n += len(chunk)
-                if n > limit:
+        h = await asyncio.to_thread(runner.running_hash, case_id, batch_id, item_id, start)
+        with part.open("ab") as f:
+            async for block in request.stream():
+                n += len(block)
+                if n > limit or start + n > size:
+                    over = True
                     break
-                h.update(chunk)
-                f.write(chunk)
+                h.update(block)
+                chunk_h.update(block)
+                _append(f, block)
             f.flush()
             os.fsync(f.fileno())
         finished = True
     except ClientDisconnect:
         pass
+    except OSError as e:
+        if e.errno in _DISK_FULL:
+            finished = True  # handled below: the item fails as disk_full
+            return batch_out(
+                store, runner.upload_disk_full(case_id, batch_id, item_id), runner._settings
+            )
+        raise
     finally:
         if not finished:
             runner.abort_upload(case_id, batch_id, item_id)
     if not finished:
         raise ApiError(400, "upload_incomplete", "The file did not arrive in full; send it again.")
-    batch = runner.finish_upload(case_id, batch_id, item_id, n, h.hexdigest(), n > limit)
-    return batch_out(store, batch)
+    if chunked:
+        _refuse_bad_chunk(runner, (case_id, batch_id, item_id), over, upload_chunk_sha256, chunk_h)
+    end = start + n
+    if chunked and end < size:
+        batch = runner.chunk_received(case_id, batch_id, item_id, end, h)
+    else:
+        too_big = over and n > limit
+        batch = runner.finish_upload(case_id, batch_id, item_id, end, h.hexdigest(), too_big)
+    return batch_out(store, batch, runner._settings)
 
 
 @cases_router.post(
@@ -1163,7 +1637,7 @@ def retry_intake_item(
 ) -> IntakeBatchOut:
     _get(store, case_id)
     runner.access(case_id)
-    return batch_out(store, runner.retry(case_id, batch_id, item_id, body))
+    return batch_out(store, runner.retry(case_id, batch_id, item_id, body), runner._settings)
 
 
 @cases_router.post(
@@ -1177,7 +1651,7 @@ def cancel_intake_item(
 ) -> IntakeBatchOut:
     _get(store, case_id)
     runner.access(case_id)
-    return batch_out(store, runner.cancel_item(case_id, batch_id, item_id))
+    return batch_out(store, runner.cancel_item(case_id, batch_id, item_id), runner._settings)
 
 
 @cases_router.post(
@@ -1191,4 +1665,4 @@ def cancel_intake_batch(
 ) -> IntakeBatchOut:
     _get(store, case_id)
     runner.access(case_id)
-    return batch_out(store, runner.cancel_batch(case_id, batch_id))
+    return batch_out(store, runner.cancel_batch(case_id, batch_id), runner._settings)

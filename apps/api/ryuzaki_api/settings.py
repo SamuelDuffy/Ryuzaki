@@ -94,7 +94,16 @@ class Settings:
     max_artifact_bytes: int = 25 * 1024 * 1024
     intake_max_items: int = 100
     intake_max_open_batches: int = 3
-    intake_max_batch_bytes: int = 200 * 1024 * 1024
+    intake_max_batch_bytes: int = 8 * 1024**3
+    # Large and resumable intake (FF05). `max_artifact_bytes` is the most one request may carry
+    # and the most a reader is given; a larger file (up to `intake_max_file_bytes`) is sent in
+    # chunks of `intake_chunk_bytes` and kept whole and unread. A case holds at most
+    # `intake_max_case_bytes` of exhibits and pending intake, and intake refuses to leave less
+    # than `intake_min_free_bytes` free on the disk that holds the cases.
+    intake_max_file_bytes: int = 4 * 1024**3
+    intake_max_case_bytes: int = 16 * 1024**3
+    intake_chunk_bytes: int = 8 * 1024 * 1024
+    intake_min_free_bytes: int = 512 * 1024 * 1024
     intake_idle_abandon: timedelta = timedelta(hours=24)
     # One background worker thread per app probes and commits stored items. Tests set False
     # and drive `IntakeRunner.step()` themselves.

@@ -281,6 +281,7 @@ def test_kill_halfway_and_resume_over_the_same_cases_dir(
         assert _put(cc, case_id, bid, item_id, f["path"].read_bytes()).status_code == 200
     run = runner(cc)
     part = run.begin_upload(case_id, bid, ids[3])
+    assert part is not None
     part.write_bytes(NOTE_B["path"].read_bytes()[:10])
     # The three are probed, CHAT commits; the kill hits PNG's commit after its bytes are
     # written to files/, before case.json.
@@ -351,7 +352,7 @@ def test_kill_halfway_and_resume_over_the_same_cases_dir(
     assert len(case["files"]) + len(case["artifacts"]) == len(DEMO["exhibits"]) + 4
 
 
-@pytest.mark.parametrize("point", ["probe", "write_new", "audit"])
+@pytest.mark.parametrize("point", ["probe", "place_original", "audit"])
 def test_kill_at_each_commit_phase_recovers_once(
     app: Callable[..., TestClient],
     case_id: str,
@@ -367,8 +368,10 @@ def test_kill_at_each_commit_phase_recovers_once(
     run = runner(cc)
     if point == "probe":
         monkeypatch.setattr(run, "_probe", lambda *a: (_ for _ in ()).throw(Killed()))
-    elif point == "write_new":
-        monkeypatch.setattr(intake_mod, "_write_new", lambda *a: (_ for _ in ()).throw(Killed()))
+    elif point == "place_original":
+        monkeypatch.setattr(
+            intake_mod, "place_original", lambda *a: (_ for _ in ()).throw(Killed())
+        )
     else:
         run.step()  # probe
         monkeypatch.setattr(run, "_commit_audit", lambda *a: (_ for _ in ()).throw(Killed()))
@@ -465,7 +468,7 @@ def test_digest_or_size_mismatch_is_refused(cc: TestClient, case_id: str) -> Non
 
 
 def test_size_limits(app: Callable[..., TestClient], tmp_path: Path) -> None:
-    c = app(max_artifact_bytes=50_000, max_file_bytes=1_000)
+    c = app(intake_max_file_bytes=50_000, max_file_bytes=1_000)  # FF05: the per-file limit
     case_id = c.post("/v1/cases", json={"name": "limits (synthetic)"}).json()["case_id"]
     batch = _open(c, case_id, [PNG, CHAT])
     png, chat = batch["items"]

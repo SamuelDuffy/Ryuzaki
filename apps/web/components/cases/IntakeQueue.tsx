@@ -4,9 +4,13 @@
 // the magic bytes), digest prefix, state and reason, with Retry / Cancel where they apply. The
 // queue lives on the server (it survives a reload or an API restart): a file the server still
 // needs and this tab no longer holds asks to be chosen again, and only that file.
+// FF05: a large file goes in chunks with its progress on the row; a cut-off upload is resumed
+// from the server's durable offset, and an archive waits for the examiner's choice (it is kept
+// whole: nothing is extracted).
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, errorText } from "@/lib/api/client";
 import { intakeApi, type IntakeBatch, type IntakeItem, type IntakeRetry } from "@/lib/api/intake";
+import { bytesText } from "@/lib/api/settings";
 import type { FieldMapping, FileStructure, MappingSource } from "@/lib/api/types";
 import { FieldMappingPanel } from "@/components/workspace/FieldMappingPanel";
 import e from "./evidence.module.css";
@@ -16,11 +20,13 @@ const WORKING = new Set(["receiving", "stored", "probing", "ready", "committing"
 const PRE_COMMIT = new Set([
   "pending_upload",
   "receiving",
+  "partial",
   "stored",
   "probing",
   "needs_mapping",
   "needs_declaration",
   "needs_label",
+  "needs_confirmation",
   "ready",
   "failed",
   "duplicate",
@@ -34,6 +40,7 @@ const FAIL: Record<string, string> = {
   type_mismatch_refused: "type refused",
   label_unavailable: "no label free",
   case_full: "case full",
+  disk_full: "disk full",
 };
 const STATE: Record<string, string> = {
   pending_upload: "waiting for the file",
@@ -43,6 +50,7 @@ const STATE: Record<string, string> = {
   needs_mapping: "needs a field mapping",
   needs_declaration: "needs a declaration",
   needs_label: "label taken",
+  needs_confirmation: "archive: choose how to add it",
   ready: "ready",
   committing: "adding",
   cancelled: "cancelled",
@@ -61,7 +69,15 @@ function typeOf(i: IntakeItem): string {
   return detected ?? "—";
 }
 
+function progressOf(i: IntakeItem): string | null {
+  if (i.state === "receiving" && i.size > 0) return `receiving ${bytesText(i.received_bytes)} of ${bytesText(i.size)}`;
+  if (i.state === "partial") return `paused at ${bytesText(i.received_bytes)} of ${bytesText(i.size)}`;
+  return null;
+}
+
 export function stateOf(i: IntakeItem): string {
+  const progress = progressOf(i);
+  if (progress) return progress;
   if (i.state === "failed") return `failed: ${FAIL[i.failure_code ?? ""] ?? "error"}`;
   if (i.state === "duplicate") return `duplicate of ${i.duplicate_of ?? "another file"}`;
   if (i.state === "committed") return `added as ${i.file_id ?? "an exhibit"}`;
@@ -73,8 +89,27 @@ function reasonOf(i: IntakeItem): string {
   const names = i.name_collision ?? [];
   if (names.length) out.push(`name collision with ${names.join(", ")}`);
   if (i.type_mismatch) out.push("name disagrees with content");
-  if (i.reader === "unsupported" && (i.state === "committed" || i.state === "ready")) out.push("kept unread");
+  if (i.reader === "unsupported" && (i.state === "committed" || i.state === "ready")) out.push(UNREAD[i.unread_reason ?? ""] ?? "kept unread");
+  if (i.state === "needs_confirmation") out.push(nestedText(i));
+  if (i.state === "failed" && i.failure_code === "disk_full") out.push("free disk space, then retry");
   return out.join("; ");
+}
+
+const UNREAD: Record<string, string> = {
+  over_reader_limit: "kept whole and unread (larger than the readers take)",
+  nested_not_extracted: "archive kept whole, not extracted",
+};
+
+/** What extracting an archive would involve, from its directory (nothing was extracted). */
+export function nestedText(i: IntakeItem): string {
+  const n = i.nested;
+  const kind = (n?.container ?? i.container ?? "archive").toUpperCase();
+  if (!n?.estimated) return `${kind} archive; its contents could not be listed`;
+  const parts = [`${kind} archive, ${n.n_members ?? 0} members`];
+  if (n.n_encrypted) parts.push(`${n.n_encrypted} encrypted`);
+  if (n.n_nested_archives) parts.push(`${n.n_nested_archives} nested archives`);
+  if (n.expanded_bytes != null) parts.push(`${bytesText(n.expanded_bytes)} if extracted`);
+  return `${parts.join(", ")}; member extraction is not available`;
 }
 
 function added(batches: IntakeBatch[]): number {
@@ -90,6 +125,7 @@ function batchStatus(b: IntakeBatch): string {
 /** What the row's buttons do (each reads the batch back from the server). */
 type Handlers = {
   choose: (b: string, i: string, f: File | undefined) => void;
+  resume: (b: string, i: string) => void;
   retry: (b: string, i: string, body?: IntakeRetry) => void;
   cancel: (b: string, i: string) => void;
   map: (b: string, i: string) => void;
@@ -102,13 +138,15 @@ function ItemActions({ b, i, held, declined, on }: { b: string; i: IntakeItem; h
       {label}
     </button>
   );
-  if (i.state === "pending_upload" && !held)
+  if ((i.state === "pending_upload" || i.state === "partial") && !held)
     acts.push(
       <label key="choose" className={q.act}>
-        Choose file
+        {i.state === "partial" ? "Choose file to resume" : "Choose file"}
         <input type="file" className={q.hidden} aria-label={`Choose ${i.client_name} again`} onChange={(x) => on.choose(b, i.item_id, x.target.files?.[0])} />
       </label>,
     );
+  if (i.state === "partial" && held) acts.push(btn("resume", "Resume", () => on.resume(b, i.item_id)));
+  if (i.state === "needs_confirmation") acts.push(btn("whole", "Keep whole, don't extract", () => on.retry(b, i.item_id, { nested_extraction: "keep_whole" })));
   if (i.state === "failed") acts.push(btn("retry", "Retry", () => on.retry(b, i.item_id)));
   if (i.state === "needs_mapping" && held && declined) acts.push(btn("map", "Map fields", () => on.map(b, i.item_id)));
   const unread = i.state === "needs_mapping" || i.state === "needs_declaration" || (i.state === "failed" && UNREAD_AFTER.has(i.failure_code ?? ""));
@@ -264,25 +302,44 @@ function useAutoMapping(batches: IntakeBatch[], files: Map<string, File>, declin
   return { mapping, setMapping, done };
 }
 
+// FF05: the files this tab holds and the batches it opened outlive a remount of the queue (the
+// case view reloads when an exhibit is added), so a long upload can still be resumed and its
+// finished batch stays on screen. Page-lifetime only; keys are batch and item ids.
+const HELD_FILES = { current: new Map<string, File>() };
+const OPENED_BATCHES = { current: new Set<string>() };
+
 /** The queue's state and actions; `view` is the queue itself (nothing when it is empty). */
 export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
-  const files = useRef(new Map<string, File>());
-  const opened = useRef(new Set<string>());
+  const files = HELD_FILES;
+  const opened = OPENED_BATCHES;
   const [sending, setSending] = useState(0);
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
   const { batches, upsert, load, error, setError } = useBatches(caseId, onAdded, sending);
   const { mapping, setMapping, done } = useAutoMapping(batches, files.current, declined, setError);
 
+  const latest = useRef<IntakeBatch[]>([]);
+  latest.current = batches;
+
+  /** Send what the server still needs of a file this tab holds (in chunks when large). */
   const send = useCallback(
-    async (batchId: string, itemId: string) => {
+    async (batchId: string, itemId: string, known?: IntakeBatch) => {
       const f = files.current.get(key(batchId, itemId));
       if (!f) return;
+      setError("");
       setSending((n) => n + 1);
       try {
-        upsert(await intakeApi.upload(caseId, batchId, itemId, f));
+        const b = known ?? latest.current.find((x) => x.batch_id === batchId) ?? (await intakeApi.get(caseId, batchId));
+        // Progress is shown at most once a second: each update re-renders the case view.
+        let shown = 0;
+        const progress = (x: IntakeBatch) => {
+          if (Date.now() - shown < 1000) return;
+          shown = Date.now();
+          upsert(x);
+        };
+        upsert(await intakeApi.send(caseId, b, { itemId, file: f }, progress));
       } catch (err) {
-        setError(errorText(err, "A file could not be sent."));
+        setError(errorText(err, "A file could not be sent. Its received part is kept: Resume sends the rest."));
       } finally {
         setSending((n) => n - 1);
       }
@@ -302,7 +359,7 @@ export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
         if (f) files.current.set(key(b.batch_id, it.item_id), f);
       });
       upsert(b);
-      for (const it of b.items) if (it.state === "pending_upload") await send(b.batch_id, it.item_id);
+      for (const it of b.items) if (it.state === "pending_upload") await send(b.batch_id, it.item_id, b);
     } catch (err) {
       setError(errorText(err, "The files could not be added. Is the Ryuzaki service running?"));
     } finally {
@@ -327,7 +384,17 @@ export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
       files.current.set(key(b, i), f);
       void send(b, i).then(load);
     },
-    retry: (b, i, body = {}) => void act(() => intakeApi.retry(caseId, b, i, body)),
+    resume: (b, i) => void send(b, i).then(load),
+    retry: (b, i, body = {}) =>
+      void act(async () => {
+        const out = await intakeApi.retry(caseId, b, i, body);
+        // A retry that needs the bytes again (e.g. after a full disk) sends them if held.
+        const now = out.items.find((x) => x.item_id === i);
+        if (now?.state !== "pending_upload" || !files.current.has(key(b, i))) return out;
+        upsert(out);
+        await send(b, i, out);
+        return intakeApi.get(caseId, b);
+      }),
     cancel: (b, i) => void act(() => intakeApi.cancelItem(caseId, b, i)),
     map: (b, i) =>
       setDeclined((s) => {

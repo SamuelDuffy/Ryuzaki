@@ -688,6 +688,7 @@ CaseEventName = Literal[
     "intake_item_stored",
     "intake_item_failed",
     "intake_item_duplicate",
+    "intake_item_confirmed",
     "intake_batch_cancelled",
     "intake_batch_abandoned",
     "search_run",
@@ -887,6 +888,8 @@ class CaseEvent(_Out):
     """intake_item_failed (RP02): the fixed failure code."""
     duplicate_of: str | None = None
     """intake_item_duplicate (RP02): the exhibit or item with the same SHA-256."""
+    nested_extraction: str | None = None
+    """intake_item_confirmed (FF05): the examiner's choice for an archive (`keep_whole`)."""
     search_id: str | None = None
     query_sha256: str | None = None
     query_length: int | None = None

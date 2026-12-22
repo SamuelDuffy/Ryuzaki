@@ -63,6 +63,10 @@ def main() -> int:
     ap.add_argument("--origin", action="append", required=True, help="allowed browser origin")
     ap.add_argument("--dir", type=Path, required=True, help="cases and audit trail (emptied)")
     ap.add_argument("--keep", action="store_true", help="restart over the same --dir")
+    # FF05: scaled-down intake limits, so a "large" file is a few MB in the browser test.
+    ap.add_argument("--max-artifact-bytes", type=int, default=None)
+    ap.add_argument("--intake-chunk-bytes", type=int, default=None)
+    ap.add_argument("--intake-max-case-bytes", type=int, default=None)
     args = ap.parse_args()
     demo = _demo()
     tmp = _fresh(args.dir, args.keep)
@@ -81,7 +85,19 @@ def main() -> int:
         )
         profiles = {demo.PROFILE_NAME: profile}
         app = create_app(
-            settings=Settings(cases_dir=tmp / "cases", cors_origins=tuple(args.origin)),
+            settings=Settings(
+                cases_dir=tmp / "cases",
+                cors_origins=tuple(args.origin),
+                **{
+                    k: v
+                    for k, v in {
+                        "max_artifact_bytes": args.max_artifact_bytes,
+                        "intake_chunk_bytes": args.intake_chunk_bytes,
+                        "intake_max_case_bytes": args.intake_max_case_bytes,
+                    }.items()
+                    if v is not None
+                },
+            ),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
             # ER01: the invented decisions (one excluded) for the Precedents page.

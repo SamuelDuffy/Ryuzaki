@@ -193,6 +193,8 @@ export function describeEvent(e: CaseEvent): string {
       return `Intake ${e.intake_item_id ?? "item"} received (${[e.detected_type, e.file_bytes != null ? plural(e.file_bytes, "byte") : null].filter(Boolean).join(", ")})`;
     case "intake_item_failed":
       return `Intake ${e.intake_item_id ?? "item"} failed: ${(e.failure_code ?? "error").replaceAll("_", " ")}`;
+    case "intake_item_confirmed":
+      return `Intake ${e.intake_item_id ?? "item"}: archive kept whole, not extracted`;
     case "intake_item_duplicate":
       return `Intake ${e.intake_item_id ?? "item"} is a duplicate of ${e.duplicate_of ?? "another file"}`;
     case "intake_batch_cancelled":

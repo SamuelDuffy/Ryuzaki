@@ -21,7 +21,7 @@ from ryuzaki_core.lab import run_status
 from ryuzaki_core.schemas.lab import ProcessingRun
 
 from .cases import Store
-from .intake import Runner
+from .intake import Runner, item_received_bytes
 from .lab import _requests, _today, lab_router
 from .review_blinding import active_session
 from .transport_custody import JobRow, JobsResponse
@@ -64,6 +64,8 @@ def _row(
         n_duplicate=n["duplicate"],
         n_cancelled=n["cancelled"],
         n_in_progress=len(items) - sum(n.values()),
+        n_bytes_declared=sum(int(i["size"]) for i in items),
+        n_bytes_received=sum(item_received_bytes(i) for i in items),
         attempts=attempts,
         created_at=created,
         updated_at=updated,

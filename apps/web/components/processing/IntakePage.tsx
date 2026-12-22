@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
 import { intakeApi, type IntakeBatch, type IntakeItem, type IntakeRetry } from "@/lib/api/intake";
+import { nestedText } from "@/components/cases/IntakeQueue";
 import { bytesText } from "@/lib/api/settings";
 import type { CaseSummary } from "@/lib/api/types";
 import { readPrefs } from "@/lib/prefs";
@@ -28,15 +29,18 @@ const FAIL: Record<string, string> = {
   type_mismatch_refused: "type refused",
   label_unavailable: "no label free",
   case_full: "case full",
+  disk_full: "disk full",
 };
 const STAGE: Record<IntakeItem["state"], string> = {
   pending_upload: "Waiting for the file",
   receiving: "Receiving",
+  partial: "Paused, part received",
   stored: "Received",
   probing: "Reading",
   needs_mapping: "Needs a field mapping",
   needs_declaration: "Needs a declaration",
   needs_label: "Label taken",
+  needs_confirmation: "Archive: needs a choice",
   ready: "Ready",
   committing: "Adding",
   committed: "Added",
@@ -46,10 +50,10 @@ const STAGE: Record<IntakeItem["state"], string> = {
 };
 const DETECTED: Record<string, string> = { png: "PNG", jpeg: "JPEG", pdf: "PDF", text: "Text", binary: "Binary" };
 const READER: Record<string, string> = { image_png: "Image (PNG)", device_log_csv: "Device log", mp4_timing: "Video (MP4)", mapped: "Records", email: "Email", location_csv: "Locations" };
-const NEEDS_CASE = new Set<IntakeItem["state"]>(["pending_upload", "needs_mapping", "needs_declaration"]);
-const ATTENTION = new Set<IntakeItem["state"]>(["failed", "pending_upload", "needs_mapping", "needs_declaration", "needs_label", "duplicate"]);
+const NEEDS_CASE = new Set<IntakeItem["state"]>(["pending_upload", "partial", "needs_mapping", "needs_declaration", "needs_confirmation"]);
+const ATTENTION = new Set<IntakeItem["state"]>(["failed", "pending_upload", "partial", "needs_mapping", "needs_declaration", "needs_label", "needs_confirmation", "duplicate"]);
 const WORKING = new Set<IntakeItem["state"]>(["receiving", "stored", "probing", "ready", "committing"]);
-const PRE_COMMIT = new Set<IntakeItem["state"]>(["pending_upload", "receiving", "stored", "probing", "needs_mapping", "needs_declaration", "needs_label", "ready", "failed", "duplicate"]);
+const PRE_COMMIT = new Set<IntakeItem["state"]>(["pending_upload", "receiving", "partial", "stored", "probing", "needs_mapping", "needs_declaration", "needs_label", "needs_confirmation", "ready", "failed", "duplicate"]);
 
 function labelText(i: IntakeItem): string {
   return i.requested_file_id ? `Requested ${i.requested_file_id}` : "Next free label";
@@ -257,6 +261,8 @@ export function IntakePage() {
                 ["Stage", <Stage key="s" i={sel.item} />],
                 ["Type", typeOf(sel.item)],
                 ["Size", bytesText(sel.item.size)],
+                ["Received", `${bytesText(sel.item.received_bytes)} of ${bytesText(sel.item.size)}`],
+                ...(sel.item.state === "needs_confirmation" || sel.item.nested ? ([["Archive", nestedText(sel.item)]] as [string, string][]) : []),
                 ["SHA-256", sel.item.sha256 ? <span key="h" className={g.mono} style={{ overflowWrap: "anywhere" }}>{sel.item.sha256}</span> : <span key="h" className={g.muted}>Not received yet</span>],
                 ["Exhibit", sel.item.file_id ? <ExhibitLink key="e" caseId={sel.c.case_id} fileId={sel.item.file_id} /> : labelText(sel.item)],
                 ...(sel.item.type_mismatch ? ([["Name", "Disagrees with the content (the content is trusted)"]] as [string, string][]) : []),

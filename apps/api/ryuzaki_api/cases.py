@@ -127,6 +127,7 @@ _CASE_EVENTS = frozenset(
         "intake_item_stored",
         "intake_item_failed",
         "intake_item_duplicate",
+        "intake_item_confirmed",
         "intake_batch_cancelled",
         "intake_batch_abandoned",
         "search_run",

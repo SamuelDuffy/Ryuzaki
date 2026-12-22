@@ -1,0 +1,14 @@
+{
+  "bundle": {
+    "filename": "bundle.zip",
+    "sha256": "1da12161cca19cf23d86913c609377ded6c7dae9a3bd12e14445cdbfa3e448b8",
+    "n_members": 3,
+    "n_encrypted": 1,
+    "n_nested_archives": 1,
+    "expanded_bytes": 48238
+  },
+  "large_stream": {
+    "n_bytes": 1572864,
+    "sha256": "16226c6d8ae83f7c5faca026455be93fc6a69b36a5c0e9a7fa4c3115d83a9f40"
+  }
+}

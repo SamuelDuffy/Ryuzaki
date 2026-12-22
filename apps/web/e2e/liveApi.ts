@@ -16,15 +16,15 @@ export const LIVE_API_DIR = join(tmpdir(), `ryuzaki-e2e-api-${API_PORT}`);
 /** RP02: a second real API this spec owns, so it can be killed (SIGKILL, whole process group)
  *  and restarted over the same cases and audit trail without disturbing the shared one. The
  *  browser keeps calling LIVE_API; `forward(page)` routes those calls here. */
-export async function startOwnApi(port: number) {
+export async function startOwnApi(port: number, extra: string[] = []) {
   const dir = join(tmpdir(), `ryuzaki-e2e-api-${port}`);
   const url = `http://127.0.0.1:${port}`;
   let child: ChildProcess | null = null;
   const start = async (keep: boolean) => {
     const args = ["run", "--frozen", "--offline", "python", "../../scripts/e2e_live_api.py", "--port", String(port)];
-    args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []));
+    args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []), ...extra);
     child = spawn("uv", args, { detached: true, stdio: "ignore" });
-    for (let k = 0; k < 600; k++) {
+    for (let k = 0; k < 1200; k++) {
       try {
         if ((await fetch(`${url}/v1/health/live`)).ok) return;
       } catch {
@@ -35,7 +35,11 @@ export async function startOwnApi(port: number) {
     throw new Error("own API did not start");
   };
   const kill = () => {
-    if (child?.pid) process.kill(-child.pid, "SIGKILL");
+    try {
+      if (child?.pid) process.kill(-child.pid, "SIGKILL");
+    } catch {
+      /* the process group has already exited */
+    }
     child = null;
   };
   await start(false);

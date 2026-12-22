@@ -1,0 +1,60 @@
+{
+  "run_id": "ff05_intake_scale-20261221T033731Z",
+  "kind": "ff05_intake_scale",
+  "synthetic_only": true,
+  "config": {
+    "stream_bytes": 1073741824,
+    "chunk_bytes": 8388608,
+    "seed": "ff05-scale-synthetic",
+    "request_cap_bytes": 26214400
+  },
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu_count": 10,
+    "commit": "7c372d0bf653d374acc54aeba83b726342f16726"
+  },
+  "measurements": {
+    "server_idle_rss_bytes": 262586368,
+    "server_peak_rss_bytes_through_commit": 268828672,
+    "server_peak_rss_bytes_sampled": 1158217728,
+    "server_peak_rss_bytes_getrusage": 1179107328,
+    "peak_case_dir_bytes": 1073750016,
+    "final_case_dir_bytes": 1073750016,
+    "peak_disk_over_stream": 1.0
+  },
+  "result": {
+    "case_id": "635cf048ad8ad807292ffd70b6fdf7f7",
+    "final_state": "committed",
+    "failure_code": null,
+    "file_id": "E1",
+    "unread_reason": "over_reader_limit",
+    "stream_sha256": "eb97283cd19dbdfd8b017512087c426eaf3e297024064f5ad0e60670ac5ceff7",
+    "server_sha256": "eb97283cd19dbdfd8b017512087c426eaf3e297024064f5ad0e60670ac5ceff7",
+    "exhibit_listed_once": true,
+    "n_chunks": 128,
+    "upload_seconds": 15.275,
+    "upload_to_commit_seconds": 18.189,
+    "throughput_mib_s": 67.04,
+    "events": [
+      {
+        "step": "disconnect",
+        "state": "partial",
+        "received": 352321536
+      },
+      {
+        "step": "corrupt_chunk",
+        "status": 422,
+        "code": "chunk_digest_mismatch"
+      },
+      {
+        "step": "concurrent_duplicate_chunk",
+        "statuses": [
+          200,
+          409
+        ]
+      }
+    ]
+  }
+}
