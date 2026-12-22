@@ -105,6 +105,9 @@ from .investigations import list_investigations as _investigations  # noqa: F401
 from .jobs import list_jobs as _jobs  # noqa: F401  (LE04, on lab_router)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 from .lifecycle import get_holds as _holds  # noqa: F401  (LE03, cases and lab routers)
+
+# isort: split
+from .case_backup import backup_body_limits  # FF11 backup and restore (cases and lab routers)
 from .model_runtime.service import models_router  # Settings > Models: local model runtime
 from .system_settings import settings_router  # Settings: effective settings, read-only
 
@@ -241,7 +244,7 @@ def create_app(
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_bytes=settings.max_request_bytes,
-        routes=intake_body_limits(settings),
+        routes=intake_body_limits(settings) + backup_body_limits(settings),
     )
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)

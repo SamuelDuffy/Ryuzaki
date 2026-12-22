@@ -87,6 +87,8 @@ class Settings:
     case_retention_days: int = 30
     max_case_retention_days: int = 365
     max_case_files: int = 100
+    # FF11: the largest case backup this store makes room for when one is received for restore.
+    max_backup_bytes: int = 2 * 1024 * 1024 * 1024
     # Intake queue (RP02). Chat and text files keep `max_file_bytes`; an image, PDF, media or
     # unsupported file may be up to `max_artifact_bytes`. A batch is bounded in items and in
     # declared bytes, a case holds a few open batches, and an idle batch is abandoned (its

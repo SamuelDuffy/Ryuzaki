@@ -778,6 +778,11 @@ CaseEventName = Literal[
     "case_restore_refused",
     "case_restored",
     "purged_case_destroyed",
+    # FF11 portable backup (export) and restore, recorded separately.
+    "case_backup_created",
+    "case_backup_downloaded",
+    "case_backup_restored",
+    "case_backup_restore_refused",
 ]
 
 
@@ -1058,6 +1063,15 @@ class CaseEvent(_Out):
     """LE03: the hold and its basis or release reason; what deletion a hold refused
     (case_delete, exhibit_delete, purge) and how many holds were active; a purge's reason and
     the digest of the scope the examiner confirmed; a refused restore's manifest differences."""
+    backup_id: str | None = None
+    package_sha256: str | None = None
+    backup_reason: str | None = None
+    n_trail_entries: int | None = None
+    prior_head_sha256: str | None = None
+    refusal_codes: list[str] | None = None
+    """case_backup_* (FF11): the backup, its ZIP's SHA-256 (`export_sha256` is the manifest's),
+    the reason it was made, how many audit entries of the case it carries, the head of those
+    entries when restored, and a refused restore's refusal codes."""
 
 
 class CaseHistoryResponse(_Out):
