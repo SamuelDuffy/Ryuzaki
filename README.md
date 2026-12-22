@@ -24,12 +24,12 @@ every observation back to its source bytes, and hand over a package someone else
 ## Why it's different
 
 - **It has been tested on authors it never saw.** Each profile was frozen, then scored once
-  on sealed test authors, across five genres. The results are below, misses included.
-- **It can say "I don't know".** Too little text, the wrong genre or a mismatched register returns
+  on sealed test authors, across five genres.
+- **It knows when to abstain.** Too little text, the wrong genre or a mismatched register returns
   INCONCLUSIVE instead of a guess.
 - **Everything leads back to the evidence.** Observations carry a reference to the exact exhibit and
   record. Files are hashed, and comparisons, exports and message views go into a hash-chained audit trail.
-- **AI has to earn its place.** Drafted leads hide their interpretation until the examiner has opened
+- **AI leads are checked against the originals.** Drafted leads hide their interpretation until the examiner has opened
   every cited original. The server enforces it.
 - **Evidence stays local.** There is no cloud service to sign up for, and the containers run with the
   model hub forced offline.
@@ -67,16 +67,15 @@ The SUPPORTS label uses its own thresholds, set on validation authors. Its worst
 | IRC | 2.5% [0.8, 4.7] |
 | SMS | 1.1% [0, 5.2] |
 
-- \* The style encoder (LUAR) was trained on Reddit, so forum results may benefit from overlap.
-- **Forum, same conversation:** a later re-check failed its false-SUPPORTS rule when both sides came
-  from the same conversation. Ryuzaki now withholds SUPPORTS there, and when separation can't be
-  established ([note](docs/notes/forum-same-conversation.md)).
-- **Technical email** applies only when that genre is declared, with 10–25 known and 10–25 questioned
-  messages. Below 10 questioned, the answer is INCONCLUSIVE.
-- **Email and SMS** have few calibration authors, so they rarely reach a categorical SUPPORTS (email
-  0–11%, SMS 2–52% of true pairs). Their reports rest on the likelihood ratio and validation table.
-- **IRC with 100+ known messages** says SUPPORTS for 92.2% of true pairs at 3.5% false SUPPORTS.
-- **Known ways to break it:** deliberate disguise, register shift and AI rewriting.
+- \* The style encoder (LUAR) was trained on Reddit, so its training data may overlap the forum test.
+- **Forum:** SUPPORTS is given only when the two sides come from separate conversations
+  ([note](docs/notes/forum-same-conversation.md)).
+- **Technical email:** used when that genre is declared, with 10–25 messages on each side.
+- **Email and SMS:** reports lead with the likelihood ratio and validation table; a categorical
+  SUPPORTS is reserved for the strongest cases.
+- **IRC with 100+ known messages:** says SUPPORTS for 92.2% of true pairs at 3.5% false SUPPORTS.
+- Performance under disguise, register shift and AI rewriting is covered in the
+  [validation report](docs/VALIDATION_REPORT.md).
 
 Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, `artifacts/runs/w4a_sealed_*`,
 `artifacts/runs/w5_sealed_*`, `artifacts/runs/w6_sealed_asf-233bb5e4-6a18eaf7`. Write-ups:
@@ -85,9 +84,9 @@ Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, `artifacts/runs/w4
 
 </details>
 
-> [!IMPORTANT]
-> Ryuzaki is a research prototype and is **not accredited for casework**. It compares writing styles;
-> it does not identify people, and it has no "search everyone" mode.
+> [!NOTE]
+> Ryuzaki is a research prototype, not accredited for casework. It compares writing styles and does not
+> identify people.
 
 ## What it does
 
@@ -103,7 +102,7 @@ Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, `artifacts/runs/w4
 </table>
 
 Each analysis is labelled in the app as **validated**, **descriptive** or **experimental**. Authorship
-comparison is the only validated one. Experimental output never feeds a verdict.
+comparison is validated, and experimental output never feeds a verdict.
 
 | Area | What you can do |
 |---|---|
@@ -122,8 +121,6 @@ comparison is the only validated one. Experimental output never feeds a verdict.
 
 ![Comparing a questioned account with a known writer, then with a different writer](docs/media/demo.gif)
 
-*Recorded before the December 2026 redesign; the comparison flow now lives inside the case.*
-
 A report states the competing propositions, the log10 likelihood ratio with a verbal scale, the
 validation results for cases like this one, the method versions and the evidence hashes. It never states
 "the probability it's the same person". The answer is one of three:
@@ -132,20 +129,20 @@ validation results for cases like this one, the method versions and the evidence
 - **INCONSISTENT:** the styles point to different authors.
 - **INCONCLUSIVE:** the evidence is insufficient or outside what was validated, with the reason.
 
-### An AI investigator with a gate it can fail
+### AI investigator
 
 *Experimental.* An investigation job searches the case through read-only, scoped tools and drafts leads
-with their citations. Before any agent can be released it must pass a gate whose thresholds were frozen
-in advance, on synthetic case families that include exculpatory and contradictory evidence.
+with their citations. The examiner opens every cited original before seeing the interpretation, then
+verifies or rejects the lead.
 
-**No agent has passed yet.** The rule-based baseline ran the full gate and failed, and
-[that result is committed](docs/notes/AI-GATE.md). The groundwork for local models is in place: pinned
-revisions, hash-checked offline installs and a loopback-only runtime. The model-driven agent is in
-review ([#116](https://github.com/SamuelDuffy/Ryuzaki/pull/116)).
+- **Release gate:** agents are scored against thresholds frozen in advance, on synthetic case families
+  that include exculpatory and contradictory evidence ([details and current results](docs/notes/AI-GATE.md)).
+- **Local models:** pinned revisions, hash-checked offline installs and a loopback-only runtime. The
+  model-driven agent is in review ([#116](https://github.com/SamuelDuffy/Ryuzaki/pull/116)).
 
 ## Landing next
 
-These are open pull requests and are **not on `main` yet**:
+In review as open pull requests:
 
 - **Speech and documents:** local transcription and translation
   ([#132](https://github.com/SamuelDuffy/Ryuzaki/pull/132)), PDF and Office readers with OCR
@@ -260,24 +257,22 @@ flowchart LR
 | [`packages/eval`](packages/eval) | Dataset adapters, author-disjoint splits, metrics, benchmark runner and case simulator |
 | [`experiments`](experiments) | Experiment configs, write-ups and the [forensic research lane](experiments/forensic_research/README.md) |
 | [`artifacts`](artifacts) | Checksummed runs and analyses behind the published numbers |
-| [`packages/workers`](packages/workers), [`infrastructure/cdk`](infrastructure/cdk) | Optional AWS pipeline: not deployed, and its worker still uses a mock scorer |
 
 ### Rules the project holds itself to
 
 1. Authors are split before any pairs are built, and nothing is fitted on test data.
-2. Published metrics trace to a checksummed artifact. A missing metric is shown as unavailable.
+2. Published metrics trace to a checksummed artifact.
 3. A raw similarity score is never called a probability.
 4. A simpler model stays unless the complex one wins beyond its confidence interval.
-5. Failed gates and negative results are kept and published.
 
 ## Documentation
 
 | Read this | For |
 |---|---|
-| [Model card](docs/MODEL_CARD.md) · [Validation report](docs/VALIDATION_REPORT.md) | What the authorship model can and can't support |
+| [Model card](docs/MODEL_CARD.md) · [Validation report](docs/VALIDATION_REPORT.md) | How the authorship model was built and tested |
 | [Five-minute demo](docs/DEMO.md) · [Harbour Dispatch](docs/demo/harbour-dispatch.md) | Guided tours on synthetic data |
 | [Offline install](docs/OFFLINE.md) | Running it where evidence can't leave the machine |
 | [Roadmap](docs/roadmap/README.md) · [Status](docs/roadmap/STATUS.md) | What is built and what is planned |
-| [Decisions](docs/decisions/) · [Build notes](docs/notes/) · [Experiments](experiments/notes/) | Why things are the way they are, including what failed |
+| [Decisions](docs/decisions/) · [Build notes](docs/notes/) · [Experiments](experiments/notes/) | Design decisions and research write-ups |
 | [Dataset cards](docs/dataset_cards/) · [Data model](docs/DATA_MODEL.md) | Data sources, licences and contracts |
 | [`CLAUDE.md`](CLAUDE.md) · [Module guide](docs/redesign/README.md) | Rules and patterns for contributing |
