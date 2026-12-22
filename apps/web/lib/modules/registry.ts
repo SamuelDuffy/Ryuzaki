@@ -551,6 +551,7 @@ export const MODULES: ModuleDef[] = [
     specs: ["redesign-analysis-media", "case-measure", "case-video-timing", "case-sectors", "case-audio-review", "case-footwear"],
   },
   within({ id: "audio-review", evidenceTypes: ["audio"], host: "media", label: "Audio review", summary: "Original playback, waveform and energy overview, sample ranges, your marks and the recording conditions of a WAV exhibit.", where: "Analysis > Multimedia examination > Audio, or Evidence > select a recording", specs: ["case-audio-review"], section: "analysis" }),
+  within({ id: "speech-transcript", evidenceTypes: ["audio"], host: "media", label: "Speech transcript and translation", summary: "A pinned local speech model's transcript of a 16 kHz mono WAV, and its Spanish-to-English translation, as derivatives tied to native sample ranges; searchable once you approve them.", where: "Analysis > Multimedia examination > Audio > inspector > Transcript", specs: ["case-speech"], kind: "experimental", gate: "Machine transcripts and translations from unevaluated pinned local models; every segment must be checked against the recording.", section: "analysis" }),
   {
     id: "channels",
     section: "analysis",

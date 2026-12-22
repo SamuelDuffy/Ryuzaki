@@ -233,6 +233,13 @@ def approve_derivative(
         from . import redaction  # RP10: its leakage checks run again; a failure blocks approval
 
         redaction.require_clean(svc, store, case, rec)
+    if rec.kind == "text_translation":
+        # LE10: a translation is approved only while its transcript is.
+        parent = _get_record(store, case_id, rec.source_derivative_id or "")
+        if parent.status != "approved":
+            raise ApiError(
+                409, "derivative_state", "Approve the transcript before its translation."
+            )
     seq = _audit(store, case_id, "derivative_approved", rec)
     rec = rec.model_copy(update={"status": "approved", "approved_seq": seq})
     _save(store, case_id, rec)
@@ -265,12 +272,29 @@ def revoke_derivative(
         seq = _audit(store, case_id, "derivative_revoked", rec)
         rec = rec.model_copy(update={"status": "revoked", "revoked_seq": seq})
         _save(store, case_id, rec)
+        if rec.kind == "text_transcript":
+            # LE10: a revoked transcript takes its translations with it.
+            for child in records(store, case_id):
+                if child.source_derivative_id == rec.derivative_id and child.status != "revoked":
+                    revoke_derivative(case_id, child.derivative_id, store)
     return rec
 
 
+INDEXED_KINDS = ("text_ocr", "text_transcript", "text_translation")
+
+
 def approved(store: CaseStore, case_id: str) -> list[DerivativeRecord]:
-    """The approved OCR derivatives (the searched ones; RP10 redactions are never indexed)."""
-    return [r for r in records(store, case_id) if r.status == "approved" and r.kind == "text_ocr"]
+    """The approved text derivatives (the searched ones): OCR, transcripts, and translations
+    whose transcript is approved too. RP10 redactions are never indexed."""
+    recs = records(store, case_id)
+    ok = {r.derivative_id for r in recs if r.status == "approved"}
+    return [
+        r
+        for r in recs
+        if r.derivative_id in ok
+        and r.kind in INDEXED_KINDS
+        and (r.kind != "text_translation" or r.source_derivative_id in ok)
+    ]
 
 
 def provenance(rec: DerivativeRecord) -> dict[str, Any]:

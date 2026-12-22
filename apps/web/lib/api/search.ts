@@ -76,6 +76,8 @@ export const REFUSAL: Record<string, string> = {
 export function sourceName(matchSource: string): string {
   if (matchSource === "original:text") return "Message text";
   if (matchSource === "derivative:text_ocr") return "OCR text (derivative)";
+  if (matchSource === "derivative:text_transcript") return "Speech transcript (machine, derivative)";
+  if (matchSource === "derivative:text_translation") return "Translation of speech (machine, derivative)";
   if (matchSource.startsWith("original:field:")) return `Field ${matchSource.slice("original:field:".length)}`;
   return matchSource;
 }

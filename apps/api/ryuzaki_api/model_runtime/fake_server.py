@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import TracebackType
@@ -44,6 +45,9 @@ class FakeRuntime:
     answer_as: str | None = None
     """Report this model name in chat replies instead of the requested one."""
     script: list[FakeReply] = field(default_factory=list)
+    respond: Callable[[dict[str, Any]], FakeReply] | None = None
+    """When set, each chat request is answered by `respond(body)` instead of the script (a
+    deterministic function of the request, e.g. a fixture glossary for translation tests)."""
     requests: list[dict[str, Any]] = field(default_factory=list)
     """Every chat request received: its JSON body and the X-Ryuzaki-* headers."""
     port: int = 0
@@ -103,7 +107,10 @@ class FakeRuntime:
         if path != "/v1/chat/completions":
             return 404, {"error": "not found"}
         self.requests.append({"body": body, "headers": headers})
-        reply = self.script.pop(0) if self.script else FakeReply()
+        if self.respond is not None:
+            reply = self.respond(body)
+        else:
+            reply = self.script.pop(0) if self.script else FakeReply()
         message: dict[str, Any] = {"role": "assistant", "content": reply.content}
         if reply.tool_calls:
             message["tool_calls"] = reply.tool_calls

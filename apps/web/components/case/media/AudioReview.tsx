@@ -33,6 +33,7 @@ import { ReviewDetail } from "@/components/cases/ReviewDetail";
 import { Button, DataTable, EvidenceRef, Facts, HelpTip, Inspector, InspectorSection, Panel, Timestamp, type Column } from "@/components/ui";
 import { DeclForm, Field, examClass as x, inputClass } from "../examine/ExamParts";
 import s from "./audio.module.css";
+import { Transcript } from "./Transcript";
 
 const BUCKETS = 1200;
 const W = 1200;
@@ -614,6 +615,9 @@ export function AudioReview({ row, filename }: { row: ArtifactRow; filename: str
             />
           </InspectorSection>
         )}
+        <InspectorSection title="Transcript" id="transcript">
+          <Transcript caseId={caseId} fileId={fileId} sel={sel} onOpen={openRange} />
+        </InspectorSection>
         {rangeRow && (
           <InspectorSection title="Review" id="review">
             <ReviewDetail key={rangeRow.artifact_id} caseId={caseId} row={rangeRow} viewed={null} />

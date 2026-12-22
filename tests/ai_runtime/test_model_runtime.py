@@ -102,7 +102,8 @@ def test_bundled_registry_is_pinned_and_unevaluated() -> None:
         assert len(m.revision) == 40
         assert m.evaluation_status == "unevaluated"
         assert m.evaluation_run_id is None
-        assert m.weights.path.endswith(".gguf")
+        # GGUF for the chat runtimes; LE10's whisper.cpp speech model is a GGML `.bin`.
+        assert m.weights.path.endswith((".gguf", ".bin"))
 
 
 # -- install --------------------------------------------------------------------------------------

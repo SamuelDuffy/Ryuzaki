@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -25,11 +26,13 @@ from types import ModuleType
 import uvicorn
 from ryuzaki_api.app import create_app
 from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.model_runtime.fake_speech import FakeSpeech
 from ryuzaki_api.scoring import ModelProfile, default_profiles
 from ryuzaki_api.settings import Settings, utc_now
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".t10-live-api"
+SPEECH_FIX = ROOT / "tests" / "fixtures" / "synthetic_only" / "speech"
 
 
 def _fresh(d: Path, keep: bool = False) -> Path:
@@ -66,7 +69,11 @@ def main() -> int:
     args = ap.parse_args()
     demo = _demo()
     tmp = _fresh(args.dir, args.keep)
-    with demo.offline():
+    # LE10: the deterministic fake speech CLI and fake translation runtime (synthetic glossary;
+    # no model). The translation fake listens on loopback, the one connection allowed.
+    glossary = json.loads((SPEECH_FIX / "translations.json").read_text(encoding="utf-8"))
+    speech = FakeSpeech.install(tmp / "fake-speech", glossary)
+    with demo.offline(loopback_port=int(speech.runtime.url.rsplit(":", 1)[1])):
         smoke = demo.FixtureSmokeProfile()
         # Only the smoke profile is served, so the pages (which take the first profile listed when
         # none is a real model) score with it rather than the word-overlap mock.
@@ -81,7 +88,9 @@ def main() -> int:
         )
         profiles = {demo.PROFILE_NAME: profile}
         app = create_app(
-            settings=Settings(cases_dir=tmp / "cases", cors_origins=tuple(args.origin)),
+            settings=Settings(
+                cases_dir=tmp / "cases", cors_origins=tuple(args.origin), **speech.settings()
+            ),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
             # ER01: the invented decisions (one excluded) for the Precedents page.

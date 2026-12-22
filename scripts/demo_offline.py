@@ -108,10 +108,12 @@ def git_head() -> str | None:
 
 
 @contextmanager
-def offline() -> Iterator[None]:
+def offline(loopback_port: int | None = None) -> Iterator[None]:
     """No profile bundle, agent or model hub, and no outgoing connections, while the demo runs.
     The one RYUZAKI_* variable set is RYUZAKI_BUILD_COMMIT (this checkout's commit), so the
-    manifests record a pinned build; without a commit the replay ends `build_unpinned`."""
+    manifests record a pinned build; without a commit the replay ends `build_unpinned`.
+    `loopback_port`: the one connection allowed, to 127.0.0.1 on that port (the e2e harness's
+    in-process fake translation runtime, LE10)."""
     saved_env = dict(os.environ)
     for k in [k for k in os.environ if k.startswith("RYUZAKI_")]:
         del os.environ[k]
@@ -124,9 +126,19 @@ def offline() -> Iterator[None]:
         raise OSError("offline demo: network connections are disabled")
 
     saved = (socket.socket.connect, socket.socket.connect_ex, socket.create_connection)
-    socket.socket.connect = refuse  # type: ignore[method-assign]
+
+    def allowed(address: object) -> bool:
+        return loopback_port is not None and address == ("127.0.0.1", loopback_port)
+
+    def connect(self: socket.socket, address: Any) -> Any:
+        return saved[0](self, address) if allowed(address) else refuse()
+
+    def create_connection(address: Any, *a: Any, **kw: Any) -> Any:
+        return saved[2](address, *a, **kw) if allowed(tuple(address)) else refuse()
+
+    socket.socket.connect = connect  # type: ignore[method-assign,assignment]
     socket.socket.connect_ex = refuse  # type: ignore[method-assign]
-    socket.create_connection = refuse
+    socket.create_connection = create_connection
     try:
         yield
     finally:

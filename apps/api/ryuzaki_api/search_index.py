@@ -69,6 +69,14 @@ class DocRow:
     field: str
     match_source: str
     derivative_id: str
+    unit: int = -1
+    """LE10: the transcript segment of a speech unit (several units of one artifact and field);
+    -1 for every other unit (one per artifact and field)."""
+
+
+def unit_of(locator: dict[str, Any]) -> int:
+    seg = locator.get("segment_index")
+    return seg if isinstance(seg, int) else -1
 
 
 def index_lock() -> threading.RLock:
@@ -276,11 +284,11 @@ def fields(db: sqlite3.Connection) -> set[str]:
 def candidates(db: sqlite3.Connection, sql: str, params: list[str]) -> list[DocRow]:
     """The docs the compiled query selects (every value bound, never formatted in)."""
     rows = db.execute(
-        "SELECT rowid, artifact_id, file_id, field, match_source, derivative_id FROM docs "
-        f"WHERE rowid IN ({sql}) ORDER BY rowid",
+        "SELECT rowid, artifact_id, file_id, field, match_source, derivative_id, locator "
+        f"FROM docs WHERE rowid IN ({sql}) ORDER BY rowid",
         params,
     )
-    return [DocRow(*r) for r in rows]
+    return [DocRow(r[0], r[1], r[2], r[3], r[4], r[5], unit_of(json.loads(r[6]))) for r in rows]
 
 
 # -- stored runs and saved queries ------------------------------------------------------------
@@ -298,6 +306,25 @@ def put_run(db: sqlite3.Connection, search_id: str, body: dict[str, Any], keep: 
         (keep,),
     )
     db.execute("COMMIT")
+
+
+def drop_runs_hitting(db: sqlite3.Connection, derivative_ids: set[str]) -> int:
+    """LE10: delete the stored runs with a hit on any of these derivatives (a redacted
+    interval's spans leave the stored runs too, not only the index). Returns the runs dropped."""
+    gone = [
+        seq
+        for seq, body in db.execute("SELECT seq, body FROM search_runs")
+        if any(
+            (h.get("derivative") or {}).get("derivative_id") in derivative_ids
+            for h in json.loads(body).get("hits", [])
+        )
+    ]
+    if gone:
+        db.execute("BEGIN IMMEDIATE")
+        db.executemany("DELETE FROM search_runs WHERE seq = ?", [(g,) for g in gone])
+        db.execute("COMMIT")
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    return len(gone)
 
 
 def get_run(db: sqlite3.Connection, search_id: str) -> dict[str, Any] | None:

@@ -1,0 +1,18 @@
+/* LE10 transcript in the audio inspector: facts, actions, and a labelled segment table. */
+.root { display: grid; gap: var(--sp-3); min-width: 0; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--sp-3); margin: 0; font-size: var(--fs-xs); }
+.facts dt { color: var(--text-2); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-2); }
+.field { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--text-2); }
+.field select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 3px 6px; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); table-layout: fixed; }
+.table th { text-align: left; font-weight: 600; font-size: var(--fs-xs); color: var(--text-2); border-bottom: 1px solid var(--line); padding: 4px 6px; }
+.table td { border-bottom: 1px solid var(--line); padding: 4px 6px; vertical-align: top; overflow-wrap: anywhere; }
+.table th:first-child, .table td:first-child { width: 7.5rem; }
+.table tr[aria-current="true"] td { background: var(--accent-weak); }
+.translated { color: var(--text-2); font-style: italic; }
+.clip { font-family: var(--font-mono); font-size: var(--fs-xs); white-space: nowrap; }
+.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
+.withheld { color: var(--text-3); font-style: normal; }
+.hint { margin: 0; color: var(--text-2); font-size: var(--fs-xs); }

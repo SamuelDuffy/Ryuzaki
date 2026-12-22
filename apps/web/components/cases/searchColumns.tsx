@@ -7,7 +7,9 @@
 // Nothing here holds text except the context the examiner asked for, which is dropped on the
 // next selection.
 import { useState } from "react";
-import type { ArtifactRow, Polygon } from "@/lib/api/artifacts";
+import { artifactParam, type ArtifactRow, type Polygon } from "@/lib/api/artifacts";
+import { sampleSeconds } from "@/lib/api/audio";
+import { caseHash, EMPTY_SCOPE } from "@/lib/caseScope";
 import { errorText } from "@/lib/api/client";
 import { searchApi, sourceName, type RowHits, type SearchContext, type SearchHit } from "@/lib/api/search";
 import a from "./artifacts.module.css";
@@ -17,7 +19,12 @@ import sr from "./search.module.css";
 import { forgetRuns, useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
 
-const SHORT: Record<string, string> = { "original:text": "text", "derivative:text_ocr": "OCR" };
+const SHORT: Record<string, string> = {
+  "original:text": "text",
+  "derivative:text_ocr": "OCR",
+  "derivative:text_transcript": "transcript",
+  "derivative:text_translation": "translation",
+};
 const short = (m: string) => SHORT[m] ?? m.replace(/^original:field:/, "");
 
 /** The Hits column: span count, then where they matched (text, a record field, OCR). */
@@ -98,8 +105,17 @@ export function SearchHitDetail({
   if (run.kind !== "ready" || !s) return null;
   const hits = run.run.hits.filter((h) => h.artifact_id === row.artifact_id);
   if (!hits.length) return null;
-  const ocr = hits.filter((h) => h.derivative);
+  const ocr = hits.filter((h) => h.derivative?.kind === "text_ocr");
   const prov = ocr[0]?.derivative ?? null;
+  // LE10: a transcript or translation hit names its original clip (native sample range).
+  const clipHref = (h: SearchHit) =>
+    h.segment_ref
+      ? `/case/${caseData.case_id}${caseHash({ tab: "media", scope: { ...EMPTY_SCOPE, fileIds: [h.segment_ref.file_id] }, params: { mt: "audio", x: artifactParam(h.segment_ref) } })}`
+      : null;
+  const clipText = (h: SearchHit) => {
+    const l = h.segment_ref?.locator;
+    return l?.kind === "audio_range" ? `${sampleSeconds(l.sample_start, l.sample_rate)}–${sampleSeconds(l.sample_end, l.sample_rate)} s` : "";
+  };
 
   const show = async () => {
     setCtx({ status: "loading" });
@@ -134,7 +150,7 @@ export function SearchHitDetail({
       </h3>
       <ul className={sr.spans}>
         {hits.map((h) => (
-          <li key={`${h.match_source}|${h.start}`} data-match-source={h.match_source}>
+          <li key={`${h.match_source}|${h.segment_index ?? ""}|${h.start}`} data-match-source={h.match_source}>
             <span>{sourceName(h.match_source)}</span>
             {h.regions?.length ? (
               <button
@@ -148,6 +164,11 @@ export function SearchHitDetail({
               </button>
             ) : (
               <span className={e.sub}>{label(h)}</span>
+            )}
+            {clipHref(h) && (
+              <a href={clipHref(h) ?? undefined} className={sr.link} data-testid="speech-hit-clip">
+                Open the original clip {clipText(h)}
+              </a>
             )}
           </li>
         ))}
@@ -169,7 +190,7 @@ export function SearchHitDetail({
       {ctx.status === "shown" ? (
         <div className={sr.context} data-testid="search-context">
           {ctx.view.units.map((u) => (
-            <div key={`${u.match_source}|${u.field}`}>
+            <div key={`${u.match_source}|${u.field}|${u.segment_index ?? ""}`}>
               <span className={sr.unitHead}>{sourceName(u.match_source)}</span>
               <p className={sr.unit}>
                 <Marked text={u.text} spans={u.spans} />
