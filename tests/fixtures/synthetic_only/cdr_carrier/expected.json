@@ -1,0 +1,396 @@
+{
+ "synthetic_only": true,
+ "served": "+447700900101",
+ "profiles": {
+  "profile-a.csv": {
+   "profile": "cdr_profile_a_v1",
+   "time_zone": null
+  },
+  "profile-b.csv": {
+   "profile": "cdr_profile_b_v1",
+   "time_zone": "Europe/London"
+  }
+ },
+ "known_events": [
+  {
+   "id": "K01",
+   "utc": "2026-10-20T08:15:00Z",
+   "type": "voice",
+   "dir": "outgoing",
+   "other": "+447700900202",
+   "s": 125,
+   "rows": [
+    "A:0"
+   ]
+  },
+  {
+   "id": "K02",
+   "utc": "2026-10-20T09:02:30Z",
+   "type": "sms",
+   "dir": "incoming",
+   "other": "+447700900303",
+   "s": 0,
+   "rows": [
+    "A:1",
+    "A:12"
+   ]
+  },
+  {
+   "id": "K03",
+   "utc": "2026-10-21T17:40:05Z",
+   "type": "voice",
+   "dir": "incoming",
+   "other": "+447700900202",
+   "s": 600,
+   "rows": [
+    "A:2"
+   ]
+  },
+  {
+   "id": "K04",
+   "utc": "2026-10-22T12:00:00Z",
+   "type": "voice",
+   "dir": "incoming",
+   "other": "withheld",
+   "s": 30,
+   "rows": [
+    "A:4"
+   ]
+  },
+  {
+   "id": "K05",
+   "utc": "2026-10-23T21:10:00Z",
+   "type": "voice",
+   "dir": "outgoing",
+   "other": "+447700900404",
+   "s": 47,
+   "rows": [
+    "A:6"
+   ]
+  },
+  {
+   "id": "K06",
+   "utc": "2026-10-24T23:30:00Z",
+   "type": "voice",
+   "dir": "outgoing",
+   "other": "+447700900202",
+   "s": 310,
+   "rows": [
+    "A:9",
+    "B:1"
+   ]
+  },
+  {
+   "id": "K07",
+   "utc": "2026-10-25T00:45:00Z",
+   "type": "sms",
+   "dir": "outgoing",
+   "other": "+447700900303",
+   "s": 0,
+   "rows": [
+    "A:10"
+   ]
+  },
+  {
+   "id": "K08",
+   "utc": "2026-10-25T10:00:00Z",
+   "type": "voice",
+   "dir": "incoming",
+   "other": "+447700900404",
+   "s": 95,
+   "rows": [
+    "A:11",
+    "B:3"
+   ]
+  },
+  {
+   "id": "K09",
+   "utc": "2026-10-26T12:00:00Z",
+   "type": "voice",
+   "dir": "outgoing",
+   "other": "+447700900202",
+   "s": 61,
+   "rows": [
+    "B:4"
+   ]
+  },
+  {
+   "id": "K10",
+   "utc": "2026-10-26T15:00:00Z",
+   "type": "voice",
+   "dir": "outgoing",
+   "other": "07700900606",
+   "s": 20,
+   "rows": [
+    "B:5"
+   ]
+  },
+  {
+   "id": "K11",
+   "utc": "2026-10-27T07:05:00Z",
+   "type": "sms",
+   "dir": "incoming",
+   "other": "+447700900505",
+   "s": 0,
+   "rows": [
+    "B:8"
+   ]
+  }
+ ],
+ "rows": {
+  "profile-a.csv": [
+   {
+    "index": 0,
+    "status": "normalized",
+    "known": "K01",
+    "basis": "utc_by_profile",
+    "notes": []
+   },
+   {
+    "index": 1,
+    "status": "normalized",
+    "known": "K02",
+    "basis": "utc_by_profile",
+    "notes": []
+   },
+   {
+    "index": 2,
+    "status": "normalized",
+    "known": "K03",
+    "basis": "utc_by_profile",
+    "notes": [
+     "tower_unreadable"
+    ]
+   },
+   {
+    "index": 3,
+    "status": "excluded",
+    "reasons": [
+     "time_offset_missing"
+    ],
+    "timeline": "native_only"
+   },
+   {
+    "index": 4,
+    "status": "normalized",
+    "known": "K04",
+    "basis": "utc_by_profile",
+    "notes": [
+     "other_number_not_e164"
+    ]
+   },
+   {
+    "index": 5,
+    "status": "excluded",
+    "reasons": [
+     "direction_unknown"
+    ],
+    "timeline": "explicit"
+   },
+   {
+    "index": 6,
+    "status": "normalized",
+    "known": "K05",
+    "basis": "explicit_offset",
+    "notes": []
+   },
+   {
+    "index": 7,
+    "status": "excluded",
+    "reasons": [
+     "row_malformed"
+    ],
+    "timeline": "unreadable"
+   },
+   {
+    "index": 8,
+    "status": "excluded",
+    "reasons": [
+     "time_unreadable"
+    ],
+    "timeline": "unreadable"
+   },
+   {
+    "index": 9,
+    "status": "normalized",
+    "known": "K06",
+    "basis": "utc_by_profile",
+    "notes": []
+   },
+   {
+    "index": 10,
+    "status": "normalized",
+    "known": "K07",
+    "basis": "utc_by_profile",
+    "notes": []
+   },
+   {
+    "index": 11,
+    "status": "normalized",
+    "known": "K08",
+    "basis": "utc_by_profile",
+    "notes": []
+   },
+   {
+    "index": 12,
+    "status": "normalized",
+    "known": "K02",
+    "basis": "utc_by_profile",
+    "notes": []
+   }
+  ],
+  "profile-b.csv": [
+   {
+    "index": 0,
+    "status": "excluded",
+    "reasons": [
+     "local_time_nonexistent"
+    ],
+    "timeline": "native_only"
+   },
+   {
+    "index": 1,
+    "status": "normalized",
+    "known": "K06",
+    "basis": "local_declared_zone",
+    "notes": []
+   },
+   {
+    "index": 2,
+    "status": "excluded",
+    "reasons": [
+     "local_time_ambiguous"
+    ],
+    "timeline": "native_only",
+    "candidates": [
+     "2026-10-25T00:45:00Z",
+     "2026-10-25T01:45:00Z"
+    ]
+   },
+   {
+    "index": 3,
+    "status": "normalized",
+    "known": "K08",
+    "basis": "local_declared_zone",
+    "notes": []
+   },
+   {
+    "index": 4,
+    "status": "normalized",
+    "known": "K09",
+    "basis": "local_declared_zone",
+    "notes": []
+   },
+   {
+    "index": 5,
+    "status": "normalized",
+    "known": "K10",
+    "basis": "local_declared_zone",
+    "notes": [
+     "other_number_not_e164"
+    ]
+   },
+   {
+    "index": 6,
+    "status": "excluded",
+    "reasons": [
+     "event_type_unknown",
+     "direction_unknown"
+    ],
+    "timeline": "explicit"
+   },
+   {
+    "index": 7,
+    "status": "excluded",
+    "reasons": [
+     "duration_unreadable"
+    ],
+    "timeline": "explicit"
+   },
+   {
+    "index": 8,
+    "status": "normalized",
+    "known": "K11",
+    "basis": "local_declared_zone",
+    "notes": []
+   }
+  ]
+ },
+ "case": {
+  "duplicates": [
+   {
+    "row": "A:12",
+    "reason": "duplicate_in_same_upload",
+    "of": "A:1"
+   },
+   {
+    "row": "B:1",
+    "reason": "duplicate_in_other_upload",
+    "of": "A:9"
+   },
+   {
+    "row": "B:3",
+    "reason": "duplicate_in_other_upload",
+    "of": "A:11"
+   }
+  ],
+  "overlap": {
+   "start_utc": "2026-10-24T23:30:00Z",
+   "end_utc": "2026-10-25T10:00:00Z",
+   "n_duplicates": 2,
+   "n_only_first": 1,
+   "n_only_second": 0
+  },
+  "n_normalized_kept": 11,
+  "connections": [
+   {
+    "other": "+447700900202",
+    "status": "e164",
+    "n_events": 4,
+    "n_outgoing": 3,
+    "n_incoming": 1,
+    "total_duration_s": 1096
+   },
+   {
+    "other": "+447700900303",
+    "status": "e164",
+    "n_events": 2,
+    "n_outgoing": 1,
+    "n_incoming": 1,
+    "total_duration_s": 0
+   },
+   {
+    "other": "+447700900404",
+    "status": "e164",
+    "n_events": 2,
+    "n_outgoing": 1,
+    "n_incoming": 1,
+    "total_duration_s": 142
+   },
+   {
+    "other": "+447700900505",
+    "status": "e164",
+    "n_events": 1,
+    "n_outgoing": 0,
+    "n_incoming": 1,
+    "total_duration_s": 0
+   },
+   {
+    "other": "07700900606",
+    "status": "ambiguous",
+    "n_events": 1,
+    "n_outgoing": 1,
+    "n_incoming": 0,
+    "total_duration_s": 20
+   },
+   {
+    "other": "withheld",
+    "status": "not_a_number",
+    "n_events": 1,
+    "n_outgoing": 0,
+    "n_incoming": 1,
+    "total_duration_s": 30
+   }
+  ]
+ }
+}

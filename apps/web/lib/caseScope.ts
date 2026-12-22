@@ -33,6 +33,8 @@ export const CASE_TABS = [
   "acquisitions",
   "dependencies",
   "pool",
+  "calls",
+  "number-links",
   "reports",
   "findings",
   "channels",

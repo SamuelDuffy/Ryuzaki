@@ -38,6 +38,7 @@ from fastapi import Query, Response
 from ryuzaki_core.artifact_times import (
     ARTIFACT_TIME_REVISION,
     PlacedTime,
+    cdr_time,
     image_time,
     location_time,
     record_time,
@@ -256,15 +257,18 @@ def _artifact_rows(
     if x.artifact_kind == "record":
         # A location CSV (RP08) has no declaration: its ISO time is placed by the same reading
         # the Map view uses (explicit with an offset, assumed without). A device log by its
-        # declared format.
+        # declared format. A carrier CDR row by its normalized start (gap 5).
         decl = entry.get("declaration")
-        fmt = None if decl is None else DeviceLogDeclaration.model_validate(decl).time_format
         located = entry.get("reader") == "location_csv"
+        cdr = entry.get("reader") == "carrier_cdr_csv"
+        fmt = None if decl is None or cdr else DeviceLogDeclaration.model_validate(decl).time_format
         ids = Counter(r.native_record_id for r in read.records if r.native_record_id is not None)
         for r in read.records:
             placed = (
                 location_time(r.native_time, r.time_status)
                 if located
+                else cdr_time(r.native_time, r.time_status, r.placed_utc)
+                if cdr
                 else record_time(r.native_time, r.time_status, fmt)
             )
             provided = set()

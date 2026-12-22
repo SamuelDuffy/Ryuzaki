@@ -2627,6 +2627,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/cdr/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The documented carrier CDR export profiles and their field maps (gap 5) */
+        get: operations["cdr_profiles_v1_cases__case_id__cdr_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cdr/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carrier CDR rows normalized under their profile, with exclusions and overlaps (recorded as viewed first) */
+        post: operations["cdr_events_v1_cases__case_id__cdr_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exhibits/{file_id}/identifier-columns": {
         parameters: {
             query?: never;
@@ -2657,6 +2691,58 @@ export interface paths {
         put?: never;
         /** The phone numbers and device ids one artifact carries, parsed (recorded as viewed) */
         post: operations["artifact_identifiers_v1_cases__case_id__identifiers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/number-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviewed number-to-alias links, their controls and exports (gap 11) */
+        get: operations["list_number_links_v1_cases__case_id__number_links_get"];
+        put?: never;
+        /** Propose a number-to-alias link from cited call record rows (not an assertion) */
+        post: operations["propose_number_link_v1_cases__case_id__number_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/number-links/{link_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm or reject a proposed link, or revoke a confirmed one (audited) */
+        post: operations["decide_number_link_v1_cases__case_id__number_links__link_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/number-links/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export the confirmed number-to-alias links (audited; revoked links never) */
+        post: operations["export_number_links_v1_cases__case_id__number_links_export_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5336,7 +5422,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -6079,7 +6165,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "number_link_proposed" | "number_link_confirmed" | "number_link_rejected" | "number_link_revoked" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6119,7 +6205,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers" | "artifact_cdr" | "number_links") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -6301,12 +6387,18 @@ export interface components {
             n_matches?: number | null;
             /** N Collisions */
             n_collisions?: number | null;
+            /** Number Link Id */
+            number_link_id?: string | null;
+            /** Number Link Basis */
+            number_link_basis?: string | null;
+            /** Number Link Reason */
+            number_link_reason?: string | null;
             /** Mention Id */
             mention_id?: string | null;
             /** Entity Id */
             entity_id?: string | null;
             /** Export Kind */
-            export_kind?: "entities" | null;
+            export_kind?: ("entities" | "number_links") | null;
             /** Lab Request Id */
             lab_request_id?: string | null;
             /** Lab Run Id */
@@ -6976,6 +7068,355 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
+         * CdrCode
+         * @description A code the profile documents for its event-type or direction column.
+         */
+        CdrCode: {
+            /** Column */
+            column: string;
+            /** Written */
+            written: string;
+            /** Event Type */
+            event_type?: ("voice" | "sms") | null;
+            /** Direction */
+            direction?: ("outgoing" | "incoming") | null;
+        };
+        /**
+         * CdrColumn
+         * @description One entry of a profile's field map.
+         */
+        CdrColumn: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "record_id" | "start_time" | "direction" | "service" | "call_type" | "served_number" | "other_number" | "a_party" | "b_party" | "duration" | "first_cell" | "last_cell" | "lac" | "cell_id";
+            /** Column */
+            column: string;
+            /** Required */
+            required: boolean;
+            /** Written As */
+            written_as: string;
+        };
+        /**
+         * CdrConnection
+         * @description Normalized events between one served number and one other party (observed counts).
+         */
+        CdrConnection: {
+            served: components["schemas"]["CdrNumberKey"];
+            other: components["schemas"]["CdrNumberKey"];
+            /** N Events */
+            n_events: number;
+            /** N Outgoing */
+            n_outgoing: number;
+            /** N Incoming */
+            n_incoming: number;
+            /** N Voice */
+            n_voice: number;
+            /** N Sms */
+            n_sms: number;
+            /** Total Duration S */
+            total_duration_s: number;
+            /**
+             * First Utc
+             * Format: date-time
+             */
+            first_utc: string;
+            /**
+             * Last Utc
+             * Format: date-time
+             */
+            last_utc: string;
+            /** File Ids */
+            file_ids: string[];
+        };
+        /** CdrEventRow */
+        CdrEventRow: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /** File Id */
+            file_id: string;
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "cdr_profile_a_v1" | "cdr_profile_b_v1";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "normalized" | "excluded";
+            /** Reasons */
+            reasons: ("row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload")[];
+            record: components["schemas"]["CdrRecord"];
+            duplicate_of?: components["schemas"]["ArtifactRef"] | null;
+        };
+        /** CdrEventsRequest */
+        CdrEventsRequest: {
+            /** File Ids */
+            file_ids?: string[];
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /** CdrEventsResponse */
+        CdrEventsResponse: {
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            payload: components["schemas"]["CdrPayload"];
+        };
+        /** CdrExhibitSummary */
+        CdrExhibitSummary: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Profile */
+            profile: ("cdr_profile_a_v1" | "cdr_profile_b_v1") | null;
+            /** Time Zone */
+            time_zone: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "readable" | "unavailable";
+            /**
+             * N Rows
+             * @default 0
+             */
+            n_rows: number;
+            /**
+             * N Normalized
+             * @default 0
+             */
+            n_normalized: number;
+            /**
+             * N Excluded
+             * @default 0
+             */
+            n_excluded: number;
+            /** First Utc */
+            first_utc?: string | null;
+            /** Last Utc */
+            last_utc?: string | null;
+        };
+        /**
+         * CdrNumberKey
+         * @description A number as it is compared: its E.164 form, or (no E.164 form) its status and digits or
+         *     text as written. Two keys are the same line only when equal.
+         */
+        CdrNumberKey: {
+            /** Compared */
+            compared: string;
+            /** Status */
+            status: string;
+        };
+        /**
+         * CdrOverlap
+         * @description Two CDR exhibits whose normalized periods overlap. Inside the shared period, events in
+         *     both are duplicates (the later copy is excluded); the others are in one export only.
+         */
+        CdrOverlap: {
+            /** File Ids */
+            file_ids: [
+                string,
+                string
+            ];
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** N Duplicates */
+            n_duplicates: number;
+            /** N Only First */
+            n_only_first: number;
+            /** N Only Second */
+            n_only_second: number;
+        };
+        /** CdrPayload */
+        CdrPayload: {
+            /**
+             * Normalizer
+             * @default cdr-v1
+             * @constant
+             */
+            normalizer: "cdr-v1";
+            /** Exhibits */
+            exhibits: components["schemas"]["CdrExhibitSummary"][];
+            /** Rows */
+            rows: components["schemas"]["CdrEventRow"][];
+            /** Connections */
+            connections: components["schemas"]["CdrConnection"][];
+            /** Overlaps */
+            overlaps: components["schemas"]["CdrOverlap"][];
+            /** N Rows */
+            n_rows: number;
+            /** N Normalized */
+            n_normalized: number;
+            /** N Excluded */
+            n_excluded: number;
+            /** Excluded By Reason */
+            excluded_by_reason: components["schemas"]["CdrReasonCount"][];
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * CdrProfile
+         * @description A documented, authorized CSV export layout (synthetic; no real carrier's format).
+         */
+        CdrProfile: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "cdr_profile_a_v1" | "cdr_profile_b_v1";
+            /** Title */
+            title: string;
+            /** Time Basis */
+            time_basis: ("utc_by_profile" | "explicit_offset" | "local_declared_zone") | "utc_or_offset";
+            /** Needs Time Zone */
+            needs_time_zone: boolean;
+            /**
+             * Number Rule
+             * @enum {string}
+             */
+            number_rule: "as_written" | "international_digits";
+            /** Columns */
+            columns: components["schemas"]["CdrColumn"][];
+            /** Codes */
+            codes: components["schemas"]["CdrCode"][];
+            /** Rules */
+            rules: string[];
+        };
+        /** CdrProfilesResponse */
+        CdrProfilesResponse: {
+            /**
+             * Normalizer
+             * @default cdr-v1
+             * @constant
+             */
+            normalizer: "cdr-v1";
+            /** Profiles */
+            profiles: components["schemas"]["CdrProfile"][];
+        };
+        /** CdrRawCell */
+        CdrRawCell: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "record_id" | "start_time" | "direction" | "service" | "call_type" | "served_number" | "other_number" | "a_party" | "b_party" | "duration" | "first_cell" | "last_cell" | "lac" | "cell_id";
+            /** Column */
+            column: string;
+            /** Value */
+            value: string;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /** CdrReasonCount */
+        CdrReasonCount: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload";
+            /** Count */
+            count: number;
+        };
+        /**
+         * CdrRecord
+         * @description One row of one CDR exhibit, normalized under its profile (case-independent).
+         */
+        CdrRecord: {
+            /** Record Index */
+            record_index: number;
+            /** Source Line */
+            source_line: number;
+            /** Native Record Id */
+            native_record_id?: string | null;
+            /** Native Time */
+            native_time: string;
+            /** Raw */
+            raw: components["schemas"]["CdrRawCell"][];
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload")[];
+            /**
+             * Notes
+             * @default []
+             */
+            notes: ("tower_unreadable" | "other_number_not_e164" | "served_number_not_e164")[];
+            /** Event Type */
+            event_type?: ("voice" | "sms") | null;
+            /** Direction */
+            direction?: ("outgoing" | "incoming") | null;
+            served?: components["schemas"]["ParsedPhoneNumber"] | null;
+            other?: components["schemas"]["ParsedPhoneNumber"] | null;
+            /**
+             * Number Rule
+             * @default as_written
+             * @enum {string}
+             */
+            number_rule: "as_written" | "international_digits";
+            /** Start Utc */
+            start_utc?: string | null;
+            /** Time Basis */
+            time_basis?: ("utc_by_profile" | "explicit_offset" | "local_declared_zone") | null;
+            /**
+             * Candidate Utc
+             * @default []
+             */
+            candidate_utc: string[];
+            /** Duration S */
+            duration_s?: number | null;
+            /**
+             * Towers
+             * @default []
+             */
+            towers: components["schemas"]["CdrTower"][];
+        };
+        /** CdrTower */
+        CdrTower: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "first" | "last";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "absent" | "unreadable";
+            /** Mcc */
+            mcc?: string | null;
+            /** Mnc */
+            mnc?: string | null;
+            /** Lac */
+            lac?: string | null;
+            /** Cell Id */
+            cell_id?: string | null;
         };
         /** CellLocation */
         CellLocation: {
@@ -8256,7 +8697,7 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column";
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column" | "confirmed_number_link";
             /** Other Namespace */
             other_namespace?: string | null;
             /** Other Value */
@@ -8269,6 +8710,12 @@ export interface components {
             refs: components["schemas"]["ArtifactRef"][];
             /** N Refs */
             n_refs: number;
+            /** Link Id */
+            link_id?: string | null;
+            /** Link Valid From */
+            link_valid_from?: string | null;
+            /** Link Valid To */
+            link_valid_to?: string | null;
         };
         /** CorrelationIdentifier */
         CorrelationIdentifier: {
@@ -8285,7 +8732,9 @@ export interface components {
              * Field
              * @enum {string}
              */
-            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column";
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name" | "sms_address" | "shared_contact_phone" | "record_column" | "confirmed_number_link";
+            /** Link Id */
+            link_id?: string | null;
         };
         /** CorrelationPoolRequest */
         CorrelationPoolRequest: {
@@ -8317,10 +8766,10 @@ export interface components {
         CorrelationResponse: {
             /**
              * Schema Version
-             * @default xcase-v2
+             * @default xcase-v3
              * @constant
              */
-            schema_version: "xcase-v2";
+            schema_version: "xcase-v3";
             /** Query Id */
             query_id: string;
             /** Case Id */
@@ -11337,6 +11786,31 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /** ExportedNumberLink */
+        ExportedNumberLink: {
+            /** Link Id */
+            link_id: string;
+            number: components["schemas"]["CdrNumberKey"];
+            alias: components["schemas"]["NumberLinkAlias"];
+            scope: components["schemas"]["NumberLinkScope"];
+            /** Sources */
+            sources: components["schemas"]["NumberLinkSource"][];
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "subscriber_record" | "contact_card" | "number_stated_in_chat" | "call_and_message_timing" | "examiner_knowledge" | "other";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "limited" | "moderate" | "strong";
+            /**
+             * Confirmed At
+             * Format: date-time
+             */
+            confirmed_at: string;
+        };
         /** FailureCorpusInfo */
         FailureCorpusInfo: {
             /** Status */
@@ -13230,7 +13704,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -13312,7 +13786,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -15816,6 +16290,209 @@ export interface components {
             n_bytes_returned: number;
             /** Result Digest */
             result_digest?: string | null;
+        };
+        /** NumberLink */
+        NumberLink: {
+            /** Link Id */
+            link_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "proposed" | "confirmed" | "rejected" | "revoked";
+            /** Assertion */
+            assertion: boolean;
+            number: components["schemas"]["CdrNumberKey"];
+            alias: components["schemas"]["NumberLinkAlias"];
+            scope: components["schemas"]["NumberLinkScope"];
+            /** Sources */
+            sources: components["schemas"]["NumberLinkSource"][];
+            rationale: components["schemas"]["NumberLinkRationale"];
+            /** History */
+            history: components["schemas"]["NumberLinkOp"][];
+            /**
+             * Controls
+             * @default []
+             */
+            controls: components["schemas"]["NumberLinkControl"][];
+        };
+        /**
+         * NumberLinkAlias
+         * @description One account of one message exhibit, exactly as its parse preview names it.
+         */
+        NumberLinkAlias: {
+            /** File Id */
+            file_id: string;
+            /** Account */
+            account: string;
+        };
+        /** NumberLinkControl */
+        NumberLinkControl: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "shared_number" | "recycled_number" | "same_label_other_exhibit" | "number_not_e164" | "source_unresolved";
+            /** Link Id */
+            link_id?: string | null;
+            alias?: components["schemas"]["NumberLinkAlias"] | null;
+        };
+        /** NumberLinkDecideRequest */
+        NumberLinkDecideRequest: {
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "confirm" | "reject" | "revoke";
+            /** Reason */
+            reason?: ("entered_in_error" | "new_information" | "number_recycled" | "number_shared" | "other") | null;
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * NumberLinkExport
+         * @description An earlier export: which confirmed links it held, and whether it still stands.
+         */
+        NumberLinkExport: {
+            /** Export Id */
+            export_id: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Export Sha256 */
+            export_sha256: string;
+            /** Link Ids */
+            link_ids: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "current" | "invalidated";
+            /**
+             * Invalidated By
+             * @default []
+             */
+            invalidated_by: string[];
+        };
+        /** NumberLinkExportRequest */
+        NumberLinkExportRequest: {
+            /** Link Ids */
+            link_ids?: string[];
+        };
+        /** NumberLinkExportResponse */
+        NumberLinkExportResponse: {
+            /**
+             * Version
+             * @default number-link-v1
+             * @constant
+             */
+            version: "number-link-v1";
+            /** Export Id */
+            export_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Links */
+            links: components["schemas"]["ExportedNumberLink"][];
+            /** N Not Exported */
+            n_not_exported: number;
+            /** Export Sha256 */
+            export_sha256: string;
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * NumberLinkOp
+         * @description One append-only operation on a link.
+         */
+        NumberLinkOp: {
+            /**
+             * Op
+             * @enum {string}
+             */
+            op: "propose" | "confirm" | "reject" | "revoke";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Reason */
+            reason?: ("entered_in_error" | "new_information" | "number_recycled" | "number_shared" | "other") | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** NumberLinkProposeRequest */
+        NumberLinkProposeRequest: {
+            alias: components["schemas"]["NumberLinkAlias"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactRef"][];
+            /** Number */
+            number: string;
+            /** @default {} */
+            scope: components["schemas"]["NumberLinkScope"];
+            rationale: components["schemas"]["NumberLinkRationale"];
+        };
+        /** NumberLinkRationale */
+        NumberLinkRationale: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "subscriber_record" | "contact_card" | "number_stated_in_chat" | "call_and_message_timing" | "examiner_knowledge" | "other";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "limited" | "moderate" | "strong";
+            /** Note */
+            note?: string | null;
+        };
+        /**
+         * NumberLinkScope
+         * @description When the link is said to hold (UTC instants; None = not limited on that side).
+         */
+        NumberLinkScope: {
+            /** Valid From */
+            valid_from?: string | null;
+            /** Valid To */
+            valid_to?: string | null;
+        };
+        /**
+         * NumberLinkSource
+         * @description One CDR row the number appears in, and on which side.
+         */
+        NumberLinkSource: {
+            ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "served" | "other_party";
+            /** Written */
+            written: string;
+        };
+        /** NumberLinksResponse */
+        NumberLinksResponse: {
+            /**
+             * Version
+             * @default number-link-v1
+             * @constant
+             */
+            version: "number-link-v1";
+            /** Case Id */
+            case_id: string;
+            /** Links */
+            links: components["schemas"]["NumberLink"][];
+            /** Exports */
+            exports: components["schemas"]["NumberLinkExport"][];
+            /** Limits */
+            limits: string[];
         };
         /** Objection */
         Objection: {
@@ -33235,6 +33912,108 @@ export interface operations {
             };
         };
     };
+    cdr_profiles_v1_cases__case_id__cdr_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdrProfilesResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cdr_events_v1_cases__case_id__cdr_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdrEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdrEventsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_identifier_columns_v1_cases__case_id__exhibits__file_id__identifier_columns_get: {
         parameters: {
             query?: never;
@@ -33440,6 +34219,269 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_number_links_v1_cases__case_id__number_links_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberLinksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    propose_number_link_v1_cases__case_id__number_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumberLinkProposeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberLink"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_number_link_v1_cases__case_id__number_links__link_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumberLinkDecideRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberLink"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_number_links_v1_cases__case_id__number_links_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NumberLinkExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberLinkExportResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

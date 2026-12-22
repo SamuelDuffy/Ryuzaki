@@ -36,6 +36,7 @@ import re
 import threading
 from collections import OrderedDict, defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from fastapi import Response
@@ -77,6 +78,7 @@ from .cases import (
 from .errors import ApiError, error_responses
 from .evidence_events import _load, case_snapshot, snapshot_source
 from .identifiers import ExhibitIdentifiers, exhibit_identifiers, ref_identifiers
+from .number_links import confirmed_links
 from .routes import Services, Svc
 
 _POOL_FILE = "correlation_pool.json"
@@ -90,7 +92,11 @@ LIMITS = (
     "collision. A device id matches only as the same typed value (IMEI, IMEISV, serial, "
     "advertising id); another written form of one IMEI, or a serial differing in letter case, "
     "is a collision. Device ids and record phone numbers are read only from columns the "
-    "examiner declared. Only cases that joined this pool are searched."
+    "examiner declared; a carrier CDR export's numbers are read under its profile. A number an "
+    "examiner-confirmed number-to-alias link attaches to an alias is compared like any other "
+    "number and names the link; it is an examiner assertion, not an observed value, and a "
+    "proposed, rejected or revoked link is never used. Only cases that joined this pool are "
+    "searched."
 )
 
 
@@ -153,6 +159,7 @@ class _Row:
     """One message's identifiers. `name` is the case-folded display name (None for email)."""
 
     native: tuple[str, str] | None
+    speaker: str
     name: str | None
     sender_address: str | None
     recipients: tuple[str, ...]
@@ -190,6 +197,7 @@ def _message_ids(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any
         rows.append(
             _Row(
                 native=None if sid is None else (importer, sid),
+                speaker=m.speaker,
                 name=None if is_email else _display_name(m.speaker, sid).casefold(),
                 sender_address=m.speaker.casefold() if is_email and sid is None else None,
                 recipients=tuple(sorted({r.address.casefold() for r in m.recipients.recipients}))
@@ -244,6 +252,16 @@ class _IdEntry:
     file_id: str
     field: IdentifierField
     item: int
+    link: _LinkInfo | None = None
+
+
+@dataclass(frozen=True)
+class _LinkInfo:
+    """A confirmed number-to-alias link (gap 11) that gives an `_IdEntry`."""
+
+    link_id: str
+    valid_from: datetime | None
+    valid_to: datetime | None
 
 
 def _typed(p: ParsedIdentifier) -> tuple[IdentifierKind, str, str] | None:
@@ -297,25 +315,41 @@ def _id_hits(ident: CorrelationIdentifier, x: _Index) -> list[CorrelationHit]:
     value under another normalization context or written form)."""
     own = (ident.kind, ident.namespace, ident.value)
     matchable = ident.namespace != "no_country"
-    groups: dict[tuple[str, IdentifierField, HitReason, str, str], list[int]] = {}
+    groups: dict[tuple[str, IdentifierField, HitReason, str, str, str], list[int]] = {}
+    links: dict[str, _LinkInfo] = {}
     seen: set[_IdEntry] = set()
+
+    def lid(e: _IdEntry) -> str:
+        if e.link is None:
+            return ""
+        links[e.link.link_id] = e.link
+        return e.link.link_id
+
     if matchable:
         for e in x.exact.get(own, []):
             seen.add(e)
-            groups.setdefault((e.file_id, e.field, "identical_value", "", ""), []).append(e.item)
+            gk: tuple[str, IdentifierField, HitReason, str, str, str] = (
+                e.file_id,
+                e.field,
+                "identical_value",
+                "",
+                "",
+                lid(e),
+            )
+            groups.setdefault(gk, []).append(e.item)
     for k in sorted(_loose_keys(*own)):
         for e in x.loose.get(k, []):
             if e in seen:
                 continue
             seen.add(e)
-            gk = (e.file_id, e.field, _loose_reason(ident, e), e.namespace, e.value)
+            gk = (e.file_id, e.field, _loose_reason(ident, e), e.namespace, e.value, lid(e))
             groups.setdefault(gk, []).append(e.item)
     out = []
-    for (fid, f_, reason, ns, val), items in sorted(
+    for (fid, f_, reason, ns, val, link_id), items in sorted(
         groups.items(), key=lambda kv: (exhibit_number(kv[0][0]), kv[0][1:])
     ):
         other = (ns, val) if ns else (None, None)
-        out.append(_hit(x, fid, sorted(set(items)), f_, reason, other))
+        out.append(_hit(x, fid, sorted(set(items)), f_, reason, other, links.get(link_id)))
     return out
 
 
@@ -352,7 +386,50 @@ def _index(svc: Services, store: CaseStore, case: dict[str, Any]) -> tuple[_Inde
         ex = exhibit_identifiers(store, case_id, art, message=False)
         x.n_unreadable += ex.status == "unavailable"
         _add_ids(x, ex)
+    _add_links(svc, store, case, x)
     return x, snapshot.snapshot_id
+
+
+def _link_typed(k: dict[str, Any]) -> tuple[IdentifierKind, str, str] | None:
+    """A confirmed link's number as a compared phone identifier (short codes and other
+    non-numbers are not identifiers)."""
+    status, value = k["number"]["status"], k["number"]["compared"]
+    if status == "e164":
+        return "phone_number", "e164", value
+    if status == "ambiguous":
+        return "phone_number", "no_country", value
+    return None
+
+
+def _link_info(k: dict[str, Any]) -> _LinkInfo:
+    sc = k["scope"]
+    return _LinkInfo(
+        k["link_id"],
+        datetime.fromisoformat(sc["valid_from"]) if sc.get("valid_from") else None,
+        datetime.fromisoformat(sc["valid_to"]) if sc.get("valid_to") else None,
+    )
+
+
+def _add_links(svc: Services, store: CaseStore, case: dict[str, Any], x: _Index) -> None:
+    """A member case's confirmed number-to-alias links (gap 11): the number, held by the alias's
+    messages. Proposals, rejected and revoked links are never read."""
+    files = {f["file_id"]: f for f in case["files"]}
+    for k in confirmed_links(store, case):
+        t = _link_typed(k)
+        f = files.get(k["alias"]["file_id"])
+        if t is None or f is None:
+            continue
+        ids = _message_ids(svc, store, case["case_id"], f)
+        if not ids.readable:
+            continue
+        info = _link_info(k)
+        for i, r in enumerate(ids.rows):
+            if r.speaker != k["alias"]["account"]:
+                continue
+            e = _IdEntry(t[0], t[1], t[2], f["file_id"], "confirmed_number_link", i, info)
+            x.exact.setdefault(t, []).append(e)
+            for lk in _loose_keys(*t):
+                x.loose.setdefault(lk, []).append(e)
 
 
 def _whole(x: _Index, file_id: str) -> ArtifactRef:
@@ -373,6 +450,7 @@ def _hit(
     field_: IdentifierField,
     reason: HitReason,
     other: tuple[str | None, str | None] = (None, None),
+    link: _LinkInfo | None = None,
 ) -> CorrelationHit:
     whole = _whole(x, file_id)
     refs: tuple[ArtifactRef, ...]
@@ -398,6 +476,9 @@ def _hit(
         exhibit=whole,
         refs=refs,
         n_refs=len(rows),
+        link_id=None if link is None else link.link_id,
+        link_valid_from=None if link is None else link.valid_from,
+        link_valid_to=None if link is None else link.valid_to,
     )
 
 
@@ -515,6 +596,24 @@ def _query(svc: Services, store: CaseStore, case: dict[str, Any], ref: ArtifactR
         )
     if addresses:
         q.kinds["email_address"] = "extracted"
+    for k in confirmed_links(store, case):
+        t = _link_typed(k)
+        alias = k["alias"]
+        if t is None or alias["file_id"] != ref.file_id or alias["account"] != row.speaker:
+            continue
+        q.identifiers.append(
+            (
+                CorrelationIdentifier(
+                    kind=t[0],
+                    namespace=t[1],
+                    value=t[2],
+                    field="confirmed_number_link",
+                    link_id=k["link_id"],
+                ),
+                None,
+            )
+        )
+        q.kinds["phone_number"] = "extracted"
     return q
 
 

@@ -2,7 +2,8 @@
 
 // XCASE: "Seen in other cases" in the artifact detail pane. On request (each query is audited in
 // this case and in every pool case it searches), the selected artifact's identifiers (file
-// SHA-256, platform account id, email addresses, and from xcase-v2 phone numbers and device ids)
+// SHA-256, platform account id, email addresses, and from xcase-v2 phone numbers and device ids;
+// xcase-v3: carrier CDR numbers and numbers from confirmed number-to-alias links)
 // are looked up in the other cases of this case's
 // correlation pool. One row per hit: the identifier, the other case, the exhibit and field there,
 // and whether it is a match (identical value) or a collision (same display name only: never a
@@ -33,7 +34,8 @@ const FIELD: Record<string, string> = {
   sender_display_name: "sender display name",
   sms_address: "SMS address",
   shared_contact_phone: "shared contact",
-  record_column: "declared column",
+  record_column: "record column",
+  confirmed_number_link: "confirmed number link",
 };
 const REASON: Record<string, string> = {
   identical_value: "Match",
@@ -53,6 +55,10 @@ const NAMESPACE: Record<string, string> = {
   advertising_id: "advertising id",
 };
 const STATUS_NOTE: Record<string, string> = { not_parsed: "no reader parses them from this item", not_declared: "its identifier columns are not declared" };
+
+const day = (t: string | null | undefined) => (t ? t.slice(0, 10) : "open");
+const linkLabel = (hit: CorrelationHit) =>
+  hit.link_id ? ` · that case's confirmed link ${hit.link_id.slice(0, 8)}, ${day(hit.link_valid_from)} to ${day(hit.link_valid_to)} (UTC): an examiner assertion` : "";
 
 const otherLabel = (hit: CorrelationHit) => {
   if (!hit.other_value) return "";
@@ -165,6 +171,7 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
                     <span className={s.sub} title={ident?.value}>
                       {ident ? shortValue(ident) : "display name only"}
                     </span>
+                    {ident?.link_id && <span className={s.sub}>from your confirmed link {ident.link_id.slice(0, 8)}</span>}
                   </td>
                   <td>
                     <b>{REASON[hit.reason]}</b>
@@ -174,6 +181,7 @@ function Results({ data, names }: { data: CorrelationResponse; names: Map<string
                     <span className={s.sub}>
                       {hit.field === "exhibit_sha256" ? "whole exhibit" : plural(hit.n_refs, hit.field === "sms_address" || hit.field === "shared_contact_phone" ? "row" : "item")}
                       {otherLabel(hit)}
+                      {linkLabel(hit)}
                     </span>
                   </td>
                 </tr>

@@ -167,6 +167,11 @@ _CASE_EVENTS = frozenset(
         # Optional 11: entity mentions (ids, codes and hashes only; never a value or label).
         "entity_mention_reviewed",
         "entity_saved",
+        # Gap 11: reviewed number-to-alias links (ids, codes and hashes only).
+        "number_link_proposed",
+        "number_link_confirmed",
+        "number_link_rejected",
+        "number_link_revoked",
         # Phase 08: reconstruction decisions (ids and codes only).
         "reconstruction_decided",
         "reconstruction_withdrawn",

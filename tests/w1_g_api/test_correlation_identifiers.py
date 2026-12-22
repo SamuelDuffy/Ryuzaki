@@ -97,7 +97,7 @@ def test_sms_numbers_match_as_e164_and_collide_across_contexts(cc: TestClient) -
     b = _case(cc, "harbour", "sms-b.xml", None)
     c = _case(cc, "elsewhere", "sms-b.xml", None)
     res = _query(cc, a, _ref(cc, a, "E1"))
-    assert res["schema_version"] == "xcase-v2" and res["identifier_parser"] == "ident-v1"
+    assert res["schema_version"] == "xcase-v3" and res["identifier_parser"] == "ident-v1"
     phones = _hits(res, "phone_number")
     # Short codes and alphanumeric senders are not identifiers.
     assert set(phones) == {
