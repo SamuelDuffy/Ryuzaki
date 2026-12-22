@@ -778,6 +778,8 @@ CaseEventName = Literal[
     "case_restore_refused",
     "case_restored",
     "purged_case_destroyed",
+    # FF13 integrity verification (report hash and result only).
+    "integrity_checked",
 ]
 
 
@@ -870,6 +872,12 @@ class CaseEvent(_Out):
     """comparison_started (T03): the declared genre the examiner confirmed for that run."""
     export_sha256: str | None = None
     """case_exported (Phase 01): SHA-256 of the exported document's canonical JSON."""
+    integrity_result: Literal["pass", "fail"] | None = None
+    """integrity_checked (FF13): the check's result; `export_sha256` is the report's SHA-256."""
+    n_failures: int | None = None
+    """integrity_checked (FF13): how many checks failed."""
+    anchor_sha256: str | None = None
+    """integrity_checked (FF13): the saved report the check was compared with, if any."""
     n_items: int | None = None
     """case_exported: how many selected results the export holds."""
     reader: str | None = None

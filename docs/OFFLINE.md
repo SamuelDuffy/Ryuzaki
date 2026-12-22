@@ -36,8 +36,14 @@ RYUZAKI_BUILD_COMMIT=$(git rev-parse HEAD) \
   ```
   To keep a copy outside Docker: `docker cp ryuzaki-api-1:/audit/audit.jsonl .`
   (Container names follow the folder name; `docker ps` shows them.)
-- Note the latest `entry_sha256` in the case file from time to time. The log shows
-  tampering but doesn't prevent it.
+- Saved cases are on the `cases` volume (`/cases`), so they survive a container rebuild too.
+  Settings > Integrity labels this launch "Durable Compose path"; a service started without
+  `RYUZAKI_AUDIT_LOG` is labelled an in-memory launch, not for examination.
+- Settings > Integrity (and Case > Reports > Integrity) verify the trail and each case's
+  custody and lifecycle logs, and save a report or a verification package to check offline
+  (`python -m ryuzaki_api.integrity_verify PACKAGE.zip`). Keep saved reports away from this
+  machine: the log shows tampering but doesn't prevent it, and only a head kept elsewhere
+  shows that its newest entries were removed.
 
 ## Limits
 - The image is built for the building machine's CPU architecture. An Apple-silicon build

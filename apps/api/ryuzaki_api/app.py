@@ -110,6 +110,7 @@ from .system_settings import settings_router  # Settings: effective settings, re
 
 # isort: split
 from .findings import list_findings as _findings  # noqa: F401  (case findings, last)
+from .integrity import integrity_router  # FF13: case and deployment log verification
 
 # isort: split
 from .boundary_review import get_boundary_review as _boundaries  # noqa: F401  (Phase 06)
@@ -236,6 +237,7 @@ def create_app(
     app.include_router(grammar_router)
     app.include_router(lab_router)
     app.include_router(settings_router)
+    app.include_router(integrity_router)
     app.include_router(models_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(

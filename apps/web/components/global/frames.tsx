@@ -35,6 +35,7 @@ export const SETTINGS_NAV: GlobalNavItem[] = [
   { href: "/settings/storage", label: "Storage and retention", icon: "storage", summary: "Where cases are kept, retention defaults and limits", match: exact("/settings/storage") },
   { href: "/settings/models", label: "Models and tools", icon: "model", summary: "Installed model profiles and optional local tools", match: exact("/settings/models") },
   { href: "/settings/deployment", label: "Deployment", icon: "server", summary: "Build, audit trail and service details", match: exact("/settings/deployment") },
+  { href: "/settings/integrity", label: "Integrity", icon: "lock", summary: "Verify the audit trail and every case's custody and lifecycle logs", match: exact("/settings/integrity") },
   {
     href: "/research",
     label: "Methods and validation",

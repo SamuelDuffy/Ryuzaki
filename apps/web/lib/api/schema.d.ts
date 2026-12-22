@@ -2995,6 +2995,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify one case: its trail entries, custody and lifecycle logs and originals */
+        get: operations["case_integrity_v1_cases__case_id__integrity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/integrity/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify one case against a saved report and record the check */
+        post: operations["case_check_v1_cases__case_id__integrity_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/integrity/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A portable verification package of one case (report, custody and lifecycle logs) */
+        post: operations["case_package_v1_cases__case_id__integrity_package_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/boundary-review": {
         parameters: {
             query?: never;
@@ -3771,6 +3822,57 @@ export interface paths {
         get: operations["effective_settings_v1_settings_effective_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verify the deployment audit trail and every case's custody and lifecycle logs */
+        get: operations["deployment_integrity_v1_integrity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/integrity/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify the deployment against a saved report and record the check */
+        post: operations["deployment_check_v1_integrity_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/integrity/package": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A portable verification package of the deployment (report and audit trail) */
+        post: operations["deployment_package_v1_integrity_package_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4600,6 +4702,40 @@ export interface components {
             payload?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** AnchorCheck */
+        AnchorCheck: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "accepted" | "rejected";
+            /** Detail */
+            detail: string;
+            /** Report Sha256 */
+            report_sha256: string | null;
+            /** Generated At */
+            generated_at: string | null;
+            /** Logs */
+            logs: components["schemas"]["AnchorLog"][];
+        };
+        /** AnchorLog */
+        AnchorLog: {
+            /** Key */
+            key: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_attested" | "matches" | "extends" | "truncated" | "diverged";
+            /** Detail */
+            detail: string;
+            /** Anchored Seq */
+            anchored_seq: number | null;
+            /** Anchored Sha256 */
+            anchored_sha256: string | null;
+            /** Unanchored From Seq */
+            unanchored_from_seq: number | null;
         };
         /**
          * AnySubject
@@ -6079,7 +6215,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed" | "integrity_checked";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6155,6 +6291,12 @@ export interface components {
             genre_confirmed?: string | null;
             /** Export Sha256 */
             export_sha256?: string | null;
+            /** Integrity Result */
+            integrity_result?: ("pass" | "fail") | null;
+            /** N Failures */
+            n_failures?: number | null;
+            /** Anchor Sha256 */
+            anchor_sha256?: string | null;
             /** N Items */
             n_items?: number | null;
             /** Reader */
@@ -6888,6 +7030,25 @@ export interface components {
             result: components["schemas"]["TimelineResult"];
         };
         /**
+         * CaseTrail
+         * @description The case's entries in the deployment audit trail, up to the trail's head at the check.
+         */
+        CaseTrail: {
+            /** N Entries */
+            n_entries: number;
+            /** First Seq */
+            first_seq: number | null;
+            /** Last Seq */
+            last_seq: number | null;
+            /** Through Seq */
+            through_seq: number | null;
+            /**
+             * Entries Sha256
+             * @description SHA-256 of the canonical [[seq, entry_sha256], ...].
+             */
+            entries_sha256: string;
+        };
+        /**
          * CaseTurnLatencyResponse
          * @description Within-conversation change-of-speaker latency (Phase 02, handoff 3).
          */
@@ -6992,6 +7153,26 @@ export interface components {
             cell_offset: number;
             /** File Offset */
             file_offset: number;
+        };
+        /** ChainProblem */
+        ChainProblem: {
+            /**
+             * Position
+             * @description 1-based place of the entry in the stored file.
+             */
+            position: number;
+            /**
+             * Seq
+             * @description The number the entry should carry at that place.
+             */
+            seq: number;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "sequence" | "link" | "edited";
+            /** Detail */
+            detail: string;
         };
         /**
          * ChannelCoverage
@@ -7103,6 +7284,16 @@ export interface components {
             /** Known Tolerance */
             known_tolerance: number;
             estimate?: components["schemas"]["LengthEstimate"] | null;
+        };
+        /** Checkpoint */
+        Checkpoint: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "unavailable";
+            /** Reason */
+            reason: string;
         };
         /**
          * CitationObservation
@@ -8488,6 +8679,20 @@ export interface components {
             usable: boolean;
             /** Reason */
             reason?: string | null;
+        };
+        /**
+         * CrossCheck
+         * @description The log against another record of it: the audit trail's own file against the head this
+         *     service last wrote, or a case's custody log against the custody entries in the trail.
+         */
+        CrossCheck: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "consistent" | "inconsistent" | "not_applicable";
+            /** Detail */
+            detail: string;
         };
         /**
          * CrossCompareRequest
@@ -13332,6 +13537,62 @@ export interface components {
              */
             add_separate: boolean;
         };
+        /** IntegrityCheckRequest */
+        IntegrityCheckRequest: {
+            /**
+             * Anchor
+             * @description A report saved earlier from the same scope: its heads must still be held.
+             */
+            anchor?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** IntegrityReport */
+        IntegrityReport: {
+            /**
+             * Report Version
+             * @constant
+             */
+            report_version: "integrity-report-v1";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "deployment" | "case";
+            /** Case Id */
+            case_id: string | null;
+            /** Generated At */
+            generated_at: string;
+            /** Api Version */
+            api_version: string;
+            /** Build Id */
+            build_id: string;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "pass" | "fail";
+            /** N Failures */
+            n_failures: number;
+            /**
+             * Failures
+             * @description One plain sentence per failed check.
+             */
+            failures: string[];
+            persistence: components["schemas"]["Persistence"];
+            /** Logs */
+            logs: components["schemas"]["LogCheck"][];
+            case_trail: components["schemas"]["CaseTrail"] | null;
+            originals: components["schemas"]["Originals"] | null;
+            checkpoint: components["schemas"]["Checkpoint"];
+            anchor: components["schemas"]["AnchorCheck"] | null;
+            /** Proves */
+            proves: string[];
+            /** Does Not Prove */
+            does_not_prove: string[];
+            /** Report Sha256 */
+            report_sha256: string;
+        };
         /** InventoryLink */
         InventoryLink: {
             /** Inventory Index */
@@ -14684,6 +14945,56 @@ export interface components {
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["LocationsPayload"];
         };
+        /** LogCheck */
+        LogCheck: {
+            /**
+             * Key
+             * @description `audit_trail`, or `<case_id>/custody` | `<case_id>/lifecycle`.
+             */
+            key: string;
+            /**
+             * Log Id
+             * @enum {string}
+             */
+            log_id: "audit_trail" | "custody" | "lifecycle";
+            /** Case Id */
+            case_id?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "intact" | "broken" | "empty" | "unreadable";
+            /** Unreadable Reason */
+            unreadable_reason?: string | null;
+            /** N Entries */
+            n_entries: number;
+            /**
+             * Checked From Seq
+             * @description First entry number checked.
+             */
+            checked_from_seq: number | null;
+            /**
+             * Checked To Seq
+             * @description Last entry number checked.
+             */
+            checked_to_seq: number | null;
+            /** Head Seq */
+            head_seq: number | null;
+            /** Head Sha256 */
+            head_sha256: string | null;
+            /**
+             * Intact Through Seq
+             * @description Last entry of the unbroken prefix; null when the first entry fails.
+             */
+            intact_through_seq: number | null;
+            /** First Problem Seq */
+            first_problem_seq: number | null;
+            /** N Problems */
+            n_problems: number;
+            /** Problems */
+            problems: components["schemas"]["ChainProblem"][];
+            cross_check: components["schemas"]["CrossCheck"];
+        };
         /**
          * LrBounds
          * @description The log10 LR range the validation data empirically support (ELUB). Reported next to the
@@ -16031,6 +16342,29 @@ export interface components {
             /** B First In */
             b_first_in: string;
         };
+        /** OriginalCheck */
+        OriginalCheck: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "match" | "bytes_changed" | "missing" | "trail_disagrees" | "not_in_trail";
+            /** Recorded Sha256 */
+            recorded_sha256: string;
+            /** N Bytes */
+            n_bytes: number | null;
+        };
+        /** Originals */
+        Originals: {
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Match */
+            n_match: number;
+            /** Rows */
+            rows: components["schemas"]["OriginalCheck"][];
+        };
         /**
          * OutcomeLikelihood
          * @description P(outcome | hypothesis), as the examiner declares it.
@@ -16406,6 +16740,39 @@ export interface components {
             channels: ("lexical_text" | "timing" | "reply_structure" | "media_attachments")[];
             /** Count */
             count: number;
+        };
+        /** Persistence */
+        Persistence: {
+            /**
+             * Audit Trail
+             * @enum {string}
+             */
+            audit_trail: "file" | "memory";
+            /** Audit Controlled By */
+            audit_controlled_by: string;
+            /**
+             * Service Head Seq
+             * @description Last entry this service wrote or read.
+             */
+            service_head_seq: number | null;
+            /** Service Head Sha256 */
+            service_head_sha256: string | null;
+            /**
+             * Launch Mode
+             * @enum {string}
+             */
+            launch_mode: "compose" | "local";
+            /**
+             * Cases Dir Source
+             * @enum {string}
+             */
+            cases_dir_source: "environment" | "default" | "service";
+            /** Durable */
+            durable: boolean;
+            /** Fit For Examination */
+            fit_for_examination: boolean;
+            /** Label */
+            label: string;
         };
         /** PerturbationOutcome */
         PerturbationOutcome: {
@@ -34960,6 +35327,188 @@ export interface operations {
             };
         };
     };
+    case_integrity_v1_cases__case_id__integrity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_check_v1_cases__case_id__integrity_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrityCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_package_v1_cases__case_id__integrity_package_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrityCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_boundary_review_v1_cases__case_id__boundary_review_get: {
         parameters: {
             query: {
@@ -36983,6 +37532,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EffectiveSettings"];
+                };
+            };
+        };
+    };
+    deployment_integrity_v1_integrity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deployment_check_v1_integrity_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrityCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrityReport"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deployment_package_v1_integrity_package_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrityCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

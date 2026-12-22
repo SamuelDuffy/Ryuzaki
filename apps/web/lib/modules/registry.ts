@@ -644,6 +644,26 @@ export const MODULES: ModuleDef[] = [
     available: true,
     specs: ["workspace-report"],
   },
+  {
+    id: "integrity",
+    section: "reports",
+    label: "Integrity",
+    nav: "child",
+    summary: "Verify the case's audit entries, custody and lifecycle logs and originals; saved reports and an offline package.",
+    help: "Hash-chain checks of what the case records, with the exact entry that fails. A pass is not a signature: it cannot show the newest entries were removed unless you check against a report saved earlier.",
+    destination: { kind: "hash", tab: "integrity" },
+    view: () => import("@/components/case/integrity/IntegrityCaseView"),
+    evidenceTypes: ["case"],
+    requiredInputs: [],
+    scopeFields: [],
+    contextActions: [],
+    status: { kind: "descriptive" },
+    results: { reportable: false, exportable: true, note: "The integrity report and verification package, recorded in the case history." },
+    stateKeys: [],
+    scopeSidebar: false,
+    available: true,
+    specs: ["integrity"],
+  },
 ];
 
 type WithinArgs = {

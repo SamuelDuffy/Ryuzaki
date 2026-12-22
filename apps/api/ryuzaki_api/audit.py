@@ -66,6 +66,26 @@ class AuditLog:
     def persistent(self) -> bool:
         return self._path is not None
 
+    @property
+    def path(self) -> Path | None:
+        return self._path
+
+    def head(self) -> tuple[int | None, str | None]:
+        """(seq, entry_sha256) of the last entry this service wrote or read at start, or
+        (None, None) for an empty trail: what the file must still end with (FF13)."""
+        with self._lock:
+            return (self._seq - 1, self._prev) if self._seq else (None, None)
+
+    def raw(self) -> bytes:
+        """The trail as stored (JSON lines); an in-memory trail as the same lines."""
+        if self._path is None:
+            with self._lock:
+                return "".join(canonical(e) + "\n" for e in self._memory).encode()
+        try:
+            return self._path.read_bytes()
+        except FileNotFoundError:
+            return b""
+
     def append(self, event: str, **fields: Any) -> dict[str, Any]:
         with self._lock:
             entry: dict[str, Any] = {

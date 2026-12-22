@@ -36,6 +36,7 @@ export const CASE_TABS = [
   "reports",
   "findings",
   "channels",
+  "integrity",
 ] as const;
 export type CaseTab = (typeof CASE_TABS)[number];
 

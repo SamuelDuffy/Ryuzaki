@@ -585,6 +585,10 @@ def _probes(
                 ("POST", "/holds/{hold_id}/release", {"json": {}}),
                 ("GET", "/purge-scope", snap),
                 ("POST", "/purge", {"json": {}}),
+                # FF13 integrity: reads every exhibit's bytes and the case's lab logs.
+                ("GET", "/integrity", snap),
+                ("POST", "/integrity/check", {"json": {}}),
+                ("POST", "/integrity/package", {"json": {}}),
                 # file-triage: file checks read every exhibit's bytes; hash sets their storage.
                 ("GET", "/file-checks", snap),
                 ("GET", "/hash-sets", snap),
