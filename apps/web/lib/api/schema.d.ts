@@ -802,7 +802,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** An image's or a WAV recording's original bytes by its ref (recorded as viewed before they are returned) */
+        /** An image's, a WAV recording's or an MP4 video's original bytes by its ref (recorded as viewed before they are returned) */
         post: operations["artifact_content_v1_cases__case_id__artifacts_content_post"];
         delete?: never;
         options?: never;
@@ -2621,6 +2621,23 @@ export interface paths {
         put?: never;
         /** Timing map of one MP4 video exhibit, and its declared transcode link (experimental) */
         post: operations["video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Container, track and codec structure of one MP4 video exhibit, with timestamp discontinuity observations (experimental; no edit verdict) */
+        post: operations["video_structure_v1_cases__case_id__exhibits__file_id__video_structure_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5838,6 +5855,24 @@ export interface components {
             /** Groups */
             groups: components["schemas"]["GroupView"][];
         };
+        /**
+         * BoxFact
+         * @description One box as written: its path in the tree, type, byte offset and size.
+         */
+        BoxFact: {
+            /** Path */
+            path: string;
+            /** Type */
+            type: string;
+            /** Offset */
+            offset: number;
+            /** Size */
+            size: number;
+            /** Header Size */
+            header_size: number;
+            /** Depth */
+            depth: number;
+        };
         /** CallRecord */
         CallRecord: {
             /** Call Id */
@@ -6119,7 +6154,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_video" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -6947,6 +6982,11 @@ export interface components {
             cllr_cal?: number | null;
             /** Note */
             note: string;
+        };
+        /** CaseVideoStructureResponse */
+        CaseVideoStructureResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["VideoStructureResult"];
         };
         /** CaseVideoTimingResponse */
         CaseVideoTimingResponse: {
@@ -8155,6 +8195,39 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["ContactsPayload"];
+        };
+        /** ContainerFacts */
+        ContainerFacts: {
+            /** Major Brand */
+            major_brand?: string | null;
+            /** Minor Version */
+            minor_version?: number | null;
+            /**
+             * Compatible Brands
+             * @default []
+             */
+            compatible_brands: string[];
+            movie?: components["schemas"]["MovieHeader"] | null;
+            /** Fragmented */
+            fragmented: boolean;
+            /** N Tracks */
+            n_tracks: number;
+            /** N Mdat */
+            n_mdat: number;
+            /** Moov Before Mdat */
+            moov_before_mdat?: boolean | null;
+            /** N Free */
+            n_free: number;
+            /**
+             * Boxes
+             * @default []
+             */
+            boxes: components["schemas"]["BoxFact"][];
+            /**
+             * Boxes Truncated
+             * @default false
+             */
+            boxes_truncated: boolean;
         };
         /**
          * ContentShare
@@ -9648,6 +9721,38 @@ export interface components {
             original?: string | null;
             /** Transcode */
             transcode?: string | null;
+        };
+        /**
+         * DiscontinuityCandidate
+         * @description A place in one stream where the tables show a discontinuity. An observation for review,
+         *     with its alternate explanations; never an edit finding.
+         */
+        DiscontinuityCandidate: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "long_interval" | "empty_edit" | "edit_boundary" | "sample_description_change";
+            /** Stream Index */
+            stream_index: number;
+            /** Time Base Num */
+            time_base_num?: number | null;
+            /** Time Base Den */
+            time_base_den?: number | null;
+            before?: components["schemas"]["FramePosition"] | null;
+            after?: components["schemas"]["FramePosition"] | null;
+            /** Start Pts */
+            start_pts?: number | null;
+            /** End Pts */
+            end_pts?: number | null;
+            /** Length Seconds */
+            length_seconds?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Explanations */
+            explanations: ("frames_not_captured" | "variable_rate_encoding" | "recording_paused" | "frames_removed_after_recording" | "start_aligned_by_muxer" | "segment_removed_after_recording" | "trimmed_by_editing_tool" | "segments_joined_by_device" | "encoder_priming_adjustment" | "encoder_reconfigured" | "recordings_concatenated" | "description_rewritten_by_remux")[];
         };
         /**
          * DiscontinuityMark
@@ -12226,6 +12331,29 @@ export interface components {
             shares_original: boolean;
             /** Same Coded Bytes */
             same_coded_bytes?: boolean | null;
+        };
+        /**
+         * FramePosition
+         * @description A coded sample at exact positions: display and decode index, PTS in the stream's time
+         *     base (None when the timing map is not available), and its first byte in the file.
+         */
+        FramePosition: {
+            /** Display Index */
+            display_index?: number | null;
+            /** Decode Index */
+            decode_index: number;
+            /** Pts */
+            pts?: number | null;
+            /** Seconds */
+            seconds?: string | null;
+            /** Seconds Text */
+            seconds_text?: string | null;
+            /** Byte Offset */
+            byte_offset?: number | null;
+            /** Size */
+            size?: number | null;
+            /** Locator Key */
+            locator_key?: string | null;
         };
         /**
          * FreeSpace
@@ -15620,6 +15748,27 @@ export interface components {
             /** Request Log */
             request_log: string;
         };
+        /** MovieHeader */
+        MovieHeader: {
+            /** Version */
+            version: number;
+            /** Timescale */
+            timescale?: number | null;
+            /** Duration */
+            duration?: number | null;
+            /** Duration Seconds */
+            duration_seconds?: string | null;
+            /** Creation Time */
+            creation_time?: number | null;
+            /** Creation Time Text */
+            creation_time_text?: string | null;
+            /** Modification Time */
+            modification_time?: number | null;
+            /** Modification Time Text */
+            modification_time_text?: string | null;
+            /** Next Track Id */
+            next_track_id?: number | null;
+        };
         /**
          * NamedCaseManifest
          * @description `manifest-v1` plus `exhibit_files` (additive, versioned on its own).
@@ -16030,6 +16179,29 @@ export interface components {
             a_first_in: string;
             /** B First In */
             b_first_in: string;
+        };
+        /**
+         * OriginalBytes
+         * @description How the original was read: from the bytes kept when the exhibit was added, checked
+         *     against the SHA-256 recorded then. Nothing was written to them.
+         */
+        OriginalBytes: {
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Hash Verified
+             * @default true
+             * @constant
+             */
+            hash_verified: true;
+            /**
+             * Read Only
+             * @default true
+             * @constant
+             */
+            read_only: true;
         };
         /**
          * OutcomeLikelihood
@@ -19482,6 +19654,32 @@ export interface components {
             /** Prompt Cache Shared */
             prompt_cache_shared: boolean;
         };
+        /**
+         * SampleEntryFacts
+         * @description One sample description (`stsd` entry), 1-based as the tables number them.
+         */
+        SampleEntryFacts: {
+            /** Index */
+            index: number;
+            /** Codec */
+            codec: string;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Config */
+            config?: string | null;
+            /** Profile */
+            profile?: number | null;
+            /** Level */
+            level?: number | null;
+            /** Nal Length Size */
+            nal_length_size?: number | null;
+            /** N Samples */
+            n_samples?: number | null;
+            /** First Decode Index */
+            first_decode_index?: number | null;
+        };
         /** SampleMessage */
         SampleMessage: {
             /** Position */
@@ -20818,6 +21016,18 @@ export interface components {
             /** Stored Bytes */
             stored_bytes: number;
         };
+        /** StreamCandidates */
+        StreamCandidates: {
+            /** Stream Index */
+            stream_index: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "listed" | "withheld";
+            /** Reason */
+            reason?: ("not_video_track" | "track_failed" | "timing_map_unavailable" | "timing_map_ambiguous") | null;
+        };
         /** StreamTiming */
         StreamTiming: {
             /** Stream Index */
@@ -20886,6 +21096,29 @@ export interface components {
              * @default false
              */
             frames_truncated: boolean;
+        };
+        /** StructureWarning */
+        StructureWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "codec_config_missing" | "codec_config_malformed" | "codec_not_inspected" | "multiple_sample_descriptions" | "nal_length_mismatch" | "sync_flag_disagrees" | "zero_size_sample" | "samples_overlap" | "sample_outside_mdat" | "decode_delta_zero";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "failure" | "warning" | "note";
+            /** Stream Index */
+            stream_index?: number | null;
+            /** Sample Entry */
+            sample_entry?: number | null;
+            /** Count */
+            count?: number | null;
+            /** First Decode Index */
+            first_decode_index?: number | null;
+            /** First Byte Offset */
+            first_byte_offset?: number | null;
         };
         /**
          * StyleChangeBoundary
@@ -22043,6 +22276,54 @@ export interface components {
             /** When Absent */
             when_absent: string;
         };
+        /** TrackStructure */
+        TrackStructure: {
+            /** Stream Index */
+            stream_index: number;
+            /** Track Id */
+            track_id?: number | null;
+            /** Handler */
+            handler: string;
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Track Duration */
+            track_duration?: number | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Timescale */
+            timescale?: number | null;
+            /** Media Duration */
+            media_duration?: number | null;
+            /** Language */
+            language?: string | null;
+            /**
+             * Sample Entries
+             * @default []
+             */
+            sample_entries: components["schemas"]["SampleEntryFacts"][];
+            /** N Samples */
+            n_samples?: number | null;
+            /** N Chunks */
+            n_chunks?: number | null;
+            /** Sample Bytes Start */
+            sample_bytes_start?: number | null;
+            /** Sample Bytes End */
+            sample_bytes_end?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "readable" | "failed";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("track_tables_malformed" | "unsupported_box_version" | "too_many_samples" | "sample_tables_missing" | "chunk_table_short" | "sample_outside_file" | "sample_description_index_invalid" | "sample_description_missing")[];
+            /** Timing Status */
+            timing_status?: string | null;
+        };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
             /**
@@ -22342,6 +22623,112 @@ export interface components {
             /** Time Base Den */
             time_base_den: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** VideoStructurePayload */
+        VideoStructurePayload: {
+            /**
+             * Version
+             * @default video-structure-v1
+             * @constant
+             */
+            version: "video-structure-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Read from the container's boxes and the coded samples' framing only; no frame is decoded. A discontinuity is an observation of the tables with ordinary explanations listed beside it. Nothing here says whether the file was edited or is authentic.
+             */
+            notice: string;
+            /** Reader */
+            reader: string;
+            /** Reader Version */
+            reader_version: string;
+            /** Structure Version */
+            structure_version: string;
+            original: components["schemas"]["OriginalBytes"];
+            container: components["schemas"]["ContainerFacts"];
+            /** Tracks */
+            tracks: components["schemas"]["TrackStructure"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["StructureWarning"][];
+            /**
+             * Streams
+             * @default []
+             */
+            streams: components["schemas"]["StreamCandidates"][];
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["DiscontinuityCandidate"][];
+            /**
+             * Candidates Truncated
+             * @default false
+             */
+            candidates_truncated: boolean;
+        };
+        /** VideoStructureRequest */
+        VideoStructureRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * VideoStructureResult
+         * @description `AnalysisResult` with the video-structure payload typed (same JSON and `result_id`).
+         */
+        VideoStructureResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["VideoStructurePayload"];
         };
         /** VideoTimingPayload */
         VideoTimingPayload: {
@@ -25723,7 +26110,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The image bytes, or the WAV recording's original bytes */
+            /** @description The image bytes, or a WAV recording's or MP4 video's original bytes */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -25732,6 +26119,7 @@ export interface operations {
                     "image/png": unknown;
                     "image/jpeg": unknown;
                     "audio/wav": unknown;
+                    "video/mp4": unknown;
                 };
             };
             /** @description malformed_request */
@@ -33195,6 +33583,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseVideoTimingResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    video_structure_v1_cases__case_id__exhibits__file_id__video_structure_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoStructureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseVideoStructureResponse"];
                 };
             };
             /** @description malformed_request */

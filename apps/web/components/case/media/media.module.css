@@ -25,3 +25,4 @@
 .descriptive { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-sm); color: var(--text-2); }
 .result { display: grid; gap: var(--sp-3); min-width: 0; font-size: var(--fs-sm); }
 .result img { max-width: 100%; height: auto; }
+.sectionHead { margin: var(--sp-2) 0 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); color: var(--text); }

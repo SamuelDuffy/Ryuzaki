@@ -13,8 +13,9 @@
   route's (snapshot, scope digest, source availability), so a changed case, query or
   availability never continues a page.
 - `POST /v1/cases/{case_id}/artifacts/content`: an image's original bytes (PNG or JPEG only),
-  or a WAV recording's original bytes (BT03, the whole exhibit, never re-encoded), recorded as
-  viewed (`content_viewed`, kind `artifact_image` / `artifact_audio`) before they are
+  a WAV recording's original bytes (BT03, the whole exhibit, never re-encoded) or an MP4 video's
+  original bytes (wave 7 video structure, the whole exhibit as added), recorded as viewed
+  (`content_viewed`, kind `artifact_image` / `artifact_audio` / `artifact_video`) before they are
   returned, sent `no-store`, `nosniff` and `CSP: sandbox`.
 - `POST /v1/cases/{case_id}/artifacts/view`: the audited view of a record (its cells, kind
   `artifact_record`) or of a message (delegated unchanged to the Phase 01 message view).
@@ -43,6 +44,7 @@ from ryuzaki_core.artifact_times import (
     record_time,
 )
 from ryuzaki_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION, PNG_SIGNATURE
+from ryuzaki_core.ingest.mp4_timing import is_mp4_video
 from ryuzaki_core.ingest.projection import PROJECTION_REVISION
 from ryuzaki_core.schemas import (
     AnalysisResult,
@@ -831,13 +833,13 @@ def _kept_bytes(store: CaseStore, case_id: str, ref: ArtifactRef) -> bytes:
     response_class=Response,
     responses={
         200: {
-            "content": {"image/png": {}, "image/jpeg": {}, "audio/wav": {}},
-            "description": "The image bytes, or the WAV recording's original bytes",
+            "content": {"image/png": {}, "image/jpeg": {}, "audio/wav": {}, "video/mp4": {}},
+            "description": "The image bytes, or a WAV recording's or MP4 video's original bytes",
         },
         **error_responses(400, 404, 409, 422, 500),
     },
-    summary="An image's or a WAV recording's original bytes by its ref (recorded as viewed "
-    "before they are returned)",
+    summary="An image's, a WAV recording's or an MP4 video's original bytes by its ref "
+    "(recorded as viewed before they are returned)",
 )
 def artifact_content(
     case_id: CaseIdPath, body: ArtifactContentRequest, svc: Svc, store: Store
@@ -846,14 +848,16 @@ def artifact_content(
     ref = body.ref
     read = resolve_ref(svc, store, case, ref)
     kind = read.exhibit.artifact_kind
-    if kind not in ("image", "audio") or ref.derivative is not None:
+    if kind not in ("image", "audio", "video") or ref.derivative is not None:
         raise _content_unsupported()
-    if kind == "audio" and not isinstance(ref.locator, WholeLocator):
-        raise _content_unsupported()  # BT03: the whole original; a range plays inside it
+    if kind in ("audio", "video") and not isinstance(ref.locator, WholeLocator):
+        raise _content_unsupported()  # the whole original; a range or frame is inside it
     data = _kept_bytes(store, case_id, ref)
     media: str | None
     if kind == "audio":
         media = "audio/wav" if data[:4] == b"RIFF" and data[8:12] == b"WAVE" else None
+    elif kind == "video":
+        media = "video/mp4" if is_mp4_video(data) else None
     else:
         media = next((m for sig, m in _IMAGE_TYPES if data.startswith(sig)), None)
     if media is None:

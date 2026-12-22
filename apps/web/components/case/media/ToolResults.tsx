@@ -9,6 +9,7 @@ import { ImageView } from "@/components/cases/ImageView";
 import { PreviewFacts } from "@/components/cases/PreviewFacts";
 import { SectorCheck } from "@/components/cases/SectorCheck";
 import { VideoTiming } from "@/components/cases/VideoTiming";
+import { VideoStructure } from "./VideoStructure";
 import { Facts, HelpTip, Panel } from "@/components/ui";
 import { AudioReview } from "./AudioReview";
 import { LoadState, examClass as x } from "../examine/ExamParts";
@@ -51,10 +52,23 @@ export function ToolResults({
   if (tool.id === "footwear") return row ? <FootwearTool row={row} images={rows} sources={sources} /> : null;
   const caseId = w.caseData.case_id;
   const title = row ? `${tool.label} · ${row.ref.file_id}` : `${tool.label} · ${exhibit?.file_id ?? ""}`;
+  if (tool.id === "video" && row)
+    return (
+      <>
+        <Panel title={title} titleId="media-result-h" help={<HelpTip title={tool.label}>{tool.help}</HelpTip>} data-testid="media-result-video">
+          <div className={s.result}>
+            <VideoTiming caseId={caseId} row={row} notice={false} />
+          </div>
+        </Panel>
+        <h3 className={s.sectionHead} id="vs-h">
+          Structure · {row.ref.file_id}
+        </h3>
+        <VideoStructure row={row} />
+      </>
+    );
   return (
     <Panel title={title} titleId="media-result-h" help={<HelpTip title={tool.label}>{tool.help}</HelpTip>} data-testid={`media-result-${tool.id}`}>
       <div className={s.result}>
-        {tool.id === "video" && row && <VideoTiming caseId={caseId} row={row} notice={false} />}
         {tool.id === "plane" && row && <ImageView caseId={caseId} row={row} openSignal={0} measureOpen />}
         {tool.id === "metadata" && row && (
           <>

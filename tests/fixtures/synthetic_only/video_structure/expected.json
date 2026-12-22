@@ -1,0 +1,769 @@
+{
+  "exhibits": [
+    {
+      "declaration": null,
+      "file_id": "E1",
+      "filename": "avc-original.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": {
+        "transcode_of": "E1"
+      },
+      "file_id": "E2",
+      "filename": "avc-remux.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E3",
+      "filename": "avc-vfr-gap.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E4",
+      "filename": "codec-change.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E5",
+      "filename": "two-edits.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E6",
+      "filename": "corrupt-track.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E7",
+      "filename": "framing-warnings.mp4",
+      "reader": "mp4_timing"
+    }
+  ],
+  "expected": {
+    "E1": {
+      "candidates": [],
+      "container": {
+        "creation_time": 3900000000,
+        "creation_time_text": "2027-08-01 21:20:00",
+        "major_brand": "isom",
+        "moov_before_mdat": true,
+        "n_mdat": 1
+      },
+      "frames": {
+        "1": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1001
+          ],
+          [
+            2,
+            2,
+            2002
+          ],
+          [
+            3,
+            3,
+            3003
+          ],
+          [
+            4,
+            4,
+            4004
+          ],
+          [
+            5,
+            5,
+            5005
+          ],
+          [
+            6,
+            6,
+            6006
+          ],
+          [
+            7,
+            7,
+            7007
+          ]
+        ]
+      },
+      "streams": [
+        [
+          0,
+          "withheld",
+          "not_video_track"
+        ],
+        [
+          1,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "mp4a"
+          ],
+          "handler": "soun",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0
+        },
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "language": "und",
+          "profile_level": [
+            [
+              100,
+              31
+            ]
+          ],
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 1,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": []
+    },
+    "E2": {
+      "candidates": [],
+      "container": {
+        "major_brand": "mp42",
+        "moov_before_mdat": false,
+        "n_mdat": 1
+      },
+      "frames": {
+        "0": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            3003
+          ],
+          [
+            2,
+            2,
+            6006
+          ],
+          [
+            3,
+            3,
+            9009
+          ],
+          [
+            4,
+            4,
+            12012
+          ],
+          [
+            5,
+            5,
+            15015
+          ],
+          [
+            6,
+            6,
+            18018
+          ],
+          [
+            7,
+            7,
+            21021
+          ]
+        ]
+      },
+      "same_samples_as": [
+        "E1",
+        1
+      ],
+      "streams": [
+        [
+          0,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": []
+    },
+    "E3": {
+      "candidates": [
+        {
+          "after": {
+            "decode_index": 7,
+            "display_index": 7,
+            "pts": 12012
+          },
+          "before": {
+            "decode_index": 6,
+            "display_index": 6,
+            "pts": 7007
+          },
+          "end_pts": 12012,
+          "kind": "long_interval",
+          "length_seconds": "1001/6000",
+          "start_pts": 7007,
+          "stream_index": 0,
+          "time_base": [
+            1,
+            30000
+          ]
+        }
+      ],
+      "frames": {
+        "0": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1001
+          ],
+          [
+            2,
+            2,
+            2002
+          ],
+          [
+            3,
+            3,
+            4004
+          ],
+          [
+            4,
+            4,
+            5005
+          ],
+          [
+            5,
+            5,
+            6006
+          ],
+          [
+            6,
+            6,
+            7007
+          ],
+          [
+            7,
+            7,
+            12012
+          ]
+        ]
+      },
+      "streams": [
+        [
+          0,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": []
+    },
+    "E4": {
+      "candidates": [
+        {
+          "after": {
+            "decode_index": 4,
+            "display_index": 4,
+            "pts": 4004
+          },
+          "before": {
+            "decode_index": 3,
+            "display_index": 3,
+            "pts": 3003
+          },
+          "detail": "avc1#1 -> avc1#2",
+          "end_pts": 4004,
+          "kind": "sample_description_change",
+          "length_seconds": null,
+          "start_pts": 4004,
+          "stream_index": 0,
+          "time_base": [
+            1,
+            30000
+          ]
+        }
+      ],
+      "frames": {
+        "0": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1001
+          ],
+          [
+            2,
+            2,
+            2002
+          ],
+          [
+            3,
+            3,
+            3003
+          ],
+          [
+            4,
+            4,
+            4004
+          ],
+          [
+            5,
+            5,
+            5005
+          ],
+          [
+            6,
+            6,
+            6006
+          ],
+          [
+            7,
+            7,
+            7007
+          ]
+        ]
+      },
+      "streams": [
+        [
+          0,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "avc1",
+            "avc1"
+          ],
+          "entry_samples": [
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "entry_sizes": [
+            [
+              64,
+              48
+            ],
+            [
+              128,
+              96
+            ]
+          ],
+          "handler": "vide",
+          "profile_level": [
+            [
+              66,
+              30
+            ],
+            [
+              100,
+              31
+            ]
+          ],
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "multiple_sample_descriptions",
+          "count": 2,
+          "first_decode_index": null,
+          "level": "note",
+          "stream_index": 0
+        }
+      ]
+    },
+    "E5": {
+      "candidates": [
+        {
+          "after": {
+            "decode_index": 0,
+            "display_index": 0,
+            "pts": 3000
+          },
+          "before": null,
+          "end_pts": 3000,
+          "kind": "empty_edit",
+          "length_seconds": "1/10",
+          "start_pts": 0,
+          "stream_index": 0,
+          "time_base": [
+            1,
+            30000
+          ]
+        },
+        {
+          "after": {
+            "decode_index": 6,
+            "display_index": 4,
+            "pts": 7000
+          },
+          "before": {
+            "decode_index": 3,
+            "display_index": 3,
+            "pts": 6000
+          },
+          "end_pts": 7000,
+          "kind": "edit_boundary",
+          "length_seconds": "1/15",
+          "start_pts": 7000,
+          "stream_index": 0,
+          "time_base": [
+            1,
+            30000
+          ]
+        }
+      ],
+      "frames": {
+        "0": [
+          [
+            0,
+            0,
+            3000
+          ],
+          [
+            1,
+            1,
+            4000
+          ],
+          [
+            2,
+            2,
+            5000
+          ],
+          [
+            3,
+            3,
+            6000
+          ],
+          [
+            4,
+            6,
+            7000
+          ],
+          [
+            5,
+            7,
+            8000
+          ],
+          [
+            6,
+            8,
+            9000
+          ],
+          [
+            7,
+            9,
+            10000
+          ]
+        ]
+      },
+      "streams": [
+        [
+          0,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": []
+    },
+    "E6": {
+      "candidates": [],
+      "frames": {},
+      "streams": [
+        [
+          0,
+          "withheld",
+          "not_video_track"
+        ],
+        [
+          1,
+          "withheld",
+          "track_failed"
+        ]
+      ],
+      "timing_reasons": {
+        "1": [
+          "track_tables_malformed"
+        ]
+      },
+      "tracks": [
+        {
+          "codecs": [
+            "mp4a"
+          ],
+          "handler": "soun",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0
+        },
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "reasons": [
+            "sample_outside_file"
+          ],
+          "status": "failed",
+          "stream_index": 1,
+          "timing_status": "unavailable"
+        }
+      ],
+      "warnings": []
+    },
+    "E7": {
+      "candidates": [],
+      "frames": {
+        "0": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1001
+          ],
+          [
+            2,
+            2,
+            2002
+          ],
+          [
+            3,
+            3,
+            3003
+          ],
+          [
+            4,
+            4,
+            4004
+          ],
+          [
+            5,
+            5,
+            5005
+          ]
+        ]
+      },
+      "streams": [
+        [
+          0,
+          "listed",
+          null
+        ]
+      ],
+      "tracks": [
+        {
+          "codecs": [
+            "avc1"
+          ],
+          "handler": "vide",
+          "reasons": [],
+          "status": "readable",
+          "stream_index": 0,
+          "timing_status": "available"
+        }
+      ],
+      "warnings": [
+        {
+          "code": "nal_length_mismatch",
+          "count": 1,
+          "first_decode_index": 2,
+          "level": "warning",
+          "stream_index": 0
+        },
+        {
+          "code": "sync_flag_disagrees",
+          "count": 2,
+          "first_decode_index": 3,
+          "level": "warning",
+          "stream_index": 0
+        }
+      ]
+    }
+  },
+  "explanations": {
+    "edit_boundary": [
+      "trimmed_by_editing_tool",
+      "segments_joined_by_device",
+      "encoder_priming_adjustment"
+    ],
+    "empty_edit": [
+      "start_aligned_by_muxer",
+      "segment_removed_after_recording"
+    ],
+    "long_interval": [
+      "frames_not_captured",
+      "variable_rate_encoding",
+      "recording_paused",
+      "frames_removed_after_recording"
+    ],
+    "sample_description_change": [
+      "encoder_reconfigured",
+      "recordings_concatenated",
+      "description_rewritten_by_remux"
+    ]
+  },
+  "note": "Synthetic video-structure oracle. Hand-derived: scripts/make_video_structure.py.",
+  "sample_offsets": {
+    "E1": {
+      "1": [
+        1297,
+        1327,
+        1357,
+        1387,
+        1417,
+        1447,
+        1477,
+        1507
+      ]
+    },
+    "E2": {
+      "0": [
+        40,
+        70,
+        100,
+        130,
+        160,
+        190,
+        220,
+        250
+      ]
+    },
+    "E3": {
+      "0": [
+        727,
+        752,
+        777,
+        802,
+        827,
+        852,
+        877,
+        902
+      ]
+    },
+    "E4": {
+      "0": [
+        848,
+        876,
+        904,
+        932,
+        960,
+        988,
+        1016,
+        1044
+      ]
+    },
+    "E5": {
+      "0": [
+        815,
+        842,
+        869,
+        896,
+        923,
+        950,
+        977,
+        1004,
+        1031,
+        1058
+      ]
+    },
+    "E6": {
+      "1": [
+        1269,
+        1298,
+        1327,
+        1356,
+        1385,
+        1414
+      ]
+    },
+    "E7": {
+      "0": [
+        707,
+        736,
+        765,
+        794,
+        823,
+        852
+      ]
+    }
+  }
+}

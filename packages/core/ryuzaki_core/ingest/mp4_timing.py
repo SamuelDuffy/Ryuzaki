@@ -43,8 +43,9 @@ from ..schemas.video_timing import (
     TimingReason,
 )
 
-MP4_TIMING_VERSION = "1"
-"""Bump when the same bytes would give another map (reader content revision)."""
+MP4_TIMING_VERSION = "2"
+"""2: a track whose sample tables can't place every coded sample inside the file is
+`unavailable` (`track_tables_malformed`), not a map whose digests are missing."""
 MAX_SAMPLES = 1_000_000
 MAX_BOXES = 200_000
 MAX_DEPTH = 12
@@ -407,12 +408,12 @@ class TimingRead:
         return frozenset(out)
 
 
-def _sample_digests(t: TrackTables, data: bytes, n: int) -> list[str | None]:
-    """SHA-256 of each sample's coded bytes (None where its position is not known)."""
-    none: list[str | None] = [None] * n
+def sample_positions(t: TrackTables, n: int) -> list[tuple[int, int]] | None:
+    """(first byte, size) of each of the `n` samples in decode order, from `stsz`, `stsc` and
+    `stco`/`co64`. None when a table is missing or the chunks place fewer than `n` samples."""
     if t.sizes is None or len(t.sizes) != n or not t.stsc or t.chunk_offsets is None:
-        return none
-    out: list[str | None] = []
+        return None
+    out: list[tuple[int, int]] = []
     runs = t.stsc
     k = 0
     for ci, base in enumerate(t.chunk_offsets, start=1):
@@ -424,12 +425,29 @@ def _sample_digests(t: TrackTables, data: bytes, n: int) -> list[str | None]:
             if len(out) >= n:
                 break
             size = t.sizes[len(out)]
-            ok = pos + size <= len(data)
-            out.append(hashlib.sha256(data[pos : pos + size]).hexdigest() if ok else None)
+            out.append((pos, size))
             pos += size
         if len(out) >= n:
             break
-    return out + [None] * (n - len(out))
+    return out if len(out) == n else None
+
+
+def samples_outside(t: TrackTables, n: int, n_bytes: int) -> bool:
+    """True when the tables are present but can't place every sample inside the file."""
+    if t.sizes is None and not t.stsc and t.chunk_offsets is None:
+        return False
+    pos = sample_positions(t, n)
+    return pos is None or any(o + z > n_bytes for o, z in pos)
+
+
+def _sample_digests(t: TrackTables, data: bytes, n: int) -> list[str | None]:
+    """SHA-256 of each sample's coded bytes (None where its position is not known)."""
+    pos = sample_positions(t, n)
+    if pos is None:
+        return [None] * n
+    return [
+        hashlib.sha256(data[o : o + z]).hexdigest() if o + z <= len(data) else None for o, z in pos
+    ]
 
 
 def _status(reasons: list[TimingReason]) -> MapStatus:
@@ -698,6 +716,8 @@ def track_timing(
     why = _precheck(t, fragmented)
     if why is not None or not t.timescale or t.stts is None:
         return _unavailable(t, data, [*t.reasons, why or "track_tables_malformed"])
+    if samples_outside(t, sum(c for c, _ in t.stts), len(data)):
+        return _unavailable(t, data, ["track_tables_malformed"])
     b = _Build(t, data, movie_timescale, t.timescale, [])
     try:
         b.decode_times(t.stts)
