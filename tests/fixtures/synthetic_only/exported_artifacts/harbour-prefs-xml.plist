@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>name</key>
+	<string>Synthetic harbour profile &amp; notes</string>
+	<key>count</key>
+	<integer>42</integer>
+	<key>ratio</key>
+	<real>0.25</real>
+	<key>enabled</key>
+	<true/>
+	<key>created</key>
+	<date>2026-03-01T12:00:00Z</date>
+	<key>avatar</key>
+	<data>3q2+7w==</data>
+	<key>tags</key>
+	<array>
+		<string>café</string>
+		<integer>-3</integer>
+	</array>
+</dict>
+</plist>

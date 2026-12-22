@@ -17091,6 +17091,202 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/artifact-parse": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Parse one exported plist, registry hive or $MFT exhibit from its bytes (experimental)",
+        "operationId": "artifact_parse_v1_cases__case_id__exhibits__file_id__artifact_parse_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactParseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseExportedArtifactResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/artifact-bytes": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A window of an exported artifact's bytes and an entry's decoded value (audited)",
+        "operationId": "artifact_bytes_v1_cases__case_id__exhibits__file_id__artifact_bytes_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactBytesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportedArtifactBytes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
       "post": {
         "tags": [
@@ -24019,6 +24215,62 @@
         "title": "AnySubject",
         "description": "A wildcard: an abstention on \"which one\" (for example `handle_role(account, any)`)."
       },
+      "ArtifactBytesRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ArtifactBytesRequest",
+        "description": "Exactly one of `entry`, `error` or `offset` names what the window is opened for."
+      },
       "ArtifactContentRequest": {
         "properties": {
           "ref": {
@@ -24287,6 +24539,25 @@
           "n_rows"
         ],
         "title": "ArtifactKindCount"
+      },
+      "ArtifactParseRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ArtifactParseRequest"
       },
       "ArtifactRecordView": {
         "properties": {
@@ -30216,6 +30487,23 @@
         ],
         "title": "CaseExportResponse",
         "description": "The document, its SHA-256 over its canonical JSON, and the `case_exported` trail entry\nthat recorded it (written before this response)."
+      },
+      "CaseExportedArtifactResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ExportedArtifactResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseExportedArtifactResponse"
       },
       "CaseFileOut": {
         "properties": {
@@ -43213,6 +43501,368 @@
           "kind"
         ],
         "title": "ExportTimelineIn"
+      },
+      "ExportedArtifactBytes": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "plist_binary",
+              "plist_xml",
+              "registry_hive",
+              "ntfs_mft"
+            ],
+            "title": "Format"
+          },
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "window_offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Window Offset"
+          },
+          "bytes_hex": {
+            "type": "string",
+            "maxLength": 8192,
+            "title": "Bytes Hex"
+          },
+          "highlight_offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Highlight Offset"
+          },
+          "highlight_length": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Highlight Length"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ParsedEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decoded": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decoded"
+          },
+          "decoded_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "boolean",
+                  "integer",
+                  "real",
+                  "time",
+                  "text",
+                  "bytes",
+                  "container"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decoded Kind"
+          },
+          "decoded_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decoded Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "format",
+          "parser_version",
+          "window_offset",
+          "bytes_hex",
+          "highlight_offset",
+          "highlight_length"
+        ],
+        "title": "ExportedArtifactBytes",
+        "description": "One window of the exported file's bytes as stored (audited as viewed before it is\nreturned), with the entry or error it was opened for and that entry's decoded value."
+      },
+      "ExportedArtifactPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "exported-artifact-v1",
+            "title": "Version",
+            "default": "exported-artifact-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Experimental. Read from the exported file's bytes by a versioned parser; the file is not changed. Times are the stored values with their basis named: no time zone or clock correction is applied. Text values are shown only in the audited byte view. Records that are not in use are listed as the format marks them, never as deleted or recovered."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "plist_binary",
+              "plist_xml",
+              "registry_hive",
+              "ntfs_mft"
+            ],
+            "title": "Format"
+          },
+          "parser": {
+            "type": "string",
+            "enum": [
+              "plist_parse",
+              "regf_parse",
+              "mft_parse"
+            ],
+            "title": "Parser"
+          },
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "source_written": {
+            "type": "boolean",
+            "const": false,
+            "title": "Source Written",
+            "default": false
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "header": {
+            "items": {
+              "$ref": "#/components/schemas/RawField"
+            },
+            "type": "array",
+            "title": "Header"
+          },
+          "header_times": {
+            "items": {
+              "$ref": "#/components/schemas/TimeField"
+            },
+            "type": "array",
+            "title": "Header Times",
+            "default": []
+          },
+          "n_entries": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Entries"
+          },
+          "entries_truncated": {
+            "type": "boolean",
+            "title": "Entries Truncated"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/ParsedEntry"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Entries"
+          },
+          "n_errors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Errors"
+          },
+          "errors_truncated": {
+            "type": "boolean",
+            "title": "Errors Truncated"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ParseIssue"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Errors"
+          },
+          "budget_exhausted": {
+            "type": "boolean",
+            "title": "Budget Exhausted",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "parser",
+          "parser_version",
+          "file_sha256",
+          "n_bytes",
+          "header",
+          "n_entries",
+          "entries_truncated",
+          "entries",
+          "n_errors",
+          "errors_truncated",
+          "errors"
+        ],
+        "title": "ExportedArtifactPayload"
+      },
+      "ExportedArtifactResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ExportedArtifactPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ExportedArtifactResult",
+        "description": "`AnalysisResult` with the exported-artifact payload typed (same JSON and `result_id`)."
       },
       "FailureCorpusInfo": {
         "properties": {
@@ -56429,6 +57079,53 @@
         ],
         "title": "PairResidual"
       },
+      "ParseIssue": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length"
+          },
+          "entry": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "offset"
+        ],
+        "title": "ParseIssue"
+      },
       "ParsePreviewResponse": {
         "properties": {
           "format": {
@@ -56603,6 +57300,177 @@
           "status"
         ],
         "title": "ParsedDeviceId"
+      },
+      "ParsedEntry": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "type_name": {
+            "type": "string",
+            "title": "Type Name"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Length"
+          },
+          "data_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Offset"
+          },
+          "data_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Length"
+          },
+          "value_kind": {
+            "type": "string",
+            "enum": [
+              "none",
+              "boolean",
+              "integer",
+              "real",
+              "time",
+              "text",
+              "bytes",
+              "container"
+            ],
+            "title": "Value Kind"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "value_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Bytes"
+          },
+          "value_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Digest"
+          },
+          "n_children": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Children"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "times": {
+            "items": {
+              "$ref": "#/components/schemas/TimeField"
+            },
+            "type": "array",
+            "title": "Times",
+            "default": []
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/RawField"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "path",
+          "kind",
+          "type_name",
+          "offset",
+          "length",
+          "value_kind"
+        ],
+        "title": "ParsedEntry"
       },
       "ParsedIdentifier": {
         "properties": {
@@ -59833,6 +60701,65 @@
           "sha256"
         ],
         "title": "QuerySubject"
+      },
+      "RawField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Length"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "raw_hex": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Hex"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "offset",
+          "length",
+          "value"
+        ],
+        "title": "RawField",
+        "description": "A header or record field as stored: offset, width and the value read from it."
       },
       "ReaderCapabilities": {
         "properties": {
@@ -70982,6 +71909,69 @@
         ],
         "title": "ThreadResult",
         "description": "`AnalysisResult` with the thread payload typed (same JSON and `result_id`)."
+      },
+      "TimeField": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "raw": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Raw"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "apple_absolute_2001_utc",
+              "iso8601_utc_as_written",
+              "windows_filetime_utc"
+            ],
+            "title": "Basis"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offset"
+          },
+          "length": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Length"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "raw",
+          "basis",
+          "utc",
+          "offset",
+          "length"
+        ],
+        "title": "TimeField"
       },
       "TimelineBucket": {
         "properties": {

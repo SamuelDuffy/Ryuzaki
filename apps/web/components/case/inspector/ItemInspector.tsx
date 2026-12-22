@@ -40,6 +40,7 @@ import { SearchHitDetail } from "@/components/cases/searchColumns";
 import { SectorCheck } from "@/components/cases/SectorCheck";
 import { SeenInOtherCases } from "@/components/cases/SeenInOtherCases";
 import { SQLITE_NAME, SqliteInspect } from "@/components/cases/SqliteInspect";
+import { EXPORTED_ARTIFACT_NAME, ExportedArtifactInspect } from "@/components/cases/ExportedArtifactInspect";
 import { ThreadSection } from "@/components/cases/ThreadSection";
 import { VideoTiming } from "@/components/cases/VideoTiming";
 import type { Opened } from "./types";
@@ -214,7 +215,8 @@ export function ItemInspector(p: ItemInspectorProps) {
   const name = src?.filename ?? "";
   const sqlite = row?.kind === "unsupported" && SQLITE_NAME.test(name);
   const xml = row?.kind === "unsupported" && /\.xml$/i.test(name);
-  const examination = row?.kind === "record" || row?.kind === "video" || sqlite || xml;
+  const exported = row?.kind === "unsupported" && !sqlite && EXPORTED_ARTIFACT_NAME.test(name);
+  const examination = row?.kind === "record" || row?.kind === "video" || sqlite || xml || exported;
   const evidenceHref = `/case/${caseId}${caseHash({ tab: "evidence", scope: tab === "evidence" ? w.loc.scope : EMPTY_SCOPE, params: message ? { m: `${message.fileId}.${message.parseRevision}.${message.rowIndex}` } : { x: reference } })}`;
 
   const shortcuts = useMemo(
@@ -387,7 +389,7 @@ export function ItemInspector(p: ItemInspectorProps) {
             collapsible
             help={help("Examination tools", SECTION_HELP.examination)}
             actions={
-              !inspector.wide && (sqlite || row.kind === "video") ? (
+              !inspector.wide && (sqlite || exported || row.kind === "video") ? (
                 <Button small variant="ghost" icon="widen" onClick={() => inspector.setWide(true)}>
                   Widen
                 </Button>
@@ -398,6 +400,7 @@ export function ItemInspector(p: ItemInspectorProps) {
             {row.kind === "video" && <VideoTiming key={rowKey} caseId={caseId} row={row} />}
             {xml && <ParserCompare key={rowKey} caseId={caseId} fileId={row.ref.file_id} />}
             {sqlite && <SqliteInspect key={rowKey} caseId={caseId} fileId={row.ref.file_id} filename={name} sources={sources} />}
+            {exported && <ExportedArtifactInspect key={rowKey} caseId={caseId} fileId={row.ref.file_id} />}
           </InspectorSection>
         )}
 
