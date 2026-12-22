@@ -458,6 +458,15 @@ def _probes(
                 ("POST", "/review/notes", {"json": {}}),
                 ("PUT", "/review/notes/{note_id}", {"json": {}}),
                 ("DELETE", "/review/notes/{note_id}", snap),
+                # FF10 reversal and named workspace views: the examiner's own records.
+                ("GET", "/review/ops", snap),
+                ("POST", "/review/ops/{op_id}/reverse", snap),
+                ("GET", "/review/views", snap),
+                ("POST", "/review/views", {"json": {}}),
+                ("GET", "/review/views/{view_id}", snap),
+                ("PUT", "/review/views/{view_id}", {"json": {}}),
+                ("PUT", "/review/views/{view_id}/position", {"json": {}}),
+                ("DELETE", "/review/views/{view_id}", snap),
                 # RP07 previews: generated into the case's derivative storage.
                 ("POST", "/artifacts/previews", {"json": {"refs": []}}),
                 ("POST", "/artifacts/preview", {"json": {}}),

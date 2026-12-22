@@ -20,9 +20,11 @@ import {
   reviewItem,
   type ReviewAction,
   type ReviewBulkRequest,
+  type ReviewItemResult,
   type ReviewItemState,
   type ReviewRangeScope,
 } from "@/lib/api/review";
+import { ItemFailures, reverseOp } from "./ReviewContinuity";
 import type { ArtifactColumn } from "./ArtifactTable";
 import { selectColumn, withReview } from "./reviewColumns";
 import { useRangeSelection, type RangeSelection } from "./useRangeSelection";
@@ -42,7 +44,7 @@ export const SHORTCUTS: [string, string][] = [
   ["k", "Previous unreviewed item"],
 ];
 
-const DONE: Partial<Record<ReviewAction, string>> = {
+const DONE: Partial<Record<string, string>> = {
   reviewed: "marked reviewed",
   needs_follow_up: "marked for follow-up",
   not_relevant: "marked not relevant",
@@ -94,6 +96,7 @@ export function useReview({
   idle,
   memo,
   listed,
+  onReviewed,
 }: {
   caseId: string;
   /** Every loaded row, in table order. */
@@ -120,12 +123,15 @@ export function useReview({
   listed?: ArtifactRow[] | null;
   /** Shown at the end of the row while nothing is selected. */
   idle?: ReactNode;
+  /** FF10: called with the row the examiner reviewed (the open row, else the first applied one). */
+  onReviewed?: (ref: ArtifactRef) => void;
 }): ReviewTable {
   const [local, setLocal] = useState<Map<string, ReviewItemState>>(new Map());
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [tagging, setTagging] = useState(false);
   const [tag, setTag] = useState("");
+  const [last, setLast] = useState<{ opId: string; results: ReviewItemResult[]; reversed: boolean } | null>(null);
   const ownOp = useRef<string | null>(null);
   const setOpRef = useRef(setOp);
   setOpRef.current = setOp;
@@ -233,6 +239,11 @@ export function useReview({
       remember(items);
       announceReview(items);
       setStatus(target === "current" ? `${current?.ref.file_id ?? "Item"} ${DONE[action] ?? action}.` : bulkSummary(res, DONE[action] ?? action));
+      // FF10: the last operation can be reversed from here; its per-item failures are listed.
+      setLast({ opId: res.op_id, results: res.results, reversed: false });
+      const applied = res.results.find((r) => r.status === "applied");
+      const at = current ?? rows.find((r) => r.artifact_id === applied?.artifact_id) ?? null;
+      if (at) onReviewed?.(at.ref);
       if (target === "selection") {
         ownOp.current = res.op_id;
         setOp(res.op_id);
@@ -246,6 +257,22 @@ export function useReview({
           announceReview([d.item]);
         }
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** FF10: reverse the last operation made here (each item back to its own earlier value). */
+  const undo = async () => {
+    if (!last || busy) return;
+    setBusy(true);
+    try {
+      const res = await reverseOp(caseId, last.opId);
+      remember(res.results.flatMap((r) => (r.item ? [r.item] : [])));
+      setStatus(`Reversed: ${bulkSummary(res, "put back")}`);
+      setLast({ opId: res.op_id, results: res.results, reversed: true });
+    } catch (err) {
+      setStatus(errorText(err, "The operation could not be reversed."));
     } finally {
       setBusy(false);
     }
@@ -369,9 +396,23 @@ export function useReview({
           </Button>
         </form>
       )}
-      <p className={x.live} role="status" aria-live="polite" data-testid="review-status">
-        {status}
-      </p>
+      <div className={x.lastOp}>
+        <p className={x.live} role="status" aria-live="polite" data-testid="review-status">
+          {status}
+        </p>
+        {last && !last.reversed && status && (
+          <Button small variant="ghost" icon="reset" disabled={busy} onClick={() => void undo()} data-testid="review-undo">
+            Reverse this
+          </Button>
+        )}
+      </div>
+      {last && (
+        <ItemFailures
+          results={last.results}
+          refOf={(aid) => rows.find((r) => r.artifact_id === aid)?.ref ?? null}
+          label={last.reversed ? "Items the reversal did not change" : "Items the operation did not change"}
+        />
+      )}
     </div>
   );
   const toolbar = render(actions);

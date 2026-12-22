@@ -40,7 +40,22 @@ ReviewAction = Literal[
     "bookmark",
     "unbookmark",
 ]
-ReviewItemStatus = Literal["applied", "conflict", "revision_incompatible", "not_found"]
+ReviewOpAction = Literal[
+    "reviewed",
+    "needs_follow_up",
+    "not_relevant",
+    "unreviewed",
+    "tag",
+    "untag",
+    "bookmark",
+    "unbookmark",
+    "reverse",
+]
+"""A recorded operation's action: a bulk action, or `reverse` (FF10: the reversal of an earlier
+operation, which puts each item back to its own earlier value; never a bulk request's action)."""
+ReviewItemStatus = Literal["applied", "conflict", "revision_incompatible", "not_found", "skipped"]
+"""`skipped` (reversals only): the reversed operation did not change the item (it already had
+that value, or the operation did not apply to it), so there is nothing to put back."""
 
 
 class ReviewItemIn(_In):
@@ -104,7 +119,7 @@ class ReviewItemResult(_Out):
 
 class ReviewBulkResponse(_Out):
     op_id: str
-    action: ReviewAction
+    action: ReviewOpAction
     selection_sha256: str
     """SHA-256 of the resolved artifact ids, in table order."""
     n_requested: int
@@ -112,6 +127,9 @@ class ReviewBulkResponse(_Out):
     n_conflict: int
     n_revision_incompatible: int
     n_not_found: int
+    n_skipped: int = 0
+    reverses_op_id: str | None = None
+    """`reverse`: the operation this one reversed."""
     results: list[ReviewItemResult]
 
 
@@ -172,22 +190,46 @@ class ReviewOpItem(_Out):
     """The record as it is now (for a reopened selection's next edit)."""
 
 
-class ReviewOp(_Out):
+class ReviewOpSummary(_Out):
+    """One recorded operation, as the operations list shows it (ids, counts and its scope)."""
+
     op_id: str
-    action: ReviewAction
+    action: ReviewOpAction
     at: datetime
     selection_sha256: str
     n_requested: int
     n_applied: int
     n_conflict: int
+    n_failed: int
+    """Items the operation did not apply to (conflict, changed exhibit, not found)."""
+    file_ids: list[str]
+    """The exhibits of the operation's items (its scope), sorted."""
+    tag: str | None = None
+    """`tag` / `untag`: the label (the examiner's own text, shown in the case only)."""
+    reverses_op_id: str | None = None
+    reversed_by: str | None = None
+    """The reversal of this operation, once it is reversed (an operation is reversed once)."""
+    reversible: bool
+    """False for an operation recorded before reversal existed (no earlier values were kept),
+    for one already reversed, and for one that changed nothing."""
+
+
+class ReviewOp(ReviewOpSummary):
     items: list[ReviewOpItem]
+
+
+class ReviewOpList(_Out):
+    """The case's review operations, newest first (at most REVIEW_HISTORY_MAX)."""
+
+    ops: list[ReviewOpSummary]
 
 
 class ReviewHistoryEntry(_Out):
     at: datetime
     event: Literal["review_bulk_applied", "review_note_saved", "review_note_deleted"]
     op_id: str | None = None
-    action: ReviewAction | None = None
+    action: ReviewOpAction | None = None
+    reverses_op_id: str | None = None
     n_requested: int | None = None
     n_applied: int | None = None
     n_conflict: int | None = None
@@ -199,3 +241,63 @@ class ReviewHistory(_Out):
     """Review operations and note events, newest first (ids and counts only)."""
 
     entries: list[ReviewHistoryEntry]
+
+
+# -- FF10: named workspace views ---------------------------------------------------------------
+
+WORKSPACE_VIEWS_MAX = 100
+"""Most live views one case keeps."""
+WORKSPACE_VIEW_REFS_MAX = 500
+WORKSPACE_VIEW_NAME_MAX = 80
+WORKSPACE_LOCATION_PATTERN = r"^[a-z][a-z-]{0,31}(\?[A-Za-z0-9_.,:~=&/+\-]{0,2000})?$"
+"""A case location hash without its `#`: the module tab, then the URL keys of the shared scope
+and the module (ids, digests, dates and numbers only: never a label or any text)."""
+
+ViewRefStatus = Literal["available", "revision_changed", "not_in_case"]
+"""How a saved ref resolves now: listed in the case; its exhibit was re-read or replaced since
+(the saved revision is gone); or its exhibit, or the row itself, is no longer in the case."""
+
+
+class WorkspaceViewIn(_In):
+    name: str = Field(min_length=1, max_length=WORKSPACE_VIEW_NAME_MAX)
+    """The examiner's name for the view (kept in case storage; the trail gets its SHA-256)."""
+    location: str = Field(pattern=WORKSPACE_LOCATION_PATTERN)
+    refs: list[ArtifactRef] = Field(default_factory=list, max_length=WORKSPACE_VIEW_REFS_MAX)
+    """The ticked records, in table order."""
+    position: ArtifactRef | None = None
+    """The last reviewed position (the row to resume at)."""
+
+
+class WorkspaceViewUpdate(WorkspaceViewIn):
+    expected_rev: int = Field(ge=1)
+
+
+class WorkspaceViewPosition(_In):
+    ref: ArtifactRef
+
+
+class WorkspaceViewRef(_Out):
+    ref: ArtifactRef
+    artifact_id: str
+    status: ViewRefStatus
+
+
+class WorkspaceViewSummary(_Out):
+    view_id: str
+    name: str
+    location: str
+    rev: int
+    created: datetime
+    updated: datetime
+    n_refs: int
+    position_at: datetime | None = None
+
+
+class WorkspaceView(WorkspaceViewSummary):
+    refs: list[WorkspaceViewRef]
+    """Each saved record and how it resolves now (unavailable ones are kept and named)."""
+    position: WorkspaceViewRef | None = None
+
+
+class WorkspaceViewList(_Out):
+    views: list[WorkspaceViewSummary]

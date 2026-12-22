@@ -361,3 +361,5 @@
 
 /* ---------- Media and Locations hosts ---------- */
 .pad { padding: var(--sp-3) var(--sp-4); }
+.lastOp { display: flex; align-items: center; gap: var(--sp-2); }
+.lastOp:has(> .live:empty) { display: none; }

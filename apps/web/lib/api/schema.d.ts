@@ -1307,6 +1307,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/review/ops/{op_id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reverse a review operation: each item it changed goes back to its own earlier value */
+        post: operations["reverse_review_op_v1_cases__case_id__review_ops__op_id__reverse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/review/ops/{op_id}": {
         parameters: {
             query?: never;
@@ -1316,6 +1333,23 @@ export interface paths {
         };
         /** A review operation's exact selection (to reopen it) and its items as they are now */
         get: operations["review_op_v1_cases__case_id__review_ops__op_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/ops": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's review operations, newest first, with their scope and reversibility */
+        get: operations["review_ops_v1_cases__case_id__review_ops_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1437,6 +1471,60 @@ export interface paths {
         /** Where one selected item sits in the combined timeline (metadata only) */
         get: operations["case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's named workspace views, most recently changed first */
+        get: operations["list_views_v1_cases__case_id__review_views_get"];
+        put?: never;
+        /** Save a named workspace view (location, ticked records, last reviewed position) */
+        post: operations["create_view_v1_cases__case_id__review_views_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One workspace view, each saved ref resolved against the case as it is now */
+        get: operations["get_view_v1_cases__case_id__review_views__view_id__get"];
+        /** Replace a workspace view (409 view_conflict when it changed since it was read) */
+        put: operations["update_view_v1_cases__case_id__review_views__view_id__put"];
+        post?: never;
+        /** Delete a workspace view (its name is erased; the trail keeps that it existed) */
+        delete: operations["delete_view_v1_cases__case_id__review_views__view_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/views/{view_id}/position": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the view's last reviewed position (last writer wins; no revision change) */
+        put: operations["move_view_position_v1_cases__case_id__review_views__view_id__position_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -6079,7 +6167,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "workspace_view_saved" | "workspace_view_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6199,6 +6287,12 @@ export interface components {
             n_conflict?: number | null;
             /** Note Id */
             note_id?: string | null;
+            /** Reverses Op Id */
+            reverses_op_id?: string | null;
+            /** View Id */
+            view_id?: string | null;
+            /** View Revision */
+            view_revision?: number | null;
             /** Review Session Id */
             review_session_id?: string | null;
             /** Stage Index */
@@ -18836,7 +18930,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark";
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark" | "reverse";
             /** Selection Sha256 */
             selection_sha256: string;
             /** N Requested */
@@ -18849,6 +18943,13 @@ export interface components {
             n_revision_incompatible: number;
             /** N Not Found */
             n_not_found: number;
+            /**
+             * N Skipped
+             * @default 0
+             */
+            n_skipped: number;
+            /** Reverses Op Id */
+            reverses_op_id?: string | null;
             /** Results */
             results: components["schemas"]["ReviewItemResult"][];
         };
@@ -18920,7 +19021,9 @@ export interface components {
             /** Op Id */
             op_id?: string | null;
             /** Action */
-            action?: ("reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark") | null;
+            action?: ("reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark" | "reverse") | null;
+            /** Reverses Op Id */
+            reverses_op_id?: string | null;
             /** N Requested */
             n_requested?: number | null;
             /** N Applied */
@@ -18953,7 +19056,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "applied" | "conflict" | "revision_incompatible" | "not_found";
+            status: "applied" | "conflict" | "revision_incompatible" | "not_found" | "skipped";
             /** Rev */
             rev?: number | null;
             item?: components["schemas"]["ReviewItemState"] | null;
@@ -19043,7 +19146,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark";
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark" | "reverse";
             /**
              * At
              * Format: date-time
@@ -19057,6 +19160,18 @@ export interface components {
             n_applied: number;
             /** N Conflict */
             n_conflict: number;
+            /** N Failed */
+            n_failed: number;
+            /** File Ids */
+            file_ids: string[];
+            /** Tag */
+            tag?: string | null;
+            /** Reverses Op Id */
+            reverses_op_id?: string | null;
+            /** Reversed By */
+            reversed_by?: string | null;
+            /** Reversible */
+            reversible: boolean;
             /** Items */
             items: components["schemas"]["ReviewOpItem"][];
         };
@@ -19069,8 +19184,54 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "applied" | "conflict" | "revision_incompatible" | "not_found";
+            status: "applied" | "conflict" | "revision_incompatible" | "not_found" | "skipped";
             current: components["schemas"]["ReviewItemState"];
+        };
+        /**
+         * ReviewOpList
+         * @description The case's review operations, newest first (at most REVIEW_HISTORY_MAX).
+         */
+        ReviewOpList: {
+            /** Ops */
+            ops: components["schemas"]["ReviewOpSummary"][];
+        };
+        /**
+         * ReviewOpSummary
+         * @description One recorded operation, as the operations list shows it (ids, counts and its scope).
+         */
+        ReviewOpSummary: {
+            /** Op Id */
+            op_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark" | "reverse";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Selection Sha256 */
+            selection_sha256: string;
+            /** N Requested */
+            n_requested: number;
+            /** N Applied */
+            n_applied: number;
+            /** N Conflict */
+            n_conflict: number;
+            /** N Failed */
+            n_failed: number;
+            /** File Ids */
+            file_ids: string[];
+            /** Tag */
+            tag?: string | null;
+            /** Reverses Op Id */
+            reverses_op_id?: string | null;
+            /** Reversed By */
+            reversed_by?: string | null;
+            /** Reversible */
+            reversible: boolean;
         };
         /**
          * ReviewRangeIn
@@ -22540,6 +22701,101 @@ export interface components {
             timestamp: components["schemas"]["Timestamp"];
             /** Reply Index */
             reply_index: number;
+        };
+        /** WorkspaceView */
+        WorkspaceView: {
+            /** View Id */
+            view_id: string;
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+            /** Rev */
+            rev: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+            /** N Refs */
+            n_refs: number;
+            /** Position At */
+            position_at?: string | null;
+            /** Refs */
+            refs: components["schemas"]["WorkspaceViewRef"][];
+            position?: components["schemas"]["WorkspaceViewRef"] | null;
+        };
+        /** WorkspaceViewIn */
+        WorkspaceViewIn: {
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+            /** Refs */
+            refs?: components["schemas"]["ArtifactRef"][];
+            position?: components["schemas"]["ArtifactRef"] | null;
+        };
+        /** WorkspaceViewList */
+        WorkspaceViewList: {
+            /** Views */
+            views: components["schemas"]["WorkspaceViewSummary"][];
+        };
+        /** WorkspaceViewPosition */
+        WorkspaceViewPosition: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /** WorkspaceViewRef */
+        WorkspaceViewRef: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "revision_changed" | "not_in_case";
+        };
+        /** WorkspaceViewSummary */
+        WorkspaceViewSummary: {
+            /** View Id */
+            view_id: string;
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+            /** Rev */
+            rev: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+            /** N Refs */
+            n_refs: number;
+            /** Position At */
+            position_at?: string | null;
+        };
+        /** WorkspaceViewUpdate */
+        WorkspaceViewUpdate: {
+            /** Name */
+            name: string;
+            /** Location */
+            location: string;
+            /** Refs */
+            refs?: components["schemas"]["ArtifactRef"][];
+            position?: components["schemas"]["ArtifactRef"] | null;
+            /** Expected Rev */
+            expected_rev: number;
         };
         /**
          * WritingFeatureRecord
@@ -27880,6 +28136,65 @@ export interface operations {
             };
         };
     };
+    reverse_review_op_v1_cases__case_id__review_ops__op_id__reverse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                op_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewBulkResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     review_op_v1_cases__case_id__review_ops__op_id__get: {
         parameters: {
             query?: never;
@@ -27899,6 +28214,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOp"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_ops_v1_cases__case_id__review_ops_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOpList"];
                 };
             };
             /** @description malformed_request */
@@ -28413,6 +28768,343 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_views_v1_cases__case_id__review_views_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceViewList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_view_v1_cases__case_id__review_views_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_view_v1_cases__case_id__review_views__view_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_view_v1_cases__case_id__review_views__view_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceViewUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_view_v1_cases__case_id__review_views__view_id__delete: {
+        parameters: {
+            query: {
+                expected_rev: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    move_view_position_v1_cases__case_id__review_views__view_id__position_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkspaceViewPosition"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkspaceView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

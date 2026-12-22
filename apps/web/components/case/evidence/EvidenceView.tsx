@@ -13,11 +13,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, api, errorText } from "@/lib/api/client";
-import { artifactParam, type ArtifactRow } from "@/lib/api/artifacts";
-import type { ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
+import { artifactParam, type ArtifactRef, type ArtifactRow } from "@/lib/api/artifacts";
+import { reviewApi, type ReviewRangeScope, type ReviewStateFilter, type WorkspaceView } from "@/lib/api/review";
+import { OperationsDrawer, UnavailableRefs, ViewsDrawer, type ViewDraft } from "@/components/cases/ReviewContinuity";
 import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { onHashSetsChanged } from "@/lib/api/fileChecks";
-import { fmtDay, scopeBounds, zoneName, type ArtifactKindParam, type CaseTab } from "@/lib/caseScope";
+import { caseHash, fmtDay, parseCaseHash, scopeBounds, zoneName, type ArtifactKindParam, type CaseParams, type CaseTab } from "@/lib/caseScope";
 import { messageParam, parseRef, refKey, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
 import { compareDraftHref, draftProblem } from "@/lib/modules/compareDraft";
 import { AvailabilityState, Button, HelpTip, Timestamp, useInspectorState, useShortcuts, type Shortcut } from "@/components/ui";
@@ -420,7 +421,65 @@ export default function EvidenceView() {
     memo: view,
     listed,
     idle: <span className={`${x.selWhy} ${x.selHint}`}>Space or a checkbox ticks a row; Shift extends a range</span>,
+    onReviewed: (ref) => {
+      // FF10: review progress inside an open saved view moves its last reviewed position.
+      const wv = loc.params.wv;
+      if (wv) void reviewApi.moveView(caseId, wv, ref).catch(() => setNote("The saved view’s last position could not be recorded: the view may have been deleted."));
+    },
   });
+
+  // ---- FF10: review operations and saved workspace views ----
+  const [panel, setPanel] = useState<"ops" | "views" | null>(null);
+  const [openedView, setOpenedView] = useState<WorkspaceView | null>(null);
+  const pendingRefs = useRef<{ artifact_id: string; ref: ArtifactRef }[] | null>(null);
+  const [viewOpens, setViewOpens] = useState(0);
+  const wvParam = loc.params.wv ?? null;
+  useEffect(() => {
+    if (!wvParam) setOpenedView(null);
+  }, [wvParam]);
+  // A view's ticked records are restored once its list is read (a new query clears the selection first).
+  useEffect(() => {
+    const pending = pendingRefs.current;
+    if (!pending || !data || pages.refreshing) return;
+    pendingRefs.current = null;
+    if (pending.length) review.sel.setItems(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, pages.refreshing, viewOpens]);
+  const viewDraft = (): ViewDraft => {
+    const params: CaseParams = { ...loc.params, op: undefined, wv: undefined };
+    const ticked = review.sel.sel.mode === "items" ? [...review.sel.sel.items.values()] : tickedRows.map((r) => r.ref);
+    return { location: caseHash({ ...loc, params }).replace(/^#/, "") || "evidence", refs: ticked.slice(0, 500), position: selected?.ref ?? null };
+  };
+  const openView = (v: WorkspaceView) => {
+    const at = parseCaseHash(`#${v.location}`);
+    const params: CaseParams = { ...at.params, op: undefined, wv: v.view_id };
+    const pos = v.position;
+    if (pos) {
+      params.m = undefined;
+      params.x = undefined;
+      if (pos.status === "available") {
+        const l = pos.ref.locator as { kind: string; row_index?: number };
+        if (l.kind === "message") params.m = `${pos.ref.file_id}.${pos.ref.parse_revision}.${l.row_index}`;
+        else params.x = artifactParam(pos.ref);
+      }
+    }
+    pendingRefs.current = v.refs.filter((r) => r.status === "available").map((r) => ({ artifact_id: r.artifact_id, ref: r.ref }));
+    setOpenedView(v);
+    setPanel(null);
+    setViewOpens((n) => n + 1);
+    go({ tab: at.tab, scope: at.scope, params }, true);
+  };
+  const refOf = (aid: string) => all.find((r) => r.artifact_id === aid)?.ref ?? null;
+  const continuityActions = (
+    <>
+      <Button small icon="history" aria-expanded={panel === "ops"} aria-controls="review-ops" onClick={() => setPanel((p) => (p === "ops" ? null : "ops"))}>
+        Operations
+      </Button>
+      <Button small icon="bookmark" aria-expanded={panel === "views"} aria-controls="workspace-views" onClick={() => setPanel((p) => (p === "views" ? null : "views"))}>
+        Views
+      </Button>
+    </>
+  );
 
   const buildExhibit = () => {
     const snap = data?.snapshot.snapshot_id;
@@ -881,7 +940,24 @@ export default function EvidenceView() {
             {unavailable.map((s) => `${s.file_id} ${SOURCE_PROBLEM[s.reason ?? ""] ?? "can’t be read"}`).join("; ")}. Showing the other exhibits only.
           </p>
         )}
-        {listView && data && review.render(selectionActions, exportActions)}
+        {listView && data && review.render(selectionActions, <>{exportActions}{continuityActions}</>)}
+        {listView && data && panel === "ops" && (
+          <OperationsDrawer caseId={caseId} tz={sel.tz} refOf={refOf} onClose={() => setPanel(null)} onReopen={(op) => go({ merge: { op } })} />
+        )}
+        {listView && data && panel === "views" && (
+          <ViewsDrawer caseId={caseId} tz={sel.tz} currentViewId={wvParam} draft={viewDraft} onOpen={openView} onClose={() => setPanel(null)} />
+        )}
+        {openedView && wvParam === openedView.view_id && (
+          <>
+            <p className={x.notice} data-testid="view-open">
+              Saved view “{openedView.name}” is open: reviewing here moves its last position.{" "}
+              <button type="button" className={x.linkBtn} onClick={() => go({ merge: { wv: undefined } })}>
+                Close the view
+              </button>
+            </p>
+            <UnavailableRefs view={openedView} />
+          </>
+        )}
         {exportOpen && data && (
           <div className={x.drawer}>
             <ExportSelected

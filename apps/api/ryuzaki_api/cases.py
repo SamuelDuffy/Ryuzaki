@@ -137,6 +137,9 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # FF10: named workspace views (ids, revisions and a name hash only).
+        "workspace_view_saved",
+        "workspace_view_deleted",
         # ER07 sequential disclosure (review_sessions.py).
         "review_session_started",
         "review_stage_released",

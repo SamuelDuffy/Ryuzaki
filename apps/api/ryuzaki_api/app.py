@@ -59,6 +59,7 @@ from .specs import create_spec as _create_spec  # noqa: F401  (registers on case
 from .style_change import case_style_change as _case_style_change  # noqa: F401  (on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
 from .timeline_mixed import case_mixed_timeline as _case_mixed_timeline  # noqa: F401
+from .workspace_views import list_views as _workspace_views  # noqa: F401  (FF10, on cases_router)
 from .writing_features import case_writing_features as _case_writing_features  # noqa: F401  (on cases_router)
 
 # isort: split

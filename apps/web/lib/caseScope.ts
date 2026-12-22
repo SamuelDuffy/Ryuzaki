@@ -128,6 +128,8 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
+  // Named workspace view (FF10): the open view's id, so review progress moves its last position.
+  ["wv", DIGEST],
   // Mentions (optional 11): a mention type, an entity (e.<id>) or a string group (g.<id>).
   ["mn", /^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$/],
   // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.

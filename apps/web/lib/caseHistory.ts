@@ -84,6 +84,7 @@ const REVIEW_ACTION: Record<string, string> = {
   untag: "Removed a tag",
   bookmark: "Bookmarked",
   unbookmark: "Removed bookmarks",
+  reverse: "Reversed an earlier operation",
 };
 
 /** One review operation: what was done, to how many, and how many were not saved. */
@@ -245,6 +246,11 @@ export function describeEvent(e: CaseEvent): string {
       return e.note_revision && e.note_revision > 1 ? "Edited a review note" : "Added a review note";
     case "review_note_deleted":
       return "Deleted a review note";
+    // FF10: the view's name stays in the case; the trail and this sentence carry ids only.
+    case "workspace_view_saved":
+      return e.view_revision && e.view_revision > 1 ? "Updated a saved workspace view" : "Saved a workspace view";
+    case "workspace_view_deleted":
+      return "Deleted a saved workspace view";
     // ER09: the derived exhibit is named; the source and basis code stay in the trail.
     case "dependency_declared":
       return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
