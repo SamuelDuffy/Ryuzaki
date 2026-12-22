@@ -315,7 +315,7 @@ def test_notes_are_unreachable_during_the_evidence_pass(
                 assert all(c.n_records_returned == 0 for c in notes.calls)
             return BaselineAgent().run(job, tools)
 
-    monkeypatch.setattr(investigations_mod, "_agent", lambda settings, job: Grabbing())
+    monkeypatch.setattr(investigations_mod, "_agent", lambda settings, job, manifest: Grabbing())
     r = cc.post(f"{_base(case_id, job_id)}/run")
     assert r.status_code == 200, r.text
     assert seen == ["refused_phase"] * 4

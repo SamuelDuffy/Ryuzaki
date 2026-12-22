@@ -16,13 +16,13 @@ export const LIVE_API_DIR = join(tmpdir(), `ryuzaki-e2e-api-${API_PORT}`);
 /** RP02: a second real API this spec owns, so it can be killed (SIGKILL, whole process group)
  *  and restarted over the same cases and audit trail without disturbing the shared one. The
  *  browser keeps calling LIVE_API; `forward(page)` routes those calls here. */
-export async function startOwnApi(port: number) {
+export async function startOwnApi(port: number, extraArgs: string[] = []) {
   const dir = join(tmpdir(), `ryuzaki-e2e-api-${port}`);
   const url = `http://127.0.0.1:${port}`;
   let child: ChildProcess | null = null;
   const start = async (keep: boolean) => {
     const args = ["run", "--frozen", "--offline", "python", "../../scripts/e2e_live_api.py", "--port", String(port)];
-    args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []));
+    args.push("--origin", `http://127.0.0.1:${E2E_PORT}`, "--dir", dir, ...(keep ? ["--keep"] : []), ...extraArgs);
     child = spawn("uv", args, { detached: true, stdio: "ignore" });
     for (let k = 0; k < 600; k++) {
       try {

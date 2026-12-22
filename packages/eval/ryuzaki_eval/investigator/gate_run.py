@@ -90,9 +90,10 @@ class AgentId:
 
 
 def agent_id(kind: str) -> AgentId:
-    """The agent a gate run would use. The local model adapter ships no runtime in this
-    release (`LocalModelAgent` without a `propose` binding), so it is refused up front rather
-    than spending a test run on `agent_unavailable` failures."""
+    """The agent a gate run would use. The gate harness runs the API with default Settings,
+    which configure no local model runtime (`investigation_model.LocalModelAgent` needs a
+    pinned loopback runtime), so the local model agent is refused up front rather than
+    spending a test run on `agent_unavailable` failures."""
     from ryuzaki_api.investigation_agents import BaselineAgent
 
     if kind == "deterministic_baseline":
@@ -100,8 +101,8 @@ def agent_id(kind: str) -> AgentId:
         return AgentId(s.kind, s.version, s.model_revision)
     if kind == "local_model":
         raise GateRunRefused(
-            "the local model agent is not available: no local runtime is installed "
-            "(LocalModelAgent has no propose binding)"
+            "the local model agent is not available: the gate harness configures no "
+            "pinned local model runtime"
         )
     raise GateRunRefused(f"unknown agent kind: {kind}")
 

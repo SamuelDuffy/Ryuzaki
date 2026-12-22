@@ -9,13 +9,16 @@
 // .../investigations/{job}/leads/{lead}/review). The review pane (`ld`) is the only place the
 // interpretation appears, and only after the server's reveal.
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { errorText } from "@/lib/api/client";
 import type { ArtifactRef } from "@/lib/api/artifacts";
 import { expectKeys } from "@/lib/api/shape";
 import {
   investigationsApi,
+  type AgentKind,
   type InvestigationOut,
   type LeadSummary,
+  type ModelAgentAvailability,
 } from "@/lib/api/investigations";
 import {
   leadReviewsApi,
@@ -76,7 +79,7 @@ const JOB_STATUS: Record<string, string> = {
 const JOB_REASON: Record<string, string> = {
   no_queries: "no search terms in the objective",
   no_hits: "no search hits",
-  insufficient_support: "no lead with two distinct matching texts",
+  insufficient_support: "no lead with enough independent support",
   budget_exhausted: "a budget ran out",
   snapshot_changed: "the case changed since the job was pinned",
   agent_unavailable: "the local model is not available",
@@ -115,15 +118,39 @@ const reviewOf = (
 
 // ---------------------------------------------------------------------------------------------
 
+/** The local model's availability as the service's Settings report it. */
+function ModelAvailability({ model }: { model: ModelAgentAvailability | null }) {
+  if (!model) return <span className={f.hint}>Reading Settings…</span>;
+  if (!model.enabled)
+    return (
+      <span className={f.hint}>
+        Not configured.{" "}
+        <Link href="/settings/models" className={u.link}>
+          Models and tools
+        </Link>
+      </span>
+    );
+  return (
+    <span className={f.hint}>
+      Available: revision{" "}
+      <span className={u.mono}>{(model.model_revision ?? "").slice(0, 12)}</span>, prompt{" "}
+      <span className={u.mono}>{model.manifest?.prompt_sha256.slice(0, 8)}</span>
+    </span>
+  );
+}
+
 function NewJob({
   busy,
+  model,
   onCreate,
   onCancel,
 }: {
   busy: boolean;
-  onCreate: (q: string, qs: string[], ex: string[]) => void;
+  model: ModelAgentAvailability | null;
+  onCreate: (q: string, qs: string[], ex: string[], agent: AgentKind) => void;
   onCancel: () => void;
 }) {
+  const [agent, setAgent] = useState<AgentKind>("deterministic_baseline");
   const [question, setQuestion] = useState("");
   const [queries, setQueries] = useState("");
   const [exhibits, setExhibits] = useState("");
@@ -136,16 +163,41 @@ function NewJob({
     .map((x) => x.trim().toUpperCase())
     .filter(Boolean);
   const exOk = ex.every((x) => /^E[1-9][0-9]{0,3}$/.test(x));
-  const ok = question.trim().length > 0 && qs.length <= 8 && exOk;
+  const modelOk = agent !== "local_model" || !!model?.enabled;
+  const ok = question.trim().length > 0 && qs.length <= 8 && exOk && modelOk;
   return (
     <form
       className={f.form}
       aria-label="New investigation job"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ok) onCreate(question.trim(), qs, ex);
+        if (ok) onCreate(question.trim(), qs, ex, agent);
       }}
     >
+      <fieldset className={f.agentChoice}>
+        <legend>Agent</legend>
+        <label>
+          <input
+            type="radio"
+            name="investigation-agent"
+            checked={agent === "deterministic_baseline"}
+            onChange={() => setAgent("deterministic_baseline")}
+          />
+          {AGENT.deterministic_baseline}
+          <span className={f.hint}>No model</span>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="investigation-agent"
+            checked={agent === "local_model"}
+            disabled={!model?.enabled}
+            onChange={() => setAgent("local_model")}
+          />
+          {AGENT.local_model}
+          <ModelAvailability model={model} />
+        </label>
+      </fieldset>
       <label className={u.field}>
         Question
         <input
@@ -641,12 +693,16 @@ export default function LeadsView() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [model, setModel] = useState<ModelAgentAvailability | null>(null);
 
   const loadJobs = useCallback(
     () =>
       investigationsApi
         .list(caseId)
-        .then((r) => setJobs(expectKeys(r, "jobs").jobs))
+        .then((r) => {
+          setJobs(expectKeys(r, "jobs").jobs);
+          setModel(r.model_agent ?? { enabled: r.model_agent_enabled });
+        })
         .catch((e: unknown) =>
           setError(errorText(e, "The investigation jobs could not be read.")),
         ),
@@ -721,13 +777,18 @@ export default function LeadsView() {
       setBusy(false);
     }
   };
-  const create = (question: string, queries: string[], exhibits: string[]) =>
+  const create = (
+    question: string,
+    queries: string[],
+    exhibits: string[],
+    agent: AgentKind,
+  ) =>
     run(async () => {
       const out = await investigationsApi.create(caseId, {
         question,
         queries,
         exhibits,
-        agent_kind: "deterministic_baseline",
+        agent_kind: agent,
       });
       setAdding(false);
       await investigationsApi.run(caseId, out.job.job_id);
@@ -1030,7 +1091,8 @@ export default function LeadsView() {
           {adding && (
             <NewJob
               busy={busy}
-              onCreate={(q, qs, ex) => void create(q, qs, ex)}
+              model={model}
+              onCreate={(q, qs, ex, a) => void create(q, qs, ex, a)}
               onCancel={() => setAdding(false)}
             />
           )}

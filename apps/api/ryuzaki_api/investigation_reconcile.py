@@ -57,11 +57,11 @@ from .cases import CaseStore
 from .investigation_agents import (
     AgentUnavailable,
     BaselineAgent,
-    check_local_endpoint,
     objective_queries,
 )
 from .investigation_notes_tools import NotesTools, records_digest
 from .investigation_tools import BudgetExhausted, InvestigationTools, SnapshotChanged
+from .model_runtime.runtime import check_endpoint
 from .routes import Services
 from .settings import Settings
 
@@ -261,7 +261,7 @@ class LocalModelReconciler:
         version: str = "local-adapter-v1",
         reconcile: Reconcile | None = None,
     ) -> None:
-        self.endpoint = check_local_endpoint(endpoint)
+        self.endpoint = check_endpoint(endpoint)
         self.spec = AgentSpec(kind="local_model", version=version, model_revision=model_revision)
         self._reconcile = reconcile
 

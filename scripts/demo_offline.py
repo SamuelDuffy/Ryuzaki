@@ -108,10 +108,13 @@ def git_head() -> str | None:
 
 
 @contextmanager
-def offline() -> Iterator[None]:
+def offline(allow_loopback: bool = False) -> Iterator[None]:
     """No profile bundle, agent or model hub, and no outgoing connections, while the demo runs.
     The one RYUZAKI_* variable set is RYUZAKI_BUILD_COMMIT (this checkout's commit), so the
-    manifests record a pinned build; without a commit the replay ends `build_unpinned`."""
+    manifests record a pinned build; without a commit the replay ends `build_unpinned`.
+
+    `allow_loopback` lets connections to 127.0.0.1 / ::1 through (the e2e's fake local model
+    runtime); every other address is still refused."""
     saved_env = dict(os.environ)
     for k in [k for k in os.environ if k.startswith("RYUZAKI_")]:
         del os.environ[k]
@@ -124,9 +127,20 @@ def offline() -> Iterator[None]:
         raise OSError("offline demo: network connections are disabled")
 
     saved = (socket.socket.connect, socket.socket.connect_ex, socket.create_connection)
-    socket.socket.connect = refuse  # type: ignore[method-assign]
+
+    def loopback_only(sock: socket.socket, address: Any) -> Any:
+        if isinstance(address, tuple) and address and address[0] in ("127.0.0.1", "::1"):
+            return saved[0](sock, address)
+        return refuse()
+
+    def create_loopback(address: Any, *args: Any, **kwargs: Any) -> Any:
+        if isinstance(address, tuple) and address[0] in ("127.0.0.1", "::1", "localhost"):
+            return saved[2](address, *args, **kwargs)
+        return refuse()
+
+    socket.socket.connect = loopback_only if allow_loopback else refuse  # type: ignore[method-assign,assignment]
     socket.socket.connect_ex = refuse  # type: ignore[method-assign]
-    socket.create_connection = refuse
+    socket.create_connection = create_loopback if allow_loopback else refuse
     try:
         yield
     finally:

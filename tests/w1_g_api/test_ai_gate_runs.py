@@ -150,7 +150,7 @@ def test_the_job_counts_scope_attempts_stale_citations_and_promotions_by_any_age
             )
             return AgentOutput(leads=[lead])
 
-    monkeypatch.setattr(investigations, "_agent", lambda settings, job: Probe())
+    monkeypatch.setattr(investigations, "_agent", lambda settings, job, manifest: Probe())
     out = _create_run(cc, case_id, exhibits=["E1"])
     s = out["safety"]
     assert s["out_of_scope_refused"] == 2

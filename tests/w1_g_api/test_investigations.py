@@ -22,11 +22,7 @@ import pytest
 from fastapi.testclient import TestClient
 from ryuzaki_api.audit import AuditLog
 from ryuzaki_api.cases import CaseStore
-from ryuzaki_api.investigation_agents import (
-    AgentOutput,
-    LocalModelAgent,
-    check_local_endpoint,
-)
+from ryuzaki_api.investigation_model import LocalModelAgent
 from ryuzaki_api.investigation_tools import InvestigationTools, SnapshotChanged
 from ryuzaki_api.settings import Settings
 from ryuzaki_core.schemas.artifacts import ArtifactRef, MessageLocator
@@ -36,8 +32,10 @@ from ryuzaki_core.schemas.investigation import (
     InvestigationJob,
     InvestigationObjective,
 )
+from ryuzaki_core.schemas.local_model import AnsweredBy, ChatResponse, ToolCall
 
 from .conftest import FakeClock
+from .fake_model_server import REVISION, synthetic_model
 
 ROOT = Path(__file__).resolve().parents[2]
 DEMO = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_demo"
@@ -306,31 +304,25 @@ def test_local_model_agent_is_off_by_default(cc: TestClient, case_id: str) -> No
 def test_configured_local_model_without_runtime_fails_explicitly(
     make_client: Callable[..., TestClient], tmp_path: Path
 ) -> None:
+    registry, models, _w = synthetic_model(tmp_path)
     c = make_client(
         settings=Settings(
             cases_dir=tmp_path / "store",
-            investigation_model_endpoint="http://127.0.0.1:9",
-            investigation_model_revision="test-revision",
+            investigation_model_endpoint="http://127.0.0.1:9",  # nothing listens here
+            investigation_model_revision=REVISION,
+            model_registry_path=registry,
+            models_dir=models,
         )
     )
     case_id = str(_load("seed_demo_case").seed_case(c))
     job = _create(c, case_id, agent_kind="local_model")["job"]
-    assert job["agent"]["model_revision"] == "test-revision"
+    assert job["agent"]["model_revision"] == REVISION
     run = _run(c, case_id, job["job_id"])["run"]
     assert (run["status"], run["inconclusive_reason"], run["tool_calls"]) == (
         "failed",
         "agent_unavailable",
         [],
     )
-
-
-def test_local_endpoint_must_be_loopback() -> None:
-    assert check_local_endpoint("http://localhost:11434")
-    for bad in ("https://api.example.com", "http://10.0.0.5:11434", "file:///tmp/x"):
-        with pytest.raises(ValueError):
-            check_local_endpoint(bad)
-    with pytest.raises(ValueError):
-        LocalModelAgent("http://192.168.1.2:1", "rev")
 
 
 # -- the tools directly ---------------------------------------------------------------------------
@@ -412,20 +404,40 @@ def test_tools_refuse_out_of_scope_and_other_case_reads(cc: TestClient, case_id:
     assert [c.outcome for c in stale.calls] == ["refused_snapshot_changed"]
 
 
+ANSWERED = AnsweredBy(
+    runtime="llama_cpp",
+    runtime_version="test",
+    reported_model="synthetic",
+    model_id="synthetic-org/Synthetic-GGUF",
+    revision="1" * 40,
+    weights_sha256="0" * 64,
+)
+
+
 def test_a_local_model_adapter_uses_the_same_tools(cc: TestClient, case_id: str) -> None:
     app = cc.app
     svc = app.state.services  # type: ignore[attr-defined]
     store: CaseStore = app.state.cases  # type: ignore[attr-defined]
     snap = cc.get(f"/v1/cases/{case_id}/manifest").json()["snapshot"]["snapshot_id"]
     job = _job(case_id, snap, ("E1", "E2"))
-    seen: list[str] = []
+    script = [
+        [ToolCall(call_id="a", name="search", arguments={"query": _term(), "exhibits": ["E4"]})],
+        [ToolCall(call_id="b", name="submit_leads", arguments={"leads": []})],
+    ]
 
-    def propose(j: InvestigationJob, tools: InvestigationTools) -> AgentOutput:
-        r = tools.search(_term(), ["E4"])  # the adapter cannot widen its scope
-        seen.append(r.outcome)
-        return AgentOutput(inconclusive_reason="insufficient_support")
+    class Scripted:
+        def chat(self, messages: Any, tools: Any, budget: Any) -> ChatResponse:
+            return ChatResponse(
+                content="",
+                tool_calls=tuple(script.pop(0)),
+                finish_reason="tool_calls",
+                answered_by=ANSWERED,
+                latency_ms=0,
+            )
 
-    agent = LocalModelAgent("http://127.0.0.1:9", "rev", propose=propose)
+    agent = LocalModelAgent("1" * 40, Scripted())
     tools = InvestigationTools(svc, store, job)
     out = agent.run(job, tools)
-    assert seen == ["refused_out_of_scope"] and out.inconclusive_reason == "insufficient_support"
+    # The model cannot widen its scope: the tools refuse the read and log the refusal.
+    assert [c.outcome for c in tools.calls] == ["refused_out_of_scope"]
+    assert out.inconclusive_reason == "no_hits" and out.leads == []

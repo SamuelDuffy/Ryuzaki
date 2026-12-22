@@ -49023,6 +49023,26 @@
             "type": "boolean",
             "title": "Current"
           },
+          "agent_manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelAgentManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model_run": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelRunSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "safety": {
             "anyOf": [
               {
@@ -49351,6 +49371,16 @@
           "model_agent_enabled": {
             "type": "boolean",
             "title": "Model Agent Enabled"
+          },
+          "model_agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelAgentAvailability"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -54655,6 +54685,97 @@
         "title": "MixedTimelineResult",
         "description": "`AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`)."
       },
+      "ModelAgentAvailability": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "model_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Revision"
+          },
+          "manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelAgentManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "ModelAgentAvailability",
+        "description": "The local model agent as Settings configures it (the endpoint is never returned)."
+      },
+      "ModelAgentManifest": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-model-v1",
+            "title": "Schema Version",
+            "default": "investigation-model-v1"
+          },
+          "agent_version": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Agent Version"
+          },
+          "prompt_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Prompt Name"
+          },
+          "prompt_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Prompt Sha256"
+          },
+          "tool_schema_name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Tool Schema Name"
+          },
+          "tool_schema_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Tool Schema Sha256"
+          },
+          "model_revision": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Model Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "agent_version",
+          "prompt_name",
+          "prompt_sha256",
+          "tool_schema_name",
+          "tool_schema_sha256",
+          "model_revision"
+        ],
+        "title": "ModelAgentManifest"
+      },
       "ModelFile": {
         "properties": {
           "path": {
@@ -54737,6 +54858,105 @@
           "calibration_population"
         ],
         "title": "ModelProfileOut"
+      },
+      "ModelRunSummary": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-model-v1",
+            "title": "Schema Version",
+            "default": "investigation-model-v1"
+          },
+          "stop_reason": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "budget",
+              "turn_limit",
+              "no_submission",
+              "context_limit"
+            ],
+            "title": "Stop Reason"
+          },
+          "n_model_turns": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Model Turns"
+          },
+          "prompt_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Tokens"
+          },
+          "n_tool_calls_proposed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tool Calls Proposed"
+          },
+          "n_tool_calls_rejected": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tool Calls Rejected"
+          },
+          "n_malformed_tool_calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Malformed Tool Calls"
+          },
+          "n_leads_submitted": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Leads Submitted"
+          },
+          "n_leads_dropped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Leads Dropped"
+          },
+          "n_leads_downgraded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Leads Downgraded"
+          },
+          "n_citations_dropped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Citations Dropped"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stop_reason",
+          "n_model_turns",
+          "n_tool_calls_proposed",
+          "n_tool_calls_rejected",
+          "n_malformed_tool_calls",
+          "n_leads_submitted",
+          "n_leads_dropped",
+          "n_leads_downgraded",
+          "n_citations_dropped"
+        ],
+        "title": "ModelRunSummary"
       },
       "ModelStatusOut": {
         "properties": {
