@@ -6,7 +6,10 @@ the original and indexed only once the examiner approves them.
 
 - `POST /v1/cases/{id}/artifacts/derivatives` (multipart `file` = the sidecar JSON, `ref` =
   the image's `ArtifactRef`): checked against the image (its revision, size, polygons inside
-  the pixel grid), stored `pending`, audited `derivative_added`.
+  the pixel grid), stored `pending`, audited `derivative_added`. FF04: `ref` may instead name
+  a document page (`PageLocator`, no region) that draws an image; the sidecar's grid is that
+  page's primary image (the one `/documents/page-image` returns) and the record keeps
+  `page_index`.
 - `POST .../derivatives/{derivative_id}/approve`: `pending` -> `approved` (audited); from now
   the words are searchable, with provenance (method, engine, version, approval position).
 - `POST .../derivatives/{derivative_id}/revoke`: -> `revoked` (audited); its rows leave the
@@ -26,12 +29,12 @@ from typing import Annotated, Any
 from fastapi import File, Form, Response, UploadFile
 from fastapi import Path as PathParam
 from pydantic import ValidationError
-from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageLocator
+from ryuzaki_core.schemas.artifacts import ArtifactRef, ImageDimensions, ImageLocator, PageLocator
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 
 from . import search_index
 from .audit import sha256_hex
-from .case_manifest import resolve_ref
+from .case_manifest import ExhibitRead, resolve_ref
 from .cases import (
     CaseIdPath,
     CaseStore,
@@ -126,6 +129,16 @@ def _refused(code: str, message: str) -> ApiError:
     return ApiError(422, code, message)
 
 
+def _grid(read: ExhibitRead, page_index: int | None) -> ImageDimensions | None:
+    """The pixel grid a derivative's polygons lie on: the image's, or (FF04) the primary image
+    of a document page. None when the ref names neither."""
+    if page_index is None:
+        return read.exhibit.dimensions if read.exhibit.artifact_kind == "image" else None
+    unit = read.document.unit(page_index) if read.document is not None else None
+    img = unit.primary_image() if unit is not None and unit.kind == "page" else None
+    return None if img is None else ImageDimensions(width=img.width, height=img.height)
+
+
 @cases_router.post(
     "/{case_id}/artifacts/derivatives",
     status_code=201,
@@ -145,12 +158,16 @@ async def add_derivative(
         image = ArtifactRef.model_validate_json(ref)
     except ValidationError:
         raise ApiError(400, "invalid_ref", "ref: expected an ArtifactRef as JSON.") from None
-    if not isinstance(image.locator, ImageLocator) or image.locator.region or image.derivative:
-        raise _refused("locator_unsupported", "A derivative is made from a whole image.")
+    loc = image.locator
+    if not isinstance(loc, ImageLocator | PageLocator) or loc.region or image.derivative:
+        raise _refused("locator_unsupported", "A derivative is made from a whole image or page.")
     read = resolve_ref(svc, store, case, image)
-    dims = read.exhibit.dimensions
-    if read.exhibit.artifact_kind != "image" or dims is None:
-        raise _refused("locator_unsupported", "A derivative is made from a readable image.")
+    page_index = loc.page_index if isinstance(loc, PageLocator) else None
+    dims = _grid(read, page_index)
+    if dims is None:
+        raise _refused(
+            "locator_unsupported", "A derivative is made from a readable image or a page image."
+        )
     data = await file.read(SIDECAR_MAX_BYTES + 1)
     if len(data) > SIDECAR_MAX_BYTES:
         raise ApiError(413, "payload_too_large", f"sidecar exceeds {SIDECAR_MAX_BYTES} bytes.")
@@ -189,6 +206,7 @@ async def add_derivative(
         status="pending",
         added_at=store.now(),
         added_seq=0,
+        page_index=page_index,
     )
     try:
         d.mkdir(mode=0o700, parents=True, exist_ok=True)

@@ -32,6 +32,7 @@ from typing import Annotated, Any
 
 from fastapi import File, Form, Response, UploadFile
 from pydantic import ValidationError
+from ryuzaki_core.documents import DocumentRead
 from ryuzaki_core.ingest import PARSER_VERSION, artifact_readers
 from ryuzaki_core.ingest.artifact_readers import ArtifactReadError, ReaderName, RecordEntry
 from ryuzaki_core.ingest.image_metadata import ImageMetadata
@@ -45,6 +46,7 @@ from ryuzaki_core.schemas.artifacts import (
     ImageLocator,
     ManifestExhibit,
     MessageLocator,
+    PageLocator,
     ReaderCapabilities,
     RecordLocator,
     VideoFrameLocator,
@@ -87,6 +89,8 @@ class ExhibitRead:
     """An image's own metadata, the reading its `time` and `location` capabilities state."""
     audio: tuple[int, int, int] | None = None
     """BT03: (stream_index, sample_rate, n_frames) of a decoded WAV recording."""
+    document: DocumentRead | None = None
+    """FF04: a document's units and statuses (no text)."""
 
 
 # -- reading exhibits -------------------------------------------------------------------------
@@ -239,6 +243,7 @@ def _read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any]
         frames=got.frames,
         image=got.image,
         audio=got.audio,
+        document=got.document,
     )
 
 
@@ -285,6 +290,8 @@ def _in_range(read: ExhibitRead, ref: ArtifactRef) -> bool:
         return False  # no derivative is kept yet (RP04 adds the derivative store)
     if isinstance(loc, WholeLocator):
         return True
+    if read.document is not None:
+        return document_in_range(read.document, loc)
     if isinstance(loc, MessageLocator):
         return loc.row_index in read.rows
     if isinstance(loc, RecordLocator):
@@ -313,6 +320,35 @@ def _in_range(read: ExhibitRead, ref: ArtifactRef) -> bool:
             and loc.sample_end <= a[2]
         )
     return False
+
+
+def document_in_range(doc: DocumentRead, loc: Any) -> bool:
+    """FF04: a page or slide by its index (a region lies on the page's primary image grid, the
+    one its OCR derivative is made on), or a paragraph or cell by its ordinal (with its
+    `sheet!A1` id when given)."""
+    if isinstance(loc, PageLocator):
+        u = doc.unit(loc.page_index)
+        if u is None or u.kind not in ("page", "slide"):
+            return False
+        if loc.region is None:
+            return True
+        img = u.primary_image()
+        return img is not None and loc.region.within(img.width, img.height)
+    if isinstance(loc, RecordLocator):
+        u = doc.unit(loc.record_index)
+        if u is None or u.kind not in ("paragraph", "cell"):
+            return False
+        return loc.native_record_id is None or loc.native_record_id == unit_native_id(u)
+    return False
+
+
+def unit_native_id(u: Any) -> str | None:
+    """A cell's `sheet!A1` id (sheet by its 1-based position), a paragraph's `p<n>`."""
+    if u.kind == "cell":
+        return f"{u.number}!{u.address}"
+    if u.kind == "paragraph":
+        return f"p{u.number}"
+    return None
 
 
 def resolve_ref(

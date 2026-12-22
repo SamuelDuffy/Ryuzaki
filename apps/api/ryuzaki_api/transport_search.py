@@ -14,7 +14,13 @@ from typing import Literal
 
 from pydantic import ConfigDict, Field
 from ryuzaki_core.schemas import CaseSnapshot
-from ryuzaki_core.schemas.artifacts import ArtifactKind, ArtifactRef, ImageLocator, Point
+from ryuzaki_core.schemas.artifacts import (
+    ArtifactKind,
+    ArtifactRef,
+    ImageLocator,
+    PageLocator,
+    Point,
+)
 
 # RP09: the breadcrumb and the search scope it carries live in the shared schemas now; they are
 # re-exported here so RP04/RP05 code importing them from this module keeps working.
@@ -85,7 +91,7 @@ class SearchHit(_Out):
     """Half-open UTF-16 range in the unit."""
     word_indexes: list[int] | None = None
     """OCR: the matched words (0-based, in the derivative's order)."""
-    regions: list[ImageLocator] | None = None
+    regions: list[ImageLocator | PageLocator] | None = None
     """OCR: each matched word's polygon on the original pixel grid."""
     derivative: DerivativeProvenance | None = None
 
@@ -258,6 +264,9 @@ class DerivativeRecord(_Out):
     added_seq: int
     approved_seq: int | None = None
     revoked_seq: int | None = None
+    page_index: int | None = None
+    """FF04: the document page the OCR was made from (its polygons lie on that page's primary
+    image grid); None for an image's derivative."""
 
 
 class DerivativeList(_Out):

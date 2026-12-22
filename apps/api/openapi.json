@@ -13705,6 +13705,454 @@
         }
       }
     },
+    "/v1/cases/{case_id}/documents/{file_id}/structure": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A document exhibit's units, processing status, issues and page OCR state (no text)",
+        "operationId": "document_structure_v1_cases__case_id__documents__file_id__structure_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentStructure"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/documents/view": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One document unit's original text layer (recorded as viewed before it is returned)",
+        "operationId": "document_view_v1_cases__case_id__documents_view_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/documents/ocr": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A page's OCR derivative words and polygons (a derivative; recorded as viewed)",
+        "operationId": "document_ocr_v1_cases__case_id__documents_ocr_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOcrView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/documents/page-image": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The primary image a PDF page draws (recorded as viewed before it is returned)",
+        "operationId": "document_page_image_v1_cases__case_id__documents_page_image_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The page image",
+            "content": {
+              "image/png": {},
+              "image/jpeg": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/documents/original": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A document exhibit's original bytes, unchanged (recorded as viewed first)",
+        "operationId": "document_original_v1_cases__case_id__documents_original_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The original file",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/footwear": {
       "get": {
         "tags": [
@@ -24676,6 +25124,16 @@
                 "type": "null"
               }
             ]
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentUnitInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -26111,6 +26569,8 @@
                   "location_csv",
                   "mp4_timing",
                   "audio_wav",
+                  "document_pdf",
+                  "document_ooxml",
                   "unsupported"
                 ]
               },
@@ -38179,6 +38639,17 @@
               }
             ],
             "title": "Revoked Seq"
+          },
+          "page_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Index"
           }
         },
         "additionalProperties": false,
@@ -38895,6 +39366,633 @@
         ],
         "title": "DiscoveryBreadcrumb",
         "description": "How an item was found, enough to run the search again: the exact query (kept in case\nstorage only), scope, facet filters, sort, snapshot and index revision, and the item's rank\nin the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."
+      },
+      "DocumentImageInfo": {
+        "properties": {
+          "obj": {
+            "type": "integer",
+            "title": "Obj"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "encoding": {
+            "type": "string",
+            "title": "Encoding"
+          },
+          "box": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Box"
+          },
+          "extractable": {
+            "type": "boolean",
+            "title": "Extractable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "obj",
+          "width",
+          "height",
+          "encoding",
+          "box",
+          "extractable"
+        ],
+        "title": "DocumentImageInfo"
+      },
+      "DocumentIssueText": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "DocumentIssueText"
+      },
+      "DocumentLine": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "size": {
+            "type": "number",
+            "title": "Size"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "x",
+          "y",
+          "size"
+        ],
+        "title": "DocumentLine"
+      },
+      "DocumentOcrView": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "source": {
+            "type": "string",
+            "const": "derivative_ocr",
+            "title": "Source",
+            "default": "derivative_ocr"
+          },
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "approved_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Seq"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "words": {
+            "items": {
+              "$ref": "#/components/schemas/OcrWord"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Words"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "derivative_id",
+          "derivative_sha256",
+          "engine",
+          "engine_version",
+          "approved_seq",
+          "status",
+          "width",
+          "height",
+          "words"
+        ],
+        "title": "DocumentOcrView",
+        "description": "The audited view of a page's approved OCR derivative: a derivative, not the original."
+      },
+      "DocumentPartFailure": {
+        "properties": {
+          "part": {
+            "type": "string",
+            "title": "Part"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "part",
+          "code"
+        ],
+        "title": "DocumentPartFailure"
+      },
+      "DocumentStructure": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "title": "Parse Revision"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "docx",
+              "xlsx",
+              "pptx",
+              "office_encrypted"
+            ],
+            "title": "Format"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "partial",
+              "encrypted",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "failures": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPartFailure"
+            },
+            "type": "array",
+            "title": "Failures"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentUnitMeta"
+            },
+            "type": "array",
+            "title": "Units"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "issue_text": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentIssueText"
+            },
+            "type": "array",
+            "title": "Issue Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "format",
+          "status",
+          "issues",
+          "failures",
+          "units",
+          "counts",
+          "issue_text"
+        ],
+        "title": "DocumentStructure",
+        "description": "A document exhibit's units and processing outcome: metadata only, never text."
+      },
+      "DocumentUnitInfo": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "docx",
+              "xlsx",
+              "pptx",
+              "office_encrypted"
+            ],
+            "title": "Format"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "page",
+              "slide",
+              "paragraph",
+              "cell",
+              "whole"
+            ],
+            "title": "Unit"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image_only",
+              "empty",
+              "failed",
+              "encrypted",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "document_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "partial",
+              "encrypted",
+              "unreadable"
+            ],
+            "title": "Document Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "unit",
+          "status",
+          "document_status"
+        ],
+        "title": "DocumentUnitInfo",
+        "description": "What a document row is (no text): its format, unit, position, processing status and\nissues (fixed codes)."
+      },
+      "DocumentUnitMeta": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "page",
+              "slide",
+              "paragraph",
+              "cell",
+              "whole"
+            ],
+            "title": "Unit"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image_only",
+              "empty",
+              "failed",
+              "encrypted",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "n_chars": {
+            "type": "integer",
+            "title": "N Chars",
+            "default": 0
+          },
+          "image": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentImageInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ocr": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "revoked"
+            ],
+            "title": "Ocr",
+            "default": "none"
+          },
+          "ocr_derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Derivative Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "ref",
+          "artifact_id",
+          "unit",
+          "status"
+        ],
+        "title": "DocumentUnitMeta"
+      },
+      "DocumentView": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "source": {
+            "type": "string",
+            "const": "original_text_layer",
+            "title": "Source",
+            "default": "original_text_layer"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "page",
+              "slide",
+              "paragraph",
+              "cell",
+              "whole"
+            ],
+            "title": "Unit"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image_only",
+              "empty",
+              "failed",
+              "encrypted",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "formula": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formula"
+          },
+          "fonts_missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fonts Missing"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "unit",
+          "status",
+          "text",
+          "lines",
+          "truncated",
+          "view_sha256"
+        ],
+        "title": "DocumentView",
+        "description": "The audited view of one unit's ORIGINAL text layer (never OCR). Recorded as viewed\nbefore it is returned; never cached or logged."
+      },
+      "DocumentViewRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "DocumentViewRequest"
       },
       "DriftEstimate": {
         "properties": {
@@ -48415,6 +49513,8 @@
                   "location_csv",
                   "mp4_timing",
                   "audio_wav",
+                  "document_pdf",
+                  "document_ooxml",
                   "unsupported"
                 ]
               },
@@ -48659,6 +49759,8 @@
                   "location_csv",
                   "mp4_timing",
                   "audio_wav",
+                  "document_pdf",
+                  "document_ooxml",
                   "unsupported"
                 ]
               },
@@ -56018,6 +57120,31 @@
         ],
         "title": "Occurrence",
         "description": "One observed message of one exhibit (metadata only)."
+      },
+      "OcrWord": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "polygon": {
+            "items": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Polygon"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "polygon"
+        ],
+        "title": "OcrWord"
       },
       "OrderConflict": {
         "properties": {
@@ -65975,7 +67102,14 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/ImageLocator"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ImageLocator"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PageLocator"
+                    }
+                  ]
                 },
                 "type": "array"
               },

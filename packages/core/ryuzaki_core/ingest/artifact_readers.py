@@ -24,6 +24,10 @@ declaration give another revision, so refs to the old one stop resolving.
 - `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
   Each record is a point with its coordinates, accuracy, source, datum and time as written.
   Location points are records with the `location` field, not a locator kind.
+- `document_pdf` / `document_ooxml` (FF04): a PDF, or a DOCX, XLSX or PPTX package (or an
+  encrypted Office file, detected and not decrypted), read by `ryuzaki_core.documents`. A ref
+  names a page or slide (`page`), a paragraph or cell (`record`, the unit's ordinal), or the
+  whole exhibit. A damaged document stays readable: each unit carries its own status.
 - `unsupported`: any other file. Only the whole exhibit can be named; its hash and size are
   kept.
 
@@ -40,6 +44,15 @@ from typing import Any, Literal
 
 from pydantic import ValidationError
 
+from ..documents import (
+    DOCUMENT_READER_VERSION,
+    DocumentError,
+    DocumentRead,
+    is_encrypted_office,
+    is_pdf,
+    ooxml_kind,
+    read_document,
+)
 from ..schemas.artifacts import (
     ArtifactKind,
     FieldCapability,
@@ -68,7 +81,14 @@ ARTIFACT_PROJECTION_REVISION = "1"
 PNG_MAX_SIDE = 1 << 31
 
 ReaderName = Literal[
-    "image_png", "device_log_csv", "location_csv", "mp4_timing", "audio_wav", "unsupported"
+    "image_png",
+    "device_log_csv",
+    "location_csv",
+    "mp4_timing",
+    "audio_wav",
+    "document_pdf",
+    "document_ooxml",
+    "unsupported",
 ]
 
 
@@ -110,6 +130,8 @@ class ArtifactRead:
     audio: tuple[int, int, int] | None = None
     """audio_wav: (stream_index, sample_rate, n_frames) an audio range locator can name inside;
     None when the samples are not decoded (no range resolves)."""
+    document: DocumentRead | None = None
+    """document_*: the document's units and statuses, without any text (`structure()`)."""
 
 
 @dataclass(frozen=True)
@@ -137,6 +159,12 @@ READERS: dict[ReaderName, Reader] = {
     ),
     "location_csv": Reader("location_csv", "1", "record", ("whole", "record"), False),
     "audio_wav": Reader("audio_wav", WAV_READER_VERSION, "audio", ("whole", "audio_range"), False),
+    "document_pdf": Reader(
+        "document_pdf", DOCUMENT_READER_VERSION, "document", ("whole", "page"), False
+    ),
+    "document_ooxml": Reader(
+        "document_ooxml", DOCUMENT_READER_VERSION, "document", ("whole", "page", "record"), False
+    ),
     "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
 }
 MEDIA_TYPES: dict[ReaderName, str | None] = {
@@ -145,6 +173,8 @@ MEDIA_TYPES: dict[ReaderName, str | None] = {
     "mp4_timing": "video/mp4",
     "location_csv": "text/csv",
     "audio_wav": "audio/wav",
+    "document_pdf": "application/pdf",
+    "document_ooxml": None,
     "unsupported": None,
 }
 
@@ -185,6 +215,8 @@ def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
         return field_table(streams="provided")
     if reader.name == "location_csv":
         return field_table(time="unknown", native_id="unknown", location="unknown")
+    if reader.artifact_kind == "document":
+        return field_table(pages="unknown", text="unknown")
     return field_table()
 
 
@@ -206,6 +238,10 @@ def detect_reader(data: bytes) -> Reader:
         return READERS["image_png"]
     if is_wav(data):
         return READERS["audio_wav"]
+    if is_pdf(data):
+        return READERS["document_pdf"]
+    if is_encrypted_office(data) or ooxml_kind(data) is not None:
+        return READERS["document_ooxml"]
     return READERS["mp4_timing" if is_mp4_video(data) else "unsupported"]
 
 
@@ -270,7 +306,30 @@ def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> Art
             else None
         )
         return ArtifactRead(1, _static_fields(reader), audio=audio)
+    if reader.artifact_kind == "document":
+        return read_document_exhibit(reader, data)
     return ArtifactRead(1, _static_fields(reader))
+
+
+# -- document_pdf, document_ooxml -------------------------------------------------------------
+
+
+def read_document_exhibit(reader: Reader, data: bytes) -> ArtifactRead:
+    """One row per unit (page, slide, paragraph, cell), or one whole-exhibit row when no unit
+    could be read (an encrypted Office file, a malformed main part)."""
+    want_pdf = reader.name == "document_pdf"
+    if want_pdf != is_pdf(data):
+        raise ArtifactReadError("unusable_content", "The file is not a document of this type.")
+    try:
+        doc = read_document(data)
+    except DocumentError as e:
+        raise ArtifactReadError(e.code, e.message) from None
+    any_text = any(u.status == "text" for u in doc.units)
+    fields = field_table(
+        pages="provided" if doc.units else "absent_in_source",
+        text="provided" if any_text else "absent_in_source",
+    )
+    return ArtifactRead(max(1, len(doc.units)), fields, document=doc.structure())
 
 
 # -- image_png --------------------------------------------------------------------------------
