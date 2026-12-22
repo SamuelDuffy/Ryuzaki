@@ -1,0 +1,17 @@
+/* Evidence > Mail and containers: plain labelled tables, no colour coding. */
+.root { display: grid; gap: var(--sp-4); min-width: 0; }
+.note { color: var(--text-2); font-size: var(--fs-sm); margin: var(--sp-2) var(--sp-3); }
+.strong { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.sub { display: block; color: var(--text-2); font-size: var(--fs-xs); }
+.mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-xs); }
+.parts td.path { white-space: nowrap; overflow-wrap: normal; }
+.tree { display: inline-block; overflow-wrap: anywhere; }
+.dl { display: inline-flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.dl .note { margin: 0; }
+.open { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+.parts { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); table-layout: auto; }
+.parts th, .parts td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.parts thead th { color: var(--text-2); font-size: var(--fs-xs); font-weight: var(--fw-semibold); }
+.list { margin: 0; padding-inline-start: 1.1em; }
+.frame { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: var(--r-2, 6px); background: #fff; margin-bottom: var(--sp-3); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

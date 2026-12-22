@@ -963,6 +963,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/mail/containers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mailbox and container exhibits in the scope, with support status (metadata only) */
+        get: operations["mail_containers_v1_cases__case_id__mail_containers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/mail/exhibits/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One mailbox or container: records, MIME parts with byte spans, archive listings and repeated content (metadata only) */
+        get: operations["mail_exhibit_v1_cases__case_id__mail_exhibits__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/mail/html": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One record's HTML body rewritten for safe display (recorded as viewed first) */
+        post: operations["mail_html_v1_cases__case_id__mail_html_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/mail/bytes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The decoded bytes of one attachment, inline part or archive member, by pointer (recorded as viewed first) */
+        post: operations["mail_bytes_v1_cases__case_id__mail_bytes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/hypotheses": {
         parameters: {
             query?: never;
@@ -4612,6 +4680,64 @@ export interface components {
              */
             type: "any";
         };
+        /** ArchiveListing */
+        ArchiveListing: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "truncated" | "unreadable";
+            /** Reason */
+            reason?: string | null;
+            /** Depth */
+            depth: number;
+            /** N Members Declared */
+            n_members_declared: number | null;
+            /** Members */
+            members: components["schemas"]["ArchiveMember"][];
+            /**
+             * N Not Listed
+             * @default 0
+             */
+            n_not_listed: number;
+            /** Limits Hit */
+            limits_hit?: string[];
+        };
+        /** ArchiveMember */
+        ArchiveMember: {
+            /** Index */
+            index: number;
+            /** Name */
+            name: string;
+            /** Issues */
+            issues: ("absolute" | "parent_traversal" | "backslash" | "drive_letter" | "nul_byte" | "control_character" | "empty" | "duplicate_name")[];
+            /** Is Dir */
+            is_dir: boolean;
+            /** Method */
+            method: string;
+            /** Encrypted */
+            encrypted: boolean;
+            /** Compressed Size */
+            compressed_size: number;
+            /** Declared Size */
+            declared_size: number;
+            /** Local Header Offset */
+            local_header_offset: number;
+            /** Crc32 */
+            crc32: string;
+            /**
+             * Read State
+             * @enum {string}
+             */
+            read_state: "read" | "directory" | "encrypted" | "over_member_limit" | "over_ratio_limit" | "over_total_limit" | "depth_limit" | "member_count_limit" | "unsupported_method" | "crc_mismatch" | "truncated";
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Sha256 */
+            sha256?: string | null;
+            /** Detected Type */
+            detected_type?: string | null;
+            archive?: components["schemas"]["ArchiveListing"] | null;
+        };
         /** ArtifactContentRequest */
         ArtifactContentRequest: {
             ref: components["schemas"]["ArtifactRef"];
@@ -5838,6 +5964,16 @@ export interface components {
             /** Groups */
             groups: components["schemas"]["GroupView"][];
         };
+        /**
+         * ByteSpan
+         * @description A half-open byte range [start, end) in the exhibit as stored.
+         */
+        ByteSpan: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+        };
         /** CallRecord */
         CallRecord: {
             /** Call Id */
@@ -6119,7 +6255,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers" | "mail_html" | "mail_bytes") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -12921,6 +13057,29 @@ export interface components {
             /** Due For Purge */
             due_for_purge: boolean;
         };
+        /** HtmlReport */
+        HtmlReport: {
+            /** Charset */
+            charset: string | null;
+            /** Truncated */
+            truncated: boolean;
+            /** N Scripts Removed */
+            n_scripts_removed: number;
+            /** N Event Handlers Removed */
+            n_event_handlers_removed: number;
+            /** N Remote Blocked */
+            n_remote_blocked: number;
+            /** N Inline Resolved */
+            n_inline_resolved: number;
+            /** N Inline Unresolved */
+            n_inline_unresolved: number;
+            /** N Links Disabled */
+            n_links_disabled: number;
+            /** N Styles Removed */
+            n_styles_removed: number;
+            /** N Elements Removed */
+            n_elements_removed: number;
+        };
         /** Hypothesis */
         Hypothesis: {
             /** Hypothesis Id */
@@ -14713,6 +14872,210 @@ export interface components {
             n_diff_pairs: number;
             /** N Authors */
             n_authors: number;
+        };
+        /** MailContainer */
+        MailContainer: {
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Exhibit Kind
+             * @enum {string}
+             */
+            exhibit_kind: "message" | "artifact";
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "mbox" | "eml" | "pst" | "ost" | "zip" | "gzip" | "7z" | "rar" | "tar";
+            /**
+             * Support
+             * @enum {string}
+             */
+            support: "read" | "unsupported";
+            /** Reason */
+            reason?: string | null;
+            /** Variant */
+            variant?: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+        };
+        /** MailContainersResponse */
+        MailContainersResponse: {
+            /** Containers */
+            containers: components["schemas"]["MailContainer"][];
+            limits: components["schemas"]["MailLimits"];
+        };
+        /** MailExhibit */
+        MailExhibit: {
+            container: components["schemas"]["MailContainer"];
+            /** Records */
+            records: components["schemas"]["MailRecord"][];
+            /**
+             * N Records Not Listed
+             * @default 0
+             */
+            n_records_not_listed: number;
+            archive?: components["schemas"]["ArchiveListing"] | null;
+            /** Repeats */
+            repeats: components["schemas"]["RepeatGroup"][];
+            limits: components["schemas"]["MailLimits"];
+        };
+        /** MailHtmlResponse */
+        MailHtmlResponse: {
+            pointer: components["schemas"]["MailPointer"];
+            /** Html */
+            html: string;
+            report: components["schemas"]["HtmlReport"];
+        };
+        /** MailLimits */
+        MailLimits: {
+            /**
+             * Max Depth
+             * @default 3
+             */
+            max_depth: number;
+            /**
+             * Max Members Per Archive
+             * @default 500
+             */
+            max_members_per_archive: number;
+            /**
+             * Max Members Total
+             * @default 2000
+             */
+            max_members_total: number;
+            /**
+             * Max Member Bytes
+             * @default 8388608
+             */
+            max_member_bytes: number;
+            /**
+             * Max Ratio
+             * @default 100
+             */
+            max_ratio: number;
+            /**
+             * Max Read Bytes Total
+             * @default 67108864
+             */
+            max_read_bytes_total: number;
+            /**
+             * Max Parts Per Record
+             * @default 200
+             */
+            max_parts_per_record: number;
+            /**
+             * Max Records
+             * @default 5000
+             */
+            max_records: number;
+            /**
+             * Max Html Bytes
+             * @default 1048576
+             */
+            max_html_bytes: number;
+            /**
+             * Max Inline Image Bytes
+             * @default 2097152
+             */
+            max_inline_image_bytes: number;
+        };
+        /** MailPart */
+        MailPart: {
+            /** Path */
+            path: string;
+            /** Parent */
+            parent: string | null;
+            /** Depth */
+            depth: number;
+            /** Content Type */
+            content_type: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "body_plain" | "body_html" | "attachment" | "inline" | "embedded_message" | "other";
+            /** Disposition */
+            disposition?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /** Content Id */
+            content_id?: string | null;
+            /** Transfer Encoding */
+            transfer_encoding?: string | null;
+            entity_span?: components["schemas"]["ByteSpan"] | null;
+            body_span?: components["schemas"]["ByteSpan"] | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Sha256 */
+            sha256?: string | null;
+            /** Detected Type */
+            detected_type?: string | null;
+            archive?: components["schemas"]["ArchiveListing"] | null;
+        };
+        /**
+         * MailPointer
+         * @description One part or member by ancestry: the record (None for an archive exhibit), the MIME part
+         *     path ("1.2"; None for the archive exhibit itself), then archive member indexes, outermost
+         *     first.
+         */
+        MailPointer: {
+            /** File Id */
+            file_id: string;
+            /** Item */
+            item?: number | null;
+            /** Part */
+            part?: string | null;
+            /** Members */
+            members?: number[];
+        };
+        /** MailReadRequest */
+        MailReadRequest: {
+            pointer: components["schemas"]["MailPointer"];
+            /** File Sha256 */
+            file_sha256: string;
+        };
+        /** MailRecord */
+        MailRecord: {
+            /** Item */
+            item: number;
+            span: components["schemas"]["ByteSpan"];
+            /** Native Id */
+            native_id?: string | null;
+            /** Sender */
+            sender?: string | null;
+            /** Date Native */
+            date_native?: string | null;
+            /** Date Utc */
+            date_utc?: string | null;
+            row?: components["schemas"]["MessageRef"] | null;
+            /** Not Imported */
+            not_imported?: ("no_sender" | "no_plain_body" | "empty_after_cleaning" | "not_imported") | null;
+            /** Has Plain */
+            has_plain: boolean;
+            /** Has Html */
+            has_html: boolean;
+            /** Encrypted Body */
+            encrypted_body: boolean;
+            /** N Parts */
+            n_parts: number;
+            /** N Attachments */
+            n_attachments: number;
+            /** N Inline */
+            n_inline: number;
+            /**
+             * N Parts Not Listed
+             * @default 0
+             */
+            n_parts_not_listed: number;
+            /** Spans Resolved */
+            spans_resolved: boolean;
+            /** Parts */
+            parts: components["schemas"]["MailPart"][];
         };
         /** ManifestBuild */
         ManifestBuild: {
@@ -18166,6 +18529,21 @@ export interface components {
         RemovedSampleResponse: {
             /** Groups */
             groups: components["schemas"]["RemovedGroup"][];
+        };
+        /**
+         * RepeatGroup
+         * @description Identical decoded bytes found at several places in one exhibit. The exhibit stays the
+         *     one original copy; nothing is extracted or stored per occurrence.
+         */
+        RepeatGroup: {
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Occurrences */
+            occurrences: components["schemas"]["MailPointer"][];
+            /** Names */
+            names: (string | null)[];
         };
         /** ReplayManifest */
         ReplayManifest: {
@@ -26348,6 +26726,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseLocationsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mail_containers_v1_cases__case_id__mail_containers_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailContainersResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mail_exhibit_v1_cases__case_id__mail_exhibits__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailExhibit"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mail_html_v1_cases__case_id__mail_html_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailHtmlResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mail_bytes_v1_cases__case_id__mail_bytes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailReadRequest"];
+            };
+        };
+        responses: {
+            /** @description The decoded bytes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
                 };
             };
             /** @description malformed_request */

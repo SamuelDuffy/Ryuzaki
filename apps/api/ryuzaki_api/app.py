@@ -40,6 +40,7 @@ from .fusion_benchmark import fusion_router
 from .lambdag_view import grammar_router
 from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
+from .mail_views import mail_containers as _mail_containers  # noqa: F401  (FF08, on cases_router)
 from .objections import list_objections as _list_objections  # noqa: F401  (on cases_router)
 from .precedents import default_precedents_dir, precedents_router
 from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)

@@ -6219,6 +6219,335 @@
         }
       }
     },
+    "/v1/cases/{case_id}/mail/containers": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Mailbox and container exhibits in the scope, with support status (metadata only)",
+        "operationId": "mail_containers_v1_cases__case_id__mail_containers_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailContainersResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/mail/exhibits/{file_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One mailbox or container: records, MIME parts with byte spans, archive listings and repeated content (metadata only)",
+        "operationId": "mail_exhibit_v1_cases__case_id__mail_exhibits__file_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailExhibit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/mail/html": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One record's HTML body rewritten for safe display (recorded as viewed first)",
+        "operationId": "mail_html_v1_cases__case_id__mail_html_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailHtmlResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/mail/bytes": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The decoded bytes of one attachment, inline part or archive member, by pointer (recorded as viewed first)",
+        "operationId": "mail_bytes_v1_cases__case_id__mail_bytes_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The decoded bytes.",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/hypotheses": {
       "get": {
         "tags": [
@@ -24019,6 +24348,206 @@
         "title": "AnySubject",
         "description": "A wildcard: an abstention on \"which one\" (for example `handle_role(account, any)`)."
       },
+      "ArchiveListing": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "truncated",
+              "unreadable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "depth": {
+            "type": "integer",
+            "title": "Depth"
+          },
+          "n_members_declared": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Members Declared"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveMember"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "n_not_listed": {
+            "type": "integer",
+            "title": "N Not Listed",
+            "default": 0
+          },
+          "limits_hit": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits Hit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "depth",
+          "n_members_declared",
+          "members"
+        ],
+        "title": "ArchiveListing"
+      },
+      "ArchiveMember": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "issues": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "absolute",
+                "parent_traversal",
+                "backslash",
+                "drive_letter",
+                "nul_byte",
+                "control_character",
+                "empty",
+                "duplicate_name"
+              ]
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "is_dir": {
+            "type": "boolean",
+            "title": "Is Dir"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "encrypted": {
+            "type": "boolean",
+            "title": "Encrypted"
+          },
+          "compressed_size": {
+            "type": "integer",
+            "title": "Compressed Size"
+          },
+          "declared_size": {
+            "type": "integer",
+            "title": "Declared Size"
+          },
+          "local_header_offset": {
+            "type": "integer",
+            "title": "Local Header Offset"
+          },
+          "crc32": {
+            "type": "string",
+            "title": "Crc32"
+          },
+          "read_state": {
+            "type": "string",
+            "enum": [
+              "read",
+              "directory",
+              "encrypted",
+              "over_member_limit",
+              "over_ratio_limit",
+              "over_total_limit",
+              "depth_limit",
+              "member_count_limit",
+              "unsupported_method",
+              "crc_mismatch",
+              "truncated"
+            ],
+            "title": "Read State"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "detected_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Type"
+          },
+          "archive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveListing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "name",
+          "issues",
+          "is_dir",
+          "method",
+          "encrypted",
+          "compressed_size",
+          "declared_size",
+          "local_header_offset",
+          "crc32",
+          "read_state"
+        ],
+        "title": "ArchiveMember"
+      },
       "ArtifactContentRequest": {
         "properties": {
           "ref": {
@@ -27447,6 +27976,28 @@
         "title": "BoundarySequence",
         "description": "One account's sequence with the examiner's marks and groups, each with its status now.\n\n`segments` follow from the marks with status `ok` only; `groups` are reported beside them\nand never change them. No model output is part of this payload."
       },
+      "ByteSpan": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ByteSpan",
+        "description": "A half-open byte range [start, end) in the exhibit as stored."
+      },
       "CallRecord": {
         "properties": {
           "call_id": {
@@ -28506,7 +29057,9 @@
                   "artifact_audio_overview",
                   "artifact_locations",
                   "search_context",
-                  "artifact_identifiers"
+                  "artifact_identifiers",
+                  "mail_html",
+                  "mail_bytes"
                 ]
               },
               {
@@ -47595,6 +48148,72 @@
         ],
         "title": "HoldsQueueRow"
       },
+      "HtmlReport": {
+        "properties": {
+          "charset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charset"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "n_scripts_removed": {
+            "type": "integer",
+            "title": "N Scripts Removed"
+          },
+          "n_event_handlers_removed": {
+            "type": "integer",
+            "title": "N Event Handlers Removed"
+          },
+          "n_remote_blocked": {
+            "type": "integer",
+            "title": "N Remote Blocked"
+          },
+          "n_inline_resolved": {
+            "type": "integer",
+            "title": "N Inline Resolved"
+          },
+          "n_inline_unresolved": {
+            "type": "integer",
+            "title": "N Inline Unresolved"
+          },
+          "n_links_disabled": {
+            "type": "integer",
+            "title": "N Links Disabled"
+          },
+          "n_styles_removed": {
+            "type": "integer",
+            "title": "N Styles Removed"
+          },
+          "n_elements_removed": {
+            "type": "integer",
+            "title": "N Elements Removed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "charset",
+          "truncated",
+          "n_scripts_removed",
+          "n_event_handlers_removed",
+          "n_remote_blocked",
+          "n_inline_resolved",
+          "n_inline_unresolved",
+          "n_links_disabled",
+          "n_styles_removed",
+          "n_elements_removed"
+        ],
+        "title": "HtmlReport"
+      },
       "Hypothesis": {
         "properties": {
           "hypothesis_id": {
@@ -52384,6 +53003,601 @@
         ],
         "title": "LrBounds",
         "description": "The log10 LR range the validation data empirically support (ELUB). Reported next to the\nLR, never applied to it: an LR outside the range rests on extrapolation by the calibration.\nMeasured on the calibration half of `source_run` for the stated condition."
+      },
+      "MailContainer": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "exhibit_kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "artifact"
+            ],
+            "title": "Exhibit Kind"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "mbox",
+              "eml",
+              "pst",
+              "ost",
+              "zip",
+              "gzip",
+              "7z",
+              "rar",
+              "tar"
+            ],
+            "title": "Profile"
+          },
+          "support": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unsupported"
+            ],
+            "title": "Support"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "exhibit_kind",
+          "profile",
+          "support",
+          "sha256",
+          "n_bytes"
+        ],
+        "title": "MailContainer"
+      },
+      "MailContainersResponse": {
+        "properties": {
+          "containers": {
+            "items": {
+              "$ref": "#/components/schemas/MailContainer"
+            },
+            "type": "array",
+            "title": "Containers"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/MailLimits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "containers",
+          "limits"
+        ],
+        "title": "MailContainersResponse"
+      },
+      "MailExhibit": {
+        "properties": {
+          "container": {
+            "$ref": "#/components/schemas/MailContainer"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/MailRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_records_not_listed": {
+            "type": "integer",
+            "title": "N Records Not Listed",
+            "default": 0
+          },
+          "archive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveListing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repeats": {
+            "items": {
+              "$ref": "#/components/schemas/RepeatGroup"
+            },
+            "type": "array",
+            "title": "Repeats"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/MailLimits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "container",
+          "records",
+          "repeats",
+          "limits"
+        ],
+        "title": "MailExhibit"
+      },
+      "MailHtmlResponse": {
+        "properties": {
+          "pointer": {
+            "$ref": "#/components/schemas/MailPointer"
+          },
+          "html": {
+            "type": "string",
+            "title": "Html"
+          },
+          "report": {
+            "$ref": "#/components/schemas/HtmlReport"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pointer",
+          "html",
+          "report"
+        ],
+        "title": "MailHtmlResponse"
+      },
+      "MailLimits": {
+        "properties": {
+          "max_depth": {
+            "type": "integer",
+            "title": "Max Depth",
+            "default": 3
+          },
+          "max_members_per_archive": {
+            "type": "integer",
+            "title": "Max Members Per Archive",
+            "default": 500
+          },
+          "max_members_total": {
+            "type": "integer",
+            "title": "Max Members Total",
+            "default": 2000
+          },
+          "max_member_bytes": {
+            "type": "integer",
+            "title": "Max Member Bytes",
+            "default": 8388608
+          },
+          "max_ratio": {
+            "type": "integer",
+            "title": "Max Ratio",
+            "default": 100
+          },
+          "max_read_bytes_total": {
+            "type": "integer",
+            "title": "Max Read Bytes Total",
+            "default": 67108864
+          },
+          "max_parts_per_record": {
+            "type": "integer",
+            "title": "Max Parts Per Record",
+            "default": 200
+          },
+          "max_records": {
+            "type": "integer",
+            "title": "Max Records",
+            "default": 5000
+          },
+          "max_html_bytes": {
+            "type": "integer",
+            "title": "Max Html Bytes",
+            "default": 1048576
+          },
+          "max_inline_image_bytes": {
+            "type": "integer",
+            "title": "Max Inline Image Bytes",
+            "default": 2097152
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MailLimits"
+      },
+      "MailPart": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent"
+          },
+          "depth": {
+            "type": "integer",
+            "title": "Depth"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "body_plain",
+              "body_html",
+              "attachment",
+              "inline",
+              "embedded_message",
+              "other"
+            ],
+            "title": "Role"
+          },
+          "disposition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disposition"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "content_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Id"
+          },
+          "transfer_encoding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transfer Encoding"
+          },
+          "entity_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ByteSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "body_span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ByteSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "detected_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Type"
+          },
+          "archive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveListing"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "parent",
+          "depth",
+          "content_type",
+          "role"
+        ],
+        "title": "MailPart"
+      },
+      "MailPointer": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,3}(\\.[1-9][0-9]{0,3}){0,15}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
+          },
+          "members": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Members"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "MailPointer",
+        "description": "One part or member by ancestry: the record (None for an archive exhibit), the MIME part\npath (\"1.2\"; None for the archive exhibit itself), then archive member indexes, outermost\nfirst."
+      },
+      "MailReadRequest": {
+        "properties": {
+          "pointer": {
+            "$ref": "#/components/schemas/MailPointer"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pointer",
+          "file_sha256"
+        ],
+        "title": "MailReadRequest"
+      },
+      "MailRecord": {
+        "properties": {
+          "item": {
+            "type": "integer",
+            "title": "Item"
+          },
+          "span": {
+            "$ref": "#/components/schemas/ByteSpan"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender"
+          },
+          "date_native": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Native"
+          },
+          "date_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Utc"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "not_imported": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_sender",
+                  "no_plain_body",
+                  "empty_after_cleaning",
+                  "not_imported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Imported"
+          },
+          "has_plain": {
+            "type": "boolean",
+            "title": "Has Plain"
+          },
+          "has_html": {
+            "type": "boolean",
+            "title": "Has Html"
+          },
+          "encrypted_body": {
+            "type": "boolean",
+            "title": "Encrypted Body"
+          },
+          "n_parts": {
+            "type": "integer",
+            "title": "N Parts"
+          },
+          "n_attachments": {
+            "type": "integer",
+            "title": "N Attachments"
+          },
+          "n_inline": {
+            "type": "integer",
+            "title": "N Inline"
+          },
+          "n_parts_not_listed": {
+            "type": "integer",
+            "title": "N Parts Not Listed",
+            "default": 0
+          },
+          "spans_resolved": {
+            "type": "boolean",
+            "title": "Spans Resolved"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/MailPart"
+            },
+            "type": "array",
+            "title": "Parts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item",
+          "span",
+          "has_plain",
+          "has_html",
+          "encrypted_body",
+          "n_parts",
+          "n_attachments",
+          "n_inline",
+          "spans_resolved",
+          "parts"
+        ],
+        "title": "MailRecord"
       },
       "ManifestBuild": {
         "properties": {
@@ -61747,6 +62961,50 @@
           "groups"
         ],
         "title": "RemovedSampleResponse"
+      },
+      "RepeatGroup": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "occurrences": {
+            "items": {
+              "$ref": "#/components/schemas/MailPointer"
+            },
+            "type": "array",
+            "title": "Occurrences"
+          },
+          "names": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Names"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256",
+          "n_bytes",
+          "occurrences",
+          "names"
+        ],
+        "title": "RepeatGroup",
+        "description": "Identical decoded bytes found at several places in one exhibit. The exhibit stays the\none original copy; nothing is extracted or stored per occurrence."
       },
       "ReplayManifest": {
         "properties": {

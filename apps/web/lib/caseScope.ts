@@ -36,6 +36,7 @@ export const CASE_TABS = [
   "reports",
   "findings",
   "channels",
+  "mail",
 ] as const;
 export type CaseTab = (typeof CASE_TABS)[number];
 
@@ -171,6 +172,8 @@ const PARAMS: [string, RegExp][] = [
   // ref (exhibit.parse_revision.row), kept as before so older links still open.
   ["x", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.(m\d{1,7}|r\d{1,7}|p\d{1,5}|i|w|v\d{1,2}\.-?\d{1,15}|a\d{1,2}\.\d{1,12}-\d{1,12})$/],
   ["m", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
+  // Mail and containers (FF08): the open exhibit, optionally one mailbox record (E1.3).
+  ["ml", /^E[1-9][0-9]{0,3}(\.\d{1,7})?$/],
 ];
 export type ParamKey = (typeof PARAMS)[number][0];
 export type CaseParams = Partial<Record<string, string>>;

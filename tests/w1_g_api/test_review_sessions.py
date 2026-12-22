@@ -171,6 +171,11 @@ def _ref_body(prior: Prior, f: str, artifact: bool = False) -> dict[str, Any]:
     return {"ref": prior.message_refs[f]}
 
 
+def _mail_body(item: int | None) -> dict[str, Any]:
+    ptr: dict[str, Any] = {"file_id": "E3", "item": item, "part": None if item is not None else "1"}
+    return {"pointer": ptr, "file_sha256": "0" * 64}
+
+
 def _probes(
     prior: Prior, snapshot_id: str = "0" * 32
 ) -> dict[tuple[str, str], tuple[list[Call], list[Call]]]:
@@ -625,6 +630,23 @@ def _probes(
         ("GET", "/v1/cases/{case_id}/context/contacts"): (
             [("GET", f"{c}/context/contacts?file_id=E3", snap)],
             [("GET", f"{c}/context/contacts", snap)],
+        ),
+        # FF08 mail and containers: not session-safe (refused while a session is active).
+        ("GET", "/v1/cases/{case_id}/mail/containers"): (
+            [("GET", f"{c}/mail/containers?file_id=E3", snap)],
+            [],
+        ),
+        ("GET", "/v1/cases/{case_id}/mail/exhibits/{file_id}"): (
+            [("GET", f"{c}/mail/exhibits/E3", snap)],
+            [],
+        ),
+        ("POST", "/v1/cases/{case_id}/mail/html"): (
+            [("POST", f"{c}/mail/html", {"json": _mail_body(0)})],
+            [],
+        ),
+        ("POST", "/v1/cases/{case_id}/mail/bytes"): (
+            [("POST", f"{c}/mail/bytes", {"json": _mail_body(None)})],
+            [],
         ),
         ("POST", "/v1/cases/{case_id}/locations"): (
             [
