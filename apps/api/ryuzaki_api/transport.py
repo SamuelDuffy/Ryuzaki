@@ -830,6 +830,7 @@ class CaseEvent(_Out):
             "artifact_locations",
             "search_context",
             "artifact_identifiers",
+            "artifact_cdr",
         ]
         | None
     ) = None

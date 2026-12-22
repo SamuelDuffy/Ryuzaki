@@ -13,6 +13,10 @@ The rules follow the Phase 01 basis of a message time, by the evidence the artif
 - **Location points (RP08).** A location CSV's ISO 8601 time follows the same rule: with `Z` or
   an offset it is explicit; without, it is a zoneless wall time read as UTC (assumed). The Map
   view places a point by this same reading, so no view shows a time another does not.
+- **Carrier CDR rows (gap 5).** A row's start time is placed exactly when it normalizes under
+  its profile (`ingest.cdr_records`): explicit, from `Z`, a written offset, or the zone the
+  examiner declared for a local-time profile. A repeated or skipped local hour, an undeclared
+  zone or a time without the profile's offset is kept as written and not placed (native only).
 - **Native only.** A device counter (`seconds`) has no calendar basis. It keeps its written
   value and is never placed (BT01 can place it on a reference clock, as an experimental
   interval).
@@ -29,7 +33,7 @@ the manifest's `time` capability and the row's time come from the same reading.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, timedelta
+from datetime import UTC, datetime, timedelta
 
 from .ingest.device_records import NATIVE_EPOCH, native_seconds
 from .ingest.image_metadata import TimeReading
@@ -37,11 +41,12 @@ from .ingest.location_records import iso_wall_time
 from .schemas.clocks import NativeTimeFormat, NativeTimeStatus
 from .schemas.evidence import Timestamp
 
-ARTIFACT_TIME_REVISION = "3"
+ARTIFACT_TIME_REVISION = "4"
 """Bump when where an artifact is placed changes (formats read, bases, statuses). 2: an image
 with no `DateTimeOriginal` is placed by its `DateTime` (one reading with the gallery, RP07).
 3: a location CSV point is placed by its ISO time (explicit with an offset, assumed without),
-as the Map view places it; before, it stayed native only in the table and the Timeline."""
+as the Map view places it; before, it stayed native only in the table and the Timeline.
+4: a carrier CDR row (reader `carrier_cdr_csv`) is placed by its normalized start instant."""
 
 _EPOCH_AS_UTC = NATIVE_EPOCH.replace(tzinfo=UTC)
 
@@ -79,6 +84,18 @@ def record_time(
     return PlacedTime(
         Timestamp(utc=utc, status="assumed", reason="zoneless_read_as_utc"), native_time
     )
+
+
+def cdr_time(native_time: str, status: NativeTimeStatus, placed_utc: datetime | None) -> PlacedTime:
+    """A CDR row's start time: explicit when it normalized to an instant; native only when the
+    cell is a time the profile can't place (ambiguous or skipped hour, no zone, no offset)."""
+    if status == "absent":
+        return PlacedTime(_unknown("absent"), native_time)
+    if status == "unreadable":
+        return PlacedTime(_unknown("unreadable"), native_time)
+    if placed_utc is None:
+        return PlacedTime(None, native_time)
+    return PlacedTime(Timestamp(utc=placed_utc, status="explicit"), native_time)
 
 
 def location_time(native_time: str, status: NativeTimeStatus) -> PlacedTime:

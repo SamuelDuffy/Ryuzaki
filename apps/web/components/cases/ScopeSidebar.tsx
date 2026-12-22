@@ -85,6 +85,7 @@ const READER_NAME: Record<string, string> = {
   device_log_csv: "Device log",
   mp4_timing: "MP4 video",
   location_csv: "Location points",
+  carrier_cdr_csv: "Carrier call records",
   unsupported: "Unsupported file",
 };
 

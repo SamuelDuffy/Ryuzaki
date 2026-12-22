@@ -2627,6 +2627,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/cdr/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The documented carrier CDR export profiles and their field maps (gap 5) */
+        get: operations["cdr_profiles_v1_cases__case_id__cdr_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cdr/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carrier CDR rows normalized under their profile, with exclusions and overlaps (recorded as viewed first) */
+        post: operations["cdr_events_v1_cases__case_id__cdr_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exhibits/{file_id}/identifier-columns": {
         parameters: {
             query?: never;
@@ -5336,7 +5370,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -6119,7 +6153,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_audio" | "artifact_audio_overview" | "artifact_locations" | "search_context" | "artifact_identifiers" | "artifact_cdr") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -6976,6 +7010,355 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
+         * CdrCode
+         * @description A code the profile documents for its event-type or direction column.
+         */
+        CdrCode: {
+            /** Column */
+            column: string;
+            /** Written */
+            written: string;
+            /** Event Type */
+            event_type?: ("voice" | "sms") | null;
+            /** Direction */
+            direction?: ("outgoing" | "incoming") | null;
+        };
+        /**
+         * CdrColumn
+         * @description One entry of a profile's field map.
+         */
+        CdrColumn: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "record_id" | "start_time" | "direction" | "service" | "call_type" | "served_number" | "other_number" | "a_party" | "b_party" | "duration" | "first_cell" | "last_cell" | "lac" | "cell_id";
+            /** Column */
+            column: string;
+            /** Required */
+            required: boolean;
+            /** Written As */
+            written_as: string;
+        };
+        /**
+         * CdrConnection
+         * @description Normalized events between one served number and one other party (observed counts).
+         */
+        CdrConnection: {
+            served: components["schemas"]["CdrNumberKey"];
+            other: components["schemas"]["CdrNumberKey"];
+            /** N Events */
+            n_events: number;
+            /** N Outgoing */
+            n_outgoing: number;
+            /** N Incoming */
+            n_incoming: number;
+            /** N Voice */
+            n_voice: number;
+            /** N Sms */
+            n_sms: number;
+            /** Total Duration S */
+            total_duration_s: number;
+            /**
+             * First Utc
+             * Format: date-time
+             */
+            first_utc: string;
+            /**
+             * Last Utc
+             * Format: date-time
+             */
+            last_utc: string;
+            /** File Ids */
+            file_ids: string[];
+        };
+        /** CdrEventRow */
+        CdrEventRow: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /** File Id */
+            file_id: string;
+            /**
+             * Profile
+             * @enum {string}
+             */
+            profile: "cdr_profile_a_v1" | "cdr_profile_b_v1";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "normalized" | "excluded";
+            /** Reasons */
+            reasons: ("row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload")[];
+            record: components["schemas"]["CdrRecord"];
+            duplicate_of?: components["schemas"]["ArtifactRef"] | null;
+        };
+        /** CdrEventsRequest */
+        CdrEventsRequest: {
+            /** File Ids */
+            file_ids?: string[];
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /** CdrEventsResponse */
+        CdrEventsResponse: {
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            payload: components["schemas"]["CdrPayload"];
+        };
+        /** CdrExhibitSummary */
+        CdrExhibitSummary: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Profile */
+            profile: ("cdr_profile_a_v1" | "cdr_profile_b_v1") | null;
+            /** Time Zone */
+            time_zone: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "readable" | "unavailable";
+            /**
+             * N Rows
+             * @default 0
+             */
+            n_rows: number;
+            /**
+             * N Normalized
+             * @default 0
+             */
+            n_normalized: number;
+            /**
+             * N Excluded
+             * @default 0
+             */
+            n_excluded: number;
+            /** First Utc */
+            first_utc?: string | null;
+            /** Last Utc */
+            last_utc?: string | null;
+        };
+        /**
+         * CdrNumberKey
+         * @description A number as it is compared: its E.164 form, or (no E.164 form) its status and digits or
+         *     text as written. Two keys are the same line only when equal.
+         */
+        CdrNumberKey: {
+            /** Compared */
+            compared: string;
+            /** Status */
+            status: string;
+        };
+        /**
+         * CdrOverlap
+         * @description Two CDR exhibits whose normalized periods overlap. Inside the shared period, events in
+         *     both are duplicates (the later copy is excluded); the others are in one export only.
+         */
+        CdrOverlap: {
+            /** File Ids */
+            file_ids: [
+                string,
+                string
+            ];
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** N Duplicates */
+            n_duplicates: number;
+            /** N Only First */
+            n_only_first: number;
+            /** N Only Second */
+            n_only_second: number;
+        };
+        /** CdrPayload */
+        CdrPayload: {
+            /**
+             * Normalizer
+             * @default cdr-v1
+             * @constant
+             */
+            normalizer: "cdr-v1";
+            /** Exhibits */
+            exhibits: components["schemas"]["CdrExhibitSummary"][];
+            /** Rows */
+            rows: components["schemas"]["CdrEventRow"][];
+            /** Connections */
+            connections: components["schemas"]["CdrConnection"][];
+            /** Overlaps */
+            overlaps: components["schemas"]["CdrOverlap"][];
+            /** N Rows */
+            n_rows: number;
+            /** N Normalized */
+            n_normalized: number;
+            /** N Excluded */
+            n_excluded: number;
+            /** Excluded By Reason */
+            excluded_by_reason: components["schemas"]["CdrReasonCount"][];
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * CdrProfile
+         * @description A documented, authorized CSV export layout (synthetic; no real carrier's format).
+         */
+        CdrProfile: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "cdr_profile_a_v1" | "cdr_profile_b_v1";
+            /** Title */
+            title: string;
+            /** Time Basis */
+            time_basis: ("utc_by_profile" | "explicit_offset" | "local_declared_zone") | "utc_or_offset";
+            /** Needs Time Zone */
+            needs_time_zone: boolean;
+            /**
+             * Number Rule
+             * @enum {string}
+             */
+            number_rule: "as_written" | "international_digits";
+            /** Columns */
+            columns: components["schemas"]["CdrColumn"][];
+            /** Codes */
+            codes: components["schemas"]["CdrCode"][];
+            /** Rules */
+            rules: string[];
+        };
+        /** CdrProfilesResponse */
+        CdrProfilesResponse: {
+            /**
+             * Normalizer
+             * @default cdr-v1
+             * @constant
+             */
+            normalizer: "cdr-v1";
+            /** Profiles */
+            profiles: components["schemas"]["CdrProfile"][];
+        };
+        /** CdrRawCell */
+        CdrRawCell: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "record_id" | "start_time" | "direction" | "service" | "call_type" | "served_number" | "other_number" | "a_party" | "b_party" | "duration" | "first_cell" | "last_cell" | "lac" | "cell_id";
+            /** Column */
+            column: string;
+            /** Value */
+            value: string;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /** CdrReasonCount */
+        CdrReasonCount: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload";
+            /** Count */
+            count: number;
+        };
+        /**
+         * CdrRecord
+         * @description One row of one CDR exhibit, normalized under its profile (case-independent).
+         */
+        CdrRecord: {
+            /** Record Index */
+            record_index: number;
+            /** Source Line */
+            source_line: number;
+            /** Native Record Id */
+            native_record_id?: string | null;
+            /** Native Time */
+            native_time: string;
+            /** Raw */
+            raw: components["schemas"]["CdrRawCell"][];
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("row_malformed" | "time_absent" | "time_unreadable" | "time_offset_missing" | "time_zone_undeclared" | "local_time_ambiguous" | "local_time_nonexistent" | "event_type_unknown" | "direction_unknown" | "served_number_missing" | "other_number_missing" | "duration_absent" | "duration_unreadable" | "duplicate_in_same_upload" | "duplicate_in_other_upload")[];
+            /**
+             * Notes
+             * @default []
+             */
+            notes: ("tower_unreadable" | "other_number_not_e164" | "served_number_not_e164")[];
+            /** Event Type */
+            event_type?: ("voice" | "sms") | null;
+            /** Direction */
+            direction?: ("outgoing" | "incoming") | null;
+            served?: components["schemas"]["ParsedPhoneNumber"] | null;
+            other?: components["schemas"]["ParsedPhoneNumber"] | null;
+            /**
+             * Number Rule
+             * @default as_written
+             * @enum {string}
+             */
+            number_rule: "as_written" | "international_digits";
+            /** Start Utc */
+            start_utc?: string | null;
+            /** Time Basis */
+            time_basis?: ("utc_by_profile" | "explicit_offset" | "local_declared_zone") | null;
+            /**
+             * Candidate Utc
+             * @default []
+             */
+            candidate_utc: string[];
+            /** Duration S */
+            duration_s?: number | null;
+            /**
+             * Towers
+             * @default []
+             */
+            towers: components["schemas"]["CdrTower"][];
+        };
+        /** CdrTower */
+        CdrTower: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "first" | "last";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "absent" | "unreadable";
+            /** Mcc */
+            mcc?: string | null;
+            /** Mnc */
+            mnc?: string | null;
+            /** Lac */
+            lac?: string | null;
+            /** Cell Id */
+            cell_id?: string | null;
         };
         /** CellLocation */
         CellLocation: {
@@ -13230,7 +13613,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -13312,7 +13695,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "carrier_cdr_csv" | "mp4_timing" | "audio_wav" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -33226,6 +33609,108 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cdr_profiles_v1_cases__case_id__cdr_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdrProfilesResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cdr_events_v1_cases__case_id__cdr_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CdrEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CdrEventsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

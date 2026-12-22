@@ -551,6 +551,9 @@ def _probes(
                 ("PUT", "/exhibits/{file_id}/identifier-columns", {"json": {}}),
                 ("DELETE", "/exhibits/{file_id}/identifier-columns", snap),
                 ("POST", "/identifiers", {"json": {}}),
+                # Gap 5 carrier CDRs: profiles and normalized rows (refused by default).
+                ("GET", "/cdr/profiles", snap),
+                ("POST", "/cdr/events", {"json": {}}),
                 # Optional 11 entity mentions: the examiner's records in their own storage.
                 ("POST", "/entities/mentions", {"json": {}}),
                 ("POST", "/entities/mentions/review", {"json": {}}),
