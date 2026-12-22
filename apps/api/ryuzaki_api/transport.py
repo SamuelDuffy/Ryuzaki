@@ -738,6 +738,9 @@ CaseEventName = Literal[
     "retention_enforced",
     "hash_set_imported",
     "hash_set_removed",
+    # Gap 13: read-only rule profiles.
+    "rule_profile_imported",
+    "rule_profile_removed",
     "case_clock_declaration_saved",
     "audio_mark_saved",
     "audio_mark_deleted",
@@ -1035,6 +1038,12 @@ class CaseEvent(_Out):
     n_hashes: int | None = None
     """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
     hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
+    rule_profile_id: str | None = None
+    rule_engine: Literal["sigma", "yara"] | None = None
+    n_rules: int | None = None
+    n_rules_loaded: int | None = None
+    """rule_profile_imported / rule_profile_removed (gap 13): the profile, its engine and how
+    many rules it lists and loaded (the file's SHA-256 stays in the trail; never its name)."""
     custody_item_id: str | None = None
     custody_event_id: str | None = None
     custody_condition: str | None = None

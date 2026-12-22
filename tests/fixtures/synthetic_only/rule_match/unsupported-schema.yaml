@@ -1,0 +1,9 @@
+# Synthetic: a Sigma profile for a log schema this build does not read.
+format: ryuzaki-rule-profile-v1
+name: Synthetic DNS rules
+version: "1"
+engine: sigma
+log_schema: synthetic-dns-csv-v1
+rules:
+  - title: Synthetic
+    id: 0b5c2f1e-1111-4a6b-9c0d-000000000099

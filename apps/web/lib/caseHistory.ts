@@ -355,6 +355,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
     case "hash_set_removed":
       return `Removed a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set`;
+    // Gap 13: read-only rule profiles (id, engine and counts; never the profile's name).
+    case "rule_profile_imported":
+      return `Imported a ${e.rule_engine === "yara" ? "YARA" : "Sigma"} rule profile (${e.n_rules_loaded ?? 0} of ${plural(e.n_rules ?? 0, "rule")} loaded)`;
+    case "rule_profile_removed":
+      return `Removed a ${e.rule_engine === "yara" ? "YARA" : "Sigma"} rule profile`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

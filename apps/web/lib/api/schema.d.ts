@@ -2942,6 +2942,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/rule-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's read-only Sigma and YARA rule profiles and the pinned engines */
+        get: operations["list_rule_profiles_v1_cases__case_id__rule_profiles_get"];
+        put?: never;
+        /** Import a read-only rule profile (ryuzaki-rule-profile-v1 YAML; kept on this machine) */
+        post: operations["import_rule_profile_v1_cases__case_id__rule_profiles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/rule-profiles/{profile_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an imported rule profile */
+        delete: operations["delete_rule_profile_v1_cases__case_id__rule_profiles__profile_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/rule-profiles/{profile_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Run a rule profile over chosen exhibits: statuses, outcomes, review candidates */
+        get: operations["rule_profile_matches_v1_cases__case_id__rule_profiles__profile_id__matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/findings": {
         parameters: {
             query?: never;
@@ -5611,6 +5663,14 @@ export interface components {
              */
             disposition: "known_good" | "flag";
         };
+        /** Body_import_rule_profile_v1_cases__case_id__rule_profiles_post */
+        Body_import_rule_profile_v1_cases__case_id__rule_profiles_post: {
+            /**
+             * File
+             * @description A ryuzaki-rule-profile-v1 YAML document.
+             */
+            file: string;
+        };
         /** Body_mapping_proposal_v1_mapping_proposal_post */
         Body_mapping_proposal_v1_mapping_proposal_post: {
             /** File */
@@ -6079,7 +6139,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "entity_mention_reviewed" | "entity_saved" | "reconstruction_decided" | "reconstruction_withdrawn" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "hash_set_imported" | "hash_set_removed" | "rule_profile_imported" | "rule_profile_removed" | "case_clock_declaration_saved" | "audio_mark_saved" | "audio_mark_deleted" | "audio_conditions_saved" | "investigation_job_created" | "investigation_job_run" | "investigation_notes_authorized" | "investigation_notes_reconciled" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched" | "identifier_columns_declared" | "identifier_columns_cleared" | "finding_saved" | "finding_deleted" | "findings_report_exported" | "cross_platform_spec_declared" | "cross_platform_spec_withdrawn" | "cross_platform_enrollment_added" | "cross_platform_enrollment_withdrawn" | "custody_item_registered" | "custody_transferred" | "custody_received" | "custody_relinked" | "custody_corrected" | "legal_hold_placed" | "legal_hold_released" | "deletion_blocked" | "retention_expiry_deferred" | "case_purged" | "case_restore_refused" | "case_restored" | "purged_case_destroyed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -6349,6 +6409,14 @@ export interface components {
             hash_set_disposition?: ("known_good" | "flag") | null;
             /** N Hashes */
             n_hashes?: number | null;
+            /** Rule Profile Id */
+            rule_profile_id?: string | null;
+            /** Rule Engine */
+            rule_engine?: ("sigma" | "yara") | null;
+            /** N Rules */
+            n_rules?: number | null;
+            /** N Rules Loaded */
+            n_rules_loaded?: number | null;
             /** Custody Item Id */
             custody_item_id?: string | null;
             /** Custody Event Id */
@@ -14977,6 +15045,38 @@ export interface components {
              */
             tied_time: boolean;
         };
+        /**
+         * MatchCitation
+         * @description Where in the original exhibit bytes a match is: a whole record (Sigma) or one string
+         *     instance (YARA). Offsets are 0-based byte offsets into the exhibit as kept.
+         */
+        MatchCitation: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "record" | "string";
+            /** Byte Offset */
+            byte_offset: number;
+            /** Byte Length */
+            byte_length: number;
+            /** Line */
+            line?: number | null;
+            /** Record Index */
+            record_index?: number | null;
+            /** String Id */
+            string_id?: string | null;
+            /**
+             * Selections
+             * @default []
+             */
+            selections: string[];
+            /**
+             * Fields
+             * @default []
+             */
+            fields: string[];
+        };
         /** MatchedReplyRow */
         MatchedReplyRow: {
             /** Reply Index */
@@ -19357,6 +19457,42 @@ export interface components {
             /** N Spans */
             n_spans: number;
         };
+        /**
+         * RuleCandidate
+         * @description A rule matched an exhibit: a candidate for the examiner to review in the original.
+         */
+        RuleCandidate: {
+            /** Candidate Id */
+            candidate_id: string;
+            /**
+             * Review
+             * @default examiner_review_candidate
+             * @constant
+             */
+            review: "examiner_review_candidate";
+            /** Rule Ordinal */
+            rule_ordinal: number;
+            /** Rule Id */
+            rule_id: string;
+            /** Rule Sha256 */
+            rule_sha256: string;
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Hits */
+            n_hits: number;
+            /**
+             * Citations
+             * @default []
+             */
+            citations: components["schemas"]["MatchCitation"][];
+            /**
+             * Citations Truncated
+             * @default false
+             */
+            citations_truncated: boolean;
+        };
         /** RuleCheck */
         RuleCheck: {
             /**
@@ -19373,6 +19509,254 @@ export interface components {
             observed?: number | null;
             /** Required */
             required?: number | null;
+        };
+        /**
+         * RuleEngineInfo
+         * @description The engine a profile was compiled with, or a run used. A run refuses a profile whose
+         *     recorded engine differs from the one now installed.
+         */
+        RuleEngineInfo: {
+            /**
+             * Engine
+             * @enum {string}
+             */
+            engine: "sigma" | "yara";
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Library Version */
+            library_version?: string | null;
+        };
+        /**
+         * RuleEngineStatus
+         * @description Whether an engine is installed as pinned on this machine.
+         */
+        RuleEngineStatus: {
+            /**
+             * Engine
+             * @enum {string}
+             */
+            engine: "sigma" | "yara";
+            /** Name */
+            name: string;
+            /** Pinned Version */
+            pinned_version: string;
+            /** Available */
+            available: boolean;
+            /** Installed Version */
+            installed_version?: string | null;
+            /** Library Version */
+            library_version?: string | null;
+            /** Reason */
+            reason?: ("not_installed" | "version_mismatch") | null;
+        };
+        /** RuleInfo */
+        RuleInfo: {
+            /** Ordinal */
+            ordinal: number;
+            /** Rule Id */
+            rule_id?: string | null;
+            /** Title */
+            title?: string | null;
+            /** Declared Status */
+            declared_status?: ("stable" | "test" | "experimental" | "deprecated" | "unsupported") | null;
+            /** Rule Sha256 */
+            rule_sha256: string;
+            /**
+             * Load Status
+             * @enum {string}
+             */
+            load_status: "loaded" | "refused";
+            /** Refusal */
+            refusal?: ("missing_id" | "invalid_id" | "duplicate_id" | "missing_title" | "invalid_status" | "declared_unsupported" | "logsource_mismatch" | "invalid_detection" | "keywords" | "unknown_field" | "unsupported_modifier" | "unsupported_value" | "unsupported_condition" | "unknown_selection" | "too_complex" | "rule_too_long" | "module_import" | "include" | "syntax_error" | "rule_count") | null;
+        };
+        /**
+         * RuleLimits
+         * @description Resource limits of a run. A profile may declare tighter values than the engine's
+         *     ceilings, never looser ones; they are part of the profile's hash.
+         */
+        RuleLimits: {
+            /** Max Targets */
+            max_targets: number;
+            /** Max Target Bytes */
+            max_target_bytes: number;
+            /** Max Total Bytes */
+            max_total_bytes: number;
+            /** Max Line Bytes */
+            max_line_bytes: number;
+            /** Max Records */
+            max_records: number;
+            /** Max Evaluations */
+            max_evaluations: number;
+            /** Max Candidates */
+            max_candidates: number;
+            /** Max Citations */
+            max_citations: number;
+            /** Timeout Seconds */
+            timeout_seconds: number;
+        };
+        /** RuleOutcome */
+        RuleOutcome: {
+            /** Rule Ordinal */
+            rule_ordinal: number;
+            /** File Id */
+            file_id: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "match" | "no_match" | "not_evaluated";
+        };
+        /** RuleProfileInfo */
+        RuleProfileInfo: {
+            /** Profile Id */
+            profile_id: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /**
+             * Format
+             * @constant
+             */
+            format: "ryuzaki-rule-profile-v1";
+            engine: components["schemas"]["RuleEngineInfo"];
+            /** Log Schema */
+            log_schema?: "ryuzaki-process-jsonl-v1" | null;
+            /** File Sha256 */
+            file_sha256: string;
+            limits: components["schemas"]["RuleLimits"];
+            /** Rules */
+            rules: components["schemas"]["RuleInfo"][];
+            /** N Loaded */
+            n_loaded: number;
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
+        };
+        /**
+         * RuleProfilesResponse
+         * @description The case's imported rule profiles (read-only; a change is a new version).
+         */
+        RuleProfilesResponse: {
+            /** Profiles */
+            profiles: components["schemas"]["RuleProfileInfo"][];
+            /** Engines */
+            engines: components["schemas"]["RuleEngineStatus"][];
+            /**
+             * Log Schema Fields
+             * @description The fields of ryuzaki-process-jsonl-v1.
+             */
+            log_schema_fields: string[];
+        };
+        /** RuleRunPayload */
+        RuleRunPayload: {
+            /**
+             * Payload Version
+             * @default rule-match-v1
+             * @constant
+             */
+            payload_version: "rule-match-v1";
+            profile: components["schemas"]["RuleProfileInfo"];
+            engine: components["schemas"]["RuleEngineInfo"];
+            /** Targets */
+            targets: components["schemas"]["RuleTarget"][];
+            /** Outcomes */
+            outcomes: components["schemas"]["RuleOutcome"][];
+            /** Candidates */
+            candidates: components["schemas"]["RuleCandidate"][];
+            /**
+             * Candidates Truncated
+             * @default false
+             */
+            candidates_truncated: boolean;
+        };
+        /**
+         * RuleRunResponse
+         * @description One profile over the chosen exhibits: statuses, outcomes and review candidates.
+         */
+        RuleRunResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["RuleRunResult"];
+        };
+        /**
+         * RuleRunResult
+         * @description `AnalysisResult` with the rule-run payload typed (same JSON and `result_id`).
+         */
+        RuleRunResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["RuleRunPayload"];
+        };
+        /** RuleTarget */
+        RuleTarget: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "scanned" | "unsupported_format" | "resource_limit" | "timeout" | "not_read" | "engine_error";
+            /** Reason */
+            reason?: ("not_utf8" | "malformed_record" | "nested_value" | "unknown_field" | "missing_required_field" | "no_records" | "target_bytes" | "total_bytes" | "line_bytes" | "records" | "evaluations" | "timeout" | "source_unavailable" | "engine_error") | null;
+            /** Reason Line */
+            reason_line?: number | null;
+            /** N Records */
+            n_records?: number | null;
+            /**
+             * N Candidates
+             * @default 0
+             */
+            n_candidates: number;
         };
         /** RunAttempt */
         RunAttempt: {
@@ -34635,6 +35019,238 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_rule_profiles_v1_cases__case_id__rule_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleProfilesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_rule_profile_v1_cases__case_id__rule_profiles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_rule_profile_v1_cases__case_id__rule_profiles_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleProfileInfo"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_rule_profile_v1_cases__case_id__rule_profiles__profile_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rule_profile_matches_v1_cases__case_id__rule_profiles__profile_id__matches_get: {
+        parameters: {
+            query: {
+                /** @description The exhibits to run over, in order (at most the profile's max_targets). */
+                file_id: string[];
+                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                profile_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleRunResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

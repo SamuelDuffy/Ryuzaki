@@ -1,0 +1,7 @@
+# Synthetic: an engine this build does not run.
+format: ryuzaki-rule-profile-v1
+name: Synthetic network rules
+version: "1"
+engine: suricata
+rules:
+  - alert synthetic
